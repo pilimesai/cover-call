@@ -1,6 +1,8 @@
 {
- "generated_at": "2026-12-01T22:49:55+08:00",
- "errors": [],
+ "generated_at": "2026-12-02T13:58:10+08:00",
+ "errors": [
+  "trust_trend: 期交所投信歷史資料回傳非 CSV 格式"
+ ],
  "tx": {
   "date": "20261201",
   "near_month": "202612",
@@ -69,7 +71,7 @@
   "trend_days": 20
  },
  "rate": {
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "source": "銀行公會 TAIBOR 1個月期",
   "taibor_1m": 1.604,
   "annual_rate_pct": 1.604
@@ -105,8 +107,8 @@
  },
  "exdiv_meta": {
   "taiex_close": 41540.04,
-  "total_market_cap_t": 134.835,
-  "divisor_b": 3.2459,
+  "total_market_cap_t": 136.26,
+  "divisor_b": 3.2802,
   "constituent_count": 1093
  },
  "exdiv": [
@@ -180,7 +182,7 @@
    "type": "息",
    "cash_dividend": 0.624652,
    "is_constituent": true,
-   "impact_points": 0.039
+   "impact_points": 0.038
   },
   {
    "date": "2026-12-04",
@@ -198,7 +200,7 @@
    "type": "息",
    "cash_dividend": 0.199892,
    "is_constituent": true,
-   "impact_points": 0.015
+   "impact_points": 0.014
   },
   {
    "date": "2026-12-04",
@@ -243,7 +245,7 @@
    "type": "息",
    "cash_dividend": 1.0,
    "is_constituent": true,
-   "impact_points": 0.021
+   "impact_points": 0.02
   },
   {
    "date": "2026-12-08",
@@ -252,7 +254,7 @@
    "type": "息",
    "cash_dividend": 2.3,
    "is_constituent": true,
-   "impact_points": 0.085
+   "impact_points": 0.084
   },
   {
    "date": "2026-12-10",
@@ -270,7 +272,7 @@
    "type": "息",
    "cash_dividend": 7.000001,
    "is_constituent": true,
-   "impact_points": 55.925
+   "impact_points": 55.34
   },
   {
    "date": "2026-12-10",
@@ -279,7 +281,7 @@
    "type": "息",
    "cash_dividend": 3.0,
    "is_constituent": true,
-   "impact_points": 0.076
+   "impact_points": 0.075
   },
   {
    "date": "2026-12-10",
@@ -297,7 +299,7 @@
    "type": "權息",
    "cash_dividend": 0.386678,
    "is_constituent": true,
-   "impact_points": 0.008
+   "impact_points": 0.007
   },
   {
    "date": "2026-12-11",
@@ -603,7 +605,7 @@
    "type": "息",
    "cash_dividend": 0.8,
    "is_constituent": true,
-   "impact_points": 0.179
+   "impact_points": 0.177
   },
   {
    "date": "2026-12-18",
@@ -657,7 +659,7 @@
    "type": "息",
    "cash_dividend": 1.9,
    "is_constituent": true,
-   "impact_points": 0.087
+   "impact_points": 0.086
   }
  ]
 }

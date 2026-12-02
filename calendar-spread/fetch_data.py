@@ -19,6 +19,7 @@ import io
 import json
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 import zipfile
@@ -42,10 +43,21 @@ TWSE_STOCK_DAY_ALL = "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_AL
 TWSE_MI_INDEX_IND = "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?type=IND&response=json"
 
 
-def get_json(url: str):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8-sig"))
+def get_json(url: str, retries: int = 3):
+    last_exc = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw = resp.read().decode("utf-8-sig").strip()
+                if not raw:
+                    raise ValueError("Empty JSON response")
+                return json.loads(raw)
+        except Exception as exc:
+            last_exc = exc
+            if attempt < retries - 1:
+                time.sleep(2.0 * (attempt + 1))
+    raise last_exc
 
 
 def to_num(s):
@@ -455,6 +467,15 @@ def main() -> int:
 
     try:
         tx_data = fetch_tx()
+    except Exception as exc:
+        old_tx = old.get("tx") or {}
+        if old_tx.get("near_month") and old_tx.get("far_month"):
+            tx_data = dict(old_tx)
+        else:
+            tx_data = None
+            result["errors"].append(f"tx: {exc}")
+
+    if tx_data is not None:
         try:
             ma_info = fetch_recent_spreads(tx_data["near_month"], tx_data["far_month"])
             latest_csv = ma_info.pop("latest_csv", None)
@@ -468,10 +489,8 @@ def main() -> int:
                 if k in old_tx:
                     tx_data[k] = old_tx[k]
         result["tx"] = tx_data
-    except Exception as exc:
-        result["errors"].append(f"tx: {exc}")
-        if "tx" in old:
-            result["tx"] = old["tx"]
+    elif "tx" in old:
+        result["tx"] = old["tx"]
 
     try:
         foreign_data, trust_data = fetch_institutional()

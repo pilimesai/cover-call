@@ -1,7 +1,9 @@
 {
- "generated_at": "2026-12-02T13:58:10+08:00",
+ "generated_at": "2026-12-02T22:44:02+08:00",
  "errors": [
-  "trust_trend: 期交所投信歷史資料回傳非 CSV 格式"
+  "tx: Expecting value: line 1 column 1 (char 0)",
+  "taiex: Remote end closed connection without response",
+  "exdiv: Remote end closed connection without response"
  ],
  "tx": {
   "date": "20261201",
@@ -56,18 +58,18 @@
   ]
  },
  "foreign": {
-  "date": "20261201",
-  "oi_net": -110584,
-  "net_short": 110584
+  "date": "20261202",
+  "oi_net": -108075,
+  "net_short": 108075
  },
  "trust": {
-  "date": "20261201",
-  "oi_net": 106311,
-  "net_long": 106311,
-  "prev_20d_date": "2026-11-03",
-  "prev_20d_net_long": 86998,
-  "change_20d": 19313,
-  "change_20d_pct": 22.2,
+  "date": "20261202",
+  "oi_net": 104449,
+  "net_long": 104449,
+  "prev_20d_date": "2026-11-04",
+  "prev_20d_net_long": 89500,
+  "change_20d": 14949,
+  "change_20d_pct": 16.7,
   "trend_days": 20
  },
  "rate": {

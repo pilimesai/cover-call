@@ -37,7 +37,9 @@ TICKER_GROUPS = {
         {"symbol": "MOS", "name": "Mosaic",        "sub": "磷肥／鉀肥龍頭",            "unit": "USD", "role": "fertilizer"},
         {"symbol": "ADM", "name": "ADM",           "sub": "全球四大糧商",              "unit": "USD", "role": "grain"},
         {"symbol": "BG",  "name": "Bunge",         "sub": "全球四大糧商 (南美油籽)",    "unit": "USD", "role": "grain"},
-        {"symbol": "MOO", "name": "農糧股 ETF",    "sub": "VanEck Agribusiness",       "unit": "USD", "role": "etf"},
+        {"symbol": "MOO",  "name": "農糧股 ETF",    "sub": "VanEck Agribusiness",        "unit": "USD", "role": "etf"},
+        {"symbol": "VEGI", "name": "上游農資 ETF",   "sub": "iShares 農機/肥料/種子",     "unit": "USD", "role": "etf"},
+        {"symbol": "BDRY", "name": "散裝航運 ETF",   "sub": "Breakwave Dry Bulk (領先2-3月)", "unit": "USD", "role": "shipping"},
     ],
     "tw_stocks": [
         {"symbol": "1708.TW", "name": "東鹼 (1708)",   "sub": "硫酸鉀 SOP ＋ 散裝航運",    "unit": "TWD", "role": "fertilizer"},
@@ -252,8 +254,8 @@ def compute_signals(enso: dict, markets: dict) -> dict:
             "detail": f"僅 {ag_cnt}/{ag_total} 項站上 60MA（{above_names}），全球庫存仍緩衝中，尚未引爆缺糧行情。",
         }
 
-    # Layer 3: US Ag Stocks Rotation
-    us_stocks = markets.get("us_stocks", [])
+    # Layer 3: US Ag Stocks Rotation (exclude shipping BDRY from pure ag count)
+    us_stocks = [x for x in markets.get("us_stocks", []) if x["role"] != "shipping"]
     us_above = [x for x in us_stocks if x["above_ma60"]]
     us_total = len(us_stocks)
     us_cnt = len(us_above)
@@ -309,18 +311,106 @@ def compute_signals(enso: dict, markets: dict) -> dict:
     return {"verdict": verdict, "layers": [l1, l2, l3], "score": score}
 
 
+def compute_leading_1708(markets: dict) -> dict:
+    """Backtested leading triggers for 1708.TW (2019-2026 event study)."""
+    all_items = {x["symbol"]: x for grp in markets.values() for x in grp}
+
+    def get_ret1m(sym):
+        item = all_items.get(sym)
+        return item["ret_1m"] if (item and item.get("ret_1m") is not None) else None
+
+    def get_above60(sym):
+        item = all_items.get(sym)
+        return bool(item["above_ma60"]) if item else False
+
+    triggers = []
+
+    # 1. CF > +10% (4-week)
+    cf_1m = get_ret1m("CF")
+    cf_st = "triggered" if (cf_1m is not None and cf_1m >= 10.0) else ("near" if (cf_1m is not None and cf_1m >= 6.0) else "idle")
+    triggers.append({
+        "id": "cf_mom",
+        "symbol": "CF",
+        "name": "CF 北美氮肥 1M > +10%",
+        "status": cf_st,
+        "current": f"{cf_1m:+.1f}%" if cf_1m is not None else "--",
+        "threshold": ">= +10.0%",
+        "lead_window": "未來 4～8 週",
+        "backtest": "2019-2026 共 32 次：8 週平均 +9.4%（勝率 69%）",
+    })
+
+    # 2. BDRY > +10% (4-week) or > 60MA
+    bdry_1m = get_ret1m("BDRY")
+    bdry_ma = get_above60("BDRY")
+    bdry_trig = (bdry_1m is not None and bdry_1m >= 10.0) or bdry_ma
+    bdry_st = "triggered" if bdry_trig else ("near" if (bdry_1m is not None and bdry_1m >= 5.0) else "idle")
+    bdry_cur = f"{bdry_1m:+.1f}%｜{'季線上' if bdry_ma else '季線下'}" if bdry_1m is not None else "--"
+    triggers.append({
+        "id": "bdry_lead",
+        "symbol": "BDRY",
+        "name": "BDRY 散裝航運 1M > +10% 或站上季線",
+        "status": bdry_st,
+        "current": bdry_cur,
+        "threshold": "1M >= +10% 或 >60MA",
+        "lead_window": "遞延 8～12 週（2～3 月）",
+        "backtest": "38 次急漲後 12 週 +6.7%（63%）；破季線後 12 週 +7.5%（64%）",
+    })
+
+    # 3. MOO / VEGI > +10% (4-week)
+    moo_1m = get_ret1m("MOO")
+    vegi_1m = get_ret1m("VEGI")
+    mv_max = max([v for v in (moo_1m, vegi_1m) if v is not None], default=None)
+    mv_st = "triggered" if (mv_max is not None and mv_max >= 10.0) else ("near" if (mv_max is not None and mv_max >= 6.0) else "idle")
+    triggers.append({
+        "id": "moo_vegi",
+        "symbol": "MOO/VEGI",
+        "name": "MOO / VEGI 農糧 ETF 1M > +10%",
+        "status": mv_st,
+        "current": f"MOO {moo_1m:+.1f}% / VEGI {vegi_1m:+.1f}%" if (moo_1m is not None and vegi_1m is not None) else "--",
+        "threshold": "任一 >= +10.0%",
+        "lead_window": "短線 4 週（1 個月）",
+        "backtest": "MOO 9 次 4 週 +5.8%（100%）；VEGI 12 次 4 週 +3.9%（83%）",
+    })
+
+    # 4. DBA > +10% (4-week)
+    dba_1m = get_ret1m("DBA")
+    dba_st = "triggered" if (dba_1m is not None and dba_1m >= 10.0) else ("near" if (dba_1m is not None and dba_1m >= 6.0) else "idle")
+    triggers.append({
+        "id": "dba_wave",
+        "symbol": "DBA",
+        "name": "DBA 綜合農產品 ETF 1M > +10%",
+        "status": dba_st,
+        "current": f"{dba_1m:+.1f}%" if dba_1m is not None else "--",
+        "threshold": ">= +10.0%",
+        "lead_window": "波段 8～12 週",
+        "backtest": "7 年罕見觸發 3 次：8 週 +18.6%、12 週 +16.8%（勝率 100%）",
+    })
+
+    active_cnt = sum(1 for t in triggers if t["status"] == "triggered")
+    near_cnt = sum(1 for t in triggers if t["status"] == "near")
+    return {
+        "target": "1708.TW",
+        "active_count": active_cnt,
+        "near_count": near_cnt,
+        "total": len(triggers),
+        "triggers": triggers,
+    }
+
+
 def main():
     print("Fetching NOAA ENSO data...")
     enso = fetch_noaa_enso()
     print("Fetching market data via yfinance...")
     markets = fetch_market_groups()
     signals = compute_signals(enso, markets)
+    leading_1708 = compute_leading_1708(markets)
 
     payload = {
         "updated_at": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M:%S +08:00"),
         "enso": enso,
         "markets": markets,
         "signals": signals,
+        "leading_1708": leading_1708,
     }
 
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)

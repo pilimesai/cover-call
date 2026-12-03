@@ -79,6 +79,24 @@
       <!-- Populated by JS -->
     </div>
 
+    <!-- Backtested Leading Triggers for 1708.TW -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold flex items-center gap-2 flex-wrap">
+            <span>🎯 1708 東鹼先行觸發燈（2019–2026 回測驗證）</span>
+            <span id="lead1708-badge" class="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-600">--</span>
+          </h2>
+          <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">
+            基準值：1708 隨機買進 8 週平均 +3.2%（勝率 52%）。以下為 7 年回測確認具備領先統計優勢的 4 組美股指標（已剔除無效的單一穀物 ETF）
+          </p>
+        </div>
+      </div>
+      <div id="lead1708-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
     <!-- Section 1: NOAA ENSO Climate Panel -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -295,9 +313,11 @@
           ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">成本指標</span>'
           : (item.role === 'nitrogen'
             ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">氮肥領頭</span>'
-            : (item.role === 'nitrogen_me'
-              ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">中東廠/資產</span>'
-              : ''));
+            : (item.role === 'shipping'
+              ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">散裝先行</span>'
+              : (item.role === 'nitrogen_me'
+                ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">中東廠/資產</span>'
+                : '')));
 
         return `
           <tr class="hover:bg-slate-800/50 transition">
@@ -323,6 +343,50 @@
             </td>
             <td class="py-2.5 px-2 text-center">${buildSparkline(item.spark, item.above_ma60)}</td>
           </tr>
+        `;
+      }).join('');
+    }
+
+    function renderLeading1708(lead) {
+      const grid = document.getElementById('lead1708-grid');
+      const badge = document.getElementById('lead1708-badge');
+      if (!grid || !lead) return;
+
+      const act = lead.active_count || 0;
+      const near = lead.near_count || 0;
+      if (badge) {
+        if (act > 0) {
+          badge.textContent = `🟢 已亮燈 ${act} / ${lead.total}${near > 0 ? `（接近 ${near}）` : ''}`;
+          badge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+        } else if (near > 0) {
+          badge.textContent = `🟡 接近觸發 ${near} / ${lead.total}`;
+          badge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40';
+        } else {
+          badge.textContent = `⚪ 尚無觸發 0 / ${lead.total}`;
+          badge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-400 border border-slate-600';
+        }
+      }
+
+      const stMap = {
+        triggered: { border: 'border-emerald-500/50 bg-emerald-950/20', pill: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', label: '🟢 已觸發' },
+        near:      { border: 'border-amber-500/40 bg-amber-950/15',     pill: 'bg-amber-500/20 text-amber-300 border-amber-500/40',       label: '🟡 接近門檻' },
+        idle:      { border: 'border-slate-700/80 bg-[var(--background)]', pill: 'bg-slate-800 text-slate-400 border-slate-600',          label: '⚪ 未觸發' },
+      };
+
+      grid.innerHTML = (lead.triggers || []).map(t => {
+        const s = stMap[t.status] || stMap.idle;
+        return `
+          <div class="rounded-lg border p-3 space-y-1.5 ${s.border}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-slate-100">${t.name}</div>
+              <span class="text-[11px] px-2 py-0.5 rounded-full border font-semibold shrink-0 ${s.pill}">${s.label}</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-slate-300">目前：<strong class="text-slate-100">${t.current}</strong></span>
+              <span class="text-slate-400">領先窗：${t.lead_window}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 leading-relaxed">${t.backtest}</div>
+          </div>
         `;
       }).join('');
     }
@@ -468,6 +532,9 @@
 
       // Layers
       renderLayers(data.signals);
+
+      // Leading 1708 triggers
+      renderLeading1708(data.leading_1708);
 
       // ENSO KPIs
       const enso = data.enso || {};

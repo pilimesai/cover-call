@@ -819,6 +819,7 @@
     $("btn-apply-market").addEventListener("click", applyMarket);
     $("btn-refresh-market").addEventListener("click", async () => {
       await fetchMarket();
+      if (market) syncMarketDerived();
       render();
     });
     $("btn-exit-sim").addEventListener("click", async () => {
@@ -826,6 +827,17 @@
       $("nearSettlementOverride").value = "";
       if (market) applyMarket();
       else render();
+    });
+
+    // 切回分頁時自動檢查是否有新交易日盤後資料，有換日就自動套用
+    let lastMarketCheckAt = Date.now();
+    document.addEventListener("visibilitychange", async () => {
+      if (document.hidden) return;
+      if (Date.now() - lastMarketCheckAt < 60000) return;
+      lastMarketCheckAt = Date.now();
+      await fetchMarket();
+      if (market) syncMarketDerived();
+      render();
     });
 
     render();

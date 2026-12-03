@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>聖嬰農糧雷達｜NOAA 聖嬰指數 × 期貨 × 美台農糧肥料輪動</title>
+  <title>農糧／東鹼先行雷達｜零雜訊回測實戰版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -13,86 +13,74 @@
       --border: #334155;
       --foreground: #f8fafc;
       --muted-foreground: #94a3b8;
-      --primary: #3b82f6;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --error: #ef4444;
     }
     body {
       font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
     }
-    .tab-pill {
-      transition: all 0.15s ease;
-    }
+    .tab-pill { transition: all 0.15s ease; }
     .tab-pill.active {
       background: rgba(59, 130, 246, 0.22);
       color: #93c5fd;
       border-color: rgba(59, 130, 246, 0.55);
     }
-    .spark-svg {
-      display: inline-block;
-      vertical-align: middle;
-    }
-    /* Custom thin scrollbar for tables */
-    .table-scroll::-webkit-scrollbar {
-      height: 6px;
-    }
-    .table-scroll::-webkit-scrollbar-track {
-      background: #0f172a;
-    }
-    .table-scroll::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 3px;
-    }
+    .spark-svg { display: inline-block; vertical-align: middle; }
+    .table-scroll::-webkit-scrollbar { height: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: #0f172a; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6 m-0 min-h-screen">
   <div class="max-w-6xl mx-auto space-y-5">
 
-    <!-- Verdict Banner -->
+    <!-- 1. Pure Backtest-Driven Action Verdict Banner -->
     <div id="verdict-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div class="space-y-1">
         <div class="flex items-center gap-2 flex-wrap">
-          <span id="verdict-icon" class="text-lg">⏳</span>
-          <span id="verdict-title" class="text-base font-bold">正在載入 NOAA 聖嬰指數與全球農糧數據...</span>
+          <span id="verdict-icon" class="text-xl">⏳</span>
+          <span id="verdict-title" class="text-base font-bold">正在載入 1708 東鹼先行指標與回測濾網...</span>
         </div>
         <p id="verdict-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
       </div>
       <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
         <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-right">
-          <div class="text-[11px] text-[var(--muted-foreground)]">共振分數</div>
-          <div id="verdict-score" class="text-base font-mono font-bold text-amber-400">-- / 6</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">先行亮燈</div>
+          <div id="badge-lights" class="text-base font-mono font-bold text-slate-200">-- / 4</div>
         </div>
         <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-right">
-          <div class="text-[11px] text-[var(--muted-foreground)]">最新更新</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">勝率濾網</div>
+          <div id="badge-filters" class="text-base font-mono font-bold text-emerald-400">-- / 4</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-right">
+          <div class="text-[11px] text-[var(--muted-foreground)]">更新時間</div>
           <div id="updated-at" class="text-xs font-mono text-slate-300 mt-0.5">--</div>
         </div>
-        <button id="btn-reload" type="button" onclick="loadData(true)"
+        <button type="button" onclick="loadData()"
           class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 transition cursor-pointer">
           🔄 重整
         </button>
       </div>
     </div>
 
-    <!-- 3-Layer Traffic Light Signals -->
-    <div id="layers-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3">
-      <!-- Populated by JS -->
-    </div>
-
-    <!-- Backtested Leading Triggers for 1708.TW -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+    <!-- 2. Master Decision Engine: Dual-Core -> 4 Filters -> 4 Triggers -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-bold flex items-center gap-2 flex-wrap">
-            <span>🎯 1708 東鹼先行觸發燈（2019–2026 回測驗證）</span>
+            <span>🎯 1708 東鹼實戰決策板（2019–2026 嚴格非重疊回測驗證）</span>
             <span id="lead1708-badge" class="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-600">--</span>
           </h2>
           <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">
-            基準值：1708 隨機買進 8 週平均 +3.2%（勝率 52%）。以下為 7 年回測確認具備領先統計優勢的 4 組美股指標（已剔除無效的單一穀物 ETF）
+            已剔除無效雜訊（單一穀物期貨、中下游飼料股、重複 ETF），僅保留對 1708 具統計優勢的 4 盞先行燈與 4 大勝率濾網
           </p>
         </div>
       </div>
+
+      <!-- Dual-Core Master Light -->
       <div id="lead1708-dual" class="rounded-xl border p-3.5"></div>
+
+      <!-- 4 Win-Rate Booster Filters -->
       <div class="space-y-2">
         <div class="flex items-center justify-between gap-2">
           <div class="text-xs font-bold text-slate-200">🛡️ 勝率放大濾網（3 項回測濾網 ＋ TWSE 營收防雷）</div>
@@ -100,140 +88,27 @@
         </div>
         <div id="lead1708-filters" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
       </div>
-      <div id="lead1708-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <!-- Populated by JS -->
+
+      <!-- 4 Individual Leading Lights -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-slate-200">🚦 4 盞獨立先行燈（亮哪盞就按哪盞的最佳持有期操作）</div>
+        <div id="lead1708-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
     </section>
 
-    <!-- Section 1: NOAA ENSO Climate Panel -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-bold flex items-center gap-2">
-            <span>🌡️ 氣候訊號：NOAA CPC 聖嬰監測（ONI / Niño 3.4）</span>
-            <span id="enso-phase-badge" class="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-300">--</span>
-          </h2>
-          <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">
-            門檻參考：+0.5°C 聖嬰確立 ｜ +1.5°C 強聖嬰 ｜ +2.0°C 超級聖嬰（歷史上農糧劇烈波動多滯後氣候高峰 1～3 季）
-          </p>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btn-chart-oni" type="button" onclick="switchEnsoChart('oni')"
-            class="tab-pill active px-2.5 py-1 rounded-lg border border-slate-600 text-xs cursor-pointer">
-            ONI 3個月均線 (3年)
-          </button>
-          <button id="btn-chart-sst" type="button" onclick="switchEnsoChart('sst')"
-            class="tab-pill px-2.5 py-1 rounded-lg border border-slate-700 text-xs text-slate-400 cursor-pointer">
-            Niño 3.4 月度 (2年)
-          </button>
-        </div>
-      </div>
-
-      <!-- 4 Climate KPI Cards -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
-          <div class="text-[var(--muted-foreground)]">最新 ONI 異常值</div>
-          <div id="kpi-oni" class="text-xl font-mono font-bold mt-1">--</div>
-          <div id="kpi-oni-sub" class="text-[11px] text-[var(--muted-foreground)] mt-0.5">--</div>
-        </div>
-        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
-          <div class="text-[var(--muted-foreground)]">Niño 3.4 最新月值</div>
-          <div id="kpi-sst" class="text-xl font-mono font-bold mt-1">--</div>
-          <div id="kpi-sst-sub" class="text-[11px] text-[var(--muted-foreground)] mt-0.5">--</div>
-        </div>
-        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
-          <div class="text-[var(--muted-foreground)]">Niño 1+2 (南美沿岸)</div>
-          <div id="kpi-nino12" class="text-xl font-mono font-bold mt-1">--</div>
-          <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">影響秘魯魚粉／南美暴雨</div>
-        </div>
-        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
-          <div class="text-[var(--muted-foreground)]">北美天然氣 (NG=F)</div>
-          <div id="kpi-ng" class="text-xl font-mono font-bold mt-1">--</div>
-          <div id="kpi-ng-sub" class="text-[11px] text-[var(--muted-foreground)] mt-0.5">氮肥 70% 生產成本基準</div>
-        </div>
-      </div>
-
-      <!-- Chart Container -->
-      <div class="w-full h-56 md:h-64 relative">
-        <canvas id="ensoChart"></canvas>
-      </div>
-    </section>
-
-    <!-- Section 2: Agricultural Futures & Energy -->
+    <!-- 3. Lean Core Market Tables: TW Target (2) + US/Macro Leading (7) -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
         <div>
-          <h2 class="text-sm font-bold">🌽 期貨與原料端：大宗農產品 × 北美天然氣</h2>
+          <h2 class="text-sm font-bold">🇹🇼 台股核心標的（操作主角 1708 vs 反面對照 1722）</h2>
           <p class="text-[11px] text-[var(--muted-foreground)]">
-            觀察重點：軟商品（糖、咖啡）與棕櫚油通常最早反應聖嬰，主糧（玉米、小麥、黃豆）站上季線 (60MA) 才代表缺糧行情全面啟動
-          </p>
-        </div>
-        <span id="futures-summary" class="text-xs font-mono text-slate-400"></span>
-      </div>
-      <div class="overflow-x-auto table-scroll">
-        <table class="w-full text-xs text-left border-collapse min-w-[700px]">
-          <thead>
-            <tr class="border-b border-slate-700 text-[var(--muted-foreground)]">
-              <th class="py-2 px-2">標的</th>
-              <th class="py-2 px-2 text-right">最新價</th>
-              <th class="py-2 px-2 text-right">1D</th>
-              <th class="py-2 px-2 text-right">1W</th>
-              <th class="py-2 px-2 text-right">1M</th>
-              <th class="py-2 px-2 text-right">3M</th>
-              <th class="py-2 px-2 text-right">YTD</th>
-              <th class="py-2 px-2 text-right">季線 (60MA) 乖離</th>
-              <th class="py-2 px-2 text-center">60日走勢</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-futures" class="divide-y divide-slate-800/80"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Section 3: US Ag Stocks Rotation -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-        <div>
-          <h2 class="text-sm font-bold">🇺🇸 美股農糧／肥料輪動（上游氮肥 vs 鉀磷肥 vs 四大糧商）</h2>
-          <p class="text-[11px] text-[var(--muted-foreground)]">
-            CF 氮肥受惠「中東供給受阻＋北美低價天然氣」率先止跌；若 ADM、BG、NTR 接棒站上季線，代表資金正式切入聖嬰主升段
-          </p>
-        </div>
-        <span id="us-summary" class="text-xs font-mono text-slate-400"></span>
-      </div>
-      <div class="overflow-x-auto table-scroll">
-        <table class="w-full text-xs text-left border-collapse min-w-[700px]">
-          <thead>
-            <tr class="border-b border-slate-700 text-[var(--muted-foreground)]">
-              <th class="py-2 px-2">標的</th>
-              <th class="py-2 px-2 text-right">收盤價</th>
-              <th class="py-2 px-2 text-right">1D</th>
-              <th class="py-2 px-2 text-right">1W</th>
-              <th class="py-2 px-2 text-right">1M</th>
-              <th class="py-2 px-2 text-right">3M</th>
-              <th class="py-2 px-2 text-right">YTD</th>
-              <th class="py-2 px-2 text-right">季線 (60MA) 乖離</th>
-              <th class="py-2 px-2 text-center">60日走勢</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-us" class="divide-y divide-slate-800/80"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Section 4: Taiwan Corresponding Stocks -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-        <div>
-          <h2 class="text-sm font-bold">🇹🇼 台股對應標的（特種肥 vs 中東尿素 vs 農藥 vs 中下游糧食）</h2>
-          <p class="text-[11px] text-[var(--muted-foreground)]">
-            避坑提醒：台肥 (1722) 朱肥廠位於沙烏地阿拉伯波斯灣內，與北美 CF 邏輯相反；東鹼 (1708) 主力為硫酸鉀＋散裝航運
+            1708 東鹼（硫酸鉀＋散裝船）搭配 TWSE 官方月營收 YoY 防雷；1722 台肥僅供反面對照（朱肥位於中東波斯灣，邏輯與北美 CF 相反）
           </p>
         </div>
         <span id="tw-summary" class="text-xs font-mono text-slate-400"></span>
       </div>
       <div class="overflow-x-auto table-scroll">
-        <table class="w-full text-xs text-left border-collapse min-w-[780px]">
+        <table class="w-full text-xs text-left border-collapse min-w-[760px]">
           <thead>
             <tr class="border-b border-slate-700 text-[var(--muted-foreground)]">
               <th class="py-2 px-2">標的</th>
@@ -244,7 +119,7 @@
               <th class="py-2 px-2 text-right">1M</th>
               <th class="py-2 px-2 text-right">3M</th>
               <th class="py-2 px-2 text-right">YTD</th>
-              <th class="py-2 px-2 text-right">季線 (60MA) 乖離</th>
+              <th class="py-2 px-2 text-right">季線 (60MA)</th>
               <th class="py-2 px-2 text-center">60日走勢</th>
             </tr>
           </thead>
@@ -253,15 +128,88 @@
       </div>
     </section>
 
-    <!-- Playbook / Notes -->
-    <section class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4 text-xs text-slate-300 space-y-2">
-      <div class="font-bold text-slate-100">📌 聖嬰農糧三層觀察心法</div>
-      <ul class="list-disc pl-5 space-y-1 text-[11px] text-slate-400 leading-relaxed">
-        <li><strong class="text-slate-200">第一層（氣候領先）</strong>：NOAA ONI 突破 <code class="text-amber-300">+0.5°C</code> 為聖嬰確立，突破 <code class="text-red-400">+1.5°C</code> 進入強聖嬰；但農作物減產與庫存消化通常滯後 1～3 季。</li>
-        <li><strong class="text-slate-200">第二層（期貨確認）</strong>：不要只看新聞買股！等 <code class="text-slate-200">DBA</code> 與核心期貨（糖、咖啡、玉米、小麥、黃豆）陸續站穩 60 日季線，才確認實體供給真正吃緊。</li>
-        <li><strong class="text-slate-200">第三層（輪動順序）</strong>：氮肥（<code class="text-emerald-400">CF</code>）因天然氣成本套利與中東供給受阻常先止跌；中下游飼料／油脂（大統益、大成、卜蜂）在糧價起漲初期反而面臨原料成本上升，需觀察轉嫁能力。</li>
-      </ul>
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+        <div>
+          <h2 class="text-sm font-bold">🇺🇸 美股核心先行指標 × 成本／匯率監控（僅留 7 檔精華）</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">
+            4 大觸發源（CF、BDRY、MOO、DBA）＋ 全球同業（NTR）＋ 氮肥成本（NG=F）＋ 勝率濾網（DXY 美元指數）
+          </p>
+        </div>
+        <span id="us-summary" class="text-xs font-mono text-slate-400"></span>
+      </div>
+      <div class="overflow-x-auto table-scroll">
+        <table class="w-full text-xs text-left border-collapse min-w-[720px]">
+          <thead>
+            <tr class="border-b border-slate-700 text-[var(--muted-foreground)]">
+              <th class="py-2 px-2">標的</th>
+              <th class="py-2 px-2 text-right">最新價</th>
+              <th class="py-2 px-2 text-right">1D</th>
+              <th class="py-2 px-2 text-right">1W</th>
+              <th class="py-2 px-2 text-right">1M</th>
+              <th class="py-2 px-2 text-right">3M</th>
+              <th class="py-2 px-2 text-right">YTD</th>
+              <th class="py-2 px-2 text-right">季線 (60MA)</th>
+              <th class="py-2 px-2 text-center">60日走勢</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-us" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
     </section>
+
+    <!-- 4. Collapsible NOAA Background Climate Reference (Does NOT affect trading signals) -->
+    <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 group" id="noaa-details">
+      <summary class="cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2 select-none">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-sm font-bold text-slate-200">🌡️ 背景氣候情報（選看）：NOAA 聖嬰海溫監測</span>
+          <span id="enso-phase-badge" class="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-300">--</span>
+          <span id="enso-inline-summary" class="text-xs font-mono text-slate-400"></span>
+        </div>
+        <span class="text-xs text-sky-400 group-open:hidden">▼ 點擊展開海溫趨勢圖（純背景參考，不影響上方買賣燈號）</span>
+        <span class="text-xs text-slate-400 hidden group-open:inline">▲ 收合氣候圖表</span>
+      </summary>
+
+      <div class="mt-4 space-y-4 pt-3 border-t border-slate-700/70">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p class="text-[11px] text-[var(--muted-foreground)]">
+            回測提醒：NOAA 海溫異常本身與肥料股無直接線性正相關，僅作總體事件背景參考，實際進出場請以上方 4 盞先行燈與 4 大濾網為準。
+          </p>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-chart-oni" type="button" onclick="switchEnsoChart('oni')"
+              class="tab-pill active px-2.5 py-1 rounded-lg border border-slate-600 text-xs cursor-pointer">
+              ONI 3個月均線 (3年)
+            </button>
+            <button id="btn-chart-sst" type="button" onclick="switchEnsoChart('sst')"
+              class="tab-pill px-2.5 py-1 rounded-lg border border-slate-700 text-xs text-slate-400 cursor-pointer">
+              Niño 3.4 月度 (2年)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+            <div class="text-[var(--muted-foreground)]">最新 ONI 異常值</div>
+            <div id="kpi-oni" class="text-xl font-mono font-bold mt-1">--</div>
+            <div id="kpi-oni-sub" class="text-[11px] text-[var(--muted-foreground)] mt-0.5">--</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+            <div class="text-[var(--muted-foreground)]">Niño 3.4 最新月值</div>
+            <div id="kpi-sst" class="text-xl font-mono font-bold mt-1">--</div>
+            <div id="kpi-sst-sub" class="text-[11px] text-[var(--muted-foreground)] mt-0.5">--</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+            <div class="text-[var(--muted-foreground)]">Niño 1+2 (南美沿岸)</div>
+            <div id="kpi-nino12" class="text-xl font-mono font-bold mt-1">--</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">影響南美暴雨／秘魯漁獲</div>
+          </div>
+        </div>
+
+        <div class="w-full h-56 relative">
+          <canvas id="ensoChart"></canvas>
+        </div>
+      </div>
+    </details>
 
   </div>
 
@@ -273,8 +221,7 @@
     function fmtPct(v) {
       if (v === null || v === undefined || Number.isNaN(v)) return '<span class="text-slate-500">--</span>';
       const cls = v > 0 ? 'text-emerald-400' : (v < 0 ? 'text-rose-400' : 'text-slate-400');
-      const sign = v > 0 ? '+' : '';
-      return `<span class="font-mono ${cls}">${sign}${v.toFixed(1)}%</span>`;
+      return `<span class="font-mono ${cls}">${v > 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
     }
 
     function fmtAnom(v) {
@@ -285,17 +232,14 @@
     function buildSparkline(arr, isAbove) {
       if (!arr || arr.length < 2) return '<span class="text-slate-600">--</span>';
       const w = 78, h = 24, pad = 2;
-      const min = Math.min(...arr);
-      const max = Math.max(...arr);
-      const span = (max - min) || 1;
+      const min = Math.min(...arr), max = Math.max(...arr), span = (max - min) || 1;
       const pts = arr.map((v, i) => {
         const x = pad + (i / (arr.length - 1)) * (w - pad * 2);
         const y = h - pad - ((v - min) / span) * (h - pad * 2);
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       }).join(' ');
-      const stroke = isAbove ? '#10b981' : '#f43f5e';
       return `<svg class="spark-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-        <polyline fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+        <polyline fill="none" stroke="${isAbove ? '#10b981' : '#f43f5e'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
       </svg>`;
     }
 
@@ -307,26 +251,28 @@
         tbody.innerHTML = `<tr><td colspan="${showRev ? 10 : 9}" class="py-4 text-center text-slate-500">暫無資料</td></tr>`;
         return;
       }
-
-      const aboveCnt = items.filter(x => x.above_ma60).length;
       if (summaryEl) {
+        const aboveCnt = items.filter(x => x.above_ma60).length;
         summaryEl.textContent = `站上季線：${aboveCnt} / ${items.length}（資料日 ${items[0].date || '--'}）`;
       }
 
-      tbody.innerHTML = items.map(item => {
-        const maBadge = item.above_ma60
-          ? `<span class="inline-block ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">站上</span>`
-          : `<span class="inline-block ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">季線下</span>`;
+      const tagMap = {
+        target:    '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">操作主角</span>',
+        contrast:  '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">中東廠反面</span>',
+        core_lead: '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35">燈1主引擎</span>',
+        shipping:  '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/35">燈2散裝先行</span>',
+        energy:    '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">成本基準</span>',
+        macro:     '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">勝率濾網</span>',
+      };
 
-        const roleTag = item.role === 'energy'
-          ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">成本指標</span>'
-          : (item.role === 'nitrogen'
-            ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">氮肥領頭</span>'
-            : (item.role === 'shipping'
-              ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">散裝先行</span>'
-              : (item.role === 'nitrogen_me'
-                ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">中東廠/資產</span>'
-                : '')));
+      tbody.innerHTML = items.map(item => {
+        // For DXY macro, below 60MA is actually tailwind (green)
+        const isDxy = item.symbol === 'DX-Y.NYB';
+        const maGood = isDxy ? !item.above_ma60 : item.above_ma60;
+        const maLabel = isDxy ? (item.above_ma60 ? '偏強逆風' : '弱勢順風') : (item.above_ma60 ? '站上' : '季線下');
+        const maBadge = maGood
+          ? `<span class="inline-block ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${maLabel}</span>`
+          : `<span class="inline-block ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">${maLabel}</span>`;
 
         const revCell = showRev
           ? `<td class="py-2.5 px-2 text-right whitespace-nowrap">
@@ -342,7 +288,7 @@
               <div class="font-semibold text-slate-100 flex items-center flex-wrap">
                 <span>${item.name}</span>
                 <span class="ml-1.5 text-[11px] font-mono text-slate-400">${item.symbol.replace('.TW', '')}</span>
-                ${roleTag}
+                ${tagMap[item.role] || ''}
               </div>
               <div class="text-[11px] text-slate-400">${item.sub || ''}</div>
             </td>
@@ -356,41 +302,54 @@
             <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1m)}</td>
             <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_3m)}</td>
             <td class="py-2.5 px-2 text-right font-semibold">${fmtPct(item.ret_ytd)}</td>
-            <td class="py-2.5 px-2 text-right whitespace-nowrap">
-              ${fmtPct(item.bias_ma60)}${maBadge}
-            </td>
-            <td class="py-2.5 px-2 text-center">${buildSparkline(item.spark, item.above_ma60)}</td>
+            <td class="py-2.5 px-2 text-right whitespace-nowrap">${fmtPct(item.bias_ma60)}${maBadge}</td>
+            <td class="py-2.5 px-2 text-center">${buildSparkline(item.spark, maGood)}</td>
           </tr>
         `;
       }).join('');
     }
 
     function renderLeading1708(lead) {
-      const grid = document.getElementById('lead1708-grid');
-      const badge = document.getElementById('lead1708-badge');
-      if (!grid || !lead) return;
+      if (!lead) return;
+
+      // Top Verdict Banner
+      const v = lead.verdict || {};
+      const vCard = document.getElementById('verdict-card');
+      const borderMap = {
+        strong_buy:     'border-emerald-500/60 bg-emerald-950/20',
+        buy_caution:    'border-emerald-500/40',
+        single_trigger: 'border-amber-500/50',
+        watch:          'border-amber-500/35',
+        idle:           'border-[var(--border)]',
+      };
+      vCard.className = `bg-[var(--card)] border rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${borderMap[v.level] || 'border-[var(--border)]'}`;
+      document.getElementById('verdict-icon').textContent = v.icon || '🌾';
+      document.getElementById('verdict-title').textContent = v.title || '1708 東鹼先行雷達';
+      document.getElementById('verdict-desc').textContent = v.desc || '';
+      document.getElementById('badge-lights').textContent = `${lead.active_count} / ${lead.total}`;
+      document.getElementById('badge-filters').textContent = `${lead.filter_pass_count} / ${lead.filter_total}`;
 
       const act = lead.active_count || 0;
       const near = lead.near_count || 0;
-      if (badge) {
-        if (act > 0) {
-          badge.textContent = `🟢 已亮燈 ${act} / ${lead.total}${near > 0 ? `（接近 ${near}）` : ''}`;
-          badge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
-        } else if (near > 0) {
-          badge.textContent = `🟡 接近觸發 ${near} / ${lead.total}`;
-          badge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40';
-        } else {
-          badge.textContent = `⚪ 尚無觸發 0 / ${lead.total}`;
-          badge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-400 border border-slate-600';
-        }
+      const badge = document.getElementById('lead1708-badge');
+      if (act > 0) {
+        badge.textContent = `🟢 已亮燈 ${act} / ${lead.total}${near > 0 ? `（接近 ${near}）` : ''}`;
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+      } else if (near > 0) {
+        badge.textContent = `🟡 接近觸發 ${near} / ${lead.total}`;
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40';
+      } else {
+        badge.textContent = `⚪ 尚無觸發 0 / ${lead.total}`;
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-400 border border-slate-600';
       }
 
       const stMap = {
-        triggered: { border: 'border-emerald-500/50 bg-emerald-950/20', pill: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', label: '🟢 已觸發' },
-        near:      { border: 'border-amber-500/40 bg-amber-950/15',     pill: 'bg-amber-500/20 text-amber-300 border-amber-500/40',       label: '🟡 接近門檻' },
+        triggered: { border: 'border-emerald-500/55 bg-emerald-950/20', pill: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', label: '🟢 已觸發' },
+        near:      { border: 'border-amber-500/45 bg-amber-950/15',     pill: 'bg-amber-500/20 text-amber-300 border-amber-500/40',       label: '🟡 接近門檻' },
         idle:      { border: 'border-slate-700/80 bg-[var(--background)]', pill: 'bg-slate-800 text-slate-400 border-slate-600',          label: '⚪ 未觸發' },
       };
 
+      // Dual-Core Master Card
       const dualEl = document.getElementById('lead1708-dual');
       if (dualEl && lead.dual_core) {
         const dc = lead.dual_core;
@@ -412,31 +371,28 @@
         `;
       }
 
-      const filtersEl = document.getElementById('lead1708-filters');
+      // 4 Filters
       const filterBadge = document.getElementById('lead1708-filter-badge');
-      if (filterBadge && lead.filter_total) {
-        filterBadge.textContent = `通過濾網：${lead.filter_pass_count} / ${lead.filter_total}`;
-      }
-      if (filtersEl && lead.filters) {
-        const fMap = {
-          pass: { border: 'border-emerald-500/40 bg-emerald-950/15', pill: 'text-emerald-300' },
-          warn: { border: 'border-amber-500/40 bg-amber-950/15',     pill: 'text-amber-300' },
-          fail: { border: 'border-rose-500/40 bg-rose-950/20',       pill: 'text-rose-300' },
-        };
-        filtersEl.innerHTML = lead.filters.map(f => {
-          const fs = fMap[f.status] || fMap.warn;
-          return `
-            <div class="rounded-lg border p-2.5 space-y-1 ${fs.border}">
-              <div class="text-[11px] font-bold text-slate-100">${f.name}</div>
-              <div class="text-[11px] font-semibold ${fs.pill}">${f.badge}</div>
-              <div class="text-[10px] font-mono text-slate-300">${f.current}</div>
-              <div class="text-[10px] text-slate-400 leading-snug">${f.impact}</div>
-            </div>
-          `;
-        }).join('');
-      }
+      if (filterBadge) filterBadge.textContent = `通過濾網：${lead.filter_pass_count} / ${lead.filter_total}`;
+      const fMap = {
+        pass: { border: 'border-emerald-500/40 bg-emerald-950/15', pill: 'text-emerald-300' },
+        warn: { border: 'border-amber-500/40 bg-amber-950/15',     pill: 'text-amber-300' },
+        fail: { border: 'border-rose-500/40 bg-rose-950/20',       pill: 'text-rose-300' },
+      };
+      document.getElementById('lead1708-filters').innerHTML = (lead.filters || []).map(f => {
+        const fs = fMap[f.status] || fMap.warn;
+        return `
+          <div class="rounded-lg border p-2.5 space-y-1 ${fs.border}">
+            <div class="text-[11px] font-bold text-slate-100">${f.name}</div>
+            <div class="text-[11px] font-semibold ${fs.pill}">${f.badge}</div>
+            <div class="text-[10px] font-mono text-slate-300">${f.current}</div>
+            <div class="text-[10px] text-slate-400 leading-snug">${f.impact}</div>
+          </div>
+        `;
+      }).join('');
 
-      grid.innerHTML = (lead.triggers || []).map(t => {
+      // 4 Individual Lights
+      document.getElementById('lead1708-grid').innerHTML = (lead.triggers || []).map(t => {
         const s = stMap[t.status] || stMap.idle;
         return `
           <div class="rounded-lg border p-3 space-y-1.5 ${s.border}">
@@ -446,45 +402,9 @@
             </div>
             <div class="flex items-center justify-between gap-2 text-[11px] font-mono flex-wrap">
               <span class="text-slate-300">目前：<strong class="text-slate-100">${t.current}</strong></span>
-              <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 font-sans font-semibold">⏱️ 最佳持有：${t.hold_period || t.lead_window || '--'}</span>
+              <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 font-sans font-semibold">⏱️ 最佳持有：${t.hold_period}</span>
             </div>
             <div class="text-[11px] text-slate-400 leading-relaxed">${t.backtest}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderLayers(signals) {
-      const grid = document.getElementById('layers-grid');
-      if (!grid || !signals) return;
-
-      const styleMap = {
-        green: {
-          border: 'border-emerald-500/40',
-          badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
-          dot: '🟢',
-        },
-        amber: {
-          border: 'border-amber-500/40',
-          badge: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
-          dot: '🟡',
-        },
-        gray: {
-          border: 'border-slate-700',
-          badge: 'bg-slate-800 text-slate-300 border-slate-600',
-          dot: '⚪',
-        },
-      };
-
-      grid.innerHTML = (signals.layers || []).map((l, idx) => {
-        const st = styleMap[l.status] || styleMap.gray;
-        return `
-          <div class="bg-[var(--card)] border ${st.border} rounded-xl p-3.5 flex flex-col justify-between gap-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-bold text-slate-100">${st.dot} 第 ${idx + 1} 層｜${l.title}</div>
-              <span class="text-[11px] px-2 py-0.5 rounded-full border font-semibold shrink-0 ${st.badge}">${l.badge}</span>
-            </div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">${l.detail}</p>
           </div>
         `;
       }).join('');
@@ -493,7 +413,6 @@
     function renderEnsoChart(mode) {
       if (!globalData || !globalData.enso) return;
       currentChartMode = mode;
-
       const btnOni = document.getElementById('btn-chart-oni');
       const btnSst = document.getElementById('btn-chart-sst');
       btnOni.classList.toggle('active', mode === 'oni');
@@ -504,13 +423,7 @@
       const rows = mode === 'oni' ? (globalData.enso.oni_history || []) : (globalData.enso.sst_history || []);
       const labels = rows.map(r => r.label);
       const values = rows.map(r => mode === 'oni' ? r.anom : r.nino34_anom);
-
-      const barColors = values.map(v => {
-        if (v >= 1.5) return 'rgba(239, 68, 68, 0.85)';
-        if (v >= 0.5) return 'rgba(245, 158, 11, 0.85)';
-        if (v <= -0.5) return 'rgba(56, 189, 248, 0.85)';
-        return 'rgba(148, 163, 184, 0.55)';
-      });
+      const barColors = values.map(v => v >= 1.5 ? 'rgba(239,68,68,0.85)' : (v >= 0.5 ? 'rgba(245,158,11,0.85)' : (v <= -0.5 ? 'rgba(56,189,248,0.85)' : 'rgba(148,163,184,0.55)')));
 
       const thresholdPlugin = {
         id: 'thresholdLines',
@@ -540,66 +453,43 @@
 
       const ctx = document.getElementById('ensoChart').getContext('2d');
       if (ensoChartInst) ensoChartInst.destroy();
-
       ensoChartInst = new Chart(ctx, {
         type: 'bar',
-        data: {
-          labels,
-          datasets: [{
-            label: mode === 'oni' ? 'ONI 海溫異常 (°C)' : 'Niño 3.4 月度異常 (°C)',
-            data: values,
-            backgroundColor: barColors,
-            borderRadius: 3,
-          }]
-        },
+        data: { labels, datasets: [{ data: values, backgroundColor: barColors, borderRadius: 3 }] },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
             legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (c) => `海溫異常：${c.parsed.y >= 0 ? '+' : ''}${c.parsed.y.toFixed(2)}°C`
-              }
-            }
+            tooltip: { callbacks: { label: c => `海溫異常：${c.parsed.y >= 0 ? '+' : ''}${c.parsed.y.toFixed(2)}°C` } }
           },
           scales: {
-            x: {
-              grid: { display: false },
-              ticks: { color: '#94a3b8', font: { size: 10 }, maxRotation: 45, autoSkip: true, maxTicksLimit: 14 }
-            },
-            y: {
-              grid: { color: 'rgba(51, 65, 85, 0.45)' },
-              ticks: { color: '#94a3b8', font: { size: 10 }, callback: v => `${v > 0 ? '+' : ''}${v}°C` }
-            }
+            x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 }, maxRotation: 45, autoSkip: true, maxTicksLimit: 14 } },
+            y: { grid: { color: 'rgba(51,65,85,0.45)' }, ticks: { color: '#94a3b8', font: { size: 10 }, callback: v => `${v > 0 ? '+' : ''}${v}°C` } }
           }
         },
         plugins: [thresholdPlugin]
       });
     }
 
-    window.switchEnsoChart = function(mode) {
-      renderEnsoChart(mode);
-    };
+    window.switchEnsoChart = function(mode) { renderEnsoChart(mode); };
+
+    // Render chart lazily when user opens the NOAA <details>
+    document.getElementById('noaa-details').addEventListener('toggle', function() {
+      if (this.open && globalData) {
+        setTimeout(() => renderEnsoChart(currentChartMode), 50);
+      }
+    });
 
     function renderAll(data) {
       globalData = data;
-
-      // Verdict
-      const v = data.signals?.verdict || {};
-      document.getElementById('verdict-icon').textContent = v.icon || '🌾';
-      document.getElementById('verdict-title').textContent = v.title || '聖嬰農糧追蹤雷達';
-      document.getElementById('verdict-desc').textContent = v.desc || '';
-      document.getElementById('verdict-score').textContent = `${data.signals?.score ?? '--'} / 6`;
       document.getElementById('updated-at').textContent = (data.updated_at || '--').replace(' +08:00', '');
 
-      // Layers
-      renderLayers(data.signals);
-
-      // Leading 1708 triggers
       renderLeading1708(data.leading_1708);
+      renderTable('tbody-tw', 'tw-summary', data.markets?.core_tw || [], true);
+      renderTable('tbody-us', 'us-summary', data.markets?.core_us || [], false);
 
-      // ENSO KPIs
+      // NOAA background summary
       const enso = data.enso || {};
       const st = enso.status || {};
       const badge = document.getElementById('enso-phase-badge');
@@ -608,55 +498,41 @@
       badge.style.color = st.color || '#cbd5e1';
       badge.style.border = `1px solid ${st.color || '#475569'}66`;
 
+      if (enso.latest_oni && enso.latest_sst) {
+        document.getElementById('enso-inline-summary').textContent =
+          `ONI ${fmtAnom(enso.latest_oni.anom)} (${enso.latest_oni.label}) ｜ Niño 3.4 ${fmtAnom(enso.latest_sst.nino34_anom)}`;
+      }
       if (enso.latest_oni) {
         const el = document.getElementById('kpi-oni');
         el.textContent = fmtAnom(enso.latest_oni.anom);
         el.style.color = st.color || '#f8fafc';
         const d = enso.oni_delta || 0;
-        document.getElementById('kpi-oni-sub').textContent =
-          `${enso.latest_oni.label}（較前期 ${d >= 0 ? '+' : ''}${d.toFixed(2)}°C）`;
+        document.getElementById('kpi-oni-sub').textContent = `${enso.latest_oni.label}（較前期 ${d >= 0 ? '+' : ''}${d.toFixed(2)}°C）`;
       }
       if (enso.latest_sst) {
         const el = document.getElementById('kpi-sst');
         el.textContent = fmtAnom(enso.latest_sst.nino34_anom);
         el.style.color = enso.latest_sst.nino34_anom >= 1.5 ? '#ef4444' : '#f59e0b';
         const d = enso.sst_delta || 0;
-        document.getElementById('kpi-sst-sub').textContent =
-          `${enso.latest_sst.label}（較上月 ${d >= 0 ? '+' : ''}${d.toFixed(2)}°C）`;
-
+        document.getElementById('kpi-sst-sub').textContent = `${enso.latest_sst.label}（較上月 ${d >= 0 ? '+' : ''}${d.toFixed(2)}°C）`;
         const n12 = document.getElementById('kpi-nino12');
         n12.textContent = fmtAnom(enso.latest_sst.nino12_anom);
         n12.style.color = enso.latest_sst.nino12_anom >= 1.5 ? '#f97316' : '#cbd5e1';
       }
-
-      // Natural Gas KPI
-      const ng = (data.markets?.futures || []).find(x => x.symbol === 'NG=F');
-      if (ng) {
-        document.getElementById('kpi-ng').textContent = `$${ng.price.toFixed(2)}`;
-        document.getElementById('kpi-ng-sub').innerHTML =
-          `近 1 月 ${fmtPct(ng.ret_1m)} ｜ 季線 ${ng.above_ma60 ? '上方' : '下方'}`;
+      if (document.getElementById('noaa-details').open) {
+        renderEnsoChart(currentChartMode);
       }
-
-      // Chart
-      renderEnsoChart(currentChartMode);
-
-      // Tables
-      renderTable('tbody-futures', 'futures-summary', data.markets?.futures || [], false);
-      renderTable('tbody-us', 'us-summary', data.markets?.us_stocks || [], false);
-      renderTable('tbody-tw', 'tw-summary', data.markets?.tw_stocks || [], true);
     }
 
-    async function loadData(bust = false) {
+    async function loadData() {
       try {
-        const url = `../data/elnino_tracker.json?t=${Date.now()}`;
-        const res = await fetch(url, { cache: 'no-store' });
+        const res = await fetch(`../data/elnino_tracker.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        renderAll(data);
+        renderAll(await res.json());
       } catch (err) {
         document.getElementById('verdict-icon').textContent = '⚠️';
-        document.getElementById('verdict-title').textContent = '載入聖嬰農糧資料失敗';
-        document.getElementById('verdict-desc').textContent = `錯誤訊息：${err.message}（請確認 data/elnino_tracker.json 已產生）`;
+        document.getElementById('verdict-title').textContent = '載入資料失敗';
+        document.getElementById('verdict-desc').textContent = `錯誤訊息：${err.message}`;
       }
     }
 

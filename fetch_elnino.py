@@ -1,0 +1,337 @@
+#!/usr/bin/env python3
+"""
+fetch_elnino.py
+Fetches NOAA CPC ENSO indices (ONI & monthly Nino 3.4) and Yahoo Finance
+agricultural futures, natural gas, US ag/fertilizer stocks, and Taiwan
+corresponding stocks into data/elnino_tracker.json.
+"""
+
+import json
+import os
+import urllib.request
+from datetime import datetime, timezone, timedelta
+
+import numpy as np
+import pandas as pd
+import yfinance as yf
+
+TZ_TW = timezone(timedelta(hours=8))
+OUT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "elnino_tracker.json")
+
+NOAA_ONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"
+NOAA_SST_URL = "https://www.cpc.ncep.noaa.gov/data/indices/sstoi.indices"
+
+TICKER_GROUPS = {
+    "futures": [
+        {"symbol": "DBA",  "name": "綜合農產品 ETF", "sub": "Invesco DB Agriculture", "unit": "USD", "role": "ag"},
+        {"symbol": "ZC=F", "name": "玉米期貨",       "sub": "CBOT Corn",              "unit": "¢/bu", "role": "ag"},
+        {"symbol": "ZW=F", "name": "小麥期貨",       "sub": "CBOT Wheat",             "unit": "¢/bu", "role": "ag"},
+        {"symbol": "ZS=F", "name": "黃豆期貨",       "sub": "CBOT Soybeans",          "unit": "¢/bu", "role": "ag"},
+        {"symbol": "SB=F", "name": "粗糖期貨",       "sub": "ICE Sugar #11",          "unit": "¢/lb", "role": "ag"},
+        {"symbol": "KC=F", "name": "咖啡期貨",       "sub": "ICE Coffee",             "unit": "¢/lb", "role": "ag"},
+        {"symbol": "NG=F", "name": "北美天然氣",     "sub": "Henry Hub (氮肥70%成本)", "unit": "USD",  "role": "energy"},
+    ],
+    "us_stocks": [
+        {"symbol": "CF",  "name": "CF Industries", "sub": "北美氮肥龍頭 (天然氣套利)", "unit": "USD", "role": "nitrogen"},
+        {"symbol": "NTR", "name": "Nutrien",       "sub": "全球鉀肥／氮肥龍頭",        "unit": "USD", "role": "fertilizer"},
+        {"symbol": "MOS", "name": "Mosaic",        "sub": "磷肥／鉀肥龍頭",            "unit": "USD", "role": "fertilizer"},
+        {"symbol": "ADM", "name": "ADM",           "sub": "全球四大糧商",              "unit": "USD", "role": "grain"},
+        {"symbol": "BG",  "name": "Bunge",         "sub": "全球四大糧商 (南美油籽)",    "unit": "USD", "role": "grain"},
+        {"symbol": "MOO", "name": "農糧股 ETF",    "sub": "VanEck Agribusiness",       "unit": "USD", "role": "etf"},
+    ],
+    "tw_stocks": [
+        {"symbol": "1708.TW", "name": "東鹼 (1708)",   "sub": "硫酸鉀 SOP ＋ 散裝航運",    "unit": "TWD", "role": "fertilizer"},
+        {"symbol": "1722.TW", "name": "台肥 (1722)",   "sub": "沙國朱肥尿素 ＋ 土地資產",   "unit": "TWD", "role": "nitrogen_me"},
+        {"symbol": "1712.TW", "name": "興農 (1712)",   "sub": "農藥／植物保護劑",          "unit": "TWD", "role": "agrochem"},
+        {"symbol": "1232.TW", "name": "大統益 (1232)", "sub": "黃豆油脂加工 (中下游)",      "unit": "TWD", "role": "downstream"},
+        {"symbol": "1210.TW", "name": "大成 (1210)",   "sub": "飼料／肉品 (中下游)",        "unit": "TWD", "role": "downstream"},
+        {"symbol": "1215.TW", "name": "卜蜂 (1215)",   "sub": "飼料／肉品 (中下游)",        "unit": "TWD", "role": "downstream"},
+    ],
+}
+
+
+def fetch_text(url: str, timeout: int = 15) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", errors="ignore")
+
+
+def classify_enso(val: float) -> dict:
+    if val >= 2.0:
+        return {"phase": "超級聖嬰", "level": "extreme", "color": "#ef4444"}
+    if val >= 1.5:
+        return {"phase": "強聖嬰", "level": "strong", "color": "#f97316"}
+    if val >= 1.0:
+        return {"phase": "中度聖嬰", "level": "moderate", "color": "#f59e0b"}
+    if val >= 0.5:
+        return {"phase": "弱聖嬰", "level": "weak", "color": "#eab308"}
+    if val <= -0.5:
+        return {"phase": "反聖嬰", "level": "lanina", "color": "#38bdf8"}
+    return {"phase": "中性氣候", "level": "neutral", "color": "#94a3b8"}
+
+
+def fetch_noaa_enso() -> dict:
+    oni_rows = []
+    try:
+        txt = fetch_text(NOAA_ONI_URL)
+        for line in txt.splitlines():
+            parts = line.split()
+            if len(parts) == 4 and parts[1].isdigit():
+                seas, yr, total, anom = parts[0], int(parts[1]), float(parts[2]), float(parts[3])
+                oni_rows.append({"label": f"{yr} {seas}", "year": yr, "season": seas, "total": total, "anom": anom})
+    except Exception as e:
+        print(f"[WARN] NOAA ONI fetch failed: {e}")
+
+    sst_rows = []
+    try:
+        txt = fetch_text(NOAA_SST_URL)
+        for line in txt.splitlines():
+            parts = line.split()
+            if len(parts) >= 10 and parts[0].isdigit() and parts[1].isdigit():
+                yr, mon = int(parts[0]), int(parts[1])
+                nino12_anom = float(parts[3])
+                nino34_anom = float(parts[9])
+                sst_rows.append({
+                    "label": f"{yr}-{mon:02d}",
+                    "year": yr,
+                    "month": mon,
+                    "nino34_anom": nino34_anom,
+                    "nino12_anom": nino12_anom,
+                })
+    except Exception as e:
+        print(f"[WARN] NOAA SST fetch failed: {e}")
+
+    latest_oni = oni_rows[-1] if oni_rows else None
+    prev_oni = oni_rows[-2] if len(oni_rows) >= 2 else None
+    latest_sst = sst_rows[-1] if sst_rows else None
+    prev_sst = sst_rows[-2] if len(sst_rows) >= 2 else None
+
+    oni_val = latest_oni["anom"] if latest_oni else 0.0
+    oni_delta = round(oni_val - prev_oni["anom"], 2) if (latest_oni and prev_oni) else 0.0
+    sst_val = latest_sst["nino34_anom"] if latest_sst else 0.0
+    sst_delta = round(sst_val - prev_sst["nino34_anom"], 2) if (latest_sst and prev_sst) else 0.0
+
+    status = classify_enso(oni_val)
+    return {
+        "latest_oni": latest_oni,
+        "oni_delta": oni_delta,
+        "latest_sst": latest_sst,
+        "sst_delta": sst_delta,
+        "status": status,
+        "oni_history": oni_rows[-36:],   # last 3 years
+        "sst_history": sst_rows[-24:],   # last 2 years
+    }
+
+
+def pct_change(series: pd.Series, lookback: int):
+    if len(series) <= 1:
+        return None
+    idx = max(0, len(series) - 1 - lookback)
+    base = float(series.iloc[idx])
+    last = float(series.iloc[-1])
+    if base == 0 or np.isnan(base) or np.isnan(last):
+        return None
+    return round((last / base - 1.0) * 100.0, 2)
+
+
+def fetch_market_groups() -> dict:
+    all_symbols = [item["symbol"] for grp in TICKER_GROUPS.values() for item in grp]
+    # Fetch 15 months to guarantee 60MA and YTD
+    raw = yf.download(all_symbols, period="15mo", interval="1d", progress=False, auto_adjust=True)
+    close_df = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else raw[["Close"]]
+
+    current_year = datetime.now(TZ_TW).year
+    result = {}
+
+    for grp_key, items in TICKER_GROUPS.items():
+        grp_list = []
+        for meta in items:
+            sym = meta["symbol"]
+            if sym not in close_df.columns:
+                continue
+            s = close_df[sym].dropna()
+            if len(s) < 5:
+                continue
+
+            last_price = float(s.iloc[-1])
+            last_date = s.index[-1].strftime("%Y-%m-%d")
+            ret_1d = pct_change(s, 1)
+            ret_1w = pct_change(s, 5)
+            ret_1m = pct_change(s, 21)
+            ret_3m = pct_change(s, 63)
+
+            # YTD
+            ytd_s = s[s.index.year == current_year]
+            if len(ytd_s) >= 2:
+                ret_ytd = round((float(ytd_s.iloc[-1]) / float(ytd_s.iloc[0]) - 1.0) * 100.0, 2)
+            else:
+                ret_ytd = pct_change(s, len(s) - 1)
+
+            # 60MA (quarterly moving average)
+            ma60 = float(s.tail(60).mean()) if len(s) >= 20 else last_price
+            bias_ma60 = round((last_price / ma60 - 1.0) * 100.0, 2) if ma60 else 0.0
+            above_ma60 = bool(last_price >= ma60)
+
+            # Normalized 60-day sparkline (base = 100)
+            spark_s = s.tail(60)
+            spark_base = float(spark_s.iloc[0]) if float(spark_s.iloc[0]) != 0 else 1.0
+            spark = [round(float(v) / spark_base * 100.0, 2) for v in spark_s.values]
+
+            grp_list.append({
+                **meta,
+                "price": round(last_price, 2),
+                "date": last_date,
+                "ret_1d": ret_1d,
+                "ret_1w": ret_1w,
+                "ret_1m": ret_1m,
+                "ret_3m": ret_3m,
+                "ret_ytd": ret_ytd,
+                "ma60": round(ma60, 2),
+                "bias_ma60": bias_ma60,
+                "above_ma60": above_ma60,
+                "spark": spark,
+            })
+        result[grp_key] = grp_list
+
+    return result
+
+
+def compute_signals(enso: dict, markets: dict) -> dict:
+    oni_val = enso["latest_oni"]["anom"] if enso.get("latest_oni") else 0.0
+    sst_val = enso["latest_sst"]["nino34_anom"] if enso.get("latest_sst") else 0.0
+
+    # Layer 1: Climate
+    if oni_val >= 1.5 or sst_val >= 1.5:
+        l1 = {
+            "status": "green",
+            "badge": "強聖嬰確立",
+            "title": "氣候端：聖嬰警報已亮",
+            "detail": f"NOAA ONI 達 {oni_val:+.2f}°C（Niño 3.4 月值 {sst_val:+.2f}°C），已突破強聖嬰門檻 (+1.5°C)，極端乾旱／暴雨風險極高。",
+        }
+    elif oni_val >= 0.5 or sst_val >= 0.5:
+        l1 = {
+            "status": "amber",
+            "badge": "聖嬰升溫中",
+            "title": "氣候端：跨越聖嬰門檻",
+            "detail": f"NOAA ONI 為 {oni_val:+.2f}°C（Niño 3.4 為 {sst_val:+.2f}°C），已達聖嬰標準 (+0.5°C)，持續觀察是否強化。",
+        }
+    else:
+        l1 = {
+            "status": "gray",
+            "badge": "尚未進入聖嬰",
+            "title": "氣候端：中性或反聖嬰",
+            "detail": f"NOAA ONI 為 {oni_val:+.2f}°C，尚未跨越 +0.5°C 聖嬰門檻。",
+        }
+
+    # Layer 2: Ag Futures (excluding NG=F energy)
+    ag_futures = [x for x in markets.get("futures", []) if x["role"] == "ag"]
+    ag_above = [x for x in ag_futures if x["above_ma60"]]
+    ag_total = len(ag_futures)
+    ag_cnt = len(ag_above)
+    above_names = "、".join([x["name"].replace("期貨", "") for x in ag_above]) if ag_above else "無"
+
+    if ag_cnt >= 4:
+        l2 = {
+            "status": "green",
+            "badge": f"{ag_cnt}/{ag_total} 站上季線",
+            "title": "期貨端：農產品全面轉強",
+            "detail": f"多數農產品站上 60MA（{above_names}），顯示氣候衝擊已開始反映在實體報價。",
+        }
+    elif ag_cnt >= 2:
+        l2 = {
+            "status": "amber",
+            "badge": f"{ag_cnt}/{ag_total} 站上季線",
+            "title": "期貨端：局部軟商品轉強",
+            "detail": f"目前僅 {above_names} 站上 60MA，主糧（玉米／小麥／黃豆）尚未全面起漲，屬於早期醞釀期。",
+        }
+    else:
+        l2 = {
+            "status": "gray",
+            "badge": f"{ag_cnt}/{ag_total} 站上季線",
+            "title": "期貨端：仍在低檔整理",
+            "detail": f"僅 {ag_cnt}/{ag_total} 項站上 60MA（{above_names}），全球庫存仍緩衝中，尚未引爆缺糧行情。",
+        }
+
+    # Layer 3: US Ag Stocks Rotation
+    us_stocks = markets.get("us_stocks", [])
+    us_above = [x for x in us_stocks if x["above_ma60"]]
+    us_total = len(us_stocks)
+    us_cnt = len(us_above)
+    cf = next((x for x in us_stocks if x["symbol"] == "CF"), None)
+    grain_above = [x for x in us_stocks if x["role"] == "grain" and x["above_ma60"]]
+
+    if us_cnt >= 4 and len(grain_above) >= 1:
+        l3 = {
+            "status": "green",
+            "badge": f"{us_cnt}/{us_total} 站上季線",
+            "title": "股市端：農糧族群全面啟動",
+            "detail": f"美股肥料與糧商同步站上 60MA（{us_cnt}/{us_total}），資金已從單一題材擴散至整體農糧板塊。",
+        }
+    elif cf and cf["above_ma60"]:
+        l3 = {
+            "status": "amber",
+            "badge": f"氮肥領先 ({us_cnt}/{us_total})",
+            "title": "股市端：氮肥先止跌，糧商落後",
+            "detail": f"CF 氮肥已站上季線（近 1 月 {cf['ret_1m']:+.1f}%），但糧商（ADM/BG）仍在低檔，屬「能源供給套利領跑」格局。",
+        }
+    else:
+        l3 = {
+            "status": "gray",
+            "badge": f"{us_cnt}/{us_total} 站上季線",
+            "title": "股市端：族群仍偏弱勢",
+            "detail": f"僅 {us_cnt}/{us_total} 檔美股農糧標的站上 60MA，資金尚未大舉進駐。",
+        }
+
+    # Overall verdict
+    score = sum(2 if l["status"] == "green" else (1 if l["status"] == "amber" else 0) for l in (l1, l2, l3))
+    if score >= 5:
+        verdict = {
+            "level": "bullish",
+            "icon": "🚀",
+            "title": "三層共振：聖嬰農糧主升段訊號浮現",
+            "desc": "氣候警報、農產品期貨與美股農糧族群同步轉強，可依均線紀律追蹤強勢股（CF、MOO、DBA、東鹼）。",
+        }
+    elif score >= 3:
+        verdict = {
+            "level": "watch",
+            "icon": "🟡",
+            "title": "醞釀觀察期：氣候已發警報，等待期貨與糧商跟上",
+            "desc": "聖嬰訊號明確且局部標的（如氮肥／特種肥）先動，但主糧庫存仍在緩衝，建議先以右側觀察為主、勿盲目追高弱勢股。",
+        }
+    else:
+        verdict = {
+            "level": "neutral",
+            "icon": "⚪",
+            "title": "低檔潛伏期：尚未形成全面行情",
+            "desc": "期貨與農糧股多數仍在季線之下，持續追蹤 NOAA 數據與季線突破訊號即可。",
+        }
+
+    return {"verdict": verdict, "layers": [l1, l2, l3], "score": score}
+
+
+def main():
+    print("Fetching NOAA ENSO data...")
+    enso = fetch_noaa_enso()
+    print("Fetching market data via yfinance...")
+    markets = fetch_market_groups()
+    signals = compute_signals(enso, markets)
+
+    payload = {
+        "updated_at": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M:%S +08:00"),
+        "enso": enso,
+        "markets": markets,
+        "signals": signals,
+    }
+
+    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
+    with open(OUT_PATH, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+    print(f"Saved {OUT_PATH}")
+    print(f"  ONI latest: {enso['latest_oni']}")
+    print(f"  SST latest: {enso['latest_sst']}")
+    print(f"  Verdict:    {signals['verdict']['title']} (score={signals['score']}/6)")
+
+
+if __name__ == "__main__":
+    main()

@@ -3598,6 +3598,7 @@ window.switchMainTab = function (tab) {
         { key: 'bullcall',  pane: 'tab-pane-bullcall',  btn: 'main-tab-btn-bc',  frame: 'bullcall-frame' },
         { key: 'ioc3a',     pane: 'tab-pane-ioc3a',     btn: 'main-tab-btn-ioc', frame: 'ioc3a-frame' },
         { key: 'calendar',  pane: 'tab-pane-calendar',  btn: 'main-tab-btn-cs',  frame: 'calendar-frame' },
+        { key: 'elnino',    pane: 'tab-pane-elnino',    btn: 'main-tab-btn-en',  frame: 'elnino-frame' },
     ];
     const activeCfg = tabs.find(t => t.key === tab) || tabs[0];
 
@@ -3641,6 +3642,6 @@ window.switchMainTab = function (tab) {
 window.addEventListener('DOMContentLoaded', () => {
     try {
         const savedTab = localStorage.getItem('cc_active_main_tab');
-        if (savedTab === 'limit3b' || savedTab === 'bullcall' || savedTab === 'ioc3a' || savedTab === 'calendar') window.switchMainTab(savedTab);
+        if (savedTab === 'limit3b' || savedTab === 'bullcall' || savedTab === 'ioc3a' || savedTab === 'calendar' || savedTab === 'elnino') window.switchMainTab(savedTab);
     } catch (e) {}
 });

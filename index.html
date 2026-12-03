@@ -69,6 +69,9 @@
             <button type="button" role="tab" aria-selected="false" id="main-tab-btn-cs" class="main-tab-btn" onclick="switchMainTab('calendar')">
                 📅 近遠月價差
             </button>
+            <button type="button" role="tab" aria-selected="false" id="main-tab-btn-en" class="main-tab-btn" onclick="switchMainTab('elnino')">
+                🌾 聖嬰農糧雷達
+            </button>
         </div>
     </div>
 
@@ -747,6 +750,13 @@
         <iframe id="calendar-frame" data-src="./calendar-spread/index.html?v=88" title="台指期跨月價差進場決策工具" class="arb-iframe"></iframe>
     </div>
 
+    <div id="tab-pane-elnino" class="arb-tab-pane hidden">
+        <div class="arb-toolbar">
+            <span class="arb-toolbar-title">🌾 聖嬰農糧雷達：NOAA 聖嬰指數 (ONI / Niño 3.4) × 農產品期貨 × 美台肥料糧商輪動</span>
+        </div>
+        <iframe id="elnino-frame" data-src="./el-nino/index.html?v=89" title="聖嬰農糧追蹤雷達" class="arb-iframe"></iframe>
+    </div>
+
     <footer class="app-footer">
         <p>© 2026 Antigravity Covered Call Optimizer | 數據源於 Yahoo Finance. 投資有風險，回測表現不代表未來收益。</p>
     </footer>
@@ -754,7 +764,7 @@
     <div id="hero-banner-modal" class="hero-banner-modal" onclick="this.style.display='none'">
         <img src="assets/app-banner.jpg?v=58" alt="槓桿收租術：融資 × Covered Call 雙重奏">
     </div>
-    <script src="app.js?v=72"></script>
+    <script src="app.js?v=89"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

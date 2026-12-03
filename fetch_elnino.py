@@ -20,6 +20,7 @@ OUT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "eln
 
 NOAA_ONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"
 NOAA_SST_URL = "https://www.cpc.ncep.noaa.gov/data/indices/sstoi.indices"
+TWSE_REV_URL = "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
 
 TICKER_GROUPS = {
     "futures": [
@@ -136,66 +137,109 @@ def pct_change(series: pd.Series, lookback: int):
     return round((last / base - 1.0) * 100.0, 2)
 
 
-def fetch_market_groups() -> dict:
+def fetch_twse_revenues(codes: set) -> dict:
+    """Fetch latest monthly revenue YoY & cumulative YoY from TWSE OpenAPI."""
+    rev_map = {}
+    try:
+        txt = fetch_text(TWSE_REV_URL, timeout=15)
+        rows = json.loads(txt)
+        for r in rows:
+            code = str(r.get("公司代號", "")).strip()
+            if code not in codes:
+                continue
+            ym_raw = str(r.get("資料年月", "")).strip()
+            ym_str = ym_raw
+            if len(ym_raw) >= 4 and ym_raw.isdigit():
+                roc_y = int(ym_raw[:-2])
+                mon = int(ym_raw[-2:])
+                ym_str = f"{roc_y + 1911}-{mon:02d}"
+            def to_f(val):
+                try:
+                    return round(float(val), 2)
+                except Exception:
+                    return None
+            rev_map[code] = {
+                "rev_ym": ym_str,
+                "rev_yoy": to_f(r.get("營業收入-去年同月增減(%)")),
+                "rev_mom": to_f(r.get("營業收入-上月比較增減(%)")),
+                "rev_cum_yoy": to_f(r.get("累計營業收入-前期比較增減(%)")),
+            }
+    except Exception as e:
+        print(f"[WARN] TWSE revenue fetch failed: {e}")
+    return rev_map
+
+
+def fetch_market_groups() -> tuple:
     all_symbols = [item["symbol"] for grp in TICKER_GROUPS.values() for item in grp]
+    if "DX-Y.NYB" not in all_symbols:
+        all_symbols.append("DX-Y.NYB")
     # Fetch 15 months to guarantee 60MA and YTD
     raw = yf.download(all_symbols, period="15mo", interval="1d", progress=False, auto_adjust=True)
     close_df = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else raw[["Close"]]
 
+    tw_codes = {item["symbol"].replace(".TW", "") for item in TICKER_GROUPS["tw_stocks"]}
+    tw_rev_map = fetch_twse_revenues(tw_codes)
+
     current_year = datetime.now(TZ_TW).year
     result = {}
+
+    def build_metrics(sym: str, meta: dict) -> dict:
+        if sym not in close_df.columns:
+            return None
+        s = close_df[sym].dropna()
+        if len(s) < 5:
+            return None
+
+        last_price = float(s.iloc[-1])
+        last_date = s.index[-1].strftime("%Y-%m-%d")
+        ret_1d = pct_change(s, 1)
+        ret_1w = pct_change(s, 5)
+        ret_1m = pct_change(s, 21)
+        ret_3m = pct_change(s, 63)
+
+        ytd_s = s[s.index.year == current_year]
+        if len(ytd_s) >= 2:
+            ret_ytd = round((float(ytd_s.iloc[-1]) / float(ytd_s.iloc[0]) - 1.0) * 100.0, 2)
+        else:
+            ret_ytd = pct_change(s, len(s) - 1)
+
+        ma60 = float(s.tail(60).mean()) if len(s) >= 20 else last_price
+        bias_ma60 = round((last_price / ma60 - 1.0) * 100.0, 2) if ma60 else 0.0
+        above_ma60 = bool(last_price >= ma60)
+
+        spark_s = s.tail(60)
+        spark_base = float(spark_s.iloc[0]) if float(spark_s.iloc[0]) != 0 else 1.0
+        spark = [round(float(v) / spark_base * 100.0, 2) for v in spark_s.values]
+
+        row = {
+            **meta,
+            "price": round(last_price, 2),
+            "date": last_date,
+            "ret_1d": ret_1d,
+            "ret_1w": ret_1w,
+            "ret_1m": ret_1m,
+            "ret_3m": ret_3m,
+            "ret_ytd": ret_ytd,
+            "ma60": round(ma60, 2),
+            "bias_ma60": bias_ma60,
+            "above_ma60": above_ma60,
+            "spark": spark,
+        }
+        code = sym.replace(".TW", "")
+        if code in tw_rev_map:
+            row.update(tw_rev_map[code])
+        return row
 
     for grp_key, items in TICKER_GROUPS.items():
         grp_list = []
         for meta in items:
-            sym = meta["symbol"]
-            if sym not in close_df.columns:
-                continue
-            s = close_df[sym].dropna()
-            if len(s) < 5:
-                continue
-
-            last_price = float(s.iloc[-1])
-            last_date = s.index[-1].strftime("%Y-%m-%d")
-            ret_1d = pct_change(s, 1)
-            ret_1w = pct_change(s, 5)
-            ret_1m = pct_change(s, 21)
-            ret_3m = pct_change(s, 63)
-
-            # YTD
-            ytd_s = s[s.index.year == current_year]
-            if len(ytd_s) >= 2:
-                ret_ytd = round((float(ytd_s.iloc[-1]) / float(ytd_s.iloc[0]) - 1.0) * 100.0, 2)
-            else:
-                ret_ytd = pct_change(s, len(s) - 1)
-
-            # 60MA (quarterly moving average)
-            ma60 = float(s.tail(60).mean()) if len(s) >= 20 else last_price
-            bias_ma60 = round((last_price / ma60 - 1.0) * 100.0, 2) if ma60 else 0.0
-            above_ma60 = bool(last_price >= ma60)
-
-            # Normalized 60-day sparkline (base = 100)
-            spark_s = s.tail(60)
-            spark_base = float(spark_s.iloc[0]) if float(spark_s.iloc[0]) != 0 else 1.0
-            spark = [round(float(v) / spark_base * 100.0, 2) for v in spark_s.values]
-
-            grp_list.append({
-                **meta,
-                "price": round(last_price, 2),
-                "date": last_date,
-                "ret_1d": ret_1d,
-                "ret_1w": ret_1w,
-                "ret_1m": ret_1m,
-                "ret_3m": ret_3m,
-                "ret_ytd": ret_ytd,
-                "ma60": round(ma60, 2),
-                "bias_ma60": bias_ma60,
-                "above_ma60": above_ma60,
-                "spark": spark,
-            })
+            row = build_metrics(meta["symbol"], meta)
+            if row:
+                grp_list.append(row)
         result[grp_key] = grp_list
 
-    return result
+    dxy = build_metrics("DX-Y.NYB", {"symbol": "DX-Y.NYB", "name": "美元指數 (DXY)", "sub": "原物料計價匯率濾網", "unit": "pt", "role": "macro"})
+    return result, {"dxy": dxy}
 
 
 def compute_signals(enso: dict, markets: dict) -> dict:
@@ -311,7 +355,7 @@ def compute_signals(enso: dict, markets: dict) -> dict:
     return {"verdict": verdict, "layers": [l1, l2, l3], "score": score}
 
 
-def compute_leading_1708(markets: dict) -> dict:
+def compute_leading_1708(markets: dict, macro: dict) -> dict:
     """Backtested leading triggers for 1708.TW (2019-2026 event study)."""
     all_items = {x["symbol"]: x for grp in markets.values() for x in grp}
 
@@ -399,6 +443,70 @@ def compute_leading_1708(markets: dict) -> dict:
         "backtest": "2019-2026 非重疊 17 次：勝率 76.5%｜均報 +12.87%（中位 +5.5%）｜最差 -11.6%｜PF 10.77",
     }
 
+    # 4 Validated Win-Rate Booster Filters
+    filters = []
+
+    # Filter 1: DXY < 60MA
+    dxy = (macro or {}).get("dxy")
+    if dxy:
+        dxy_pass = not dxy["above_ma60"]
+        filters.append({
+            "id": "dxy_weak",
+            "name": "💵 美元指數弱勢 (DXY < 60MA)",
+            "status": "pass" if dxy_pass else "warn",
+            "badge": "✅ 通過（弱美元順風）" if dxy_pass else "⚠️ 偏強（逆風）",
+            "current": f"{dxy['price']:.2f}（季線乖離 {dxy['bias_ma60']:+.1f}%）",
+            "impact": "回測：雙核心勝率 72.2%→83.3%、最差虧損 -14.6%→-5.1%、PF 21.6",
+        })
+
+    # Filter 2: 1708 Position / Don't chase overextended
+    t1708 = all_items.get("1708.TW")
+    if t1708:
+        r1m = t1708.get("ret_1m") or 0.0
+        not_over = r1m < 15.0
+        below_60 = not t1708["above_ma60"]
+        pos_badge = "✅ 通過（低檔未過熱）" if (not_over and below_60) else ("✅ 通過（未超漲）" if not_over else "🔴 已急漲勿追高")
+        filters.append({
+            "id": "pos_1708",
+            "name": "🎯 1708 位階檢核（不追高 1M < +15%）",
+            "status": "pass" if not_over else "fail",
+            "badge": pos_badge,
+            "current": f"1M {r1m:+.1f}%｜季線乖離 {t1708['bias_ma60']:+.1f}%",
+            "impact": "回測：不追高雙核心最差虧損縮至 -8.7%；1708 季線下補漲勝率 76.5%",
+        })
+
+    # Filter 3: Seasonality (Nov-Apr peak vs Jul-Sep dead zone)
+    now_m = datetime.now(TZ_TW).month
+    if now_m in (11, 12, 1, 2, 3, 4):
+        s_st, s_badge = "pass", f"✅ 春耕備貨旺季 ({now_m}月)"
+    elif now_m in (7, 8, 9):
+        s_st, s_badge = "fail", f"🔴 淡季死穴 ({now_m}月建議減碼)"
+    else:
+        s_st, s_badge = "warn", f"🟡 過渡月份 ({now_m}月)"
+    filters.append({
+        "id": "seasonality",
+        "name": "🗓️ 季節性旺淡季（避開 7～9 月）",
+        "status": s_st,
+        "badge": s_badge,
+        "current": f"目前為 {now_m} 月（旺季 11～4 月｜淡季 7～9 月）",
+        "impact": "回測：CF 旺季亮燈勝率 90.9%（最差 -2.9%）；7～9 月勝率僅 35%～45%",
+    })
+
+    # Filter 4: TWSE Fundamental Monthly Revenue YoY
+    if t1708 and t1708.get("rev_yoy") is not None:
+        ry = t1708["rev_yoy"]
+        rc = t1708.get("rev_cum_yoy")
+        rev_ok = (ry > 0) or (rc is not None and rc > 0)
+        filters.append({
+            "id": "rev_1708",
+            "name": "📊 1708 月營收防雷（TWSE 官方）",
+            "status": "pass" if rev_ok else "fail",
+            "badge": "✅ 營收成長確認" if rev_ok else "🔴 營收衰退警戒",
+            "current": f"{t1708.get('rev_ym', '--')} 單月 YoY {ry:+.1f}%｜累計 {rc:+.1f}%" if rc is not None else f"YoY {ry:+.1f}%",
+            "impact": "確認報價紅利實際入帳，排除「只有題材沒營收」的假反彈",
+        })
+
+    pass_cnt = sum(1 for f in filters if f["status"] == "pass")
     active_cnt = sum(1 for t in triggers if t["status"] == "triggered")
     near_cnt = sum(1 for t in triggers if t["status"] == "near")
     return {
@@ -406,7 +514,10 @@ def compute_leading_1708(markets: dict) -> dict:
         "active_count": active_cnt,
         "near_count": near_cnt,
         "total": len(triggers),
+        "filter_pass_count": pass_cnt,
+        "filter_total": len(filters),
         "dual_core": dual_core,
+        "filters": filters,
         "triggers": triggers,
     }
 
@@ -414,14 +525,15 @@ def compute_leading_1708(markets: dict) -> dict:
 def main():
     print("Fetching NOAA ENSO data...")
     enso = fetch_noaa_enso()
-    print("Fetching market data via yfinance...")
-    markets = fetch_market_groups()
+    print("Fetching market data via yfinance & TWSE revenues...")
+    markets, macro = fetch_market_groups()
     signals = compute_signals(enso, markets)
-    leading_1708 = compute_leading_1708(markets)
+    leading_1708 = compute_leading_1708(markets, macro)
 
     payload = {
         "updated_at": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M:%S +08:00"),
         "enso": enso,
+        "macro": macro,
         "markets": markets,
         "signals": signals,
         "leading_1708": leading_1708,

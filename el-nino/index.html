@@ -93,6 +93,13 @@
         </div>
       </div>
       <div id="lead1708-dual" class="rounded-xl border p-3.5"></div>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold text-slate-200">🛡️ 勝率放大濾網（3 項回測濾網 ＋ TWSE 營收防雷）</div>
+          <span id="lead1708-filter-badge" class="text-[11px] font-mono text-slate-400">--</span>
+        </div>
+        <div id="lead1708-filters" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
       <div id="lead1708-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <!-- Populated by JS -->
       </div>
@@ -226,11 +233,12 @@
         <span id="tw-summary" class="text-xs font-mono text-slate-400"></span>
       </div>
       <div class="overflow-x-auto table-scroll">
-        <table class="w-full text-xs text-left border-collapse min-w-[700px]">
+        <table class="w-full text-xs text-left border-collapse min-w-[780px]">
           <thead>
             <tr class="border-b border-slate-700 text-[var(--muted-foreground)]">
               <th class="py-2 px-2">標的</th>
               <th class="py-2 px-2 text-right">收盤價</th>
+              <th class="py-2 px-2 text-right">最新月營收 YoY</th>
               <th class="py-2 px-2 text-right">1D</th>
               <th class="py-2 px-2 text-right">1W</th>
               <th class="py-2 px-2 text-right">1M</th>
@@ -291,12 +299,12 @@
       </svg>`;
     }
 
-    function renderTable(tbodyId, summaryId, items) {
+    function renderTable(tbodyId, summaryId, items, showRev = false) {
       const tbody = document.getElementById(tbodyId);
       const summaryEl = document.getElementById(summaryId);
       if (!tbody) return;
       if (!items || !items.length) {
-        tbody.innerHTML = '<tr><td colspan="9" class="py-4 text-center text-slate-500">暫無資料</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="${showRev ? 10 : 9}" class="py-4 text-center text-slate-500">暫無資料</td></tr>`;
         return;
       }
 
@@ -320,6 +328,14 @@
                 ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">中東廠/資產</span>'
                 : '')));
 
+        const revCell = showRev
+          ? `<td class="py-2.5 px-2 text-right whitespace-nowrap">
+               ${item.rev_yoy !== undefined && item.rev_yoy !== null
+                 ? `<div>${fmtPct(item.rev_yoy)}</div><div class="text-[10px] text-slate-400">累計 ${item.rev_cum_yoy !== null && item.rev_cum_yoy !== undefined ? (item.rev_cum_yoy > 0 ? '+' : '') + item.rev_cum_yoy.toFixed(1) + '%' : '--'} (${item.rev_ym || ''})</div>`
+                 : '<span class="text-slate-500">--</span>'}
+             </td>`
+          : '';
+
         return `
           <tr class="hover:bg-slate-800/50 transition">
             <td class="py-2.5 px-2">
@@ -334,6 +350,7 @@
               ${item.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               <span class="text-[10px] text-slate-500 block">${item.unit}</span>
             </td>
+            ${revCell}
             <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1d)}</td>
             <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1w)}</td>
             <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1m)}</td>
@@ -393,6 +410,30 @@
           </div>
           <div class="text-[11px] text-slate-400 leading-relaxed">${dc.backtest}</div>
         `;
+      }
+
+      const filtersEl = document.getElementById('lead1708-filters');
+      const filterBadge = document.getElementById('lead1708-filter-badge');
+      if (filterBadge && lead.filter_total) {
+        filterBadge.textContent = `通過濾網：${lead.filter_pass_count} / ${lead.filter_total}`;
+      }
+      if (filtersEl && lead.filters) {
+        const fMap = {
+          pass: { border: 'border-emerald-500/40 bg-emerald-950/15', pill: 'text-emerald-300' },
+          warn: { border: 'border-amber-500/40 bg-amber-950/15',     pill: 'text-amber-300' },
+          fail: { border: 'border-rose-500/40 bg-rose-950/20',       pill: 'text-rose-300' },
+        };
+        filtersEl.innerHTML = lead.filters.map(f => {
+          const fs = fMap[f.status] || fMap.warn;
+          return `
+            <div class="rounded-lg border p-2.5 space-y-1 ${fs.border}">
+              <div class="text-[11px] font-bold text-slate-100">${f.name}</div>
+              <div class="text-[11px] font-semibold ${fs.pill}">${f.badge}</div>
+              <div class="text-[10px] font-mono text-slate-300">${f.current}</div>
+              <div class="text-[10px] text-slate-400 leading-snug">${f.impact}</div>
+            </div>
+          `;
+        }).join('');
       }
 
       grid.innerHTML = (lead.triggers || []).map(t => {
@@ -600,9 +641,9 @@
       renderEnsoChart(currentChartMode);
 
       // Tables
-      renderTable('tbody-futures', 'futures-summary', data.markets?.futures || []);
-      renderTable('tbody-us', 'us-summary', data.markets?.us_stocks || []);
-      renderTable('tbody-tw', 'tw-summary', data.markets?.tw_stocks || []);
+      renderTable('tbody-futures', 'futures-summary', data.markets?.futures || [], false);
+      renderTable('tbody-us', 'us-summary', data.markets?.us_stocks || [], false);
+      renderTable('tbody-tw', 'tw-summary', data.markets?.tw_stocks || [], true);
     }
 
     async function loadData(bust = false) {

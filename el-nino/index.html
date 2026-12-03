@@ -92,6 +92,7 @@
           </p>
         </div>
       </div>
+      <div id="lead1708-dual" class="rounded-xl border p-3.5"></div>
       <div id="lead1708-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <!-- Populated by JS -->
       </div>
@@ -373,6 +374,27 @@
         idle:      { border: 'border-slate-700/80 bg-[var(--background)]', pill: 'bg-slate-800 text-slate-400 border-slate-600',          label: '⚪ 未觸發' },
       };
 
+      const dualEl = document.getElementById('lead1708-dual');
+      if (dualEl && lead.dual_core) {
+        const dc = lead.dual_core;
+        const ds = stMap[dc.status] || stMap.idle;
+        dualEl.className = `rounded-xl border p-3.5 space-y-1.5 ${ds.border}`;
+        dualEl.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-xs font-bold text-slate-100">${dc.name}</div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/35 font-semibold">⏱️ ${dc.hold_period}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full border font-semibold ${ds.pill}">${ds.label}</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-slate-300">
+            <span>CF 1M：<strong class="text-slate-100">${dc.cf_current}</strong></span>
+            <span>BDRY：<strong class="text-slate-100">${dc.bdry_current}</strong></span>
+          </div>
+          <div class="text-[11px] text-slate-400 leading-relaxed">${dc.backtest}</div>
+        `;
+      }
+
       grid.innerHTML = (lead.triggers || []).map(t => {
         const s = stMap[t.status] || stMap.idle;
         return `
@@ -381,9 +403,9 @@
               <div class="text-xs font-bold text-slate-100">${t.name}</div>
               <span class="text-[11px] px-2 py-0.5 rounded-full border font-semibold shrink-0 ${s.pill}">${s.label}</span>
             </div>
-            <div class="flex items-center justify-between text-[11px] font-mono">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-mono flex-wrap">
               <span class="text-slate-300">目前：<strong class="text-slate-100">${t.current}</strong></span>
-              <span class="text-slate-400">領先窗：${t.lead_window}</span>
+              <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 font-sans font-semibold">⏱️ 最佳持有：${t.hold_period || t.lead_window || '--'}</span>
             </div>
             <div class="text-[11px] text-slate-400 leading-relaxed">${t.backtest}</div>
           </div>

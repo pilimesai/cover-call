@@ -331,12 +331,12 @@ def compute_leading_1708(markets: dict) -> dict:
     triggers.append({
         "id": "cf_mom",
         "symbol": "CF",
-        "name": "CF 北美氮肥 1M > +10%",
+        "name": "🔥 燈1：CF 北美氮肥 1M >= +10%",
         "status": cf_st,
         "current": f"{cf_1m:+.1f}%" if cf_1m is not None else "--",
         "threshold": ">= +10.0%",
-        "lead_window": "未來 4～8 週",
-        "backtest": "2019-2026 共 32 次：8 週平均 +9.4%（勝率 69%）",
+        "hold_period": "2 個月 (40日)",
+        "backtest": "非重疊 22 次：勝率 72.7%｜均報 +11.4%｜PF 7.03（抱到第3月易回吐）",
     })
 
     # 2. BDRY > +10% (4-week) or > 60MA
@@ -348,12 +348,12 @@ def compute_leading_1708(markets: dict) -> dict:
     triggers.append({
         "id": "bdry_lead",
         "symbol": "BDRY",
-        "name": "BDRY 散裝航運 1M > +10% 或站上季線",
+        "name": "🚢 燈2：BDRY 散裝 1M >= +10% 或站季線",
         "status": bdry_st,
         "current": bdry_cur,
         "threshold": "1M >= +10% 或 >60MA",
-        "lead_window": "遞延 8～12 週（2～3 月）",
-        "backtest": "38 次急漲後 12 週 +6.7%（63%）；破季線後 12 週 +7.5%（64%）",
+        "hold_period": "3 個月 (60日)",
+        "backtest": "非重疊 18 次：抱滿 3 月勝率 72.2%｜均報 +8.4%｜PF 5.15（前2月醞釀）",
     })
 
     # 3. MOO / VEGI > +10% (4-week)
@@ -364,12 +364,12 @@ def compute_leading_1708(markets: dict) -> dict:
     triggers.append({
         "id": "moo_vegi",
         "symbol": "MOO/VEGI",
-        "name": "MOO / VEGI 農糧 ETF 1M > +10%",
+        "name": "⚡ 燈3：MOO / VEGI 農糧 ETF 1M >= +10%",
         "status": mv_st,
         "current": f"MOO {moo_1m:+.1f}% / VEGI {vegi_1m:+.1f}%" if (moo_1m is not None and vegi_1m is not None) else "--",
         "threshold": "任一 >= +10.0%",
-        "lead_window": "短線 4 週（1 個月）",
-        "backtest": "MOO 9 次 4 週 +5.8%（100%）；VEGI 12 次 4 週 +3.9%（83%）",
+        "hold_period": "1 個月短打 (20日)",
+        "backtest": "非重疊 13 次：1 月勝率 84.6%｜均報 +6.4%｜PF 11.02（勿抱超2月）",
     })
 
     # 4. DBA > +10% (4-week)
@@ -378,13 +378,26 @@ def compute_leading_1708(markets: dict) -> dict:
     triggers.append({
         "id": "dba_wave",
         "symbol": "DBA",
-        "name": "DBA 綜合農產品 ETF 1M > +10%",
+        "name": "🌾 燈4：DBA 農產品 ETF 1M >= +10%",
         "status": dba_st,
         "current": f"{dba_1m:+.1f}%" if dba_1m is not None else "--",
         "threshold": ">= +10.0%",
-        "lead_window": "波段 8～12 週",
-        "backtest": "7 年罕見觸發 3 次：8 週 +18.6%、12 週 +16.8%（勝率 100%）",
+        "hold_period": "2～3 個月",
+        "backtest": "7 年罕見 2 次：2 月均報 +18.1%、3 月 +13.9%（勝率 100%）",
     })
+
+    # Dual-core master signal: CF + BDRY both triggered
+    dual_status = "triggered" if (cf_st == "triggered" and bdry_st == "triggered") else (
+        "near" if ((cf_st in ("triggered", "near")) and (bdry_st in ("triggered", "near"))) else "idle"
+    )
+    dual_core = {
+        "name": "🏆 王牌共振總燈：CF 北美氮肥 ＋ BDRY 散裝航運同時亮燈",
+        "status": dual_status,
+        "hold_period": "最佳持有 2 個月 (40日)",
+        "cf_current": f"{cf_1m:+.1f}%" if cf_1m is not None else "--",
+        "bdry_current": bdry_cur,
+        "backtest": "2019-2026 非重疊 17 次：勝率 76.5%｜均報 +12.87%（中位 +5.5%）｜最差 -11.6%｜PF 10.77",
+    }
 
     active_cnt = sum(1 for t in triggers if t["status"] == "triggered")
     near_cnt = sum(1 for t in triggers if t["status"] == "near")
@@ -393,6 +406,7 @@ def compute_leading_1708(markets: dict) -> dict:
         "active_count": active_cnt,
         "near_count": near_cnt,
         "total": len(triggers),
+        "dual_core": dual_core,
         "triggers": triggers,
     }
 

@@ -29,7 +29,8 @@
     <div id="verdict-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div class="space-y-1">
         <div class="flex items-center gap-2 flex-wrap">
-          <span id="verdict-icon" class="text-xl">⏳</span>
+          <span id="action-light-pill" class="px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide border bg-slate-800 text-slate-300 border-slate-600 shrink-0">⚪ 空手觀望</span>
+          <span id="verdict-icon" class="text-lg">⏳</span>
           <span id="verdict-title" class="text-base font-bold">正在載入超級聖嬰台股策略與美股先行指標...</span>
         </div>
         <p id="verdict-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
@@ -52,6 +53,28 @@
           🔄 重整
         </button>
       </div>
+    </div>
+
+    <!-- Compact My-Position Auto-Sell Bar (Super El Nino TW stocks) -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="font-bold text-slate-200">🧾 我的持倉（選填｜觸 -10% 停損或退潮自動亮 🔴 賣出紅燈）：</span>
+        <select id="se-pos-sym" onchange="saveSePos()" class="bg-[var(--background)] border border-slate-600 rounded px-2 py-0.5 text-slate-100 text-xs">
+          <option value="2009.TW">2009 第一銅</option>
+          <option value="1609.TW">1609 大亞</option>
+          <option value="1605.TW">1605 華新</option>
+          <option value="1519.TW">1519 華城</option>
+          <option value="1513.TW">1513 中興電</option>
+          <option value="1503.TW">1503 士電</option>
+          <option value="2912.TW">2912 統一超</option>
+          <option value="1216.TW">1216 統一</option>
+        </select>
+        <label class="flex items-center gap-1 text-slate-400">成本
+          <input id="se-pos-price" type="number" step="0.1" placeholder="輸入買價" oninput="saveSePos()" class="w-24 bg-[var(--background)] border border-slate-600 rounded px-2 py-0.5 text-slate-100 text-xs font-mono">
+        </label>
+        <button type="button" onclick="clearSePos()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-300 cursor-pointer">清除(空手)</button>
+      </div>
+      <div id="se-pos-status" class="text-[11px] font-mono text-slate-400">目前空手（未設定持倉）</div>
     </div>
 
     <!-- 2. Master Switch + US Leading Radar + Buy/Sell SOP -->
@@ -157,23 +180,95 @@
       </svg>`;
     }
 
-    function renderAll(data) {
-      document.getElementById('updated-at').textContent = (data.updated_at || '--').replace(' +08:00', '');
-
-      // Verdict Banner
-      const v = data.verdict || {};
-      const borderMap = {
-        active_a:   'border-emerald-500/60 bg-emerald-950/20',
-        active_b:   'border-emerald-500/60 bg-emerald-950/20',
-        wait_right: 'border-amber-500/50 bg-amber-950/15',
-        exit:       'border-rose-500/60 bg-rose-950/20',
-        off:        'border-[var(--border)]',
+    let globalSeData = null;
+    const SE_POS_KEY = 'super_elnino_pos_v1';
+    function loadSePosInputs() {
+      try {
+        const p = JSON.parse(localStorage.getItem(SE_POS_KEY) || 'null');
+        if (p) {
+          if (p.sym) document.getElementById('se-pos-sym').value = p.sym;
+          if (p.price) document.getElementById('se-pos-price').value = p.price;
+        }
+      } catch (e) {}
+    }
+    window.saveSePos = function() {
+      const p = {
+        sym: document.getElementById('se-pos-sym').value,
+        price: parseFloat(document.getElementById('se-pos-price').value) || null,
       };
+      try { localStorage.setItem(SE_POS_KEY, JSON.stringify(p)); } catch (e) {}
+      if (globalSeData) renderVerdictSe(globalSeData);
+    };
+    window.clearSePos = function() {
+      document.getElementById('se-pos-price').value = '';
+      try { localStorage.removeItem(SE_POS_KEY); } catch (e) {}
+      if (globalSeData) renderVerdictSe(globalSeData);
+    };
+
+    function renderVerdictSe(data) {
+      const v = data.verdict || {};
+      const noaa = data.noaa || {};
+      const allItems = (data.sectors || []).flatMap(s => s.items || []);
+      const sym = document.getElementById('se-pos-sym').value;
+      const cost = parseFloat(document.getElementById('se-pos-price').value);
+      const held = allItems.find(x => x.symbol === sym);
+      const stEl = document.getElementById('se-pos-status');
+
+      const pill = document.getElementById('action-light-pill');
+      const pillStyles = {
+        buy:  'bg-emerald-500/25 text-emerald-200 border-emerald-400/80',
+        hold: 'bg-amber-500/25 text-amber-200 border-amber-400/80',
+        sell: 'bg-rose-500/30 text-rose-200 border-rose-400/90',
+        idle: 'bg-slate-800 text-slate-300 border-slate-600',
+      };
+      const borderMap = {
+        buy:  'border-emerald-500/60 bg-emerald-950/20',
+        hold: 'border-amber-500/50 bg-amber-950/15',
+        sell: 'border-rose-500/70 bg-rose-950/25',
+        idle: 'border-[var(--border)]',
+      };
+
+      let kind = 'idle', label = '⚪ 空手觀望', iconTxt = v.icon || '🔥', titleTxt = v.title || '超級聖嬰攻略', descTxt = v.desc || '';
+
+      if (cost > 0 && held) {
+        const pnl = (held.price / cost - 1) * 100;
+        const stopPx = (cost * 0.90).toFixed(2);
+        const pnlStr = `${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%`;
+        const pnlCls = pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        if (stEl) stEl.innerHTML = `${held.name} 現價 ${held.price.toFixed(2)}｜損益 <strong class="${pnlCls}">${pnlStr}</strong>｜規則C -10% 停損價 ${stopPx}`;
+        if (pnl <= -10.0) {
+          kind = 'sell'; label = '🔴 賣出停損'; iconTxt = '🚨';
+          titleTxt = `${held.name} 觸及規則 C -10% 硬停損（目前 ${pnlStr}，現價 ${held.price.toFixed(2)} <= ${stopPx}）！立即賣出`;
+          descTxt = '先嚴格停損退場，日後若重新「帶量站上 60MA」再接回。';
+        } else if (noaa.exit_alarm) {
+          kind = 'sell'; label = '🔴 賣出收網'; iconTxt = '🚨';
+          titleTxt = `NOAA ONI 退潮警報亮起！${held.name}（目前 ${pnlStr}）全面分批獲利了結`;
+          descTxt = 'ONI 連 2 期降溫且跌破 +1.0°C，超級聖嬰紅利結束。';
+        } else {
+          kind = 'hold'; label = '🟡 續抱中'; iconTxt = '📌';
+          titleTxt = `${held.name} 規則 C 續抱中（損益 ${pnlStr}｜硬停損 ${stopPx} 元）`;
+          descTxt = '規則 C 紀律：破季線不洗盤，只守 -10% 硬停損與 ONI 退潮總開關。';
+        }
+      } else {
+        if (stEl) stEl.innerHTML = '<span class="text-slate-400">目前空手（選標的＋填成本即啟用 -10% 自動紅燈停損）</span>';
+        if (v.level === 'exit') { kind = 'sell'; label = '🔴 賣出收網'; }
+        else if (v.level === 'active_a' || v.level === 'active_b') { kind = 'buy'; label = '🟢 帶量買進'; }
+        else if (v.level === 'wait_right') { kind = 'idle'; label = '⚪ 空手等待'; }
+      }
+
+      pill.textContent = label;
+      pill.className = `px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide border shrink-0 ${pillStyles[kind]}`;
       document.getElementById('verdict-card').className =
-        `bg-[var(--card)] border rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${borderMap[v.level] || 'border-[var(--border)]'}`;
-      document.getElementById('verdict-icon').textContent = v.icon || '🔥';
-      document.getElementById('verdict-title').textContent = v.title || '超級聖嬰攻略';
-      document.getElementById('verdict-desc').textContent = v.desc || '';
+        `bg-[var(--card)] border rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${borderMap[kind]}`;
+      document.getElementById('verdict-icon').textContent = iconTxt;
+      document.getElementById('verdict-title').textContent = titleTxt;
+      document.getElementById('verdict-desc').textContent = descTxt;
+    }
+
+    function renderAll(data) {
+      globalSeData = data;
+      document.getElementById('updated-at').textContent = (data.updated_at || '--').replace(' +08:00', '');
+      renderVerdictSe(data);
 
       // NOAA KPIs
       const noaa = data.noaa || {};
@@ -361,6 +456,7 @@
       }
     }
 
+    loadSePosInputs();
     loadData();
   </script>
 </body>

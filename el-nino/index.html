@@ -38,7 +38,8 @@
     <div id="verdict-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div class="space-y-1">
         <div class="flex items-center gap-2 flex-wrap">
-          <span id="verdict-icon" class="text-xl">⏳</span>
+          <span id="action-light-pill" class="px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide border bg-slate-800 text-slate-300 border-slate-600 shrink-0">⚪ 空手觀望</span>
+          <span id="verdict-icon" class="text-lg">⏳</span>
           <span id="verdict-title" class="text-base font-bold">正在載入 1708 東鹼先行指標與回測濾網...</span>
         </div>
         <p id="verdict-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
@@ -61,6 +62,28 @@
           🔄 重整
         </button>
       </div>
+    </div>
+
+    <!-- Compact My-Position Auto-Sell Bar (1708 東鹼) -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="font-bold text-slate-200">🧾 1708 我的持倉（選填｜到期或 -10% 自動亮 🔴 賣出紅燈）：</span>
+        <label class="flex items-center gap-1 text-slate-400">買進日
+          <input id="pos-date" type="date" onchange="savePos1708()" class="bg-[var(--background)] border border-slate-600 rounded px-2 py-0.5 text-slate-100 text-xs font-mono">
+        </label>
+        <label class="flex items-center gap-1 text-slate-400">成本
+          <input id="pos-price" type="number" step="0.05" placeholder="例 49.0" oninput="savePos1708()" class="w-20 bg-[var(--background)] border border-slate-600 rounded px-2 py-0.5 text-slate-100 text-xs font-mono">
+        </label>
+        <label class="flex items-center gap-1 text-slate-400">週期
+          <select id="pos-hold" onchange="savePos1708()" class="bg-[var(--background)] border border-slate-600 rounded px-2 py-0.5 text-slate-100 text-xs">
+            <option value="30">1個月 (MOO)</option>
+            <option value="60" selected>2個月 (CF/雙核)</option>
+            <option value="90">3個月 (純BDRY)</option>
+          </select>
+        </label>
+        <button type="button" onclick="clearPos1708()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-300 cursor-pointer">清除(空手)</button>
+      </div>
+      <div id="pos-status" class="text-[11px] font-mono text-slate-400">目前空手（未設定持倉）</div>
     </div>
 
     <!-- 2. Master Decision Engine: Dual-Core -> 4 Filters -> 4 Triggers -->
@@ -343,20 +366,56 @@
     function renderLeading1708(lead) {
       if (!lead) return;
 
-      // Top Verdict Banner
+      // Top Verdict Banner + Unified Action Light (Green=Buy / Yellow=Watch or Hold / Red=Sell / Gray=Idle)
       const v = lead.verdict || {};
       const vCard = document.getElementById('verdict-card');
-      const borderMap = {
-        strong_buy:     'border-emerald-500/60 bg-emerald-950/20',
-        buy_caution:    'border-emerald-500/40',
-        single_trigger: 'border-amber-500/50',
-        watch:          'border-amber-500/35',
-        idle:           'border-[var(--border)]',
+      const pill = document.getElementById('action-light-pill');
+      const pillStyles = {
+        buy:  'bg-emerald-500/25 text-emerald-200 border-emerald-400/80',
+        hold: 'bg-amber-500/25 text-amber-200 border-amber-400/80',
+        sell: 'bg-rose-500/30 text-rose-200 border-rose-400/90',
+        idle: 'bg-slate-800 text-slate-300 border-slate-600',
       };
-      vCard.className = `bg-[var(--card)] border rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${borderMap[v.level] || 'border-[var(--border)]'}`;
-      document.getElementById('verdict-icon').textContent = v.icon || '🌾';
-      document.getElementById('verdict-title').textContent = v.title || '1708 東鹼先行雷達';
-      document.getElementById('verdict-desc').textContent = v.desc || '';
+      const borderMap = {
+        buy:  'border-emerald-500/60 bg-emerald-950/20',
+        hold: 'border-amber-500/50 bg-amber-950/15',
+        sell: 'border-rose-500/70 bg-rose-950/25',
+        idle: 'border-[var(--border)]',
+      };
+
+      // Check user's open 1708 position first
+      let actionKind = 'idle', actionLabel = '⚪ 空手觀望', titleTxt = v.title || '1708 東鹼先行雷達', descTxt = v.desc || '', iconTxt = v.icon || '🌾';
+      const posRes = evaluatePos1708();
+      const anyFailFilter = (lead.filters || []).some(f => f.status === 'fail');
+
+      if (posRes.hasPos) {
+        if (posRes.mustSell) {
+          actionKind = 'sell'; actionLabel = '🔴 賣出出場'; iconTxt = '🚨';
+          titleTxt = posRes.sellTitle;
+          descTxt = posRes.sellDesc;
+        } else {
+          actionKind = 'hold'; actionLabel = '🟡 續抱中'; iconTxt = '📌';
+          titleTxt = `1708 持倉續抱中（損益 ${posRes.pnlStr}｜距到期還剩 ${posRes.daysLeft} 天）`;
+          descTxt = `硬停損價 ${posRes.stopPx} 元（-10%），預定停利日 ${posRes.exitDateStr}；未觸停損前依紀律續抱。`;
+        }
+      } else if (anyFailFilter) {
+        actionKind = 'sell'; actionLabel = '🔴 禁買避開'; iconTxt = '🚫';
+        titleTxt = '觸發禁買濾網（1708 已急漲 ≥ +15% 或處 7～9 月淡季），暫不進場';
+        descTxt = v.desc || '';
+      } else if (v.level === 'strong_buy' || v.level === 'buy_caution') {
+        actionKind = 'buy'; actionLabel = '🟢 買進訊號';
+      } else if (v.level === 'single_trigger') {
+        actionKind = 'buy'; actionLabel = '🟢 試單買進(1/3)';
+      } else if (v.level === 'watch') {
+        actionKind = 'hold'; actionLabel = '🟡 預備觀察';
+      }
+
+      pill.textContent = actionLabel;
+      pill.className = `px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide border shrink-0 ${pillStyles[actionKind]}`;
+      vCard.className = `bg-[var(--card)] border rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${borderMap[actionKind]}`;
+      document.getElementById('verdict-icon').textContent = iconTxt;
+      document.getElementById('verdict-title').textContent = titleTxt;
+      document.getElementById('verdict-desc').textContent = descTxt;
       document.getElementById('badge-lights').textContent = `${lead.active_count} / ${lead.total}`;
       document.getElementById('badge-filters').textContent = `${lead.filter_pass_count} / ${lead.filter_total}`;
 
@@ -567,6 +626,71 @@
       }
     }
 
+    const POS1708_KEY = 'elnino_pos_1708_v1';
+    function loadPosInputs1708() {
+      try {
+        const p = JSON.parse(localStorage.getItem(POS1708_KEY) || 'null');
+        if (p) {
+          if (p.date) document.getElementById('pos-date').value = p.date;
+          if (p.price) document.getElementById('pos-price').value = p.price;
+          if (p.hold) document.getElementById('pos-hold').value = String(p.hold);
+        }
+      } catch (e) {}
+    }
+    window.savePos1708 = function() {
+      const p = {
+        date: document.getElementById('pos-date').value,
+        price: parseFloat(document.getElementById('pos-price').value) || null,
+        hold: parseInt(document.getElementById('pos-hold').value, 10) || 60,
+      };
+      try { localStorage.setItem(POS1708_KEY, JSON.stringify(p)); } catch (e) {}
+      if (globalData) renderLeading1708(globalData.leading_1708);
+    };
+    window.clearPos1708 = function() {
+      document.getElementById('pos-date').value = '';
+      document.getElementById('pos-price').value = '';
+      try { localStorage.removeItem(POS1708_KEY); } catch (e) {}
+      if (globalData) renderLeading1708(globalData.leading_1708);
+    };
+    function evaluatePos1708() {
+      const stEl = document.getElementById('pos-status');
+      const dStr = document.getElementById('pos-date').value;
+      const cost = parseFloat(document.getElementById('pos-price').value);
+      const holdDays = parseInt(document.getElementById('pos-hold').value, 10) || 60;
+      const t1708 = (globalData?.markets?.core_tw || []).find(x => x.symbol === '1708.TW');
+      if (!cost || cost <= 0 || !t1708) {
+        if (stEl) stEl.innerHTML = '<span class="text-slate-400">目前空手（輸入成本與買進日即啟用自動紅燈賣出提醒）</span>';
+        return { hasPos: false };
+      }
+      const curPx = t1708.price;
+      const pnl = (curPx / cost - 1) * 100;
+      const pnlStr = `${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%`;
+      const stopPx = (cost * 0.90).toFixed(2);
+      let daysLeft = holdDays, exitDateStr = '--', expired = false;
+      if (dStr) {
+        const entryD = new Date(dStr + 'T00:00:00');
+        const exitD = new Date(entryD.getTime() + holdDays * 86400000);
+        const nowD = new Date();
+        daysLeft = Math.ceil((exitD - nowD) / 86400000);
+        exitDateStr = exitD.toISOString().slice(0, 10);
+        expired = daysLeft <= 0;
+      }
+      const hitStop = pnl <= -10.0;
+      const mustSell = hitStop || expired;
+      const pnlCls = pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
+      if (stEl) {
+        stEl.innerHTML = `現價 ${curPx.toFixed(2)}｜損益 <strong class="${pnlCls}">${pnlStr}</strong>｜停損價 ${stopPx}｜${dStr ? (expired ? '<strong class="text-rose-400">已到期！</strong>' : `剩 ${daysLeft} 天 (${exitDateStr})`) : '未填買進日'}`;
+      }
+      return {
+        hasPos: true, mustSell, pnlStr, stopPx, daysLeft, exitDateStr,
+        sellTitle: hitStop
+          ? `1708 觸及 -10% 硬停損（目前 ${pnlStr}，現價 ${curPx.toFixed(2)} <= ${stopPx}）！立即賣出`
+          : `1708 已滿最佳持有期（預定日 ${exitDateStr}，損益 ${pnlStr}）！依紀律分批停利`,
+        sellDesc: hitStop ? '嚴守風控紀律停損出場，絕不攤平。' : '回測顯示超過對應最佳持有期後勝率易回吐，建議分批落袋。',
+      };
+    }
+
+    loadPosInputs1708();
     loadData();
   </script>
 </body>

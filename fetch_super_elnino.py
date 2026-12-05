@@ -41,7 +41,7 @@ SECTORS = [
             {"symbol": "COPX",    "name": "全球銅礦 ETF", "sub": "Global X Copper Miners（雙聖全勝）", "unit": "USD", "market": "US", "tag": "美股首選"},
             {"symbol": "FCX",     "name": "Freeport",     "sub": "全球銅礦龍頭（印尼＋秘魯主力礦）", "unit": "USD", "market": "US", "tag": "礦區直擊"},
             {"symbol": "2009.TW", "name": "第一銅 (2009)", "sub": "台股純銅片加工（與銅價連動最高）", "unit": "TWD", "market": "TW", "tag": "台股對應"},
-            {"symbol": "1605.TW", "name": "華新 (1605)",   "sub": "不鏽鋼／銅線纜／電網資源",         "unit": "TWD", "market": "TW", "tag": "台股對應"},
+            {"symbol": "1605.TW", "name": "華新 (1605)",   "sub": "銅線纜／電網（季線易洗盤，純銅優先看2009/COPX）", "unit": "TWD", "market": "TW", "tag": "輔助觀察"},
             {"symbol": "1609.TW", "name": "大亞 (1609)",   "sub": "漆包線／銅纜／綠能電網",           "unit": "TWD", "market": "TW", "tag": "台股對應"},
         ],
     },

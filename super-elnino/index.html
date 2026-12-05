@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>超級聖嬰攻略｜ONI >= +1.5°C 四大雙勝戰區輪動系統</title>
+  <title>超級聖嬰攻略｜台股操作為主 × 美股先行雷達 × 帶量站季線</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -25,12 +25,12 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6 m-0 min-h-screen">
   <div class="max-w-6xl mx-auto space-y-5">
 
-    <!-- 1. Top Strategy Verdict Banner -->
+    <!-- 1. Top Verdict Banner -->
     <div id="verdict-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div class="space-y-1">
         <div class="flex items-center gap-2 flex-wrap">
           <span id="verdict-icon" class="text-xl">⏳</span>
-          <span id="verdict-title" class="text-base font-bold">正在載入超級聖嬰總開關與四大戰區數據...</span>
+          <span id="verdict-title" class="text-base font-bold">正在載入超級聖嬰台股策略與美股先行指標...</span>
         </div>
         <p id="verdict-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
       </div>
@@ -54,8 +54,9 @@
       </div>
     </div>
 
-    <!-- 2. Master Switch & Two-Phase Playbook -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+    <!-- 2. Master Switch + US Leading Radar + Buy/Sell SOP -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <!-- 4 Climate & Macro KPIs -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
         <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3">
           <div class="text-[var(--muted-foreground)]">🔥 氣候總開關 (門檻 +1.5°C)</div>
@@ -79,41 +80,47 @@
         </div>
       </div>
 
-      <!-- 4-Sector Heat Strip -->
+      <!-- US Leading Indicator Radar (For Taiwan Stock Execution!) -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-slate-200">🇺🇸 美股先行雷達（只觀察不須開美股戶，用來確認台股重電／銅纜啟動）</div>
+        <div id="us-lead-grid" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- 4-Sector Quick Jump Strip -->
       <div id="sector-overview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
 
-      <!-- Buy / Rotate / Sell SOP -->
+      <!-- Buy / Rotate / Sell SOP (Taiwan-Focused + Volume >= 1.3x + Rule C) -->
       <div class="pt-2 border-t border-slate-700/70 space-y-2">
-        <div class="text-xs font-bold text-slate-200">📌 買賣時機與輪動 SOP（回測最優規則 C：週期勝率 86.4%、均報 +30.1%）</div>
+        <div class="text-xs font-bold text-slate-200">📌 台股實戰買賣 SOP（規則 C＋台股量比 ≥ 1.3x：單筆勝率 60%、PF 5.54）</div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px] leading-relaxed">
           <div class="rounded-lg border border-emerald-500/35 bg-emerald-950/15 p-3 space-y-1">
-            <div class="font-bold text-emerald-300">🟢 何時買（右側站 60MA 進場）</div>
+            <div class="font-bold text-emerald-300">🟢 何時買（台股帶量站季線）</div>
             <ul class="list-disc pl-4 text-slate-300 space-y-0.5">
-              <li><strong>前提</strong>：NOAA 總開關啟動（ONI ≥ +1.5°C）。</li>
-              <li><strong>觸發</strong>：燈號翻為 <strong>🟢 右側可買</strong>（站上 60MA 且 1M &lt; +20%）分 2 批進場；若曾被停損，<strong>下次重站 60MA 再接回</strong>。</li>
-              <li><strong>❌ 禁買</strong>：⚪ 等站季線一律空手（防 2015 銅礦 -46%~-72% 接刀）。</li>
+              <li><strong>必備條件</strong>：ONI ≥ +1.5°C，且台股燈號翻 <strong>🟢 帶量可買</strong>（站上 60MA ＋ <strong>量比 ≥ 1.3x</strong> 且 1M &lt; +20%）。</li>
+              <li><strong>重電加分</strong>：若美股 <strong>ETN / TT</strong> 同步站上季線或急漲 ≥ +10%，華城／中興電勝率再跳升至 69%～100%。</li>
+              <li><strong>❌ 禁買</strong>：無量站季線（🟡 待補量）與 ⚪ 等站季線一律不搶跑。</li>
             </ul>
           </div>
           <div class="rounded-lg border border-amber-500/35 bg-amber-950/15 p-3 space-y-1">
-            <div class="font-bold text-amber-300">🔄 兩階段輪動時機</div>
+            <div class="font-bold text-amber-300">🔄 兩階段台股輪動</div>
             <ul class="list-disc pl-4 text-slate-300 space-y-0.5">
-              <li><strong>階段 A（10月～隔年2月）</strong>：主攻 <strong>銅礦</strong>（首選 COPX / FCX / 2009，1605 季線易洗盤僅輔助）與 <strong>粗糖</strong>（CANE）。</li>
-              <li><strong>階段 B（隔年3月～8月）</strong>：切入 <strong>空調</strong>（TT / LII）、<strong>重電</strong>（1519 / 1513）與 <strong>酷夏防禦／產險</strong>（2912 / CB）。</li>
+              <li><strong>階段 A（10月～隔年2月）</strong>：盯台股銅纜 <strong>2009 第一銅</strong>（自看帶量站季線）與 <strong>1609 大亞</strong>（搭 COPX &gt; 60MA）；1605 易洗盤僅參考。</li>
+              <li><strong>階段 B（隔年3月～8月）</strong>：切入台股重電 <strong>1519 華城 / 1513 中興電 / 1503 士電</strong>（看 ETN/TT 先行）與防禦 <strong>2912 統一超</strong>。</li>
             </ul>
           </div>
           <div class="rounded-lg border border-rose-500/35 bg-rose-950/15 p-3 space-y-1">
             <div class="font-bold text-rose-300">🔴 何時賣（不看季線洗盤！）</div>
             <ul class="list-disc pl-4 text-slate-300 space-y-0.5">
-              <li><strong>⚠️ 勿一破 60MA 就賣</strong>：回測證實連 3 日破 60MA 出場會被雙巴洗爆（單筆勝率掉至 41%、少賺 11%）。</li>
-              <li><strong>硬停損</strong>：進場後單筆觸及 <strong>-10%</strong> 果斷停損，避開深跌。</li>
-              <li><strong>總開關收網</strong>：抱到 <strong>🚪 退潮開關亮紅燈</strong>（ONI 連 2 期降溫且 &lt; +1.0°C）或滿 12 個月分批停利。</li>
+              <li><strong>⚠️ 勿一破 60MA 就賣</strong>：回測證實破季線賣出會被雙巴洗爆（勝率掉至 41%、少賺 11%）。</li>
+              <li><strong>硬停損</strong>：單筆觸及 <strong>-10%</strong> 果斷出場；若後續重新帶量站回 60MA 再接回。</li>
+              <li><strong>總開關收網</strong>：抱到 <strong>🚪 退潮開關亮紅燈</strong>（ONI 連 2 期降溫且 &lt; +1.0°C）分批停利。</li>
             </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. Dynamic 4 Sector Tables -->
+    <!-- 3. Dynamic Sector Tables -->
     <div id="sectors-container" class="space-y-5"></div>
 
   </div>
@@ -123,6 +130,17 @@
       if (v === null || v === undefined || Number.isNaN(v)) return '<span class="text-slate-500">--</span>';
       const cls = v > 0 ? 'text-emerald-400' : (v < 0 ? 'text-rose-400' : 'text-slate-400');
       return `<span class="font-mono ${cls}">${v > 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
+    }
+
+    function fmtVolRatio(v, market) {
+      if (v === null || v === undefined || Number.isNaN(v)) return '<span class="text-slate-600">--</span>';
+      if (market === 'TW' && v >= 1.3) {
+        return `<span class="font-mono font-bold text-amber-300">${v.toFixed(2)}x 🔥</span>`;
+      }
+      if (v >= 1.3) {
+        return `<span class="font-mono text-sky-300">${v.toFixed(2)}x</span>`;
+      }
+      return `<span class="font-mono text-slate-400">${v.toFixed(2)}x</span>`;
     }
 
     function buildSparkline(arr, isAbove) {
@@ -170,7 +188,6 @@
       kTier.style.color = tier.color || '#f8fafc';
       const d = noaa.oni_delta || 0;
       document.getElementById('kpi-oni-sub').textContent = `${oni.label || '--'}（較前期 ${d >= 0 ? '+' : ''}${d.toFixed(2)}°C）`;
-
       document.getElementById('kpi-nino12').textContent = sst.nino12 !== undefined ? `${sst.nino12 >= 0 ? '+' : ''}${sst.nino12.toFixed(2)}°C` : '--';
 
       const dxy = data.dxy;
@@ -194,15 +211,35 @@
         kExit.className = 'text-sm font-bold mt-1 text-emerald-400';
       }
 
+      // US Leading Indicator Cards
+      const uMap = {
+        triggered: { border: 'border-emerald-500/55 bg-emerald-950/20', pill: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
+        bull:      { border: 'border-sky-500/40 bg-sky-950/15',         pill: 'bg-sky-500/15 text-sky-300 border-sky-500/35' },
+        idle:      { border: 'border-slate-700/80 bg-[var(--background)]', pill: 'bg-slate-800 text-slate-400 border-slate-600' },
+      };
+      document.getElementById('us-lead-grid').innerHTML = (data.us_leading_cards || []).map(c => {
+        const st = uMap[c.status] || uMap.idle;
+        return `
+          <div class="rounded-lg border p-2.5 space-y-1 ${st.border}">
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+              <span class="text-[11px] font-bold text-slate-100">${c.name}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded-full border font-semibold ${st.pill}">${c.badge}</span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-300">${c.current}</div>
+            <div class="text-[10px] text-slate-400 leading-snug">${c.backtest}</div>
+          </div>
+        `;
+      }).join('');
+
       // 4-Sector Overview Strip
       const sectors = data.sectors || [];
       const activePhase = data.active_phase || 'A';
       document.getElementById('sector-overview').innerHTML = sectors.map(s => {
-        const isCurrent = s.phase === activePhase;
-        const stBadge = s.status === 'bull'
-          ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">🟢 多頭啟動</span>'
-          : (s.status === 'mixed'
-            ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">🟡 局部轉強</span>'
+        const isCurrent = s.phase === activePhase && s.is_tw_sector;
+        const stBadge = s.vol_buy_count > 0
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">🟢 帶量買訊 (${s.vol_buy_count})</span>`
+          : (s.above_count > 0
+            ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">🟡 局部站季線</span>'
             : '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-600 font-semibold">⚪ 季線下整理</span>');
         const shortName = s.title.split('（')[0];
         return `
@@ -212,23 +249,28 @@
               ${stBadge}
             </div>
             <div class="flex items-center justify-between text-[11px] font-mono mt-1.5">
-              <span class="text-slate-300">站季線：<strong class="${s.above_count > 0 ? 'text-emerald-400' : 'text-slate-400'}">${s.above_count}/${s.total}</strong></span>
+              <span class="text-slate-300">${s.is_tw_sector ? '台股' : '指標'}站季線：<strong class="${s.above_count > 0 ? 'text-emerald-400' : 'text-slate-400'}">${s.above_count}/${s.total}</strong></span>
               <span class="text-[10px] ${isCurrent ? 'text-amber-300 font-sans font-semibold' : 'text-slate-500 font-sans'}">階段 ${s.phase}${isCurrent ? ' (當季)' : ''}</span>
             </div>
           </a>
         `;
       }).join('');
 
-      // 4 Detailed Sector Tables
+      // Detailed Sector Tables
       const sigBadgeMap = {
-        buy_zone: '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">🟢 右側可買</span>',
-        hot:      '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">🔥 強勢勿追高</span>',
-        wait:     '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-600">⚪ 等站季線</span>',
+        tw_buy_vol:   '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/45">🟢 帶量可買</span>',
+        tw_need_vol:  '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35">🟡 站季線(待補量)</span>',
+        tw_hot:       '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/40">🔥 強勢勿追高</span>',
+        tw_wait:      '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-600">⚪ 等站季線</span>',
+        us_lead_hot:  '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/50">🚀 先行急攻</span>',
+        us_lead_bull: '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/35">🔵 先行順風</span>',
+        us_lead_weak: '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800/80 text-slate-500 border border-slate-700">⚪ 先行整理</span>',
       };
 
       document.getElementById('sectors-container').innerHTML = sectors.map(sec => {
-        const hasTw = (sec.items || []).some(x => x.market === 'TW');
+        const hasTw = sec.is_tw_sector;
         const rowsHtml = (sec.items || []).map(item => {
+          const isUs = item.market === 'US';
           const revCell = hasTw
             ? `<td class="py-2.5 px-2 text-right whitespace-nowrap">
                  ${item.rev_yoy !== undefined && item.rev_yoy !== null
@@ -236,28 +278,29 @@
                    : '<span class="text-slate-600">--</span>'}
                </td>`
             : '';
-          const mktTag = item.market === 'TW'
-            ? '<span class="ml-1 text-[10px] px-1 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">台股</span>'
-            : '<span class="ml-1 text-[10px] px-1 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">美股</span>';
+          const mktTag = isUs
+            ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">🇺🇸 先行參考</span>'
+            : '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">🇹🇼 台股操作</span>';
           const customTag = item.tag
             ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600">${item.tag}</span>`
             : '';
 
           return `
-            <tr class="hover:bg-slate-800/50 transition">
+            <tr class="${isUs && hasTw ? 'bg-slate-900/40' : ''} hover:bg-slate-800/50 transition">
               <td class="py-2.5 px-2">
-                <div class="font-semibold text-slate-100 flex items-center flex-wrap">
+                <div class="font-semibold ${isUs && hasTw ? 'text-slate-300' : 'text-slate-100'} flex items-center flex-wrap">
                   <span>${item.name}</span>
                   <span class="ml-1.5 text-[11px] font-mono text-slate-400">${item.symbol.replace('.TW', '')}</span>
                   ${mktTag}${customTag}
                 </div>
                 <div class="text-[11px] text-slate-400">${item.sub || ''}</div>
               </td>
-              <td class="py-2.5 px-2 text-center whitespace-nowrap">${sigBadgeMap[item.signal] || sigBadgeMap.wait}</td>
+              <td class="py-2.5 px-2 text-center whitespace-nowrap">${sigBadgeMap[item.signal] || ''}</td>
               <td class="py-2.5 px-2 text-right font-mono font-semibold text-slate-100">
                 ${item.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 <span class="text-[10px] text-slate-500 block">${item.unit}</span>
               </td>
+              <td class="py-2.5 px-2 text-right whitespace-nowrap">${fmtVolRatio(item.vol_ratio, item.market)}</td>
               ${revCell}
               <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1w)}</td>
               <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1m)}</td>
@@ -278,16 +321,17 @@
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-slate-600">${sec.timing}</span>
-                <span class="text-xs font-mono text-slate-300">季線上 ${sec.above_count}/${sec.total}</span>
+                <span class="text-xs font-mono text-slate-300">${hasTw ? '台股' : ''}季線上 ${sec.above_count}/${sec.total}</span>
               </div>
             </div>
             <div class="overflow-x-auto table-scroll">
-              <table class="w-full text-xs text-left border-collapse min-w-[760px]">
+              <table class="w-full text-xs text-left border-collapse min-w-[820px]">
                 <thead>
                   <tr class="border-b border-slate-700 text-[var(--muted-foreground)]">
                     <th class="py-2 px-2">標的</th>
-                    <th class="py-2 px-2 text-center">操作燈號</th>
+                    <th class="py-2 px-2 text-center">操作／先行燈號</th>
                     <th class="py-2 px-2 text-right">最新價</th>
+                    <th class="py-2 px-2 text-right" title="今日成交量 ÷ 20日均量（台股 >= 1.3x 亮 🔥）">量比(20日)</th>
                     ${hasTw ? '<th class="py-2 px-2 text-right">月營收 YoY</th>' : ''}
                     <th class="py-2 px-2 text-right">1W</th>
                     <th class="py-2 px-2 text-right">1M</th>

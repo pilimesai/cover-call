@@ -72,6 +72,9 @@
             <button type="button" role="tab" aria-selected="false" id="main-tab-btn-en" class="main-tab-btn" onclick="switchMainTab('elnino')">
                 🌾 農糧／東鹼雷達
             </button>
+            <button type="button" role="tab" aria-selected="false" id="main-tab-btn-wt" class="main-tab-btn" onclick="switchMainTab('water')">
+                💧 水庫缺水雷達
+            </button>
         </div>
     </div>
 
@@ -757,6 +760,13 @@
         <iframe id="elnino-frame" data-src="./el-nino/index.html?v=93" title="農糧東鹼先行追蹤雷達" class="arb-iframe"></iframe>
     </div>
 
+    <div id="tab-pane-water" class="arb-tab-pane hidden">
+        <div class="arb-toolbar">
+            <span class="arb-toolbar-title">💧 水庫缺水雷達（備用監控）：三大科學園區水庫蓄水 × 水利署早黃燈策略 (8936 國統)</span>
+        </div>
+        <iframe id="water-frame" data-src="./water-drought/index.html?v=94" title="水庫缺水策略雷達" class="arb-iframe"></iframe>
+    </div>
+
     <footer class="app-footer">
         <p>© 2026 Antigravity Covered Call Optimizer | 數據源於 Yahoo Finance. 投資有風險，回測表現不代表未來收益。</p>
     </footer>
@@ -764,7 +774,7 @@
     <div id="hero-banner-modal" class="hero-banner-modal" onclick="this.style.display='none'">
         <img src="assets/app-banner.jpg?v=58" alt="槓桿收租術：融資 × Covered Call 雙重奏">
     </div>
-    <script src="app.js?v=89"></script>
+    <script src="app.js?v=94"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

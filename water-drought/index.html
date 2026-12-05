@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>水庫缺水雷達｜科技園區蓄水監控 × 8936 國統早黃燈策略</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    }
+    .spark-svg { display: inline-block; vertical-align: middle; }
+    .table-scroll::-webkit-scrollbar { height: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: #0f172a; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    .wra-btn { transition: all 0.15s ease; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6 m-0 min-h-screen">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- 1. Top Verdict Banner -->
+    <div id="verdict-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="verdict-icon" class="text-xl">⏳</span>
+          <span id="verdict-title" class="text-base font-bold">正在載入台灣水庫蓄水率與水資源股數據...</span>
+        </div>
+        <p id="verdict-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-right">
+          <div class="text-[11px] text-[var(--muted-foreground)]">核心水庫 &lt;50%</div>
+          <div id="badge-low50" class="text-base font-mono font-bold text-sky-400">--</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-right">
+          <div class="text-[11px] text-[var(--muted-foreground)]">最低核心水庫</div>
+          <div id="badge-min-res" class="text-sm font-mono font-bold text-emerald-400 mt-0.5">--</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-right">
+          <div class="text-[11px] text-[var(--muted-foreground)]">更新時間</div>
+          <div id="updated-at" class="text-xs font-mono text-slate-300 mt-0.5">--</div>
+        </div>
+        <button type="button" onclick="loadData()"
+          class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 transition cursor-pointer">
+          🔄 重整
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. Strategy Window + WRA Official Light Selector -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3.5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <!-- Seasonal Window Card -->
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-100">🗓️ 目前季節監測窗口</span>
+            <span id="window-badge" class="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-600">--</span>
+          </div>
+          <p id="window-desc" class="text-[11px] text-slate-400 leading-relaxed"></p>
+        </div>
+
+        <!-- Official WRA Light Confirm Card -->
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-bold text-slate-100">🚦 水利署官方水情燈號（桃竹苗中南最嚴峻區）</span>
+            <div class="flex items-center gap-2 text-[11px]">
+              <a href="https://www.wra.gov.tw/" target="_blank" rel="noopener" class="text-sky-400 hover:underline">水利署官網 ↗</a>
+              <span class="text-slate-600">|</span>
+              <a href="https://water.taiwanstat.com/" target="_blank" rel="noopener" class="text-sky-400 hover:underline">即時水情 ↗</a>
+            </div>
+          </div>
+          <div id="wra-btn-group" class="flex flex-wrap gap-1.5">
+            <button type="button" data-light="blue"   onclick="setWraLight('blue')"   class="wra-btn px-2.5 py-1 rounded-lg border text-xs cursor-pointer">🔵 藍燈(正常)</button>
+            <button type="button" data-light="green"  onclick="setWraLight('green')"  class="wra-btn px-2.5 py-1 rounded-lg border text-xs cursor-pointer">🟢 綠燈(提醒)</button>
+            <button type="button" data-light="yellow" onclick="setWraLight('yellow')" class="wra-btn px-2.5 py-1 rounded-lg border text-xs cursor-pointer">🟡 黃燈(減壓)</button>
+            <button type="button" data-light="orange" onclick="setWraLight('orange')" class="wra-btn px-2.5 py-1 rounded-lg border text-xs cursor-pointer">🟠 橙燈(減量)</button>
+            <button type="button" data-light="red"    onclick="setWraLight('red')"    class="wra-btn px-2.5 py-1 rounded-lg border text-xs cursor-pointer">🔴 紅燈(限水)</button>
+          </div>
+          <p class="text-[10px] text-slate-400">
+            官方燈號由經濟部審議公告（非蓄水率自動換算）；看到新聞公告「桃竹苗中南轉黃燈」時點選切換，系統將即時依月份窗口給出進出場判讀。
+          </p>
+        </div>
+      </div>
+
+      <!-- Core Rule Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
+        <div class="rounded-lg border border-emerald-500/35 bg-emerald-950/15 p-2.5">
+          <div class="font-bold text-emerald-300">✅ 黃金買點：10～12 月提早轉黃燈</div>
+          <div class="text-slate-400 mt-0.5">颱風季沒灌滿水庫，結構性大旱確立；歷史 8936 國統 <strong>4 戰 4 勝</strong>，抱到隔年 4/30 均報 <strong>+23.1%</strong>（MDD &lt; 2.6%）。</div>
+        </div>
+        <div class="rounded-lg border border-amber-500/35 bg-amber-950/15 p-2.5">
+          <div class="font-bold text-amber-300">⚠️ 假警報避雷：3～4 月才首度轉黃燈</div>
+          <div class="text-slate-400 mt-0.5">離梅雨只剩幾週，一場鋒面即解除；歷史 2017/03 (-13.9%)、2026/03 (-6.0%) <strong>勝率僅 33%</strong>，絕不追高。</div>
+        </div>
+        <div class="rounded-lg border border-rose-500/35 bg-rose-950/15 p-2.5">
+          <div class="font-bold text-rose-300">🌧️ 必守出場線：4 月底～5 月梅雨前</div>
+          <div class="text-slate-400 mt-0.5">5 月梅雨解除限水後，歷史 5 次大旱有 4 次在 3 個月內反殺 <strong>-5% ～ -21%</strong>，切忌留倉過梅雨季。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Taiwan Key Science-Park Reservoirs -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+        <div>
+          <h2 class="text-sm font-bold">💧 台灣三大科學園區重點水庫蓄水率（警戒線：50%）</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">
+            竹科（石門／寶二／永和山）＋ 中科（鯉魚潭／德基）＋ 南科（曾文）｜進度條虛線為 50% 警戒線
+          </p>
+        </div>
+        <span id="res-source-time" class="text-[11px] font-mono text-slate-400"></span>
+      </div>
+      <div id="reservoir-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 4. Taiwan Water-Resource Stocks Table -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+        <div>
+          <h2 class="text-sm font-bold">📈 台灣水資源概念股監控（主角 8936 國統 × 營收防雷）</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">
+            除缺水題材外，8936 國統亦受惠政府海水淡化廠／再生水標案；搭配 TWSE/TPEX 官方月營收 YoY 追蹤基本面
+          </p>
+        </div>
+        <span id="stock-summary" class="text-xs font-mono text-slate-400"></span>
+      </div>
+      <div class="overflow-x-auto table-scroll">
+        <table class="w-full text-xs text-left border-collapse min-w-[760px]">
+          <thead>
+            <tr class="border-b border-slate-700 text-[var(--muted-foreground)]">
+              <th class="py-2 px-2">標的</th>
+              <th class="py-2 px-2 text-right">收盤價</th>
+              <th class="py-2 px-2 text-right">最新月營收 YoY</th>
+              <th class="py-2 px-2 text-right">1D</th>
+              <th class="py-2 px-2 text-right">1W</th>
+              <th class="py-2 px-2 text-right">1M</th>
+              <th class="py-2 px-2 text-right">3M</th>
+              <th class="py-2 px-2 text-right">YTD</th>
+              <th class="py-2 px-2 text-right">季線 (60MA)</th>
+              <th class="py-2 px-2 text-center">60日走勢</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-stocks" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. Collapsible 2011-2026 Historical Backtest Proof -->
+    <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 group">
+      <summary class="cursor-pointer flex items-center justify-between gap-2 select-none">
+        <div class="text-sm font-bold text-slate-200">📋 2011～2026 水利署全部 7 次官方轉黃燈回測紀錄（8936 國統）</div>
+        <span class="text-xs text-sky-400 group-open:hidden">▼ 展開完整歷史戰績</span>
+        <span class="text-xs text-slate-400 hidden group-open:inline">▲ 收合</span>
+      </summary>
+      <div class="mt-3 pt-3 border-t border-slate-700/70 overflow-x-auto table-scroll">
+        <table class="w-full text-xs text-left border-collapse min-w-[600px]">
+          <thead>
+            <tr class="border-b border-slate-700 text-[var(--muted-foreground)]">
+              <th class="py-2 px-2">類型</th>
+              <th class="py-2 px-2">官方轉黃燈事件</th>
+              <th class="py-2 px-2">公告進場日</th>
+              <th class="py-2 px-2 text-right">抱到 4/30</th>
+              <th class="py-2 px-2 text-right">4/30 前最高</th>
+              <th class="py-2 px-2 text-right">期間 MDD</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-history" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </details>
+
+  </div>
+
+  <script>
+    const WRA_STORAGE_KEY = 'water_radar_wra_light_v1';
+    let globalData = null;
+    let selectedLight = 'blue';
+
+    try {
+      const saved = localStorage.getItem(WRA_STORAGE_KEY);
+      if (['blue', 'green', 'yellow', 'orange', 'red'].includes(saved)) selectedLight = saved;
+    } catch (e) {}
+
+    function fmtPct(v) {
+      if (v === null || v === undefined || Number.isNaN(v)) return '<span class="text-slate-500">--</span>';
+      const cls = v > 0 ? 'text-emerald-400' : (v < 0 ? 'text-rose-400' : 'text-slate-400');
+      return `<span class="font-mono ${cls}">${v > 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
+    }
+
+    function buildSparkline(arr, isAbove) {
+      if (!arr || arr.length < 2) return '<span class="text-slate-600">--</span>';
+      const w = 78, h = 24, pad = 2;
+      const min = Math.min(...arr), max = Math.max(...arr), span = (max - min) || 1;
+      const pts = arr.map((v, i) => {
+        const x = pad + (i / (arr.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v - min) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      return `<svg class="spark-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+        <polyline fill="none" stroke="${isAbove ? '#10b981' : '#f43f5e'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+      </svg>`;
+    }
+
+    function updateWraButtons() {
+      const styles = {
+        blue:   'bg-sky-500/20 text-sky-300 border-sky-400/70 font-bold',
+        green:  'bg-emerald-500/20 text-emerald-300 border-emerald-400/70 font-bold',
+        yellow: 'bg-amber-500/25 text-amber-300 border-amber-400/80 font-bold',
+        orange: 'bg-orange-500/25 text-orange-300 border-orange-400/80 font-bold',
+        red:    'bg-rose-500/25 text-rose-300 border-rose-400/80 font-bold',
+      };
+      document.querySelectorAll('#wra-btn-group button').forEach(btn => {
+        const lv = btn.getAttribute('data-light');
+        if (lv === selectedLight) {
+          btn.className = `wra-btn px-2.5 py-1 rounded-lg border text-xs cursor-pointer ${styles[lv]}`;
+        } else {
+          btn.className = 'wra-btn px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-900/60 text-slate-400 hover:text-slate-200 text-xs cursor-pointer';
+        }
+      });
+    }
+
+    window.setWraLight = function(lv) {
+      selectedLight = lv;
+      try { localStorage.setItem(WRA_STORAGE_KEY, lv); } catch (e) {}
+      updateWraButtons();
+      if (globalData) renderVerdict(globalData);
+    };
+
+    function renderVerdict(data) {
+      const st = data.strategy || {};
+      const res = data.reservoirs || {};
+      const win = st.window_type || 'golden_window';
+      const low50 = res.below_50_count || 0;
+      const minC = res.min_core;
+      const minText = minC ? `${minC.name.replace('水庫', '')} ${minC.percentage}%` : '--';
+
+      let icon = '🔵', title = '', desc = '', cardBorder = 'border-[var(--border)]';
+
+      if (win === 'rainy_season') {
+        icon = '🌧️';
+        title = '梅雨／颱風豐水期：水資源策略空手待命';
+        desc = `目前為 ${st.month} 月（豐水／梅雨季），歷史顯示 5 月解除限水後 8936 國統 3 個月內反殺機率高，請等到 10 月颱風季結束再檢視水庫底氣。`;
+      } else if (selectedLight === 'red') {
+        icon = '🔴';
+        title = '限水紅燈過熱警訊：切勿追高、既有部位分批停利！';
+        desc = '進入供五停二／紅燈限水通常已處於題材噴出尾聲，一場春雨或梅雨即可引發急殺，務必遵守紀律落袋為安。';
+        cardBorder = 'border-rose-500/60 bg-rose-950/20';
+      } else if (selectedLight === 'yellow' || selectedLight === 'orange') {
+        if (win === 'golden_window') {
+          icon = '🚀';
+          title = '黃金結構性大旱買點觸發！鎖定 8936 國統（抱至隔年 4/30）';
+          desc = `10～12 月提早亮起${selectedLight === 'orange' ? '橙燈' : '黃燈'}，符合歷史 4 戰 4 勝模型（抱到 4/30 均報 +23.1%、高點 +48.1%、MDD < 2.6%），請於 5 月梅雨前分批獲利了結。`;
+          cardBorder = 'border-emerald-500/60 bg-emerald-950/20';
+        } else if (win === 'hold_window') {
+          icon = '🟡';
+          title = '枯水期黃／橙燈警報：前年底已進場者續抱至 4 月底';
+          desc = `目前核心水庫低於 50% 共 ${low50} 座（最低 ${minText}）。若是前年底延續下來的黃燈屬有效行情；若為新轉燈號需注意成本控制並於 4/30 前出場。`;
+          cardBorder = 'border-amber-500/50 bg-amber-950/15';
+        } else {
+          icon = '⚠️';
+          title = '3～4 月才首度亮燈警訊：歷史勝率僅 33%，勿盲目追高！';
+          desc = '回測 2017/03 (-13.9%) 與 2026/03 (-6.0%) 顯示，拖到 3 月才轉黃燈距梅雨太近極易成為假警報；僅前年底即布局者準備於 4/30 前獲利了結。';
+          cardBorder = 'border-amber-500/50 bg-amber-950/20';
+        }
+      } else if (selectedLight === 'green' || low50 > 0) {
+        icon = '👀';
+        title = '水情預警觀察：水庫開始吃緊，盯緊水利署是否轉黃燈';
+        desc = `目前官方水情偏緊或已有 ${low50} 座核心水庫低於 50%（最低 ${minText}）。耐心等待官方正式公告「桃竹苗中南任一區轉黃燈」再啟動。`;
+        cardBorder = 'border-amber-500/40';
+      } else {
+        icon = '🔵';
+        title = '水庫充裕待命中（空手備用）：全台水情藍燈，無缺水訊號';
+        desc = `三大科學園區核心水庫均在 50% 以上（最低為 ${minText}），尚未觸發結構性缺水買點，資金可先專注於其他策略分頁。`;
+      }
+
+      const vc = document.getElementById('verdict-card');
+      vc.className = `bg-[var(--card)] border rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${cardBorder}`;
+      document.getElementById('verdict-icon').textContent = icon;
+      document.getElementById('verdict-title').textContent = title;
+      document.getElementById('verdict-desc').textContent = desc;
+      document.getElementById('badge-low50').textContent = `${low50} / ${res.core_count || 0}`;
+      document.getElementById('badge-low50').className = `text-base font-mono font-bold ${low50 > 0 ? 'text-rose-400' : 'text-sky-400'}`;
+      document.getElementById('badge-min-res').textContent = minText;
+      document.getElementById('badge-min-res').className = `text-sm font-mono font-bold mt-0.5 ${(minC && minC.percentage < 50) ? 'text-rose-400' : 'text-emerald-400'}`;
+    }
+
+    function renderReservoirs(res) {
+      document.getElementById('res-source-time').textContent = `資料源：${res.source}（水情時間 ${res.source_updated}）`;
+      const grid = document.getElementById('reservoir-grid');
+      const items = res.items || [];
+      grid.innerHTML = items.map(r => {
+        const pct = r.percentage;
+        const barColor = pct === null ? 'bg-slate-600'
+          : (pct < 30 ? 'bg-rose-500' : (pct < 50 ? 'bg-orange-500' : (pct < 65 ? 'bg-amber-400' : 'bg-sky-500')));
+        const txtColor = pct === null ? 'text-slate-500'
+          : (pct < 30 ? 'text-rose-400' : (pct < 50 ? 'text-orange-400' : (pct < 65 ? 'text-amber-300' : 'text-sky-300')));
+        const tag = r.core
+          ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">科技核心</span>'
+          : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">參考</span>';
+
+        // On taiwanstat: positive daliyNetflow = outflow > inflow (dropping), negative = rising
+        let flowHtml = '<span class="text-slate-500">持平</span>';
+        if (r.daily_netflow !== null && r.daily_netflow !== undefined && pct !== null) {
+          if (r.daily_netflow > 0.5) flowHtml = `<span class="text-amber-400">↘ 單日淨出 ${r.daily_netflow} 萬噸</span>`;
+          else if (r.daily_netflow < -0.5) flowHtml = `<span class="text-emerald-400">↗ 單日淨入 ${Math.abs(r.daily_netflow)} 萬噸</span>`;
+        }
+
+        return `
+          <div class="rounded-lg bg-[var(--background)] border ${pct !== null && pct < 50 && r.core ? 'border-rose-500/60' : 'border-[var(--border)]'} p-3 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-slate-100 flex items-center gap-1.5">
+                  <span>${r.name}</span>${tag}
+                </div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${r.region}｜${r.park}</div>
+              </div>
+              <div class="text-lg font-mono font-bold ${txtColor}">
+                ${pct !== null ? pct.toFixed(1) + '%' : '維護中'}
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden relative">
+              <div class="h-full ${barColor} transition-all" style="width:${pct !== null ? Math.min(100, Math.max(0, pct)) : 0}%"></div>
+              <div class="absolute top-0 bottom-0 left-1/2 w-[1.5px] bg-rose-400/80" title="50% 警戒線"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+              <span>蓄水：${r.volume !== null ? r.volume.toLocaleString() + ' 萬噸' : '--'}</span>
+              ${flowHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStocks(stocks) {
+      const tbody = document.getElementById('tbody-stocks');
+      const sumEl = document.getElementById('stock-summary');
+      if (!stocks || !stocks.length) {
+        tbody.innerHTML = '<tr><td colspan="10" class="py-4 text-center text-slate-500">暫無資料</td></tr>';
+        return;
+      }
+      const aboveCnt = stocks.filter(x => x.above_ma60).length;
+      sumEl.textContent = `站上季線：${aboveCnt} / ${stocks.length}（資料日 ${stocks[0].date || '--'}）`;
+
+      tbody.innerHTML = stocks.map(item => {
+        const maBadge = item.above_ma60
+          ? '<span class="inline-block ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">站上</span>'
+          : '<span class="inline-block ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">季線下</span>';
+        const roleTag = item.role === 'target'
+          ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">操作主角</span>'
+          : '';
+        const revHtml = (item.rev_yoy !== undefined && item.rev_yoy !== null)
+          ? `<div>${fmtPct(item.rev_yoy)}</div><div class="text-[10px] text-slate-400">累計 ${item.rev_cum_yoy !== null && item.rev_cum_yoy !== undefined ? (item.rev_cum_yoy > 0 ? '+' : '') + item.rev_cum_yoy.toFixed(1) + '%' : '--'} (${item.rev_ym || ''})</div>`
+          : '<span class="text-slate-500">--</span>';
+
+        return `
+          <tr class="hover:bg-slate-800/50 transition">
+            <td class="py-2.5 px-2">
+              <div class="font-semibold text-slate-100 flex items-center flex-wrap">
+                <span>${item.name}</span>${roleTag}
+              </div>
+              <div class="text-[11px] text-slate-400">${item.sub || ''}</div>
+            </td>
+            <td class="py-2.5 px-2 text-right font-mono font-semibold text-slate-100">${item.price.toFixed(2)}</td>
+            <td class="py-2.5 px-2 text-right whitespace-nowrap">${revHtml}</td>
+            <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1d)}</td>
+            <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1w)}</td>
+            <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1m)}</td>
+            <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_3m)}</td>
+            <td class="py-2.5 px-2 text-right font-semibold">${fmtPct(item.ret_ytd)}</td>
+            <td class="py-2.5 px-2 text-right whitespace-nowrap">${fmtPct(item.bias_ma60)}${maBadge}</td>
+            <td class="py-2.5 px-2 text-center">${buildSparkline(item.spark, item.above_ma60)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderHistory(rows) {
+      const tbody = document.getElementById('tbody-history');
+      tbody.innerHTML = (rows || []).map(r => {
+        const badge = r.group === 'early'
+          ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">🏆 10~12月早黃燈</span>'
+          : '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">❌ 3月才首亮</span>';
+        const retCls = r.to_apr30.startsWith('+') ? 'text-emerald-400' : 'text-rose-400';
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-2 px-2">${badge}</td>
+            <td class="py-2 px-2 text-slate-200">${r.event}</td>
+            <td class="py-2 px-2 font-mono text-slate-400">${r.entry}</td>
+            <td class="py-2 px-2 text-right font-mono font-bold ${retCls}">${r.to_apr30}</td>
+            <td class="py-2 px-2 text-right font-mono text-emerald-300">${r.peak}</td>
+            <td class="py-2 px-2 text-right font-mono text-slate-300">${r.mdd}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll(data) {
+      globalData = data;
+      document.getElementById('updated-at').textContent = (data.updated_at || '--').replace(' +08:00', '');
+      document.getElementById('window-badge').textContent = data.strategy?.window_label || '--';
+      document.getElementById('window-desc').textContent = data.strategy?.window_desc || '';
+      updateWraButtons();
+      renderVerdict(data);
+      renderReservoirs(data.reservoirs || {});
+      renderStocks(data.stocks || []);
+      renderHistory(data.strategy?.backtest_history || []);
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(`../data/water_tracker.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        renderAll(await res.json());
+      } catch (err) {
+        document.getElementById('verdict-icon').textContent = '⚠️';
+        document.getElementById('verdict-title').textContent = '載入水庫水情資料失敗';
+        document.getElementById('verdict-desc').textContent = err.message;
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>

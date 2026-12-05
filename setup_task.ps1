@@ -2,7 +2,7 @@ $pythonPath = "C:\Users\User\AppData\Local\Python\pythoncore-3.14-64\python.exe"
 $scriptPath = "d:\vibe code\cover call\generate_data.py"
 $workDir    = "d:\vibe code\cover call"
 
-$cmdArgs = "-NoProfile -WindowStyle Hidden -Command `"Set-Location '$workDir'; git pull --rebase --autostash origin main; & '$pythonPath' '$scriptPath'; & '$pythonPath' fetch_margins.py; & '$pythonPath' fetch_panic_margin.py; & '$pythonPath' fetch_elnino.py; Start-Sleep -Seconds 4; & '$pythonPath' calendar-spread/fetch_data.py; git add data/data.json data/margins.json data/panic_margin.json data/elnino_tracker.json calendar-spread/data/market.json; if ((git status --porcelain data/ calendar-spread/data/)) { git commit -m 'chore: auto-update historical data'; git push origin main }`""
+$cmdArgs = "-NoProfile -WindowStyle Hidden -Command `"Set-Location '$workDir'; git pull --rebase --autostash origin main; & '$pythonPath' '$scriptPath'; & '$pythonPath' fetch_margins.py; & '$pythonPath' fetch_panic_margin.py; & '$pythonPath' fetch_elnino.py; & '$pythonPath' fetch_water.py; Start-Sleep -Seconds 4; & '$pythonPath' calendar-spread/fetch_data.py; git add data/data.json data/margins.json data/panic_margin.json data/elnino_tracker.json data/water_tracker.json calendar-spread/data/market.json; if ((git status --porcelain data/ calendar-spread/data/)) { git commit -m 'chore: auto-update historical data'; git push origin main }`""
 
 $action = New-ScheduledTaskAction `
     -Execute "powershell.exe" `

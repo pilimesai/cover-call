@@ -82,11 +82,33 @@
       <!-- 4-Sector Heat Strip -->
       <div id="sector-overview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
 
-      <!-- Execution Discipline Bar -->
-      <div class="rounded-lg bg-slate-900/70 border border-slate-700/80 p-3 text-[11px] text-slate-300 flex flex-wrap gap-x-6 gap-y-1">
-        <span><strong class="text-emerald-300">✅ 進場紀律：</strong>氣候總開關啟動（ONI &gt;= +1.5°C）＋ 個股／ETF <strong>右側站上 60 日季線</strong>（不接季線下飛刀）</span>
-        <span><strong class="text-amber-300">🔄 兩階段輪動：</strong>秋冬主攻 <strong>階段 A（銅礦／軟商品）</strong> → 隔年 3 月起接棒 <strong>階段 B（空調／重電／超商／產險）</strong></span>
-        <span><strong class="text-rose-300">🛑 停損停利：</strong>跌破 60MA 減碼，或 ONI 連 2 期降溫跌破 +1.0°C 全面收網</span>
+      <!-- Buy / Rotate / Sell SOP -->
+      <div class="pt-2 border-t border-slate-700/70 space-y-2">
+        <div class="text-xs font-bold text-slate-200">📌 買賣時機與輪動 SOP（每週五收盤後檢視 1 次，嚴守右側紀律）</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px] leading-relaxed">
+          <div class="rounded-lg border border-emerald-500/35 bg-emerald-950/15 p-3 space-y-1">
+            <div class="font-bold text-emerald-300">🟢 何時買（絕不左側接刀）</div>
+            <ul class="list-disc pl-4 text-slate-300 space-y-0.5">
+              <li><strong>前提</strong>：NOAA 總開關啟動（ONI ≥ +1.5°C）。</li>
+              <li><strong>觸發</strong>：個股／ETF 燈號翻為 <strong>🟢 右側可買</strong>（站上 60MA 且 1M &lt; +20%）分 2 批買進。</li>
+              <li><strong>❌ 禁買</strong>：顯示 ⚪ 等站季線一律空手等；🔥 強勢勿追高等回測季線不破再接。</li>
+            </ul>
+          </div>
+          <div class="rounded-lg border border-amber-500/35 bg-amber-950/15 p-3 space-y-1">
+            <div class="font-bold text-amber-300">🔄 兩階段輪動時機</div>
+            <ul class="list-disc pl-4 text-slate-300 space-y-0.5">
+              <li><strong>階段 A（10月～隔年2月）</strong>：主攻 <strong>銅礦</strong>（COPX / FCX / 2009 / 1605）與 <strong>粗糖</strong>（CANE），弱美元（DXY &lt; 60MA）時加速。</li>
+              <li><strong>階段 B（隔年3月～8月）</strong>：氣溫升溫時切入 <strong>空調</strong>（TT / LII）、<strong>重電</strong>（1519 / 1513）與 <strong>酷夏防禦／產險</strong>（2912 / CB）。</li>
+            </ul>
+          </div>
+          <div class="rounded-lg border border-rose-500/35 bg-rose-950/15 p-3 space-y-1">
+            <div class="font-bold text-rose-300">🔴 何時賣與退潮收網</div>
+            <ul class="list-disc pl-4 text-slate-300 space-y-0.5">
+              <li><strong>技術停損／停利</strong>：單筆觸及 <strong>-8% ～ -10%</strong>，或收盤連 3 日跌破 <strong>60MA</strong> 減碼出場。</li>
+              <li><strong>氣候退潮總收網</strong>：上方 <strong>🚪 退潮開關亮紅燈</strong>（ONI 連 2 期降溫且 &lt; +1.0°C）分批清倉獲利了結。</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
 

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>超級聖嬰攻略｜ONI >= +1.5°C 四大雙勝戰區輪動系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    }
+    .spark-svg { display: inline-block; vertical-align: middle; }
+    .table-scroll::-webkit-scrollbar { height: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: #0f172a; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6 m-0 min-h-screen">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- 1. Top Strategy Verdict Banner -->
+    <div id="verdict-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="verdict-icon" class="text-xl">⏳</span>
+          <span id="verdict-title" class="text-base font-bold">正在載入超級聖嬰總開關與四大戰區數據...</span>
+        </div>
+        <p id="verdict-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-right">
+          <div class="text-[11px] text-[var(--muted-foreground)]">NOAA ONI</div>
+          <div id="badge-oni" class="text-base font-mono font-bold text-rose-400">--</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-right">
+          <div class="text-[11px] text-[var(--muted-foreground)]">秘魯 Niño 1+2</div>
+          <div id="badge-nino12" class="text-base font-mono font-bold text-orange-400">--</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-right">
+          <div class="text-[11px] text-[var(--muted-foreground)]">更新時間</div>
+          <div id="updated-at" class="text-xs font-mono text-slate-300 mt-0.5">--</div>
+        </div>
+        <button type="button" onclick="loadData()"
+          class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 transition cursor-pointer">
+          🔄 重整
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. Master Switch & Two-Phase Playbook -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3">
+          <div class="text-[var(--muted-foreground)]">🔥 氣候總開關 (門檻 +1.5°C)</div>
+          <div id="kpi-tier" class="text-sm font-bold mt-1 text-rose-400">--</div>
+          <div id="kpi-oni-sub" class="text-[11px] text-slate-400 mt-0.5">--</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3">
+          <div class="text-[var(--muted-foreground)]">⛏️ 秘魯銅礦衝擊指標 (Niño 1+2)</div>
+          <div id="kpi-nino12" class="text-lg font-mono font-bold mt-1 text-orange-400">--</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">飆高＝秘魯豪雨淹礦風險大增</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3">
+          <div class="text-[var(--muted-foreground)]">💵 美元濾網 (DXY &lt; 60MA 順風)</div>
+          <div id="kpi-dxy" class="text-lg font-mono font-bold mt-1 text-slate-100">--</div>
+          <div id="kpi-dxy-sub" class="text-[11px] text-slate-400 mt-0.5">--</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3">
+          <div class="text-[var(--muted-foreground)]">🚪 退潮出場開關</div>
+          <div id="kpi-exit" class="text-sm font-bold mt-1 text-emerald-400">--</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">ONI 連 2 期降溫且跌破 +1.0°C</div>
+        </div>
+      </div>
+
+      <!-- 4-Sector Heat Strip -->
+      <div id="sector-overview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <!-- Execution Discipline Bar -->
+      <div class="rounded-lg bg-slate-900/70 border border-slate-700/80 p-3 text-[11px] text-slate-300 flex flex-wrap gap-x-6 gap-y-1">
+        <span><strong class="text-emerald-300">✅ 進場紀律：</strong>氣候總開關啟動（ONI &gt;= +1.5°C）＋ 個股／ETF <strong>右側站上 60 日季線</strong>（不接季線下飛刀）</span>
+        <span><strong class="text-amber-300">🔄 兩階段輪動：</strong>秋冬主攻 <strong>階段 A（銅礦／軟商品）</strong> → 隔年 3 月起接棒 <strong>階段 B（空調／重電／超商／產險）</strong></span>
+        <span><strong class="text-rose-300">🛑 停損停利：</strong>跌破 60MA 減碼，或 ONI 連 2 期降溫跌破 +1.0°C 全面收網</span>
+      </div>
+    </section>
+
+    <!-- 3. Dynamic 4 Sector Tables -->
+    <div id="sectors-container" class="space-y-5"></div>
+
+  </div>
+
+  <script>
+    function fmtPct(v) {
+      if (v === null || v === undefined || Number.isNaN(v)) return '<span class="text-slate-500">--</span>';
+      const cls = v > 0 ? 'text-emerald-400' : (v < 0 ? 'text-rose-400' : 'text-slate-400');
+      return `<span class="font-mono ${cls}">${v > 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
+    }
+
+    function buildSparkline(arr, isAbove) {
+      if (!arr || arr.length < 2) return '<span class="text-slate-600">--</span>';
+      const w = 78, h = 24, pad = 2;
+      const min = Math.min(...arr), max = Math.max(...arr), span = (max - min) || 1;
+      const pts = arr.map((v, i) => {
+        const x = pad + (i / (arr.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v - min) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      return `<svg class="spark-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+        <polyline fill="none" stroke="${isAbove ? '#10b981' : '#f43f5e'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+      </svg>`;
+    }
+
+    function renderAll(data) {
+      document.getElementById('updated-at').textContent = (data.updated_at || '--').replace(' +08:00', '');
+
+      // Verdict Banner
+      const v = data.verdict || {};
+      const borderMap = {
+        active_a:   'border-emerald-500/60 bg-emerald-950/20',
+        active_b:   'border-emerald-500/60 bg-emerald-950/20',
+        wait_right: 'border-amber-500/50 bg-amber-950/15',
+        exit:       'border-rose-500/60 bg-rose-950/20',
+        off:        'border-[var(--border)]',
+      };
+      document.getElementById('verdict-card').className =
+        `bg-[var(--card)] border rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${borderMap[v.level] || 'border-[var(--border)]'}`;
+      document.getElementById('verdict-icon').textContent = v.icon || '🔥';
+      document.getElementById('verdict-title').textContent = v.title || '超級聖嬰攻略';
+      document.getElementById('verdict-desc').textContent = v.desc || '';
+
+      // NOAA KPIs
+      const noaa = data.noaa || {};
+      const oni = noaa.latest_oni || {};
+      const sst = noaa.latest_sst || {};
+      const tier = noaa.tier || {};
+      document.getElementById('badge-oni').textContent = oni.anom !== undefined ? `${oni.anom >= 0 ? '+' : ''}${oni.anom.toFixed(2)}°C` : '--';
+      document.getElementById('badge-nino12').textContent = sst.nino12 !== undefined ? `${sst.nino12 >= 0 ? '+' : ''}${sst.nino12.toFixed(2)}°C` : '--';
+
+      const kTier = document.getElementById('kpi-tier');
+      kTier.textContent = tier.label || '--';
+      kTier.style.color = tier.color || '#f8fafc';
+      const d = noaa.oni_delta || 0;
+      document.getElementById('kpi-oni-sub').textContent = `${oni.label || '--'}（較前期 ${d >= 0 ? '+' : ''}${d.toFixed(2)}°C）`;
+
+      document.getElementById('kpi-nino12').textContent = sst.nino12 !== undefined ? `${sst.nino12 >= 0 ? '+' : ''}${sst.nino12.toFixed(2)}°C` : '--';
+
+      const dxy = data.dxy;
+      if (dxy) {
+        document.getElementById('kpi-dxy').textContent = dxy.price.toFixed(2);
+        document.getElementById('kpi-dxy').className = `text-lg font-mono font-bold mt-1 ${dxy.above_ma60 ? 'text-amber-400' : 'text-emerald-400'}`;
+        document.getElementById('kpi-dxy-sub').textContent = dxy.above_ma60
+          ? `季線上 +${Math.abs(dxy.bias_ma60).toFixed(1)}%（強美元逆風）`
+          : `季線下 ${dxy.bias_ma60.toFixed(1)}%（弱美元順風原物料）`;
+      }
+
+      const kExit = document.getElementById('kpi-exit');
+      if (noaa.exit_alarm) {
+        kExit.textContent = '🔴 退潮警報亮起';
+        kExit.className = 'text-sm font-bold mt-1 text-rose-400';
+      } else if (noaa.cooling_2) {
+        kExit.textContent = '🟡 連續降溫觀察中';
+        kExit.className = 'text-sm font-bold mt-1 text-amber-400';
+      } else {
+        kExit.textContent = '🟢 尚無退潮（持續升溫／高檔）';
+        kExit.className = 'text-sm font-bold mt-1 text-emerald-400';
+      }
+
+      // 4-Sector Overview Strip
+      const sectors = data.sectors || [];
+      const activePhase = data.active_phase || 'A';
+      document.getElementById('sector-overview').innerHTML = sectors.map(s => {
+        const isCurrent = s.phase === activePhase;
+        const stBadge = s.status === 'bull'
+          ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">🟢 多頭啟動</span>'
+          : (s.status === 'mixed'
+            ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">🟡 局部轉強</span>'
+            : '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-600 font-semibold">⚪ 季線下整理</span>');
+        const shortName = s.title.split('（')[0];
+        return `
+          <a href="#sec-${s.id}" class="block rounded-lg border p-2.5 transition hover:bg-slate-800/60 ${isCurrent ? 'border-amber-500/40 bg-amber-950/10' : 'border-slate-700/80 bg-[var(--background)]'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-slate-100 truncate">${shortName}</span>
+              ${stBadge}
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-mono mt-1.5">
+              <span class="text-slate-300">站季線：<strong class="${s.above_count > 0 ? 'text-emerald-400' : 'text-slate-400'}">${s.above_count}/${s.total}</strong></span>
+              <span class="text-[10px] ${isCurrent ? 'text-amber-300 font-sans font-semibold' : 'text-slate-500 font-sans'}">階段 ${s.phase}${isCurrent ? ' (當季)' : ''}</span>
+            </div>
+          </a>
+        `;
+      }).join('');
+
+      // 4 Detailed Sector Tables
+      const sigBadgeMap = {
+        buy_zone: '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">🟢 右側可買</span>',
+        hot:      '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">🔥 強勢勿追高</span>',
+        wait:     '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-600">⚪ 等站季線</span>',
+      };
+
+      document.getElementById('sectors-container').innerHTML = sectors.map(sec => {
+        const hasTw = (sec.items || []).some(x => x.market === 'TW');
+        const rowsHtml = (sec.items || []).map(item => {
+          const revCell = hasTw
+            ? `<td class="py-2.5 px-2 text-right whitespace-nowrap">
+                 ${item.rev_yoy !== undefined && item.rev_yoy !== null
+                   ? `<div>${fmtPct(item.rev_yoy)}</div><div class="text-[10px] text-slate-400">累計 ${item.rev_cum_yoy !== null && item.rev_cum_yoy !== undefined ? (item.rev_cum_yoy > 0 ? '+' : '') + item.rev_cum_yoy.toFixed(1) + '%' : '--'}</div>`
+                   : '<span class="text-slate-600">--</span>'}
+               </td>`
+            : '';
+          const mktTag = item.market === 'TW'
+            ? '<span class="ml-1 text-[10px] px-1 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">台股</span>'
+            : '<span class="ml-1 text-[10px] px-1 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">美股</span>';
+          const customTag = item.tag
+            ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600">${item.tag}</span>`
+            : '';
+
+          return `
+            <tr class="hover:bg-slate-800/50 transition">
+              <td class="py-2.5 px-2">
+                <div class="font-semibold text-slate-100 flex items-center flex-wrap">
+                  <span>${item.name}</span>
+                  <span class="ml-1.5 text-[11px] font-mono text-slate-400">${item.symbol.replace('.TW', '')}</span>
+                  ${mktTag}${customTag}
+                </div>
+                <div class="text-[11px] text-slate-400">${item.sub || ''}</div>
+              </td>
+              <td class="py-2.5 px-2 text-center whitespace-nowrap">${sigBadgeMap[item.signal] || sigBadgeMap.wait}</td>
+              <td class="py-2.5 px-2 text-right font-mono font-semibold text-slate-100">
+                ${item.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                <span class="text-[10px] text-slate-500 block">${item.unit}</span>
+              </td>
+              ${revCell}
+              <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1w)}</td>
+              <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1m)}</td>
+              <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_3m)}</td>
+              <td class="py-2.5 px-2 text-right font-semibold">${fmtPct(item.ret_ytd)}</td>
+              <td class="py-2.5 px-2 text-right whitespace-nowrap">${fmtPct(item.bias_ma60)}</td>
+              <td class="py-2.5 px-2 text-center">${buildSparkline(item.spark, item.above_ma60)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <section id="sec-${sec.id}" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-100">${sec.title}</h2>
+                <p class="text-[11px] text-slate-400 mt-0.5">${sec.backtest_note}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-slate-600">${sec.timing}</span>
+                <span class="text-xs font-mono text-slate-300">季線上 ${sec.above_count}/${sec.total}</span>
+              </div>
+            </div>
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-xs text-left border-collapse min-w-[760px]">
+                <thead>
+                  <tr class="border-b border-slate-700 text-[var(--muted-foreground)]">
+                    <th class="py-2 px-2">標的</th>
+                    <th class="py-2 px-2 text-center">操作燈號</th>
+                    <th class="py-2 px-2 text-right">最新價</th>
+                    ${hasTw ? '<th class="py-2 px-2 text-right">月營收 YoY</th>' : ''}
+                    <th class="py-2 px-2 text-right">1W</th>
+                    <th class="py-2 px-2 text-right">1M</th>
+                    <th class="py-2 px-2 text-right">3M</th>
+                    <th class="py-2 px-2 text-right">YTD</th>
+                    <th class="py-2 px-2 text-right">60MA乖離</th>
+                    <th class="py-2 px-2 text-center">60日走勢</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80">${rowsHtml}</tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(`../data/super_elnino.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        renderAll(await res.json());
+      } catch (err) {
+        document.getElementById('verdict-icon').textContent = '⚠️';
+        document.getElementById('verdict-title').textContent = '載入超級聖嬰策略資料失敗';
+        document.getElementById('verdict-desc').textContent = err.message;
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>

@@ -34,12 +34,13 @@ jobs:
         python calendar-spread/fetch_data.py || echo "calendar-spread fetch failed, keep old file"
         python fetch_elnino.py || echo "elnino fetch failed, keep old file"
         python fetch_water.py || echo "water fetch failed, keep old file"
+        python fetch_super_elnino.py || echo "super-elnino fetch failed, keep old file"
 
     - name: Commit and push changes
       run: |
         git config --local user.name 'github-actions[bot]'
         git config --local user.email 'github-actions[bot]@users.noreply.github.com'
-        git add data/data.json data/margins.json data/panic_margin.json data/elnino_tracker.json data/water_tracker.json calendar-spread/data/market.json
+        git add data/data.json data/margins.json data/panic_margin.json data/elnino_tracker.json data/water_tracker.json data/super_elnino.json calendar-spread/data/market.json
         # Only commit and push if there are changes
         if ! git diff-index --quiet HEAD; then
           git commit -m "chore: auto-update historical data"

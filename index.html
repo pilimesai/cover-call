@@ -75,6 +75,9 @@
             <button type="button" role="tab" aria-selected="false" id="main-tab-btn-wt" class="main-tab-btn" onclick="switchMainTab('water')">
                 💧 水庫缺水雷達
             </button>
+            <button type="button" role="tab" aria-selected="false" id="main-tab-btn-se" class="main-tab-btn" onclick="switchMainTab('superelnino')">
+                🌡️ 超級聖嬰攻略
+            </button>
         </div>
     </div>
 
@@ -767,6 +770,13 @@
         <iframe id="water-frame" data-src="./water-drought/index.html?v=94" title="水庫缺水策略雷達" class="arb-iframe"></iframe>
     </div>
 
+    <div id="tab-pane-superelnino" class="arb-tab-pane hidden">
+        <div class="arb-toolbar">
+            <span class="arb-toolbar-title">🌡️ 超級聖嬰攻略（ONI &gt;= +1.5°C）：銅礦 × 軟商品 × 空調重電 × 酷夏防禦產險 四大雙勝戰區</span>
+        </div>
+        <iframe id="superelnino-frame" data-src="./super-elnino/index.html?v=95" title="超級聖嬰四大戰區攻略" class="arb-iframe"></iframe>
+    </div>
+
     <footer class="app-footer">
         <p>© 2026 Antigravity Covered Call Optimizer | 數據源於 Yahoo Finance. 投資有風險，回測表現不代表未來收益。</p>
     </footer>
@@ -774,7 +784,7 @@
     <div id="hero-banner-modal" class="hero-banner-modal" onclick="this.style.display='none'">
         <img src="assets/app-banner.jpg?v=58" alt="槓桿收租術：融資 × Covered Call 雙重奏">
     </div>
-    <script src="app.js?v=94"></script>
+    <script src="app.js?v=95"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

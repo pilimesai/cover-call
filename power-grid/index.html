@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>缺電／重電先行雷達｜美股電網龍頭 ETN・TT・PWR × 台股重電四雄</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    }
+    .spark-svg { display: inline-block; vertical-align: middle; }
+    .table-scroll::-webkit-scrollbar { height: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: #0f172a; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6 m-0 min-h-screen">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- 1. Unified Green-Buy / Red-Sell Action Banner -->
+    <div id="verdict-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="action-light-pill" class="px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide border bg-slate-800 text-slate-300 border-slate-600 shrink-0">⚪ 空手觀望</span>
+          <span id="verdict-icon" class="text-lg">⏳</span>
+          <span id="verdict-title" class="text-base font-bold">正在載入美股 AI 電網先行指標與台股重電四雄...</span>
+        </div>
+        <p id="verdict-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-right">
+          <div class="text-[11px] text-[var(--muted-foreground)]">先行亮燈</div>
+          <div id="badge-lights" class="text-base font-mono font-bold text-slate-200">-- / 4</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-right">
+          <div class="text-[11px] text-[var(--muted-foreground)]">風控濾網</div>
+          <div id="badge-filters" class="text-base font-mono font-bold text-emerald-400">-- / 3</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-right">
+          <div class="text-[11px] text-[var(--muted-foreground)]">更新時間</div>
+          <div id="updated-at" class="text-xs font-mono text-slate-300 mt-0.5">--</div>
+        </div>
+        <button type="button" onclick="loadData()"
+          class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 transition cursor-pointer">
+          🔄 重整
+        </button>
+      </div>
+    </div>
+
+    <!-- Compact My-Position Auto-Sell Bar -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="font-bold text-slate-200">🧾 重電持倉（選填｜到期或 -10% 自動亮 🔴 賣出紅燈）：</span>
+        <select id="pg-pos-sym" onchange="savePgPos()" class="bg-[var(--background)] border border-slate-600 rounded px-2 py-0.5 text-slate-100 text-xs">
+          <option value="1519.TW">1519 華城</option>
+          <option value="1513.TW">1513 中興電</option>
+          <option value="1503.TW">1503 士電</option>
+          <option value="1514.TW">1514 亞力</option>
+        </select>
+        <label class="flex items-center gap-1 text-slate-400">買進日
+          <input id="pg-pos-date" type="date" onchange="savePgPos()" class="bg-[var(--background)] border border-slate-600 rounded px-2 py-0.5 text-slate-100 text-xs font-mono">
+        </label>
+        <label class="flex items-center gap-1 text-slate-400">成本
+          <input id="pg-pos-price" type="number" step="0.5" placeholder="輸入買價" oninput="savePgPos()" class="w-22 bg-[var(--background)] border border-slate-600 rounded px-2 py-0.5 text-slate-100 text-xs font-mono">
+        </label>
+        <label class="flex items-center gap-1 text-slate-400">週期
+          <select id="pg-pos-hold" onchange="savePgPos()" class="bg-[var(--background)] border border-slate-600 rounded px-2 py-0.5 text-slate-100 text-xs">
+            <option value="30" selected>1個月 (ETN王牌)</option>
+            <option value="60">2個月 (TT / PWR)</option>
+            <option value="90">3個月 (PWR波段)</option>
+          </select>
+        </label>
+        <button type="button" onclick="clearPgPos()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-300 cursor-pointer">清除(空手)</button>
+      </div>
+      <div id="pg-pos-status" class="text-[11px] font-mono text-slate-400">目前空手（未設定持倉）</div>
+    </div>
+
+    <!-- 2. Master Decision Engine: 3 Risk Filters -> 4 Backtested US Leading Lights -> SOP -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold flex items-center gap-2 flex-wrap">
+            <span>⚡ 台股重電四雄實戰決策板（2019–2026 嚴格非重疊回測｜含 0.5% 稅費）</span>
+            <span id="pg-badge" class="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-600">--</span>
+          </h2>
+          <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">
+            已去除低勝率氣象指標（NOAA 聖嬰 20 年僅 40% 勝率），改由 7 年實測高勝率的美股 AI 電網龍頭（ETN・TT・PWR・VRT）＋大盤季線防線驅動
+          </p>
+        </div>
+      </div>
+
+      <!-- 3 Risk Filters -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold text-slate-200">🛡️ 3 大風控濾網（大盤防股災總開關 × 不追高 × 月營收防雷）</div>
+          <span id="pg-filter-badge" class="text-[11px] font-mono text-slate-400">--</span>
+        </div>
+        <div id="pg-filters" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- 4 US Leading Lights -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-slate-200">🇺🇸 4 盞美股電網先行燈（已剔除無效的 VST 與 XLU；亮哪盞就按對應天期操作）</div>
+        <div id="pg-triggers" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Buy / Hold / Sell SOP -->
+      <div class="pt-2 border-t border-slate-700/70 space-y-2">
+        <div class="text-xs font-bold text-slate-200">📌 買賣時機與風控 SOP（每週五收盤後檢視 1 次｜操作主角：1519 華城 / 1513 中興電）</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px] leading-relaxed">
+          <div class="rounded-lg border border-emerald-500/35 bg-emerald-950/15 p-3 space-y-1">
+            <div class="font-bold text-emerald-300">🟢 何時買（大盤多頭＋美股先行）</div>
+            <ul class="list-disc pl-4 text-slate-300 space-y-0.5">
+              <li><strong>前提必過</strong>：加權指數 <strong>^TWII &gt; 60MA</strong> 且重電四雄近 1 月均漲 &lt; +15%。</li>
+              <li><strong>🏆 王牌訊號</strong>：<strong>ETN 1M ≥ +10%</strong>（80.6% 勝率、PF 4.46）→ 優先買 <strong>1519 華城 / 1513 中興電</strong>（選站季線或帶量者）。</li>
+              <li><strong>❌ 禁買</strong>：加權在季線下（🔴 大盤禁買保護）一律空手不逆勢。</li>
+            </ul>
+          </div>
+          <div class="rounded-lg border border-sky-500/35 bg-sky-950/15 p-3 space-y-1">
+            <div class="font-bold text-sky-300">⏱️ 抱多久（依亮燈設行事曆）</div>
+            <ul class="list-disc pl-4 text-slate-300 space-y-0.5">
+              <li><strong>ETN 亮燈</strong>：只做 <strong>1 個月 (20日)</strong> 短打，第 2 月勝率降至 56% 勿久戀。</li>
+              <li><strong>TT 亮燈</strong>：波段 <strong>2 個月 (40日)</strong>（中位數 +9.0%、PF 4.50）。</li>
+              <li><strong>PWR 亮燈</strong>：穩健波段 <strong>2～3 個月 (40～60日)</strong>（最差僅 -10.9%、PF 5.88）。</li>
+            </ul>
+          </div>
+          <div class="rounded-lg border border-rose-500/35 bg-rose-950/15 p-3 space-y-1">
+            <div class="font-bold text-rose-300">🔴 何時賣與停損底線</div>
+            <ul class="list-disc pl-4 text-slate-300 space-y-0.5">
+              <li><strong>到期停利</strong>：滿對應持有期即分批落袋（或提前賺逾 +15% 改守 20MA 移動停利）。</li>
+              <li><strong>硬停損</strong>：單筆觸及 <strong>-10%</strong> 果斷出場，絕不向下攤平。</li>
+              <li><strong>大盤轉空警戒</strong>：若持倉期間加權跌破季線，縮小部位或收緊停損。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Taiwan Heavy Power Quartet Table -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+        <div>
+          <h2 class="text-sm font-bold">🇹🇼 台股重電四雄（操作主力：1519 華城・1513 中興電・1503 士電・1514 亞力）</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">
+            優先挑選「月營收 YoY 成長 ＋ 站上季線或量比 ≥ 1.3x」之強勢龍頭；1519 華城爆發力最強、1513 中興電最穩健
+          </p>
+        </div>
+        <span id="tw-summary" class="text-xs font-mono text-slate-400"></span>
+      </div>
+      <div class="overflow-x-auto table-scroll">
+        <table class="w-full text-xs text-left border-collapse min-w-[820px]">
+          <thead>
+            <tr class="border-b border-slate-700 text-[var(--muted-foreground)]">
+              <th class="py-2 px-2">標的</th>
+              <th class="py-2 px-2 text-right">收盤價</th>
+              <th class="py-2 px-2 text-right">量比(20日)</th>
+              <th class="py-2 px-2 text-right">最新月營收 YoY</th>
+              <th class="py-2 px-2 text-right">1D</th>
+              <th class="py-2 px-2 text-right">1W</th>
+              <th class="py-2 px-2 text-right">1M</th>
+              <th class="py-2 px-2 text-right">3M</th>
+              <th class="py-2 px-2 text-right">YTD</th>
+              <th class="py-2 px-2 text-right">季線 (60MA)</th>
+              <th class="py-2 px-2 text-center">60日走勢</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-tw" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. US AI Power & Grid Leaders Table -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+        <div>
+          <h2 class="text-sm font-bold">🇺🇸 美股 AI 電力與電網先行指標（只觀察方向，不須開美股戶）</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">
+            4 盞實測觸發源（ETN、TT、PWR、VRT）＋ GE Vernova (GEV) 燃氣渦輪／電網設備純觀察參考
+          </p>
+        </div>
+        <span id="us-summary" class="text-xs font-mono text-slate-400"></span>
+      </div>
+      <div class="overflow-x-auto table-scroll">
+        <table class="w-full text-xs text-left border-collapse min-w-[740px]">
+          <thead>
+            <tr class="border-b border-slate-700 text-[var(--muted-foreground)]">
+              <th class="py-2 px-2">標的</th>
+              <th class="py-2 px-2 text-right">收盤價</th>
+              <th class="py-2 px-2 text-right">1D</th>
+              <th class="py-2 px-2 text-right">1W</th>
+              <th class="py-2 px-2 text-right">1M</th>
+              <th class="py-2 px-2 text-right">3M</th>
+              <th class="py-2 px-2 text-right">YTD</th>
+              <th class="py-2 px-2 text-right">季線 (60MA)</th>
+              <th class="py-2 px-2 text-center">60日走勢</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-us" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const PG_POS_KEY = 'power_grid_pos_v1';
+    let globalData = null;
+
+    function loadPgPosInputs() {
+      try {
+        const p = JSON.parse(localStorage.getItem(PG_POS_KEY) || 'null');
+        if (p) {
+          if (p.sym) document.getElementById('pg-pos-sym').value = p.sym;
+          if (p.date) document.getElementById('pg-pos-date').value = p.date;
+          if (p.price) document.getElementById('pg-pos-price').value = p.price;
+          if (p.hold) document.getElementById('pg-pos-hold').value = String(p.hold);
+        }
+      } catch (e) {}
+    }
+    window.savePgPos = function() {
+      const p = {
+        sym: document.getElementById('pg-pos-sym').value,
+        date: document.getElementById('pg-pos-date').value,
+        price: parseFloat(document.getElementById('pg-pos-price').value) || null,
+        hold: parseInt(document.getElementById('pg-pos-hold').value, 10) || 30,
+      };
+      try { localStorage.setItem(PG_POS_KEY, JSON.stringify(p)); } catch (e) {}
+      if (globalData) renderVerdict(globalData);
+    };
+    window.clearPgPos = function() {
+      document.getElementById('pg-pos-date').value = '';
+      document.getElementById('pg-pos-price').value = '';
+      try { localStorage.removeItem(PG_POS_KEY); } catch (e) {}
+      if (globalData) renderVerdict(globalData);
+    };
+
+    function fmtPct(v) {
+      if (v === null || v === undefined || Number.isNaN(v)) return '<span class="text-slate-500">--</span>';
+      const cls = v > 0 ? 'text-emerald-400' : (v < 0 ? 'text-rose-400' : 'text-slate-400');
+      return `<span class="font-mono ${cls}">${v > 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
+    }
+
+    function fmtVolRatio(v) {
+      if (v === null || v === undefined || Number.isNaN(v)) return '<span class="text-slate-600">--</span>';
+      return v >= 1.3
+        ? `<span class="font-mono font-bold text-amber-300">${v.toFixed(2)}x 🔥</span>`
+        : `<span class="font-mono text-slate-400">${v.toFixed(2)}x</span>`;
+    }
+
+    function buildSparkline(arr, isAbove) {
+      if (!arr || arr.length < 2) return '<span class="text-slate-600">--</span>';
+      const w = 78, h = 24, pad = 2;
+      const min = Math.min(...arr), max = Math.max(...arr), span = (max - min) || 1;
+      const pts = arr.map((v, i) => {
+        const x = pad + (i / (arr.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v - min) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      return `<svg class="spark-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+        <polyline fill="none" stroke="${isAbove ? '#10b981' : '#f43f5e'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+      </svg>`;
+    }
+
+    function renderVerdict(data) {
+      const v = data.verdict || {};
+      const sym = document.getElementById('pg-pos-sym').value;
+      const dStr = document.getElementById('pg-pos-date').value;
+      const cost = parseFloat(document.getElementById('pg-pos-price').value);
+      const holdDays = parseInt(document.getElementById('pg-pos-hold').value, 10) || 30;
+      const held = (data.markets?.tw_power || []).find(x => x.symbol === sym);
+      const stEl = document.getElementById('pg-pos-status');
+
+      const pill = document.getElementById('action-light-pill');
+      const pillStyles = {
+        buy:  'bg-emerald-500/25 text-emerald-200 border-emerald-400/80',
+        hold: 'bg-amber-500/25 text-amber-200 border-amber-400/80',
+        sell: 'bg-rose-500/30 text-rose-200 border-rose-400/90',
+        idle: 'bg-slate-800 text-slate-300 border-slate-600',
+      };
+      const borderMap = {
+        buy:  'border-emerald-500/60 bg-emerald-950/20',
+        hold: 'border-amber-500/50 bg-amber-950/15',
+        sell: 'border-rose-500/70 bg-rose-950/25',
+        idle: 'border-[var(--border)]',
+      };
+
+      let kind = 'idle', label = '⚪ 空手觀望', iconTxt = v.icon || '⚡', titleTxt = v.title || '缺電／重電先行雷達', descTxt = v.desc || '';
+
+      if (cost > 0 && held) {
+        const pnl = (held.price / cost - 1) * 100;
+        const stopPx = (cost * 0.90).toFixed(2);
+        const pnlStr = `${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%`;
+        const pnlCls = pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        let daysLeft = holdDays, exitDateStr = '--', expired = false;
+        if (dStr) {
+          const exitD = new Date(new Date(dStr + 'T00:00:00').getTime() + holdDays * 86400000);
+          daysLeft = Math.ceil((exitD - new Date()) / 86400000);
+          exitDateStr = exitD.toISOString().slice(0, 10);
+          expired = daysLeft <= 0;
+        }
+        if (stEl) {
+          stEl.innerHTML = `${held.name} 現價 ${held.price.toFixed(2)}｜損益 <strong class="${pnlCls}">${pnlStr}</strong>｜-10%停損 ${stopPx}｜${dStr ? (expired ? '<strong class="text-rose-400">已到期！</strong>' : `剩 ${daysLeft} 天 (${exitDateStr})`) : '未填買進日'}`;
+        }
+        if (pnl <= -10.0) {
+          kind = 'sell'; label = '🔴 賣出停損'; iconTxt = '🚨';
+          titleTxt = `${held.name} 觸及 -10% 硬停損（目前 ${pnlStr}，現價 ${held.price.toFixed(2)} <= ${stopPx}）！立即賣出`;
+          descTxt = '嚴守風控紀律出場，絕不攤平。';
+        } else if (expired) {
+          kind = 'sell'; label = '🔴 到期賣出'; iconTxt = '🚨';
+          titleTxt = `${held.name} 已滿最佳持有期（預定日 ${exitDateStr}，損益 ${pnlStr}）！分批獲利了結`;
+          descTxt = '回測顯示超過對應最佳持有期後勝率下降，依紀律收網。';
+        } else {
+          kind = 'hold'; label = '🟡 續抱中'; iconTxt = '📌';
+          titleTxt = `${held.name} 續抱中（損益 ${pnlStr}｜距到期還剩 ${daysLeft} 天）`;
+          descTxt = `硬停損守 ${stopPx} 元（-10%），預定停利日 ${exitDateStr}。`;
+        }
+      } else {
+        if (stEl) stEl.innerHTML = '<span class="text-slate-400">目前空手（選標的＋填買進日／成本即啟用自動紅燈賣出提醒）</span>';
+        if (v.level === 'block') { kind = 'sell'; label = '🔴 大盤禁買'; }
+        else if (v.level === 'strong_buy') { kind = 'buy'; label = '🟢 王牌買進'; }
+        else if (v.level === 'buy') { kind = 'buy'; label = '🟢 買進訊號'; }
+        else if (v.level === 'watch') { kind = 'hold'; label = '🟡 預備觀察'; }
+      }
+
+      pill.textContent = label;
+      pill.className = `px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide border shrink-0 ${pillStyles[kind]}`;
+      document.getElementById('verdict-card').className =
+        `bg-[var(--card)] border rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${borderMap[kind]}`;
+      document.getElementById('verdict-icon').textContent = iconTxt;
+      document.getElementById('verdict-title').textContent = titleTxt;
+      document.getElementById('verdict-desc').textContent = descTxt;
+    }
+
+    function renderAll(data) {
+      globalData = data;
+      document.getElementById('updated-at').textContent = (data.updated_at || '--').replace(' +08:00', '');
+      document.getElementById('badge-lights').textContent = `${data.active_count} / ${data.total}`;
+      document.getElementById('badge-filters').textContent = `${data.filter_pass_count} / ${data.filter_total}`;
+
+      renderVerdict(data);
+
+      // Summary badge
+      const pgBadge = document.getElementById('pg-badge');
+      if (data.active_count > 0) {
+        pgBadge.textContent = `🟢 美股亮燈 ${data.active_count} / ${data.total}`;
+        pgBadge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+      } else if (data.near_count > 0) {
+        pgBadge.textContent = `🟡 接近觸發 ${data.near_count} / ${data.total}`;
+        pgBadge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40';
+      } else {
+        pgBadge.textContent = `⚪ 尚無觸發 0 / ${data.total}`;
+        pgBadge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-400 border border-slate-600';
+      }
+
+      // 3 Filters
+      document.getElementById('pg-filter-badge').textContent = `通過濾網：${data.filter_pass_count} / ${data.filter_total}`;
+      const fMap = {
+        pass: { border: 'border-emerald-500/40 bg-emerald-950/15', pill: 'text-emerald-300' },
+        warn: { border: 'border-amber-500/40 bg-amber-950/15',     pill: 'text-amber-300' },
+        fail: { border: 'border-rose-500/50 bg-rose-950/25',       pill: 'text-rose-300' },
+      };
+      document.getElementById('pg-filters').innerHTML = (data.filters || []).map(f => {
+        const fs = fMap[f.status] || fMap.warn;
+        return `
+          <div class="rounded-lg border p-2.5 space-y-1 ${fs.border}">
+            <div class="text-[11px] font-bold text-slate-100">${f.name}</div>
+            <div class="text-[11px] font-semibold ${fs.pill}">${f.badge}</div>
+            <div class="text-[10px] font-mono text-slate-300">${f.current}</div>
+            <div class="text-[10px] text-slate-400 leading-snug">${f.impact}</div>
+          </div>
+        `;
+      }).join('');
+
+      // 4 US Triggers
+      const stMap = {
+        triggered: { border: 'border-emerald-500/55 bg-emerald-950/20', pill: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', label: '🟢 已觸發' },
+        near:      { border: 'border-amber-500/45 bg-amber-950/15',     pill: 'bg-amber-500/20 text-amber-300 border-amber-500/40',       label: '🟡 接近門檻' },
+        idle:      { border: 'border-slate-700/80 bg-[var(--background)]', pill: 'bg-slate-800 text-slate-400 border-slate-600',          label: '⚪ 未觸發' },
+      };
+      document.getElementById('pg-triggers').innerHTML = (data.triggers || []).map(t => {
+        const s = stMap[t.status] || stMap.idle;
+        return `
+          <div class="rounded-lg border p-3 space-y-1.5 ${s.border}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-slate-100">${t.name}</div>
+              <span class="text-[11px] px-2 py-0.5 rounded-full border font-semibold shrink-0 ${s.pill}">${s.label}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[11px] font-mono flex-wrap">
+              <span class="text-slate-300">目前 1M：<strong class="text-slate-100">${t.current}</strong></span>
+              <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 font-sans font-semibold">⏱️ 最佳持有：${t.hold_period}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 leading-relaxed">${t.backtest}</div>
+          </div>
+        `;
+      }).join('');
+
+      // TW Heavy Power Table
+      const tw = data.markets?.tw_power || [];
+      document.getElementById('tw-summary').textContent = `站上季線：${tw.filter(x => x.above_ma60).length} / ${tw.length}（資料日 ${tw[0]?.date || '--'}）`;
+      document.getElementById('tbody-tw').innerHTML = tw.map(item => {
+        const maBadge = item.above_ma60
+          ? '<span class="inline-block ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">站上</span>'
+          : '<span class="inline-block ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">季線下</span>';
+        const roleTag = item.role === 'leader'
+          ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">首選龍頭</span>'
+          : '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600">核心觀察</span>';
+        const revHtml = (item.rev_yoy !== undefined && item.rev_yoy !== null)
+          ? `<div>${fmtPct(item.rev_yoy)}</div><div class="text-[10px] text-slate-400">累計 ${item.rev_cum_yoy !== null && item.rev_cum_yoy !== undefined ? (item.rev_cum_yoy > 0 ? '+' : '') + item.rev_cum_yoy.toFixed(1) + '%' : '--'} (${item.rev_ym || ''})</div>`
+          : '<span class="text-slate-500">--</span>';
+        return `
+          <tr class="hover:bg-slate-800/50 transition">
+            <td class="py-2.5 px-2">
+              <div class="font-semibold text-slate-100 flex items-center flex-wrap">
+                <span>${item.name}</span>${roleTag}
+              </div>
+              <div class="text-[11px] text-slate-400">${item.sub}</div>
+            </td>
+            <td class="py-2.5 px-2 text-right font-mono font-semibold text-slate-100">${item.price.toFixed(2)}</td>
+            <td class="py-2.5 px-2 text-right whitespace-nowrap">${fmtVolRatio(item.vol_ratio)}</td>
+            <td class="py-2.5 px-2 text-right whitespace-nowrap">${revHtml}</td>
+            <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1d)}</td>
+            <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1w)}</td>
+            <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1m)}</td>
+            <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_3m)}</td>
+            <td class="py-2.5 px-2 text-right font-semibold">${fmtPct(item.ret_ytd)}</td>
+            <td class="py-2.5 px-2 text-right whitespace-nowrap">${fmtPct(item.bias_ma60)}${maBadge}</td>
+            <td class="py-2.5 px-2 text-center">${buildSparkline(item.spark, item.above_ma60)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // US Leaders Table
+      const us = data.markets?.us_leaders || [];
+      document.getElementById('us-summary').textContent = `站上季線：${us.filter(x => x.above_ma60).length} / ${us.length}（資料日 ${us[0]?.date || '--'}）`;
+      const usTagMap = {
+        king: '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35">燈1王牌</span>',
+        lead: '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/35">電網先行</span>',
+        ai:   '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35">AI電源</span>',
+        ref:  '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-600">純觀察</span>',
+      };
+      document.getElementById('tbody-us').innerHTML = us.map(item => {
+        const maBadge = item.above_ma60
+          ? '<span class="inline-block ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">站上</span>'
+          : '<span class="inline-block ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">季線下</span>';
+        return `
+          <tr class="hover:bg-slate-800/50 transition">
+            <td class="py-2.5 px-2">
+              <div class="font-semibold text-slate-100 flex items-center flex-wrap">
+                <span>${item.name}</span>
+                <span class="ml-1.5 text-[11px] font-mono text-slate-400">${item.symbol}</span>
+                ${usTagMap[item.role] || ''}
+              </div>
+              <div class="text-[11px] text-slate-400">${item.sub}</div>
+            </td>
+            <td class="py-2.5 px-2 text-right font-mono font-semibold text-slate-100">${item.price.toFixed(2)}</td>
+            <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1d)}</td>
+            <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1w)}</td>
+            <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_1m)}</td>
+            <td class="py-2.5 px-2 text-right">${fmtPct(item.ret_3m)}</td>
+            <td class="py-2.5 px-2 text-right font-semibold">${fmtPct(item.ret_ytd)}</td>
+            <td class="py-2.5 px-2 text-right whitespace-nowrap">${fmtPct(item.bias_ma60)}${maBadge}</td>
+            <td class="py-2.5 px-2 text-center">${buildSparkline(item.spark, item.above_ma60)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(`../data/power_grid.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        renderAll(await res.json());
+      } catch (err) {
+        document.getElementById('verdict-icon').textContent = '⚠️';
+        document.getElementById('verdict-title').textContent = '載入缺電／重電資料失敗';
+        document.getElementById('verdict-desc').textContent = err.message;
+      }
+    }
+
+    loadPgPosInputs();
+    loadData();
+  </script>
+</body>
+</html>

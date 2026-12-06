@@ -3309,6 +3309,9 @@ async function handleRefreshData() {
         if (window.PositionManager && typeof window.PositionManager.syncMargins === 'function') {
             window.PositionManager.syncMargins().catch(() => {});
         }
+        if (typeof window.scanAllStrategyLights === 'function') {
+            window.scanAllStrategyLights(false);
+        }
 
         const latestRec = rawData[rawData.length - 1];
         const validInst = rawData.filter(r => r.institutional_options);
@@ -3641,10 +3644,236 @@ window.switchMainTab = function (tab) {
     try { localStorage.setItem('cc_active_main_tab', activeCfg.key); } catch (e) {}
 };
 
+// ─────────────────────────────────────────────────────────────
+// 🚦 最頂部：全策略綠燈總掃描引擎 (v102)
+// 自動掃描 5 大策略（農糧東鹼 / 缺電重電 / 水庫缺水 / 近遠月價差 / 斷頭搶反彈）
+// 與各分頁內綠燈判定規則 100% 一致，亮綠燈時於頁面最上方醒目提示並可一鍵跳轉
+// ─────────────────────────────────────────────────────────────
+(function () {
+    const WRA_STORAGE_KEY = 'water_radar_wra_light_v1';
+
+    async function fetchJsonSafe(url) {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+    }
+
+    function evalElNino(d) {
+        const lead = d && d.leading_1708;
+        if (!lead) return { key: 'elnino', btnId: 'main-tab-btn-en', name: '🌾 農糧／東鹼', state: 'idle', badge: '⚪ 無資料', detail: '' };
+        const anyFail = (lead.filters || []).some(f => f.status === 'fail');
+        const lv = lead.verdict && lead.verdict.level;
+        const actSyms = (lead.triggers || []).filter(t => t.status === 'triggered').map(t => t.symbol).join('+');
+        if (anyFail) {
+            return { key: 'elnino', btnId: 'main-tab-btn-en', name: '🌾 農糧／東鹼', state: 'red', badge: '🔴 禁買避開', detail: '觸發禁買濾網' };
+        }
+        if (lv === 'strong_buy' || lv === 'buy_caution') {
+            return { key: 'elnino', btnId: 'main-tab-btn-en', name: '🌾 農糧／東鹼', state: 'green', badge: '🟢 雙核買進', detail: actSyms ? `${actSyms} 共振 → 1708 東鹼` : '雙核共振 → 1708 東鹼' };
+        }
+        if (lv === 'single_trigger') {
+            return { key: 'elnino', btnId: 'main-tab-btn-en', name: '🌾 農糧／東鹼', state: 'green', badge: '🟢 試單買進(1/3)', detail: actSyms ? `${actSyms} 亮燈 → 1708 東鹼` : '單燈亮起 → 1708 東鹼' };
+        }
+        if (lv === 'watch') {
+            return { key: 'elnino', btnId: 'main-tab-btn-en', name: '🌾 農糧／東鹼', state: 'yellow', badge: '🟡 接近觸發', detail: '接近門檻' };
+        }
+        return { key: 'elnino', btnId: 'main-tab-btn-en', name: '🌾 農糧／東鹼', state: 'idle', badge: '⚪ 空手觀望', detail: '' };
+    }
+
+    function evalPowerGrid(d) {
+        if (!d || !d.verdict) return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'idle', badge: '⚪ 無資料', detail: '' };
+        const lv = d.verdict.level;
+        const actSyms = (d.triggers || []).filter(t => t.status === 'triggered').map(t => t.symbol).join('+');
+        if (lv === 'block') {
+            return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'red', badge: '🔴 大盤禁買', detail: '^TWII 季線下保護' };
+        }
+        if (lv === 'strong_buy') {
+            return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'green', badge: '🟢 王牌買進', detail: `${actSyms || 'ETN'} 觸發 → 重電四雄` };
+        }
+        if (lv === 'buy') {
+            return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'green', badge: '🟢 買進訊號', detail: `${actSyms || '美電網'} 觸發 → 重電四雄` };
+        }
+        if (lv === 'watch') {
+            return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'yellow', badge: '🟡 預備觀察', detail: '接近門檻' };
+        }
+        return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'idle', badge: '⚪ 空手觀望', detail: '' };
+    }
+
+    function evalWater(d) {
+        if (!d) return { key: 'water', btnId: 'main-tab-btn-wt', name: '💧 水庫缺水', state: 'idle', badge: '⚪ 無資料', detail: '' };
+        const st = d.strategy || {};
+        const res = d.reservoirs || {};
+        const win = st.window_type || 'golden_window';
+        const low50 = res.below_50_count || 0;
+        let wra = st.default_wra_light || 'blue';
+        try {
+            const saved = localStorage.getItem(WRA_STORAGE_KEY);
+            if (['blue', 'green', 'yellow', 'orange', 'red'].includes(saved)) wra = saved;
+        } catch (e) {}
+
+        if (win === 'rainy_season') {
+            return { key: 'water', btnId: 'main-tab-btn-wt', name: '💧 水庫缺水', state: 'red', badge: '🔴 梅雨禁買', detail: '豐水期空手' };
+        }
+        if (wra === 'red') {
+            return { key: 'water', btnId: 'main-tab-btn-wt', name: '💧 水庫缺水', state: 'red', badge: '🔴 過熱賣出', detail: '限水紅燈停利區' };
+        }
+        if (wra === 'yellow' || wra === 'orange') {
+            if (win === 'golden_window') {
+                return { key: 'water', btnId: 'main-tab-btn-wt', name: '💧 水庫缺水', state: 'green', badge: '🟢 早黃燈買進', detail: '10-12月早黃燈 → 8936 國統' };
+            }
+            if (win === 'hold_window') {
+                return { key: 'water', btnId: 'main-tab-btn-wt', name: '💧 水庫缺水', state: 'yellow', badge: '🟡 枯水續抱', detail: '前年底已買續抱至4/30' };
+            }
+            return { key: 'water', btnId: 'main-tab-btn-wt', name: '💧 水庫缺水', state: 'red', badge: '🔴 假警報禁買', detail: '3-4月首亮勿追' };
+        }
+        if (wra === 'green' || low50 > 0) {
+            return { key: 'water', btnId: 'main-tab-btn-wt', name: '💧 水庫缺水', state: 'yellow', badge: '🟡 水情預警', detail: `${low50} 座水庫 < 50%` };
+        }
+        return { key: 'water', btnId: 'main-tab-btn-wt', name: '💧 水庫缺水', state: 'idle', badge: '⚪ 藍燈滿庫', detail: '' };
+    }
+
+    function evalCalendar(m) {
+        if (!m || !m.tx || !window.SpreadEngine || typeof window.SpreadEngine.evaluateEntry !== 'function') {
+            return { key: 'calendar', btnId: 'main-tab-btn-cs', name: '📅 近遠月價差', state: 'idle', badge: '⚪ 無資料', detail: '' };
+        }
+        const E = window.SpreadEngine;
+        const cal = E.evaluateEntry({}).calendar;
+        let exPts = 0;
+        if (Array.isArray(m.exdiv) && cal && cal.nearSettlement && cal.farSettlement) {
+            const start = E.iso(new Date(E.parseIsoDate(cal.nearSettlement).getTime() + 86400000));
+            for (const x of m.exdiv) {
+                if (x.date >= start && x.date <= cal.farSettlement && x.is_constituent && x.impact_points != null) {
+                    exPts += x.impact_points;
+                }
+            }
+        }
+        const r = E.evaluateEntry({
+            indexLevel: Math.round(m.tx.near_price),
+            marketSpread: m.tx.spread,
+            ma10Spread: m.tx.ma10_spread ?? null,
+            foreignNetShort: m.foreign?.net_short ?? 30000,
+            trustNetLong: m.trust?.net_long ?? null,
+            trustChange20dPct: m.trust?.change_20d_pct ?? null,
+            taiex5dChangePct: m.taiex?.change_5d_pct ?? null,
+            annualRatePct: m.rate?.annual_rate_pct ?? 1.75,
+            expectedExDivPoints: Math.round(exPts * 100) / 100,
+        });
+        if (r.signal === 'GREEN') {
+            return { key: 'calendar', btnId: 'main-tab-btn-cs', name: '📅 近遠月價差', state: 'green', badge: `🟢 ${r.signalShort}`, detail: `價差 ${m.tx.spread} 點` };
+        }
+        if (r.signal === 'YELLOW') {
+            return { key: 'calendar', btnId: 'main-tab-btn-cs', name: '📅 近遠月價差', state: 'yellow', badge: '🟡 小額試單', detail: r.signalShort };
+        }
+        return { key: 'calendar', btnId: 'main-tab-btn-cs', name: '📅 近遠月價差', state: 'red', badge: '🔴 先別進場', detail: '觸發風控紅線' };
+    }
+
+    function evalBullCall(d) {
+        const lat = d && (d.latest || (Array.isArray(d.history) && d.history[d.history.length - 1]));
+        if (!lat || lat.ex_etf_maint_ratio == null) {
+            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'idle', badge: '⚪ 無資料', detail: '' };
+        }
+        const maint = Number(lat.ex_etf_maint_ratio);
+        const chgPct = Number(lat.ex_etf_lots_chg_pct || 0);
+        const below130 = Number(lat.below_130_stocks || 0);
+        if (maint < 130) {
+            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 斷頭買訊 ${maint.toFixed(1)}%`, detail: '維持率 < 130%！啟動 Bull Call' };
+        }
+        if (maint < 142 || chgPct <= -2.0 || below130 >= 150) {
+            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 警戒 ${maint.toFixed(1)}%`, detail: '融資洗盤接近 130%' };
+        }
+        return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'idle', badge: `⚪ ${maint.toFixed(1)}%`, detail: '常態區 (>142%)' };
+    }
+
+    function renderStrategyRadar(items) {
+        const bar = document.getElementById('strategy-green-radar');
+        const headline = document.getElementById('radar-headline');
+        const pillsEl = document.getElementById('radar-pills');
+        if (!bar || !headline || !pillsEl) return;
+
+        // Sort: green first, then yellow, red, idle
+        const rank = { green: 0, yellow: 1, red: 2, idle: 3 };
+        const sorted = items.slice().sort((a, b) => (rank[a.state] ?? 9) - (rank[b.state] ?? 9));
+        const greens = sorted.filter(x => x.state === 'green');
+
+        bar.classList.remove('is-loading');
+        bar.classList.toggle('has-green', greens.length > 0);
+
+        if (greens.length > 0) {
+            headline.textContent = `🟢 綠燈買訊提醒（${greens.length} 個策略亮燈）：`;
+        } else {
+            headline.textContent = '🚦 全策略監控：目前無策略亮綠燈';
+        }
+
+        // Sync green dot indicators on main tab buttons
+        items.forEach(item => {
+            const btn = document.getElementById(item.btnId);
+            if (btn) btn.classList.toggle('tab-has-green', item.state === 'green');
+        });
+
+        const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        pillsEl.innerHTML = sorted.map(item => {
+            const subHtml = (item.state === 'green' && item.detail)
+                ? `<span class="radar-pill-sub">｜${esc(item.detail)}</span><span class="radar-pill-arrow">→</span>`
+                : '';
+            const tip = `${item.name}：${item.badge}${item.detail ? '（' + item.detail + '）' : ''} — 點擊直接切換至該策略分頁`;
+            return `<button type="button" class="radar-pill is-${item.state}" title="${esc(tip)}" onclick="jumpToStrategyTab('${item.key}')"><span>${esc(item.name)}</span><span>${esc(item.badge)}</span>${subHtml}</button>`;
+        }).join('');
+    }
+
+    window.jumpToStrategyTab = function (tabKey) {
+        if (typeof window.switchMainTab === 'function') {
+            window.switchMainTab(tabKey);
+        }
+        const tabsEl = document.querySelector('.app-main-tabs');
+        if (tabsEl) {
+            try { tabsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+        }
+    };
+
+    window.scanAllStrategyLights = async function (showSpin) {
+        const rescanBtn = document.getElementById('btn-radar-rescan');
+        if (showSpin && rescanBtn) rescanBtn.classList.add('is-spinning');
+        const ts = Date.now();
+        try {
+            const [enRes, pgRes, wtRes, csRes, bcRes] = await Promise.allSettled([
+                fetchJsonSafe(`./data/elnino_tracker.json?t=${ts}`),
+                fetchJsonSafe(`./data/power_grid.json?t=${ts}`),
+                fetchJsonSafe(`./data/water_tracker.json?t=${ts}`),
+                fetchJsonSafe(`./calendar-spread/data/market.json?t=${ts}`),
+                fetchJsonSafe(`./data/panic_margin.json?t=${ts}`),
+            ]);
+            const results = [
+                evalElNino(enRes.status === 'fulfilled' ? enRes.value : null),
+                evalPowerGrid(pgRes.status === 'fulfilled' ? pgRes.value : null),
+                evalWater(wtRes.status === 'fulfilled' ? wtRes.value : null),
+                evalCalendar(csRes.status === 'fulfilled' ? csRes.value : null),
+                evalBullCall(bcRes.status === 'fulfilled' ? bcRes.value : null),
+            ];
+            renderStrategyRadar(results);
+        } catch (err) {
+            console.warn('scanAllStrategyLights error:', err);
+        } finally {
+            if (rescanBtn) rescanBtn.classList.remove('is-spinning');
+        }
+    };
+
+    window.addEventListener('storage', (e) => {
+        if (!e || !e.key || e.key === WRA_STORAGE_KEY) {
+            window.scanAllStrategyLights(false);
+        }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) window.scanAllStrategyLights(false);
+    });
+})();
+
 window.addEventListener('DOMContentLoaded', () => {
     try {
         const savedTab = localStorage.getItem('cc_active_main_tab');
         if (savedTab === 'superelnino') window.switchMainTab('powergrid');
         else if (savedTab === 'limit3b' || savedTab === 'bullcall' || savedTab === 'ioc3a' || savedTab === 'calendar' || savedTab === 'elnino' || savedTab === 'water' || savedTab === 'powergrid') window.switchMainTab(savedTab);
     } catch (e) {}
+    if (typeof window.scanAllStrategyLights === 'function') {
+        window.scanAllStrategyLights(false);
+    }
 });

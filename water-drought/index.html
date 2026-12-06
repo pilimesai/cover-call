@@ -250,6 +250,11 @@
       try { localStorage.setItem(WRA_STORAGE_KEY, lv); } catch (e) {}
       updateWraButtons();
       if (globalData) renderVerdict(globalData);
+      try {
+        if (window.parent && window.parent !== window && typeof window.parent.scanAllStrategyLights === 'function') {
+          window.parent.scanAllStrategyLights(false);
+        }
+      } catch (e) {}
     };
 
     function renderVerdict(data) {

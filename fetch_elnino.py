@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """
 fetch_elnino.py (Zero-Noise Production Version)
-Tracks only the backtest-validated leading indicators & filters for 1708.TW (東鹼),
-plus TWSE official monthly revenue YoY and NOAA CPC ENSO background climate index.
+Tracks:
+1) Backtest-validated leading indicators & filters for 1708.TW (東鹼)
+2) 21-year backtest-validated El Niño Summer Beverage stocks (1216 統一 / 2912 統一超 / 1217 愛之味)
+3) TWSE official monthly revenue YoY and NOAA CPC ENSO climate index.
 Outputs data/elnino_tracker.json.
 """
 
@@ -35,6 +37,11 @@ TICKER_GROUPS = {
     "core_tw": [
         {"symbol": "1708.TW", "name": "東鹼 (1708)", "sub": "操作主角：硫酸鉀 SOP ＋ 輕便型散裝船",  "unit": "TWD", "role": "target"},
         {"symbol": "1722.TW", "name": "台肥 (1722)", "sub": "反面對照：沙國朱肥（中東風險）＋ 土地資產", "unit": "TWD", "role": "contrast"},
+    ],
+    "beverage_tw": [
+        {"symbol": "1216.TW", "name": "統一 (1216)",   "sub": "酷夏主帥：飲料＋除息（21年 4/1→7/31 勝率 86%～90%）", "unit": "TWD", "role": "bev_king"},
+        {"symbol": "2912.TW", "name": "統一超 (2912)", "sub": "超商龍頭：強聖嬰隔夏 3～7 月 3/3 全勝 (+18.6%)",    "unit": "TWD", "role": "bev_core"},
+        {"symbol": "1217.TW", "name": "愛之味 (1217)", "sub": "聖嬰奇兵：僅限聖嬰隔年 5～7 月（勝率 86%、均報 +22%）", "unit": "TWD", "role": "bev_elnino"},
     ],
 }
 
@@ -155,7 +162,11 @@ def fetch_markets() -> dict:
     raw = yf.download(all_symbols, period="15mo", interval="1d", progress=False, auto_adjust=True)
     close_df = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else raw[["Close"]]
 
-    tw_codes = {item["symbol"].replace(".TW", "") for item in TICKER_GROUPS["core_tw"]}
+    tw_codes = {
+        item["symbol"].replace(".TW", "")
+        for grp_name in ("core_tw", "beverage_tw")
+        for item in TICKER_GROUPS[grp_name]
+    }
     tw_rev_map = fetch_twse_revenues(tw_codes)
     current_year = datetime.now(TZ_TW).year
 
@@ -399,17 +410,227 @@ def compute_leading_1708(markets: dict) -> dict:
     }
 
 
+def compute_beverage_summer(markets: dict, enso: dict) -> dict:
+    """
+    21-year (2006-2026) backtest-validated El Niño Summer Beverage strategy:
+    - 1216 統一: 4/01 -> 7/31 win rate 85.7% (PF 20.09); +60MA filter -> 90.0% (worst -4.7%, PF 18.55); El Niño 5-7M 7/7 (100%); Bear market 5/5 (100%)
+    - 2912 統一超: 4/01 -> 7/31 win rate 76.2% (PF 13.99); Strong/Super El Niño 3-7M 3/3 (+18.6%)
+    - 1217 愛之味: El Niño summer ONLY 5/01 -> 7/31 win rate 86% (+22.1%) vs non-El Niño 50% (+1.5%)
+    """
+    now = datetime.now(TZ_TW)
+    yr, mon, day = now.year, now.month, now.day
+
+    # Determine relevant winter ONI peak (no lookahead):
+    # Jan-Aug -> prior winter (yr-1 SON/OND/NDJ + yr DJF) governs THIS summer (yr).
+    # Sep-Dec -> current forming winter (yr SON/OND/NDJ) governs NEXT summer (yr+1).
+    oni_hist = (enso or {}).get("oni_history") or []
+    target_summer_year = yr if mon <= 8 else (yr + 1)
+    winter_vals = []
+    for row in oni_hist:
+        ry, rs, ra = row.get("year"), row.get("season"), row.get("anom")
+        if ra is None:
+            continue
+        if (ry == target_summer_year - 1 and rs in ("SON", "OND", "NDJ")) or (ry == target_summer_year and rs == "DJF"):
+            winter_vals.append((ra, f"{ry} {rs}"))
+
+    if winter_vals:
+        winter_peak_oni, winter_peak_label = max(winter_vals, key=lambda x: x[0])
+    else:
+        lat = (enso or {}).get("latest_oni") or {}
+        winter_peak_oni = float(lat.get("anom") or 0.0)
+        winter_peak_label = lat.get("label") or "--"
+
+    if winter_peak_oni >= 1.5:
+        en_tier, en_badge = "super", f"🔥 強／超級聖嬰隔夏 ({winter_peak_oni:+.2f}°C)"
+    elif winter_peak_oni >= 0.5:
+        en_tier, en_badge = "elnino", f"☀️ 聖嬰隔夏加成 ({winter_peak_oni:+.2f}°C)"
+    else:
+        en_tier, en_badge = "normal", f"🌤️ 常態夏季 ({winter_peak_oni:+.2f}°C)"
+    is_elnino_summer = winter_peak_oni >= 0.5
+
+    # Calendar window classification
+    next_apr1 = datetime(target_summer_year, 4, 1, tzinfo=TZ_TW)
+    days_to_apr1 = max(0, (next_apr1.date() - now.date()).days)
+
+    if (mon == 3 and day >= 20) or mon == 4:
+        win_type = "entry_prime"
+        win_label = f"🟢 主進場黃金窗（{mon}/{day}｜3月底～4月）"
+    elif mon in (5, 6):
+        win_type = "entry_late"
+        win_label = f"🟢 正夏旺季窗（{mon}/{day}｜5～6月）"
+    elif mon == 7 and day <= 24:
+        win_type = "hold_peak"
+        win_label = f"🟡 酷夏續抱期（{mon}/{day}｜7/31 前落袋）"
+    elif mon == 7 and day >= 25:
+        win_type = "exit_due"
+        win_label = f"🔴 7/31 停利出場期（{mon}/{day}）"
+    else:
+        win_type = "off_season"
+        win_label = f"⚪ 非旺季備戰中（距 {target_summer_year}/4/1 開倉 {days_to_apr1} 天）"
+
+    by_sym = {x["symbol"]: x for x in markets.get("beverage_tw", [])}
+
+    def eval_stock(sym, role_title, entry_rule, stats_21y, stats_elnino, elnino_only=False, prime_only=False):
+        it = by_sym.get(sym)
+        if not it:
+            return None
+        above = bool(it.get("above_ma60"))
+        price = it.get("price")
+        ma60 = it.get("ma60")
+        bias = it.get("bias_ma60")
+
+        if win_type == "exit_due":
+            st, lbl = "sell", "🔴 7/31 停利出場"
+        elif win_type == "hold_peak":
+            st, lbl = "hold", "🟡 續抱至 7/31"
+        elif win_type == "off_season":
+            st, lbl = "idle", f"⚪ 等 {target_summer_year}/4/1"
+        elif elnino_only:
+            if not is_elnino_summer:
+                st, lbl = "idle", "⚪ 非聖嬰年跳過"
+            elif mon in (5, 6):
+                if above:
+                    st, lbl = "buy", "🟢 聖嬰飲料買訊"
+                else:
+                    st, lbl = "watch", "🟡 等站上季線"
+            else:
+                st, lbl = "watch", "🟡 預備（5/1 啟動）"
+        elif win_type == "entry_prime":
+            if above:
+                st, lbl = "buy", "🟢 站季線買進"
+            else:
+                st, lbl = "watch", "🟡 等站上季線"
+        else:  # entry_late (5-6M)
+            if prime_only:
+                st, lbl = "hold", "🟡 已買續抱（新買不追）"
+            else:
+                if above:
+                    st, lbl = "buy", "🟢 站季線買進"
+                else:
+                    st, lbl = "watch", "🟡 等站上季線"
+
+        return {
+            "symbol": sym,
+            "name": it["name"],
+            "role_title": role_title,
+            "status": st,
+            "badge": lbl,
+            "price": price,
+            "ma60": ma60,
+            "bias_ma60": bias,
+            "above_ma60": above,
+            "rev_ym": it.get("rev_ym"),
+            "rev_yoy": it.get("rev_yoy"),
+            "entry_rule": entry_rule,
+            "stats_21y": stats_21y,
+            "stats_elnino": stats_elnino,
+        }
+
+    cards = [c for c in [
+        eval_stock(
+            "1216.TW",
+            "🏆 全場勝率王（首選主帥）",
+            "4/1～6月 站上 60MA 買進 → 7/31 賣出",
+            "21年 4/1→7/31 勝率 85.7% (+8.8%、PF 20.1)；搭 60MA 勝率 90.0%（最差 -4.7%）",
+            "聖嬰 5-7月 7/7 全勝 (+8.3%)｜強聖 3/3 (+9.6%)｜空頭年 5/5 全勝",
+            elnino_only=False,
+            prime_only=False,
+        ),
+        eval_stock(
+            "2912.TW",
+            "🥤 強聖嬰爆發王（超商龍頭）",
+            "3月底～4月 站上 60MA 買進 → 7/31 賣出（勿拖到5月）",
+            "21年 4/1→7/31 勝率 76.2% (+8.1%、最差 -5.9%、PF 14.0)",
+            "強／超聖嬰隔夏 3-7月 3/3 全勝 (+18.6%)｜5-7月 3/3 (+11.3%)",
+            elnino_only=False,
+            prime_only=True,
+        ),
+        eval_stock(
+            "1217.TW",
+            "🧊 純聖嬰飲料奇兵（限聖嬰隔夏）",
+            "僅限前冬 ONI ≥ +0.5°C 之 5～6月 站上 60MA 買 → 7/31 賣",
+            "非聖嬰年 5-7月 勝率僅 50% (+1.5%，不操作)",
+            "聖嬰隔夏 5-7月 勝率 86%（均報 +22.1%）｜強聖 3/3 全勝",
+            elnino_only=True,
+            prime_only=False,
+        ),
+    ] if c is not None]
+
+    buy_cards = [c for c in cards if c["status"] == "buy"]
+    watch_cards = [c for c in cards if c["status"] == "watch"]
+
+    if win_type == "exit_due":
+        verdict = {
+            "level": "sell",
+            "icon": "🔴",
+            "title": "7/31 酷夏行情到期：飲料概念股全數獲利了結！",
+            "desc": "21 年回測顯示 8 月後勝率與賺賠比腰斬（除息後＋酷夏過半易回吐），請於 7/31 前分批出場。",
+        }
+    elif len(buy_cards) > 0:
+        bnames = "、".join([c["name"] for c in buy_cards])
+        verdict = {
+            "level": "buy",
+            "icon": "🟢",
+            "title": f"酷夏飲料綠燈觸發：{bnames} 已在窗口內站上季線！",
+            "desc": f"{en_badge}。無懼大盤空頭（21 年空頭年 1216 勝率 100%），依紀律持有至 7/31 獲利了結，停損守 -7%～-8%。",
+        }
+    elif win_type == "hold_peak":
+        verdict = {
+            "level": "hold",
+            "icon": "🟡",
+            "title": "7 月酷夏主升段續抱期（空手不追，準備 7/31 落袋）",
+            "desc": f"{en_badge}。已進場之 1216／2912／1217 續抱至 7 月底，勿拖入 8 月。",
+        }
+    elif len(watch_cards) > 0:
+        wnames = "、".join([c["name"] for c in watch_cards])
+        verdict = {
+            "level": "watch",
+            "icon": "🟡",
+            "title": f"酷夏進場窗已開，等待 {wnames} 站上 60 日季線即買進",
+            "desc": f"{en_badge}。回測確認「站上季線才買」可將 1216 勝率從 85.7% 推升至 90.0%、最差壓在 -4.7%。",
+        }
+    else:
+        boost_note = (
+            f"今年冬天已達 {winter_peak_label} ({winter_peak_oni:+.2f}°C) —— 鎖定 {target_summer_year} 年 3月底～7/31「超聖嬰隔夏」大行情！"
+            if is_elnino_summer
+            else f"目前為非旺季空窗期，待明年 {target_summer_year}/4/1 前後檢查 1216／2912 是否站上季線即可。"
+        )
+        verdict = {
+            "level": "idle",
+            "icon": "🥤",
+            "title": f"酷夏飲料備戰中（距 {target_summer_year}/4/1 黃金開倉還有 {days_to_apr1} 天）",
+            "desc": boost_note,
+        }
+
+    return {
+        "target_summer_year": target_summer_year,
+        "days_to_apr1": days_to_apr1,
+        "winter_peak_oni": round(winter_peak_oni, 2),
+        "winter_peak_label": winter_peak_label,
+        "el_nino_tier": en_tier,
+        "el_nino_badge": en_badge,
+        "is_elnino_summer": is_elnino_summer,
+        "window_type": win_type,
+        "window_label": win_label,
+        "buy_count": len(buy_cards),
+        "verdict": verdict,
+        "cards": cards,
+    }
+
+
 def main():
     print("Fetching NOAA ENSO background index...")
     enso = fetch_noaa_enso()
-    print("Fetching 9 core tickers + TWSE monthly revenues...")
+    print("Fetching 12 core tickers (US/TW 1708 + Beverage trio) + TWSE monthly revenues...")
     markets = fetch_markets()
     leading_1708 = compute_leading_1708(markets)
+    beverage_summer = compute_beverage_summer(markets, enso)
 
     payload = {
         "updated_at": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M:%S +08:00"),
-        "version": "zero-noise-v93",
+        "version": "zero-noise-v103",
         "leading_1708": leading_1708,
+        "beverage_summer": beverage_summer,
         "markets": markets,
         "enso": enso,
     }
@@ -419,8 +640,9 @@ def main():
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
     print(f"Saved {OUT_PATH}")
-    print(f"  Verdict: {leading_1708['verdict']['title']}")
+    print(f"  1708 Verdict: {leading_1708['verdict']['title']}")
     print(f"  Lights:  {leading_1708['active_count']} active, {leading_1708['near_count']} near | Filters: {leading_1708['filter_pass_count']}/{leading_1708['filter_total']}")
+    print(f"  Beverage: {beverage_summer['verdict']['title']} | Winter ONI: {beverage_summer['winter_peak_oni']:+.2f} ({beverage_summer['winter_peak_label']})")
 
 
 if __name__ == "__main__":

@@ -3679,6 +3679,29 @@ window.switchMainTab = function (tab) {
         return { key: 'elnino', btnId: 'main-tab-btn-en', name: '🌾 農糧／東鹼', state: 'idle', badge: '⚪ 空手觀望', detail: '' };
     }
 
+    function evalBeverage(d) {
+        const bev = d && d.beverage_summer;
+        if (!bev || !bev.verdict) {
+            return { key: 'elnino', subAnchor: 'beverage', btnId: 'main-tab-btn-en', name: '🥤 酷夏飲料', state: 'idle', badge: '⚪ 無資料', detail: '' };
+        }
+        const lv = bev.verdict.level;
+        const buys = (bev.cards || []).filter(c => c.status === 'buy').map(c => c.name.split(' ')[0]).join('/');
+        if (lv === 'buy') {
+            return { key: 'elnino', subAnchor: 'beverage', btnId: 'main-tab-btn-en', name: '🥤 酷夏飲料', state: 'green', badge: '🟢 買進綠燈', detail: `${buys || '1216/2912'} 站上季線（抱至7/31）` };
+        }
+        if (lv === 'sell') {
+            return { key: 'elnino', subAnchor: 'beverage', btnId: 'main-tab-btn-en', name: '🥤 酷夏飲料', state: 'red', badge: '🔴 7/31 停利', detail: '酷夏到期分批落袋' };
+        }
+        if (lv === 'watch') {
+            return { key: 'elnino', subAnchor: 'beverage', btnId: 'main-tab-btn-en', name: '🥤 酷夏飲料', state: 'yellow', badge: '🟡 等站季線', detail: '已開窗等 1216/2912 站上 60MA' };
+        }
+        if (lv === 'hold') {
+            return { key: 'elnino', subAnchor: 'beverage', btnId: 'main-tab-btn-en', name: '🥤 酷夏飲料', state: 'yellow', badge: '🟡 續抱至7/31', detail: '7月酷夏主升段' };
+        }
+        const tag = bev.el_nino_tier === 'super' ? `等4/1・超聖嬰` : (bev.is_elnino_summer ? `等4/1・聖嬰夏` : `等${bev.target_summer_year || ''}/4/1`);
+        return { key: 'elnino', subAnchor: 'beverage', btnId: 'main-tab-btn-en', name: '🥤 酷夏飲料', state: 'idle', badge: `⚪ ${tag}`, detail: `距 ${bev.target_summer_year}/4/1 開倉 ${bev.days_to_apr1} 天` };
+    }
+
     function evalPowerGrid(d) {
         if (!d || !d.verdict) return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'idle', badge: '⚪ 無資料', detail: '' };
         const lv = d.verdict.level;
@@ -3803,10 +3826,15 @@ window.switchMainTab = function (tab) {
             headline.textContent = '🚦 全策略監控：目前無策略亮綠燈';
         }
 
-        // Sync green dot indicators on main tab buttons
+        // Sync green dot indicators on main tab buttons (a tab can host multiple sub-strategies)
+        const btnGreenMap = {};
         items.forEach(item => {
-            const btn = document.getElementById(item.btnId);
-            if (btn) btn.classList.toggle('tab-has-green', item.state === 'green');
+            if (!item.btnId) return;
+            btnGreenMap[item.btnId] = Boolean(btnGreenMap[item.btnId]) || (item.state === 'green');
+        });
+        Object.entries(btnGreenMap).forEach(([btnId, isGreen]) => {
+            const btn = document.getElementById(btnId);
+            if (btn) btn.classList.toggle('tab-has-green', isGreen);
         });
 
         const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -3815,17 +3843,28 @@ window.switchMainTab = function (tab) {
                 ? `<span class="radar-pill-sub">｜${esc(item.detail)}</span><span class="radar-pill-arrow">→</span>`
                 : '';
             const tip = `${item.name}：${item.badge}${item.detail ? '（' + item.detail + '）' : ''} — 點擊直接切換至該策略分頁`;
-            return `<button type="button" class="radar-pill is-${item.state}" title="${esc(tip)}" onclick="jumpToStrategyTab('${item.key}')"><span>${esc(item.name)}</span><span>${esc(item.badge)}</span>${subHtml}</button>`;
+            const anchorArg = item.subAnchor ? `, '${item.subAnchor}'` : '';
+            return `<button type="button" class="radar-pill is-${item.state}" title="${esc(tip)}" onclick="jumpToStrategyTab('${item.key}'${anchorArg})"><span>${esc(item.name)}</span><span>${esc(item.badge)}</span>${subHtml}</button>`;
         }).join('');
     }
 
-    window.jumpToStrategyTab = function (tabKey) {
+    window.jumpToStrategyTab = function (tabKey, subAnchor) {
         if (typeof window.switchMainTab === 'function') {
             window.switchMainTab(tabKey);
         }
         const tabsEl = document.querySelector('.app-main-tabs');
         if (tabsEl) {
             try { tabsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+        }
+        if (tabKey === 'elnino' && subAnchor === 'beverage') {
+            const scrollBeverage = () => {
+                const frame = document.getElementById('elnino-frame');
+                if (frame && frame.contentWindow) {
+                    try { frame.contentWindow.postMessage({ type: 'SCROLL_TO_BEVERAGE' }, '*'); } catch (e) {}
+                }
+            };
+            setTimeout(scrollBeverage, 250);
+            setTimeout(scrollBeverage, 900);
         }
     };
 
@@ -3841,8 +3880,10 @@ window.switchMainTab = function (tab) {
                 fetchJsonSafe(`./calendar-spread/data/market.json?t=${ts}`),
                 fetchJsonSafe(`./data/panic_margin.json?t=${ts}`),
             ]);
+            const enVal = enRes.status === 'fulfilled' ? enRes.value : null;
             const results = [
-                evalElNino(enRes.status === 'fulfilled' ? enRes.value : null),
+                evalElNino(enVal),
+                evalBeverage(enVal),
                 evalPowerGrid(pgRes.status === 'fulfilled' ? pgRes.value : null),
                 evalWater(wtRes.status === 'fulfilled' ? wtRes.value : null),
                 evalCalendar(csRes.status === 'fulfilled' ? csRes.value : null),

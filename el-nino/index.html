@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>農糧／東鹼先行雷達｜零雜訊回測實戰版</title>
+  <title>聖嬰雙引擎雷達｜1708 東鹼 × 酷夏飲料三雄</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -160,6 +160,84 @@
       </div>
     </section>
 
+    <!-- 3.5 El Niño Summer Beverage Module (21-Year Backtest Validated: 1216 / 2912 / 1217) -->
+    <section id="beverage-section" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="bev-action-pill" class="px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide border bg-slate-800 text-slate-300 border-slate-600 shrink-0">⚪ 備戰中</span>
+            <h2 class="text-sm font-bold flex items-center gap-1.5 flex-wrap">
+              <span>🥤 聖嬰酷夏飲料概念股（2006–2026 21 年實測驗證）</span>
+            </h2>
+          </div>
+          <p id="bev-verdict-desc" class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">--</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <span id="bev-elnino-badge" class="text-[11px] px-2.5 py-1 rounded-full font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40">--</span>
+          <span id="bev-window-badge" class="text-[11px] px-2.5 py-1 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-600">--</span>
+        </div>
+      </div>
+
+      <!-- 3 Beverage Strategy Cards -->
+      <div id="bev-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+
+      <!-- Beverage Market Table -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold text-slate-200">🇹🇼 酷夏飲料三雄即時價量 × 季線綠燈 × TWSE 月營收</div>
+          <span id="bev-summary" class="text-xs font-mono text-slate-400"></span>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-xs text-left border-collapse min-w-[760px]">
+            <thead>
+              <tr class="border-b border-slate-700 text-[var(--muted-foreground)]">
+                <th class="py-2 px-2">標的</th>
+                <th class="py-2 px-2 text-right">收盤價</th>
+                <th class="py-2 px-2 text-right">最新月營收 YoY</th>
+                <th class="py-2 px-2 text-right">1D</th>
+                <th class="py-2 px-2 text-right">1W</th>
+                <th class="py-2 px-2 text-right">1M</th>
+                <th class="py-2 px-2 text-right">3M</th>
+                <th class="py-2 px-2 text-right">YTD</th>
+                <th class="py-2 px-2 text-right">季線 (60MA)</th>
+                <th class="py-2 px-2 text-center">60日走勢</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-bev" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Beverage Buy / Bear-Shield / Sell SOP -->
+      <div class="pt-2 border-t border-slate-700/70 space-y-2">
+        <div class="text-xs font-bold text-slate-200">📌 酷夏飲料進出紀律 SOP（行事曆 4/1 開倉 → 7/31 收割，無需看美股先行燈）</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px] leading-relaxed">
+          <div class="rounded-lg border border-emerald-500/35 bg-emerald-950/15 p-3 space-y-1">
+            <div class="font-bold text-emerald-300">🟢 何時買（季節窗 ＋ 站上 60MA 綠燈）</div>
+            <ul class="list-disc pl-4 text-slate-300 space-y-0.5">
+              <li><strong>1216 統一（首選）</strong>：<strong>4/1～6 月</strong>站上季線就買（21年勝率 <strong>90.0%</strong>、最差僅 -4.7%、PF 18.6）。</li>
+              <li><strong>2912 統一超</strong>：<strong>3月底～4月</strong>站上季線就買（務必 4 月前上車，強聖嬰隔夏 3/3 全勝 +18.6%）。</li>
+              <li><strong>1217 愛之味</strong>：<strong>僅限前冬 ONI ≥ +0.5°C</strong> 之 5～6 月站上季線操作（非聖嬰年跳過）。</li>
+            </ul>
+          </div>
+          <div class="rounded-lg border border-sky-500/35 bg-sky-950/15 p-3 space-y-1">
+            <div class="font-bold text-sky-300">🛡️ 空頭護城河（不用避開大盤季線下）</div>
+            <ul class="list-disc pl-4 text-slate-300 space-y-0.5">
+              <li>過去 21 年遇到台股大盤在季線下的空頭年（5 次），<strong>1216 統一 5 戰 5 勝（均報 +8.4%）</strong>、2912 勝率 80%！</li>
+              <li>原因：空頭避險資金湧入食品／超商防禦股，疊加酷夏飲料旺季＋7 月除息行情。</li>
+            </ul>
+          </div>
+          <div class="rounded-lg border border-rose-500/35 bg-rose-950/15 p-3 space-y-1">
+            <div class="font-bold text-rose-300">🔴 何時賣與停損底線</div>
+            <ul class="list-disc pl-4 text-slate-300 space-y-0.5">
+              <li><strong>固定 7/31 前後獲利了結</strong>：21 年實測拖到 8/15 賣，勝率與賺賠比直接腰斬，不管填息與否 7 月底先落袋。</li>
+              <li><strong>硬停損</strong>：守買進價 <strong>-7% ～ -8%</strong>（21 年幾乎未被觸發）。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
         <div>
@@ -289,12 +367,15 @@
       }
 
       const tagMap = {
-        target:    '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">操作主角</span>',
-        contrast:  '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">中東廠反面</span>',
-        core_lead: '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35">燈1主引擎</span>',
-        shipping:  '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/35">燈2散裝先行</span>',
-        energy:    '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">成本基準</span>',
-        macro:     '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">勝率濾網</span>',
+        target:     '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">操作主角</span>',
+        contrast:   '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">中東廠反面</span>',
+        bev_king:   '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">酷夏主帥</span>',
+        bev_core:   '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35">強聖嬰爆發</span>',
+        bev_elnino: '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35">限聖嬰年</span>',
+        core_lead:  '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35">燈1主引擎</span>',
+        shipping:   '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/35">燈2散裝先行</span>',
+        energy:     '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">成本基準</span>',
+        macro:      '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">勝率濾網</span>',
       };
 
       tbody.innerHTML = items.map(item => {
@@ -537,12 +618,106 @@
       }
     });
 
+    function renderBeverageSummer(bev) {
+      if (!bev) return;
+      const v = bev.verdict || {};
+      const pill = document.getElementById('bev-action-pill');
+      const sec = document.getElementById('beverage-section');
+      const pillStyles = {
+        buy:   'bg-emerald-500/25 text-emerald-200 border-emerald-400/80',
+        watch: 'bg-amber-500/25 text-amber-200 border-amber-400/80',
+        hold:  'bg-amber-500/25 text-amber-200 border-amber-400/80',
+        sell:  'bg-rose-500/30 text-rose-200 border-rose-400/90',
+        idle:  'bg-slate-800 text-slate-300 border-slate-600',
+      };
+      const secBorder = {
+        buy:   'border-emerald-500/60',
+        watch: 'border-amber-500/45',
+        hold:  'border-amber-500/45',
+        sell:  'border-rose-500/70',
+        idle:  'border-[var(--border)]',
+      };
+      const labelMap = {
+        buy:   '🟢 買進綠燈',
+        watch: '🟡 等站季線',
+        hold:  '🟡 酷夏續抱',
+        sell:  '🔴 7/31 停利',
+        idle:  `⚪ 等 ${bev.target_summer_year || ''}/4/1`,
+      };
+      const lv = v.level || 'idle';
+      if (pill) {
+        pill.textContent = labelMap[lv] || '⚪ 備戰中';
+        pill.className = `px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide border shrink-0 ${pillStyles[lv] || pillStyles.idle}`;
+      }
+      if (sec) {
+        sec.className = `bg-[var(--card)] border rounded-xl p-4 space-y-4 ${secBorder[lv] || secBorder.idle}`;
+      }
+      const descEl = document.getElementById('bev-verdict-desc');
+      if (descEl) descEl.textContent = `${v.title || ''} — ${v.desc || ''}`;
+
+      const enBadge = document.getElementById('bev-elnino-badge');
+      if (enBadge) {
+        enBadge.textContent = bev.el_nino_badge || '--';
+        enBadge.className = bev.el_nino_tier === 'super'
+          ? 'text-[11px] px-2.5 py-1 rounded-full font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/45'
+          : (bev.el_nino_tier === 'elnino'
+            ? 'text-[11px] px-2.5 py-1 rounded-full font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40'
+            : 'text-[11px] px-2.5 py-1 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-600');
+      }
+      const winBadge = document.getElementById('bev-window-badge');
+      if (winBadge) winBadge.textContent = bev.window_label || '--';
+
+      const cardStyle = {
+        buy:   { box: 'border-emerald-500/60 bg-emerald-950/20', pill: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/60' },
+        watch: { box: 'border-amber-500/45 bg-amber-950/15',     pill: 'bg-amber-500/20 text-amber-200 border-amber-400/50' },
+        hold:  { box: 'border-amber-500/45 bg-amber-950/15',     pill: 'bg-amber-500/20 text-amber-200 border-amber-400/50' },
+        sell:  { box: 'border-rose-500/60 bg-rose-950/20',       pill: 'bg-rose-500/25 text-rose-200 border-rose-400/60' },
+        idle:  { box: 'border-slate-700/80 bg-[var(--background)]', pill: 'bg-slate-800 text-slate-300 border-slate-600' },
+      };
+
+      const cardsEl = document.getElementById('bev-cards');
+      if (cardsEl) {
+        cardsEl.innerHTML = (bev.cards || []).map(c => {
+          const cs = cardStyle[c.status] || cardStyle.idle;
+          const maTag = c.above_ma60
+            ? `<span class="text-emerald-300 font-semibold">站上季線 (${c.bias_ma60 >= 0 ? '+' : ''}${c.bias_ma60}%)</span>`
+            : `<span class="text-rose-300 font-semibold">季線下 (${c.bias_ma60}%)</span>`;
+          const revTxt = c.rev_yoy != null
+            ? `<span class="${c.rev_yoy >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-mono">${c.rev_yoy >= 0 ? '+' : ''}${c.rev_yoy}%</span> <span class="text-slate-500">(${c.rev_ym || ''})</span>`
+            : '<span class="text-slate-500">--</span>';
+          return `
+            <div class="rounded-xl border p-3 space-y-2 ${cs.box}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-slate-100">${c.name}</div>
+                  <div class="text-[10px] text-slate-400">${c.role_title}</div>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded-full border font-bold shrink-0 ${cs.pill}">${c.badge}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[11px] font-mono bg-slate-900/55 rounded-lg px-2.5 py-1.5 border border-slate-800">
+                <span>收 <strong class="text-slate-100">${c.price != null ? c.price.toFixed(2) : '--'}</strong></span>
+                <span class="font-sans text-[10px]">${maTag}</span>
+              </div>
+              <div class="text-[10px] text-slate-300 space-y-0.5 leading-snug">
+                <div><span class="text-slate-400">月營收 YoY：</span>${revTxt}</div>
+                <div><span class="text-sky-300 font-semibold">操作規則：</span>${c.entry_rule}</div>
+                <div class="text-slate-400">${c.stats_21y}</div>
+                <div class="text-amber-300/90">${c.stats_elnino}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
     function renderAll(data) {
       globalData = data;
       document.getElementById('updated-at').textContent = (data.updated_at || '--').replace(' +08:00', '');
 
       renderLeading1708(data.leading_1708);
+      renderBeverageSummer(data.beverage_summer);
       renderTable('tbody-tw', 'tw-summary', data.markets?.core_tw || [], true);
+      renderTable('tbody-bev', 'bev-summary', data.markets?.beverage_tw || [], true);
       renderTable('tbody-us', 'us-summary', data.markets?.core_us || [], false);
 
       // NOAA background summary
@@ -591,6 +766,13 @@
         document.getElementById('verdict-desc').textContent = `錯誤訊息：${err.message}`;
       }
     }
+
+    window.addEventListener('message', (ev) => {
+      if (ev && ev.data && ev.data.type === 'SCROLL_TO_BEVERAGE') {
+        const el = document.getElementById('beverage-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
 
     loadData();
   </script>

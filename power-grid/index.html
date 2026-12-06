@@ -55,34 +55,6 @@
       </div>
     </div>
 
-    <!-- Compact My-Position Auto-Sell Bar -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs">
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="font-bold text-slate-200">🧾 重電持倉（選填｜到期或 -10% 自動亮 🔴 賣出紅燈）：</span>
-        <select id="pg-pos-sym" onchange="savePgPos()" class="bg-[var(--background)] border border-slate-600 rounded px-2 py-0.5 text-slate-100 text-xs">
-          <option value="1519.TW">1519 華城</option>
-          <option value="1513.TW">1513 中興電</option>
-          <option value="1503.TW">1503 士電</option>
-          <option value="1514.TW">1514 亞力</option>
-        </select>
-        <label class="flex items-center gap-1 text-slate-400">買進日
-          <input id="pg-pos-date" type="date" onchange="savePgPos()" class="bg-[var(--background)] border border-slate-600 rounded px-2 py-0.5 text-slate-100 text-xs font-mono">
-        </label>
-        <label class="flex items-center gap-1 text-slate-400">成本
-          <input id="pg-pos-price" type="number" step="0.5" placeholder="輸入買價" oninput="savePgPos()" class="w-22 bg-[var(--background)] border border-slate-600 rounded px-2 py-0.5 text-slate-100 text-xs font-mono">
-        </label>
-        <label class="flex items-center gap-1 text-slate-400">週期
-          <select id="pg-pos-hold" onchange="savePgPos()" class="bg-[var(--background)] border border-slate-600 rounded px-2 py-0.5 text-slate-100 text-xs">
-            <option value="30" selected>1個月 (ETN王牌)</option>
-            <option value="60">2個月 (TT / PWR)</option>
-            <option value="90">3個月 (PWR波段)</option>
-          </select>
-        </label>
-        <button type="button" onclick="clearPgPos()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-300 cursor-pointer">清除(空手)</button>
-      </div>
-      <div id="pg-pos-status" class="text-[11px] font-mono text-slate-400">目前空手（未設定持倉）</div>
-    </div>
-
     <!-- 2. Master Decision Engine: 3 Risk Filters -> 4 Backtested US Leading Lights -> SOP -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -211,36 +183,7 @@
   </div>
 
   <script>
-    const PG_POS_KEY = 'power_grid_pos_v1';
     let globalData = null;
-
-    function loadPgPosInputs() {
-      try {
-        const p = JSON.parse(localStorage.getItem(PG_POS_KEY) || 'null');
-        if (p) {
-          if (p.sym) document.getElementById('pg-pos-sym').value = p.sym;
-          if (p.date) document.getElementById('pg-pos-date').value = p.date;
-          if (p.price) document.getElementById('pg-pos-price').value = p.price;
-          if (p.hold) document.getElementById('pg-pos-hold').value = String(p.hold);
-        }
-      } catch (e) {}
-    }
-    window.savePgPos = function() {
-      const p = {
-        sym: document.getElementById('pg-pos-sym').value,
-        date: document.getElementById('pg-pos-date').value,
-        price: parseFloat(document.getElementById('pg-pos-price').value) || null,
-        hold: parseInt(document.getElementById('pg-pos-hold').value, 10) || 30,
-      };
-      try { localStorage.setItem(PG_POS_KEY, JSON.stringify(p)); } catch (e) {}
-      if (globalData) renderVerdict(globalData);
-    };
-    window.clearPgPos = function() {
-      document.getElementById('pg-pos-date').value = '';
-      document.getElementById('pg-pos-price').value = '';
-      try { localStorage.removeItem(PG_POS_KEY); } catch (e) {}
-      if (globalData) renderVerdict(globalData);
-    };
 
     function fmtPct(v) {
       if (v === null || v === undefined || Number.isNaN(v)) return '<span class="text-slate-500">--</span>';
@@ -271,13 +214,6 @@
 
     function renderVerdict(data) {
       const v = data.verdict || {};
-      const sym = document.getElementById('pg-pos-sym').value;
-      const dStr = document.getElementById('pg-pos-date').value;
-      const cost = parseFloat(document.getElementById('pg-pos-price').value);
-      const holdDays = parseInt(document.getElementById('pg-pos-hold').value, 10) || 30;
-      const held = (data.markets?.tw_power || []).find(x => x.symbol === sym);
-      const stEl = document.getElementById('pg-pos-status');
-
       const pill = document.getElementById('action-light-pill');
       const pillStyles = {
         buy:  'bg-emerald-500/25 text-emerald-200 border-emerald-400/80',
@@ -292,51 +228,19 @@
         idle: 'border-[var(--border)]',
       };
 
-      let kind = 'idle', label = '⚪ 空手觀望', iconTxt = v.icon || '⚡', titleTxt = v.title || '缺電／重電先行雷達', descTxt = v.desc || '';
-
-      if (cost > 0 && held) {
-        const pnl = (held.price / cost - 1) * 100;
-        const stopPx = (cost * 0.90).toFixed(2);
-        const pnlStr = `${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%`;
-        const pnlCls = pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
-        let daysLeft = holdDays, exitDateStr = '--', expired = false;
-        if (dStr) {
-          const exitD = new Date(new Date(dStr + 'T00:00:00').getTime() + holdDays * 86400000);
-          daysLeft = Math.ceil((exitD - new Date()) / 86400000);
-          exitDateStr = exitD.toISOString().slice(0, 10);
-          expired = daysLeft <= 0;
-        }
-        if (stEl) {
-          stEl.innerHTML = `${held.name} 現價 ${held.price.toFixed(2)}｜損益 <strong class="${pnlCls}">${pnlStr}</strong>｜-10%停損 ${stopPx}｜${dStr ? (expired ? '<strong class="text-rose-400">已到期！</strong>' : `剩 ${daysLeft} 天 (${exitDateStr})`) : '未填買進日'}`;
-        }
-        if (pnl <= -10.0) {
-          kind = 'sell'; label = '🔴 賣出停損'; iconTxt = '🚨';
-          titleTxt = `${held.name} 觸及 -10% 硬停損（目前 ${pnlStr}，現價 ${held.price.toFixed(2)} <= ${stopPx}）！立即賣出`;
-          descTxt = '嚴守風控紀律出場，絕不攤平。';
-        } else if (expired) {
-          kind = 'sell'; label = '🔴 到期賣出'; iconTxt = '🚨';
-          titleTxt = `${held.name} 已滿最佳持有期（預定日 ${exitDateStr}，損益 ${pnlStr}）！分批獲利了結`;
-          descTxt = '回測顯示超過對應最佳持有期後勝率下降，依紀律收網。';
-        } else {
-          kind = 'hold'; label = '🟡 續抱中'; iconTxt = '📌';
-          titleTxt = `${held.name} 續抱中（損益 ${pnlStr}｜距到期還剩 ${daysLeft} 天）`;
-          descTxt = `硬停損守 ${stopPx} 元（-10%），預定停利日 ${exitDateStr}。`;
-        }
-      } else {
-        if (stEl) stEl.innerHTML = '<span class="text-slate-400">目前空手（選標的＋填買進日／成本即啟用自動紅燈賣出提醒）</span>';
-        if (v.level === 'block') { kind = 'sell'; label = '🔴 大盤禁買'; }
-        else if (v.level === 'strong_buy') { kind = 'buy'; label = '🟢 王牌買進'; }
-        else if (v.level === 'buy') { kind = 'buy'; label = '🟢 買進訊號'; }
-        else if (v.level === 'watch') { kind = 'hold'; label = '🟡 預備觀察'; }
-      }
+      let kind = 'idle', label = '⚪ 空手觀望';
+      if (v.level === 'block') { kind = 'sell'; label = '🔴 大盤禁買'; }
+      else if (v.level === 'strong_buy') { kind = 'buy'; label = '🟢 王牌買進'; }
+      else if (v.level === 'buy') { kind = 'buy'; label = '🟢 買進訊號'; }
+      else if (v.level === 'watch') { kind = 'hold'; label = '🟡 預備觀察'; }
 
       pill.textContent = label;
       pill.className = `px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide border shrink-0 ${pillStyles[kind]}`;
       document.getElementById('verdict-card').className =
         `bg-[var(--card)] border rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${borderMap[kind]}`;
-      document.getElementById('verdict-icon').textContent = iconTxt;
-      document.getElementById('verdict-title').textContent = titleTxt;
-      document.getElementById('verdict-desc').textContent = descTxt;
+      document.getElementById('verdict-icon').textContent = v.icon || '⚡';
+      document.getElementById('verdict-title').textContent = v.title || '缺電／重電先行雷達';
+      document.getElementById('verdict-desc').textContent = v.desc || '';
     }
 
     function renderAll(data) {
@@ -485,7 +389,6 @@
       }
     }
 
-    loadPgPosInputs();
     loadData();
   </script>
 </body>

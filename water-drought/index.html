@@ -58,21 +58,6 @@
       </div>
     </div>
 
-    <!-- Compact My-Position Auto-Sell Bar (8936 國統) -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs">
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="font-bold text-slate-200">🧾 8936 國統持倉（選填｜梅雨前、紅燈或 -8% 自動亮 🔴 賣出紅燈）：</span>
-        <label class="flex items-center gap-1 text-slate-400">買進日
-          <input id="wt-pos-date" type="date" onchange="saveWtPos()" class="bg-[var(--background)] border border-slate-600 rounded px-2 py-0.5 text-slate-100 text-xs font-mono">
-        </label>
-        <label class="flex items-center gap-1 text-slate-400">成本
-          <input id="wt-pos-price" type="number" step="0.05" placeholder="例 34.5" oninput="saveWtPos()" class="w-20 bg-[var(--background)] border border-slate-600 rounded px-2 py-0.5 text-slate-100 text-xs font-mono">
-        </label>
-        <button type="button" onclick="clearWtPos()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-300 cursor-pointer">清除(空手)</button>
-      </div>
-      <div id="wt-pos-status" class="text-[11px] font-mono text-slate-400">目前空手（注意：下方為水利署水情色，買賣一律看上方「操作總燈」）</div>
-    </div>
-
     <!-- 2. Strategy Window + WRA Official Light Selector -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3.5">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -267,31 +252,6 @@
       if (globalData) renderVerdict(globalData);
     };
 
-    const WT_POS_KEY = 'water_pos_8936_v1';
-    function loadWtPosInputs() {
-      try {
-        const p = JSON.parse(localStorage.getItem(WT_POS_KEY) || 'null');
-        if (p) {
-          if (p.date) document.getElementById('wt-pos-date').value = p.date;
-          if (p.price) document.getElementById('wt-pos-price').value = p.price;
-        }
-      } catch (e) {}
-    }
-    window.saveWtPos = function() {
-      const p = {
-        date: document.getElementById('wt-pos-date').value,
-        price: parseFloat(document.getElementById('wt-pos-price').value) || null,
-      };
-      try { localStorage.setItem(WT_POS_KEY, JSON.stringify(p)); } catch (e) {}
-      if (globalData) renderVerdict(globalData);
-    };
-    window.clearWtPos = function() {
-      document.getElementById('wt-pos-date').value = '';
-      document.getElementById('wt-pos-price').value = '';
-      try { localStorage.removeItem(WT_POS_KEY); } catch (e) {}
-      if (globalData) renderVerdict(globalData);
-    };
-
     function renderVerdict(data) {
       const st = data.strategy || {};
       const res = data.reservoirs || {};
@@ -314,71 +274,38 @@
         idle: 'border-[var(--border)]',
       };
 
-      const t8936 = (data.stocks || []).find(x => x.code === '8936');
-      const cost = parseFloat(document.getElementById('wt-pos-price').value);
-      const posEl = document.getElementById('wt-pos-status');
-      const nowD = new Date();
-      const nearRainy = (nowD.getMonth() + 1 === 4 && nowD.getDate() >= 25) || win === 'rainy_season';
-
       let kind = 'idle', actionLabel = '⚪ 空手觀望', icon = '🔵', title = '', desc = '';
 
-      if (cost > 0 && t8936) {
-        const pnl = (t8936.price / cost - 1) * 100;
-        const stopPx = (cost * 0.92).toFixed(2);
-        const pnlStr = `${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%`;
-        const pnlCls = pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
-        if (posEl) posEl.innerHTML = `8936 現價 ${t8936.price.toFixed(2)}｜損益 <strong class="${pnlCls}">${pnlStr}</strong>｜-8% 停損價 ${stopPx}｜硬出場日：4/30`;
-
-        if (pnl <= -8.0) {
-          kind = 'sell'; actionLabel = '🔴 賣出停損'; icon = '🚨';
-          title = `8936 國統觸及 -8% 硬停損（目前 ${pnlStr}，現價 ${t8936.price.toFixed(2)} <= ${stopPx}）！立即賣出`;
-          desc = '嚴守停損紀律出場，不戀戰。';
-        } else if (selectedLight === 'red' || nearRainy || selectedLight === 'blue') {
-          kind = 'sell'; actionLabel = '🔴 賣出落袋'; icon = '🚨';
-          title = selectedLight === 'red'
-            ? `限水紅燈過熱訊號！8936 國統（${pnlStr}）立即分批獲利了結`
-            : (nearRainy
-              ? `進入 4 月底～5 月梅雨出場窗口！8936 國統（${pnlStr}）分批清倉`
-              : `水情已降回藍燈正常！8936 國統（${pnlStr}）依紀律出場`);
-          desc = '歷史顯示 5 月梅雨解除限水後 3 個月內反殺機率 80%（-5%～-21%），務必落袋為安。';
+      if (win === 'rainy_season') {
+        kind = 'sell'; actionLabel = '🔴 梅雨禁買'; icon = '🌧️';
+        title = '梅雨／颱風豐水期：水資源策略禁止買進（空手待命）';
+        desc = `目前為 ${st.month} 月（豐水／梅雨季），歷史顯示 5 月後 8936 國統易反殺，請等到 10 月再檢視。`;
+      } else if (selectedLight === 'red') {
+        kind = 'sell'; actionLabel = '🔴 過熱賣出'; icon = '🔴';
+        title = '限水紅燈過熱警訊：禁止追高、既有部位分批停利！';
+        desc = '進入供五停二／紅燈限水通常已處於題材噴出尾聲，一場雨即可急殺。';
+      } else if (selectedLight === 'yellow' || selectedLight === 'orange') {
+        if (win === 'golden_window') {
+          kind = 'buy'; actionLabel = '🟢 買進訊號'; icon = '🚀';
+          title = '黃金結構性大旱買點觸發！買進 8936 國統（抱至隔年 4/30）';
+          desc = `10～12 月提早亮起水利署${selectedLight === 'orange' ? '橙燈' : '黃燈'}，符合歷史 4 戰 4 勝模型（均報 +23.1%、MDD < 2.6%），請於 5 月梅雨前出場。`;
+        } else if (win === 'hold_window') {
+          kind = 'hold'; actionLabel = '🟡 續抱觀察'; icon = '🟡';
+          title = '枯水期黃／橙燈：前年底已買者續抱至 4 月底，空手者不重壓';
+          desc = `目前核心水庫低於 50% 共 ${low50} 座（最低 ${minText}）。`;
         } else {
-          kind = 'hold'; actionLabel = '🟡 續抱中'; icon = '📌';
-          title = `8936 國統續抱中（損益 ${pnlStr}｜目標抱至 4 月底前分批獲利）`;
-          desc = `目前停損守 ${stopPx} 元（-8%）；若提前轉限水紅燈或降回藍燈，總燈將自動轉 🔴 賣出。`;
+          kind = 'sell'; actionLabel = '🔴 假警報禁買'; icon = '⚠️';
+          title = '3～4 月才首度轉黃燈：歷史勝率僅 33%，禁止追高！';
+          desc = '回測 2017/03 (-13.9%) 與 2026/03 (-6.0%) 距梅雨太近極易假警報；前年底已有部位者準備 4/30 前停利。';
         }
+      } else if (selectedLight === 'green' || low50 > 0) {
+        kind = 'hold'; actionLabel = '🟡 預警觀察'; icon = '👀';
+        title = '水情開始吃緊（暫不買進）：盯緊水利署是否公告轉黃燈';
+        desc = `目前已有 ${low50} 座核心水庫低於 50%（最低 ${minText}），水利署綠燈僅為提醒，等 10～12 月轉黃燈再啟動。`;
       } else {
-        if (posEl) posEl.innerHTML = '<span class="text-slate-400">目前空手（水利署水情色 ≠ 買賣色，請一律看上方「操作總燈」）</span>';
-        if (win === 'rainy_season') {
-          kind = 'sell'; actionLabel = '🔴 梅雨禁買'; icon = '🌧️';
-          title = '梅雨／颱風豐水期：水資源策略禁止買進（空手待命）';
-          desc = `目前為 ${st.month} 月（豐水／梅雨季），歷史顯示 5 月後 8936 國統易反殺，請等到 10 月再檢視。`;
-        } else if (selectedLight === 'red') {
-          kind = 'sell'; actionLabel = '🔴 過熱賣出'; icon = '🔴';
-          title = '限水紅燈過熱警訊：禁止追高、既有部位分批停利！';
-          desc = '進入供五停二／紅燈限水通常已處於題材噴出尾聲，一場雨即可急殺。';
-        } else if (selectedLight === 'yellow' || selectedLight === 'orange') {
-          if (win === 'golden_window') {
-            kind = 'buy'; actionLabel = '🟢 買進訊號'; icon = '🚀';
-            title = '黃金結構性大旱買點觸發！買進 8936 國統（抱至隔年 4/30）';
-            desc = `10～12 月提早亮起水利署${selectedLight === 'orange' ? '橙燈' : '黃燈'}，符合歷史 4 戰 4 勝模型（均報 +23.1%、MDD < 2.6%），請於 5 月梅雨前出場。`;
-          } else if (win === 'hold_window') {
-            kind = 'hold'; actionLabel = '🟡 續抱觀察'; icon = '🟡';
-            title = '枯水期黃／橙燈：前年底已買者續抱至 4 月底，空手者不重壓';
-            desc = `目前核心水庫低於 50% 共 ${low50} 座（最低 ${minText}）。`;
-          } else {
-            kind = 'sell'; actionLabel = '🔴 假警報禁買'; icon = '⚠️';
-            title = '3～4 月才首度轉黃燈：歷史勝率僅 33%，禁止追高！';
-            desc = '回測 2017/03 (-13.9%) 與 2026/03 (-6.0%) 距梅雨太近極易假警報；前年底已有部位者準備 4/30 前停利。';
-          }
-        } else if (selectedLight === 'green' || low50 > 0) {
-          kind = 'hold'; actionLabel = '🟡 預警觀察'; icon = '👀';
-          title = '水情開始吃緊（暫不買進）：盯緊水利署是否公告轉黃燈';
-          desc = `目前已有 ${low50} 座核心水庫低於 50%（最低 ${minText}），水利署綠燈僅為提醒，等 10～12 月轉黃燈再啟動。`;
-        } else {
-          kind = 'idle'; actionLabel = '⚪ 空手觀望'; icon = '🔵';
-          title = '水庫充裕待命中（空手備用）：全台水情藍燈，無缺水訊號';
-          desc = `三大科學園區核心水庫均在 50% 以上（最低為 ${minText}），尚未觸發結構性缺水買點。`;
-        }
+        kind = 'idle'; actionLabel = '⚪ 空手觀望'; icon = '🔵';
+        title = '水庫充裕待命中（空手備用）：全台水情藍燈，無缺水訊號';
+        desc = `三大科學園區核心水庫均在 50% 以上（最低為 ${minText}），尚未觸發結構性缺水買點。`;
       }
 
       pill.textContent = actionLabel;
@@ -528,7 +455,6 @@
       }
     }
 
-    loadWtPosInputs();
     loadData();
   </script>
 </body>

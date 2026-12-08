@@ -1,22 +1,16 @@
 {
- "generated_at": "2026-12-08T06:00:22+08:00",
- "errors": [
-  "institutional: Expecting value: line 1 column 1 (char 0)"
- ],
+ "generated_at": "2026-12-08T22:09:32+08:00",
+ "errors": [],
  "tx": {
-  "date": "20261207",
+  "date": "20261208",
   "near_month": "202612",
   "far_month": "202701",
-  "near_price": 38911.0,
-  "far_price": 39015.0,
-  "spread": 104.0,
-  "ma10_spread": 111.5,
+  "near_price": 39043.0,
+  "far_price": 39181.0,
+  "spread": 138.0,
+  "ma10_spread": 111.3,
   "ma10_days": 10,
   "recent_spreads": [
-   {
-    "date": "2026-11-24",
-    "spread": 140.0
-   },
    {
     "date": "2026-11-25",
     "spread": 96.0
@@ -52,41 +46,41 @@
    {
     "date": "2026-12-07",
     "spread": 104.0
+   },
+   {
+    "date": "2026-12-08",
+    "spread": 138.0
    }
   ]
  },
  "foreign": {
-  "date": "20261207",
-  "oi_net": -96978,
-  "net_short": 96978
+  "date": "20261208",
+  "oi_net": -97085,
+  "net_short": 97085
  },
  "trust": {
-  "date": "20261207",
-  "oi_net": 97036,
-  "net_long": 97036,
-  "prev_20d_date": "2026-11-09",
-  "prev_20d_net_long": 95551,
-  "change_20d": 1485,
-  "change_20d_pct": 1.55,
+  "date": "20261208",
+  "oi_net": 96981,
+  "net_long": 96981,
+  "prev_20d_date": "2026-11-10",
+  "prev_20d_net_long": 98519,
+  "change_20d": -1538,
+  "change_20d_pct": -1.56,
   "trend_days": 20
  },
  "rate": {
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "source": "銀行公會 TAIBOR 1個月期",
   "taibor_1m": 1.604,
   "annual_rate_pct": 1.604
  },
  "taiex": {
-  "date": "2026-12-07",
-  "close": 38886.28,
-  "base_date": "2026-11-30",
-  "base_close": 41119.55,
-  "change_5d_pct": -5.43,
+  "date": "2026-12-08",
+  "close": 38976.81,
+  "base_date": "2026-12-01",
+  "base_close": 41540.04,
+  "change_5d_pct": -6.17,
   "recent_5d_changes": [
-   {
-    "date": "2026-12-01",
-    "change_5d_pct": 3.53
-   },
    {
     "date": "2026-12-02",
     "change_5d_pct": 8.0
@@ -102,43 +96,20 @@
    {
     "date": "2026-12-07",
     "change_5d_pct": -5.43
+   },
+   {
+    "date": "2026-12-08",
+    "change_5d_pct": -6.17
    }
   ]
  },
  "exdiv_meta": {
-  "taiex_close": 38886.28,
+  "taiex_close": 38976.81,
   "total_market_cap_t": 127.566,
-  "divisor_b": 3.2805,
+  "divisor_b": 3.2729,
   "constituent_count": 1093
  },
  "exdiv": [
-  {
-   "date": "2026-12-04",
-   "code": "2345",
-   "name": "智邦",
-   "type": "權",
-   "cash_dividend": 0.0,
-   "is_constituent": true,
-   "impact_points": 0.0
-  },
-  {
-   "date": "2026-12-04",
-   "code": "3701",
-   "name": "大眾控",
-   "type": "息",
-   "cash_dividend": 0.199892,
-   "is_constituent": true,
-   "impact_points": 0.014
-  },
-  {
-   "date": "2026-12-04",
-   "code": "7780",
-   "name": "大研生醫*",
-   "type": "息",
-   "cash_dividend": 0.141372,
-   "is_constituent": true,
-   "impact_points": 0.035
-  },
   {
    "date": "2026-12-07",
    "code": "2646",
@@ -189,7 +160,7 @@
    "code": "00940",
    "name": "元大台灣價值高息",
    "type": "息",
-   "cash_dividend": null,
+   "cash_dividend": 0.06,
    "is_constituent": false,
    "impact_points": 0.0
   },
@@ -200,7 +171,7 @@
    "type": "息",
    "cash_dividend": 7.000001,
    "is_constituent": true,
-   "impact_points": 55.335
+   "impact_points": 55.464
   },
   {
    "date": "2026-12-10",
@@ -227,7 +198,7 @@
    "type": "權息",
    "cash_dividend": 0.386678,
    "is_constituent": true,
-   "impact_points": 0.007
+   "impact_points": 0.008
   },
   {
    "date": "2026-12-11",
@@ -624,6 +595,33 @@
    "cash_dividend": 1.247762,
    "is_constituent": true,
    "impact_points": 0.048
+  },
+  {
+   "date": "2026-12-22",
+   "code": "1727",
+   "name": "中華化",
+   "type": "權",
+   "cash_dividend": 0.0,
+   "is_constituent": true,
+   "impact_points": 0.0
+  },
+  {
+   "date": "2026-12-22",
+   "code": "4562",
+   "name": "穎漢",
+   "type": "權",
+   "cash_dividend": 0.0,
+   "is_constituent": true,
+   "impact_points": 0.0
+  },
+  {
+   "date": "2026-12-22",
+   "code": "6924",
+   "name": "榮惠-KY創",
+   "type": "權",
+   "cash_dividend": 0.0,
+   "is_constituent": true,
+   "impact_points": 0.0
   },
   {
    "date": "2026-12-23",

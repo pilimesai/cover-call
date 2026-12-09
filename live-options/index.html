@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚡ 選擇權即時監控｜兆豐 API 雲端即時報價</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    }
+    .table-scroll::-webkit-scrollbar { height: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: #0f172a; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    .pulse-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .pulse-dot.live {
+      background: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75);
+      animation: livePulse 1.8s infinite;
+    }
+    @keyframes livePulse {
+      0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+      70%  { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 md:p-5 m-0 min-h-screen">
+  <div class="max-w-6xl mx-auto space-y-4">
+
+    <!-- 1. Live Status Header -->
+    <div id="status-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="live-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold border bg-slate-800 text-slate-300 border-slate-600">
+            <span id="live-dot" class="pulse-dot bg-slate-500"></span>
+            <span id="live-label">連線中...</span>
+          </span>
+          <span class="text-sm font-bold">⚡ 兆豐 API 台指選擇權即時監控</span>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35">🔒 純報價唯讀</span>
+        </div>
+        <p id="status-desc" class="text-xs text-[var(--muted-foreground)]">正在讀取雲端報價中繼站...</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap shrink-0 text-xs">
+        <span id="badge-series" class="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-slate-200">契約：--</span>
+        <span id="badge-sub" class="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-slate-300">訂閱 0/20</span>
+        <span id="badge-time" class="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-slate-400">--:--:--</span>
+        <button type="button" onclick="pollOnce()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer">🔄</button>
+      </div>
+    </div>
+
+    <!-- 2. 4 Core Real-Time KPI Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div id="kpi-near-lbl" class="text-[11px] text-[var(--muted-foreground)]">近月台指期</div>
+        <div id="kpi-near-px" class="text-lg md:text-xl font-mono font-extrabold mt-0.5">--</div>
+        <div id="kpi-near-sub" class="text-[11px] font-mono text-slate-400 mt-1 truncate">買1 -- / 賣1 --</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-[11px] text-[var(--muted-foreground)]">近遠月即時價差（遠 − 近）</div>
+        <div id="kpi-cal-spread" class="text-lg md:text-xl font-mono font-extrabold text-sky-300 mt-0.5">--</div>
+        <div id="kpi-far-sub" class="text-[11px] font-mono text-slate-400 mt-1 truncate">遠月 --</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-[11px] text-[var(--muted-foreground)]">價平雙邊（ATM Straddle）</div>
+        <div id="kpi-straddle" class="text-lg md:text-xl font-mono font-extrabold text-amber-300 mt-0.5">--</div>
+        <div id="kpi-be" class="text-[11px] font-mono text-slate-400 mt-1 truncate">損平區間：-- ～ --</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-[11px] text-[var(--muted-foreground)]">即時 ATM IV% ／ 合成期貨</div>
+        <div id="kpi-iv" class="text-lg md:text-xl font-mono font-extrabold text-emerald-300 mt-0.5">--</div>
+        <div id="kpi-synth" class="text-[11px] font-mono text-slate-400 mt-1 truncate">合成期貨 --</div>
+      </div>
+    </div>
+
+    <!-- 3. Real-Time T-Quote Option Chain Table -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+      <div class="px-3.5 py-2.5 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-slate-100">📊 即時 T 字報價表（價平上下履約價｜每 2 秒自動刷新）</div>
+        <div class="text-[11px] text-slate-400">★ = 目前鎖定價平｜紅＝買價、綠＝賣價</div>
+      </div>
+      <div class="overflow-x-auto table-scroll">
+        <table class="w-full text-xs font-mono border-collapse min-w-[760px]">
+          <thead>
+            <tr class="bg-slate-900/80 text-[11px] font-sans text-[var(--muted-foreground)] border-b border-slate-700">
+              <th class="py-2 px-2 text-right text-rose-300">Call 成交</th>
+              <th class="py-2 px-2 text-right text-rose-300">買量 / 買價</th>
+              <th class="py-2 px-2 text-right text-rose-300">賣價 / 賣量</th>
+              <th class="py-2 px-2 text-right text-rose-300">價差</th>
+              <th class="py-2 px-2 text-center bg-indigo-950/50 text-slate-100">履約價</th>
+              <th class="py-2 px-2 text-right text-emerald-300">價差</th>
+              <th class="py-2 px-2 text-right text-emerald-300">買量 / 買價</th>
+              <th class="py-2 px-2 text-right text-emerald-300">賣價 / 賣量</th>
+              <th class="py-2 px-2 text-right text-emerald-300">Put 成交</th>
+              <th class="py-2 px-2 text-right text-amber-300">雙邊合計</th>
+              <th class="py-2 px-2 text-right text-sky-300">IV%</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-chain" class="divide-y divide-slate-800/80">
+            <tr>
+              <td colspan="11" class="py-8 text-center font-sans text-slate-400">
+                等待家裡電腦推播兆豐即時報價...<br />
+                <span class="text-[11px] text-slate-500">請確認家裡 Windows 電腦已填好 .env 並執行「啟動選擇權即時監控.bat」</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Optional Remote Control (Switch Expiry / Re-center ATM from Phone) -->
+    <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+      <summary class="cursor-pointer flex items-center justify-between text-xs font-bold text-slate-200 select-none">
+        <span>📱 遠端切換合約／重鎖價平（選用｜手機在外控制家裡電腦訂閱標的）</span>
+        <span id="ctrl-hint" class="text-[11px] font-normal text-sky-400">▼ 展開控制列</span>
+      </summary>
+      <div class="mt-3 pt-3 border-t border-slate-700/70 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-slate-300">選擇權契約：
+            <select id="sel-series" class="ml-1 bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-slate-100"></select>
+          </label>
+          <label class="text-slate-300">檔數：
+            <select id="sel-width" class="ml-1 bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-slate-100">
+              <option value="4" selected>±4 檔（滿編 20 檔）</option>
+              <option value="3">±3 檔（16 檔）</option>
+              <option value="2">±2 檔（12 檔）</option>
+            </select>
+          </label>
+          <button type="button" onclick="sendRemoteCmd('resubscribe')" class="px-3 py-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white font-semibold cursor-pointer">
+            🎯 遠端切換／重鎖價平
+          </button>
+          <span id="cmd-msg" class="text-[11px] text-slate-400"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+          <span>控制密鑰（僅存在你這支手機的瀏覽器 localStorage，看報價不需填）：</span>
+          <input id="in-token" type="password" placeholder="貼上 .env 裡的 MEGA_RELAY_TOKEN"
+            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-slate-200 w-64" />
+          <button type="button" onclick="saveToken()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer">儲存密鑰</button>
+        </div>
+      </div>
+    </details>
+
+  </div>
+
+  <script>
+    const RELAY_BASE = 'https://mega-quote-relay.pilimesai.workers.dev';
+    const TOKEN_KEY = 'mega_quote_relay_token_v1';
+    const f1 = v => (v === null || v === undefined || Number.isNaN(Number(v))) ? '--' : Number(v).toFixed(1).replace(/\.0$/, '');
+    let lastSeriesSig = '';
+
+    try {
+      const saved = localStorage.getItem(TOKEN_KEY);
+      if (saved) document.getElementById('in-token').value = saved;
+    } catch (e) {}
+
+    window.saveToken = function () {
+      const val = (document.getElementById('in-token').value || '').trim();
+      try { localStorage.setItem(TOKEN_KEY, val); } catch (e) {}
+      document.getElementById('cmd-msg').textContent = val ? '✅ 已儲存於本機瀏覽器' : '已清除密鑰';
+    };
+
+    window.sendRemoteCmd = async function (action) {
+      const token = (document.getElementById('in-token').value || '').trim();
+      const msgEl = document.getElementById('cmd-msg');
+      if (!token) {
+        msgEl.textContent = '⚠️ 請先貼上控制密鑰（MEGA_RELAY_TOKEN）';
+        return;
+      }
+      const series = document.getElementById('sel-series').value;
+      const width = Number(document.getElementById('sel-width').value || 4);
+      msgEl.textContent = '傳送指令中...';
+      try {
+        const res = await fetch(`${RELAY_BASE}/api/cmd`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ action, series, width }),
+        });
+        const j = await res.json();
+        msgEl.textContent = j.ok ? '✅ 指令已送出（家裡電腦約 2 秒內自動重訂）' : `❌ 失敗：${j.error || res.status}`;
+      } catch (e) {
+        msgEl.textContent = `❌ 網路錯誤：${e.message}`;
+      }
+    };
+
+    function fmtAge(sec) {
+      if (sec === null || sec === undefined) return '尚未收到推播';
+      if (sec < 60) return `${sec} 秒前`;
+      if (sec < 3600) return `${Math.floor(sec / 60)} 分 ${sec % 60} 秒前`;
+      return `${Math.floor(sec / 3600)} 小時前`;
+    }
+
+    function renderSnapshot(wrap) {
+      const pill = document.getElementById('live-pill');
+      const dot = document.getElementById('live-dot');
+      const lbl = document.getElementById('live-label');
+      const desc = document.getElementById('status-desc');
+      const card = document.getElementById('status-card');
+
+      if (!wrap || !wrap.has_data || !wrap.data) {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold border bg-slate-800 text-slate-300 border-slate-600';
+        dot.className = 'pulse-dot bg-slate-500';
+        lbl.textContent = '⚪ 待命中（尚未收到推播）';
+        desc.textContent = '中繼站連線正常。請在家裡 Windows 電腦開啟「啟動選擇權即時監控.bat」，報價就會每 2 秒同步到這裡。';
+        card.className = 'bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5';
+        return;
+      }
+
+      const d = wrap.data;
+      const isLive = Boolean(wrap.is_live) && d.status === 'ready';
+      if (isLive) {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold border bg-emerald-500/20 text-emerald-200 border-emerald-400/70';
+        dot.className = 'pulse-dot live';
+        lbl.textContent = '🟢 即時報價中';
+        desc.textContent = `家裡電腦連線正常（更新於 ${fmtAge(wrap.age_sec)}）｜${d.status_msg || ''}`;
+        card.className = 'bg-[var(--card)] border border-emerald-500/50 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5';
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold border bg-amber-500/20 text-amber-200 border-amber-400/60';
+        dot.className = 'pulse-dot bg-amber-400';
+        lbl.textContent = wrap.is_live ? `🟡 ${d.status_msg || '連線中'}` : '🟡 家裡電腦目前離線／休盤';
+        desc.textContent = `最後一筆快照：${fmtAge(wrap.age_sec)}（${d.now || '--'}）｜${d.status_msg || ''}`;
+        card.className = 'bg-[var(--card)] border border-amber-500/40 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5';
+      }
+
+      document.getElementById('badge-series').textContent = `契約：${d.active_series || '--'}`;
+      document.getElementById('badge-sub').textContent = `訂閱 ${d.sub_count || 0}/20`;
+      document.getElementById('badge-time').textContent = d.now || '--:--:--';
+
+      // Series dropdown
+      const sig = (d.series_list || []).map(x => x.key).join(',');
+      if (sig && sig !== lastSeriesSig) {
+        lastSeriesSig = sig;
+        document.getElementById('sel-series').innerHTML = (d.series_list || [])
+          .map(x => `<option value="${x.key}" ${x.key === d.active_series ? 'selected' : ''}>${x.label}</option>`).join('');
+      }
+
+      // Futures KPIs
+      if (d.fut_near) {
+        document.getElementById('kpi-near-lbl').textContent = `近月台指期 (${d.fut_near.symbol})`;
+        const chg = d.fut_near.chg;
+        const el = document.getElementById('kpi-near-px');
+        el.textContent = d.fut_near.px ? `${Math.round(d.fut_near.px).toLocaleString()} (${chg >= 0 ? '+' : ''}${f1(chg)})` : '--';
+        el.className = `text-lg md:text-xl font-mono font-extrabold mt-0.5 ${chg > 0 ? 'text-rose-400' : (chg < 0 ? 'text-emerald-400' : 'text-slate-100')}`;
+        document.getElementById('kpi-near-sub').textContent = `買1 ${f1(d.fut_near.bid1)}(${d.fut_near.bidq1 ?? '-'}) ｜ 賣1 ${f1(d.fut_near.ask1)}(${d.fut_near.askq1 ?? '-'})`;
+      }
+      document.getElementById('kpi-cal-spread').textContent = d.cal_spread != null ? `${d.cal_spread >= 0 ? '+' : ''}${f1(d.cal_spread)} 點` : '--';
+      if (d.fut_far) {
+        document.getElementById('kpi-far-sub').textContent = `遠月 ${d.fut_far.symbol}：${d.fut_far.px ? Math.round(d.fut_far.px).toLocaleString() : '--'}`;
+      }
+
+      // ATM Summary
+      if (d.atm) {
+        document.getElementById('kpi-straddle').textContent = `${f1(d.atm.straddle)} 點 (${d.atm.straddle_pct}%)`;
+        document.getElementById('kpi-be').textContent = `價平 ${d.atm.strike} ｜ 損平 ${d.atm.lower_be} ～ ${d.atm.upper_be}`;
+        document.getElementById('kpi-iv').textContent = d.atm.iv != null ? `${d.atm.iv.toFixed(1)}%` : '--';
+        const pd = d.atm.parity_diff;
+        document.getElementById('kpi-synth').textContent = `合成 ${f1(d.atm.synth)}（差 ${pd != null ? (pd >= 0 ? '+' : '') + f1(pd) : '--'} 點）`;
+      }
+
+      // T-Quote Table
+      const tb = document.getElementById('tbody-chain');
+      if (d.rows && d.rows.length) {
+        tb.innerHTML = d.rows.map(r => {
+          const c = r.call || {}, p = r.put || {};
+          const rowCls = r.is_atm ? 'bg-amber-500/10' : 'hover:bg-slate-800/40';
+          const kCls = r.is_atm ? 'bg-amber-500/25 text-amber-200 font-extrabold' : 'bg-indigo-950/40 text-slate-100 font-bold';
+          return `<tr class="${rowCls}">
+            <td class="py-2 px-2 text-right text-slate-200">${f1(c.last)}</td>
+            <td class="py-2 px-2 text-right"><span class="text-[10px] text-slate-400 mr-1">(${c.bidq1 ?? '-'})</span><span class="text-rose-400 font-bold">${f1(c.bid1)}</span></td>
+            <td class="py-2 px-2 text-right"><span class="text-emerald-400 font-bold">${f1(c.ask1)}</span><span class="text-[10px] text-slate-400 ml-1">(${c.askq1 ?? '-'})</span></td>
+            <td class="py-2 px-2 text-right text-slate-400">${f1(c.spread)}</td>
+            <td class="py-2 px-2 text-center border-x border-slate-700/70 ${kCls}">${r.strike}${r.is_atm ? ' ★' : ''}</td>
+            <td class="py-2 px-2 text-right text-slate-400">${f1(p.spread)}</td>
+            <td class="py-2 px-2 text-right"><span class="text-[10px] text-slate-400 mr-1">(${p.bidq1 ?? '-'})</span><span class="text-rose-400 font-bold">${f1(p.bid1)}</span></td>
+            <td class="py-2 px-2 text-right"><span class="text-emerald-400 font-bold">${f1(p.ask1)}</span><span class="text-[10px] text-slate-400 ml-1">(${p.askq1 ?? '-'})</span></td>
+            <td class="py-2 px-2 text-right text-slate-200">${f1(p.last)}</td>
+            <td class="py-2 px-2 text-right text-amber-300 font-semibold">${f1(r.straddle)}</td>
+            <td class="py-2 px-2 text-right text-sky-300">${r.iv != null ? r.iv.toFixed(1) + '%' : '--'}</td>
+          </tr>`;
+        }).join('');
+      }
+    }
+
+    async function pollOnce() {
+      try {
+        const res = await fetch(`${RELAY_BASE}/api/quote?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        renderSnapshot(await res.json());
+      } catch (err) {
+        document.getElementById('live-label').textContent = '🔴 中繼站無法連線';
+        document.getElementById('status-desc').textContent = `錯誤：${err.message}`;
+      }
+    }
+
+    setInterval(() => {
+      if (!document.hidden) pollOnce();
+    }, 2000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) pollOnce();
+    });
+    pollOnce();
+  </script>
+</body>
+</html>

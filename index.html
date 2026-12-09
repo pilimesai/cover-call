@@ -88,6 +88,9 @@
             <button type="button" role="tab" aria-selected="false" id="main-tab-btn-pg" class="main-tab-btn" onclick="switchMainTab('powergrid')">
                 ⚡ 缺電／重電雷達
             </button>
+            <button type="button" role="tab" aria-selected="false" id="main-tab-btn-lo" class="main-tab-btn" onclick="switchMainTab('liveopt')">
+                📡 選擇權即時監控
+            </button>
         </div>
     </div>
 
@@ -787,6 +790,13 @@
         <iframe id="powergrid-frame" data-src="./power-grid/index.html?v=101" title="缺電重電先行雷達" class="arb-iframe"></iframe>
     </div>
 
+    <div id="tab-pane-liveopt" class="arb-tab-pane hidden">
+        <div class="arb-toolbar">
+            <span class="arb-toolbar-title">📡 選擇權即時監控：兆豐 API 即時 T 字報價 × 價平雙邊 × 即時 IV%（純報價唯讀・手機同步）</span>
+        </div>
+        <iframe id="liveopt-frame" data-src="./live-options/index.html?v=104" title="選擇權即時監控面板" class="arb-iframe"></iframe>
+    </div>
+
     <footer class="app-footer">
         <p>© 2026 Antigravity Covered Call Optimizer | 數據源於 Yahoo Finance. 投資有風險，回測表現不代表未來收益。</p>
     </footer>
@@ -795,7 +805,7 @@
         <img src="assets/app-banner.jpg?v=58" alt="槓桿收租術：融資 × Covered Call 雙重奏">
     </div>
     <script src="calendar-spread/engine.js?v=88"></script>
-    <script src="app.js?v=103"></script>
+    <script src="app.js?v=104"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

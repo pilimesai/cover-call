@@ -3604,6 +3604,7 @@ window.switchMainTab = function (tab) {
         { key: 'elnino',    pane: 'tab-pane-elnino',    btn: 'main-tab-btn-en',  frame: 'elnino-frame' },
         { key: 'water',     pane: 'tab-pane-water',     btn: 'main-tab-btn-wt',  frame: 'water-frame' },
         { key: 'powergrid', pane: 'tab-pane-powergrid', btn: 'main-tab-btn-pg',  frame: 'powergrid-frame' },
+        { key: 'liveopt',   pane: 'tab-pane-liveopt',   btn: 'main-tab-btn-lo',  frame: 'liveopt-frame' },
     ];
     const activeCfg = tabs.find(t => t.key === tab) || tabs[0];
 
@@ -3912,7 +3913,7 @@ window.addEventListener('DOMContentLoaded', () => {
     try {
         const savedTab = localStorage.getItem('cc_active_main_tab');
         if (savedTab === 'superelnino') window.switchMainTab('powergrid');
-        else if (savedTab === 'limit3b' || savedTab === 'bullcall' || savedTab === 'ioc3a' || savedTab === 'calendar' || savedTab === 'elnino' || savedTab === 'water' || savedTab === 'powergrid') window.switchMainTab(savedTab);
+        else if (savedTab === 'limit3b' || savedTab === 'bullcall' || savedTab === 'ioc3a' || savedTab === 'calendar' || savedTab === 'elnino' || savedTab === 'water' || savedTab === 'powergrid' || savedTab === 'liveopt') window.switchMainTab(savedTab);
     } catch (e) {}
     if (typeof window.scanAllStrategyLights === 'function') {
         window.scanAllStrategyLights(false);

@@ -3990,7 +3990,9 @@ window.addEventListener('DOMContentLoaded', () => {
         ].filter(p => p.item);
 
         if (!picks.length) {
-            body.textContent = `目前 ${cc.series_label || '--'} 無有效即時買價（Bid1 > 0）之價外 Call，請於開盤時段檢視或切至「17 檔掃描模式」。`;
+            body.innerHTML = cc.mode !== 'cc_scan'
+                ? `<div style="color:#fbbf24;">🛡️ <b>安全防呆已攔截近價平</b>：目前家裡電腦在「多空 T 字模式」（只訂到價平 ±0.5%，太近容易被穿價）。請點右上 <b>「📡 完整 17 檔掃描」</b> 切到 Covered Call 掃描模式（自動掃描 <b>+1.5%～+9% 安全價外</b>，並建議切為與策略一致的 <b>12月選 TXO</b>）。</div>`
+                : `目前 ${cc.series_label || '--'} 無符合安全條件（價外 ≥ +1.5%、Delta ≤ 35%、Bid1 ≥ 8）之即時報價。`;
             return;
         }
 

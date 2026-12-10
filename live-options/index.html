@@ -69,7 +69,7 @@
           📊 多空 T 字監控（±4檔）
         </button>
         <button type="button" id="btn-mode-cc" onclick="switchMonitorMode('cc_scan')" class="px-3 py-1.5 rounded-lg border font-bold cursor-pointer bg-slate-800 text-slate-300 border-slate-600 hover:bg-slate-700">
-          🎯 Covered Call 挑履約價（17檔價外Call）
+          🎯 Covered Call 挑履約價（+1.5%～+9% 價外）
         </button>
       </div>
       <span id="mode-status-msg" class="text-[11px] text-slate-400">20 檔額度自由切換（需填入下方控制密鑰即可手機遠端切換）</span>
@@ -515,7 +515,9 @@
         if (tbCc) {
           const cands = (cc.candidates || []).slice().sort((a, b) => b.cc_score - a.cc_score);
           if (!cands.length) {
-            tbCc.innerHTML = '<tr><td colspan="12" class="py-5 text-center font-sans text-slate-400">目前無有效即時買價（Bid1 &gt; 0）之價外 Call</td></tr>';
+            tbCc.innerHTML = cc.mode !== 'cc_scan'
+              ? '<tr><td colspan="12" class="py-5 px-3 text-center font-sans text-amber-300">🛡️ 安全防呆：目前在「多空 T 字模式」，僅訂閱價平附近（太近危險已自動過濾）。請點上方 <b>「🎯 Covered Call 挑履約價（+1.5%～+9% 價外）」</b> 並於下方切換為對應合約（如 12月選 TXO）。</td></tr>'
+              : '<tr><td colspan="12" class="py-5 text-center font-sans text-slate-400">目前無符合安全價外（≥ +1.5% 且 Bid1 &gt; 0）之 Call 報價</td></tr>';
           } else {
             const tagHtml = (tags, illiq) => {
               let out = '';

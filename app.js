@@ -1693,6 +1693,19 @@ function updateRecommendation() {
     if (actualStrikeEl) actualStrikeEl.placeholder = String(rawOptInfo.strike);
     if (actualPremEl) actualPremEl.placeholder = String(calibratedPrem);
 
+    // 同步目前 Covered Call 策略基準 OTM 點位給「兆豐即時報價最優化對照」使用
+    window.__ccTargetContext = {
+        targetStrike: rawOptInfo.strike,
+        targetOtmPct: currentOtmPct,
+        benchPrice: effectiveClosePrice,
+        optionType,
+        optionCycle,
+        optionContracts,
+    };
+    if (typeof window.rerenderMegaLiveCC === 'function') {
+        window.rerenderMegaLiveCC();
+    }
+
     const userStrikeVal = actualStrikeEl && actualStrikeEl.value.trim() !== '' ? parseFloat(actualStrikeEl.value) : null;
     const userPremVal = actualPremEl && actualPremEl.value.trim() !== '' ? parseFloat(actualPremEl.value) : null;
 
@@ -3924,107 +3937,139 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 // ═══════════════════════════════════════════════════════════════
-// 📡 兆豐即時最佳 Covered Call 履約價連動模組 (Cloudflare Relay)
+// 🎯 Covered Call 策略內建：OTM 點位 × 兆豐即時報價最優化 Sell Call 對照
 // ═══════════════════════════════════════════════════════════════
 (function initMegaLiveCCBridge() {
     const RELAY_QUOTE_URL = 'https://mega-quote-relay.pilimesai.workers.dev/api/quote';
+    let lastWrapCache = null;
 
-    window.applyLiveMegaStrike = function (strike, bid1, spot, label) {
-        const elF = document.getElementById('actual-futures-input');
-        const elS = document.getElementById('actual-strike-input');
-        const elP = document.getElementById('actual-premium-input');
-        if (elF && spot) {
-            elF.value = Math.round(Number(spot));
-            elF.dispatchEvent(new Event('input', { bubbles: true }));
+    function scoreNearTarget(x, targetStrike, targetOtmPct) {
+        // 以策略建議的 OTM 履約價為核心，綜合「貼近策略 OTM 程度 + 實拿金額/防穿價效率 + 流動性」評分
+        const baseScore = Number(x.cc_score || 0);
+        let proxBonus = 0;
+        if (targetStrike) {
+            const distPct = Math.abs(x.strike - targetStrike) / targetStrike * 100.0;
+            // 越貼近策略 OTM 基準加分越多；若比基準更近（風險較高）輕微扣分
+            proxBonus = Math.max(-18, 20 - distPct * 9.0);
+            if (x.strike < targetStrike - 600) proxBonus -= 10;
+        } else if (targetOtmPct != null) {
+            const diffOtm = Math.abs((x.otm_pct || 0) - targetOtmPct);
+            proxBonus = Math.max(-18, 20 - diffOtm * 8.0);
         }
-        if (elS && strike) {
-            elS.value = Number(strike);
-            elS.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-        if (elP && bid1) {
-            elP.value = Number(bid1);
-            elP.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-        const badge = document.getElementById('mega-cc-live-badge');
-        if (badge) {
-            badge.textContent = `✅ 已套用 ${strike}C @ ${bid1} 點${label ? ' (' + label + ')' : ''}`;
-            badge.style.color = '#34d399';
-        }
-    };
-
-    window.addEventListener('message', (ev) => {
-        const msg = ev && ev.data;
-        if (!msg || msg.type !== 'APPLY_CC_STRIKE') return;
-        if (typeof window.switchMainTab === 'function') {
-            window.switchMainTab('covercall');
-        }
-        window.applyLiveMegaStrike(msg.strike, msg.bid1, msg.spot, msg.series_label);
-        const sec = document.getElementById('section-advice');
-        if (sec && typeof sec.scrollIntoView === 'function') {
-            setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
-        }
-    });
+        const illiqPen = x.illiquid ? -25 : 0;
+        return Math.round(baseScore + proxBonus + illiqPen);
+    }
 
     function renderMegaCCCard(wrap) {
         const badge = document.getElementById('mega-cc-live-badge');
         const body = document.getElementById('advice-mega-cc-body');
         if (!badge || !body) return;
+        const ctx = window.__ccTargetContext || {};
+        const targetStrike = ctx.targetStrike || null;
+        const targetOtmPct = ctx.targetOtmPct != null ? ctx.targetOtmPct : null;
+        const contracts = Math.max(1, Number(ctx.optionContracts || 1));
+
         if (!wrap || !wrap.has_data || !wrap.data || !wrap.data.cc_scan) {
             badge.textContent = '⚪ 尚未收到兆豐即時推播';
             badge.style.color = '#94a3b8';
-            body.textContent = '家裡電腦開啟「啟動選擇權即時監控.bat」後，這裡會自動顯示真實買價（Bid1）CP 值最高的履約價。';
+            body.textContent = '家裡電腦開啟「啟動選擇權即時監控.bat」後，這裡會自動對照策略 OTM 點位與兆豐真實 Bid1 報價，幫你挑出最優化的 Sell Call 價位。';
             return;
         }
+
         const d = wrap.data;
         const cc = d.cc_scan;
         const isLive = Boolean(wrap.is_live) && d.status === 'ready';
         badge.textContent = isLive
             ? `🟢 即時 (${d.now || '--'}｜${cc.series_label || '--'})`
-            : `🟡 最後快照 ${d.now || '--'}`;
+            : `🟡 最後快照 ${d.now || '--'} (${cc.series_label || '--'})`;
         badge.style.color = isLive ? '#34d399' : '#fbbf24';
 
-        const picks = [
-            { title: '🏆 最佳 CP 值', color: '#fcd34d', bg: 'rgba(245,158,11,0.12)', bd: 'rgba(245,158,11,0.4)', item: cc.best },
-            { title: '🛡️ 穩健收租', color: '#7dd3fc', bg: 'rgba(14,165,233,0.10)', bd: 'rgba(56,189,248,0.35)', item: cc.conservative },
-            { title: '💰 高息進攻', color: '#6ee7b7', bg: 'rgba(16,185,129,0.10)', bd: 'rgba(16,185,129,0.35)', item: cc.high_yield },
-        ].filter(p => p.item);
-
-        if (!picks.length) {
+        const allCands = (cc.candidates || []).filter(x => x.bid1 > 0 && x.otm_pct >= 1.5);
+        if (!allCands.length) {
+            const targetTxt = targetStrike ? `策略基準 <b>${targetStrike}</b>（OTM ${targetOtmPct ?? '--'}%）` : '策略價外區間';
             body.innerHTML = cc.mode !== 'cc_scan'
-                ? `<div style="color:#fbbf24;">🛡️ <b>安全防呆已攔截近價平</b>：目前家裡電腦在「多空 T 字模式」（只訂到價平 ±0.5%，太近容易被穿價）。請點右上 <b>「📡 完整 17 檔掃描」</b> 切到 Covered Call 掃描模式（自動掃描 <b>+1.5%～+9% 安全價外</b>，並建議切為與策略一致的 <b>12月選 TXO</b>）。</div>`
-                : `目前 ${cc.series_label || '--'} 無符合安全條件（價外 ≥ +1.5%、Delta ≤ 35%、Bid1 ≥ 8）之即時報價。`;
+                ? `<div style="color:#fbbf24;">🛡️ 目前家裡電腦在「多空 T 字模式」（只訂價平 ±0.5%），尚未抓到 ${targetTxt} 附近報價。請點右上 <b>「📡 完整 17 檔掃描」</b> 切為 Covered Call 掃描（+1.5%～+9.5% 價外）並選對應合約（如 <b>12月選 TXO</b>）。</div>`
+                : `目前 ${cc.series_label || '--'} 尚無價外 ≥ +1.5% 之有效即時買價（Bid1）。`;
             return;
         }
 
-        const spotVal = cc.spot || (d.fut_near ? d.fut_near.px : '');
-        const safeLabel = String(cc.series_label || '').replace(/'/g, '');
-        const cardsHtml = picks.map(p => {
-            const x = p.item;
-            return `<div style="flex:1 1 200px; background:${p.bg}; border:1px solid ${p.bd}; border-radius:8px; padding:7px 9px; display:flex; flex-direction:column; gap:3px;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <span style="font-weight:700; color:${p.color}; font-size:0.75rem;">${p.title}</span>
-                    <span style="font-family:monospace; font-size:0.72rem; color:#e2e8f0;">CP ${x.cc_score}分</span>
+        // 找出最貼近策略 OTM 基準的候選群（最多取 6 檔，並依貼近策略 + 價格效益選出最優化 1 檔）
+        const enriched = allCands.map(x => ({
+            ...x,
+            opt_score: scoreNearTarget(x, targetStrike, targetOtmPct),
+            dist_from_target: targetStrike ? Math.abs(x.strike - targetStrike) : 0,
+        }));
+
+        let displayList = enriched.slice();
+        if (targetStrike && displayList.length > 6) {
+            displayList.sort((a, b) => a.dist_from_target - b.dist_from_target);
+            displayList = displayList.slice(0, 6);
+        }
+        displayList.sort((a, b) => a.strike - b.strike);
+
+        const liquidDisp = displayList.filter(x => !x.illiquid && x.bid1 >= 5 && (x.delta == null || x.delta <= 0.35));
+        const optPool = liquidDisp.length ? liquidDisp : displayList;
+        const bestOpt = optPool.reduce((best, cur) => (!best || cur.opt_score > best.opt_score) ? cur : best, null);
+        const closestToTarget = targetStrike
+            ? displayList.reduce((best, cur) => (!best || cur.dist_from_target < best.dist_from_target) ? cur : best, null)
+            : null;
+
+        const summaryHtml = bestOpt
+            ? `<div style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.45); border-radius:8px; padding:8px 10px; margin-bottom:8px;">
+                <div style="font-weight:800; color:#6ee7b7; font-size:0.82rem;">
+                    🏆 綜合最優化 Sell Call：${bestOpt.strike} Call（價外 +${bestOpt.otm_pct}%｜即時買價 <span style="color:#fda4af;">${bestOpt.bid1} 點</span>）
                 </div>
-                <div style="font-family:monospace; font-weight:800; font-size:0.86rem; color:#f8fafc;">
-                    ${x.strike} C <span style="color:#fda4af;">Bid ${x.bid1}</span> <span style="font-size:0.72rem; color:#fde68a;">($${x.prem_twd.toLocaleString()})</span>
+                <div style="font-size:0.74rem; color:#e2e8f0; margin-top:3px;">
+                    賣出 ${contracts} 口實收約 <b style="color:#fde68a;">NT$ ${(bestOpt.prem_twd * contracts).toLocaleString()}</b>
+                    （單口 $${bestOpt.prem_twd.toLocaleString()}）｜單期 <b>${bestOpt.yield_pct}%</b>（年化 ${bestOpt.ann_yield_pct}%）｜穿價率 Δ <b>${bestOpt.delta != null ? (bestOpt.delta * 100).toFixed(0) + '%' : '--'}</b>｜防穿價效率 <b>${bestOpt.eff_ratio ?? '--'}</b>
+                    ${targetStrike ? `｜對照策略基準 ${targetStrike}（差 ${bestOpt.strike - targetStrike >= 0 ? '+' : ''}${bestOpt.strike - targetStrike} 點）` : ''}
                 </div>
-                <div style="font-size:0.72rem; color:#cbd5e1;">
-                    價外 +${x.otm_pct}%｜Δ ${x.delta != null ? (x.delta * 100).toFixed(0) + '%' : '--'}｜年化 ${x.ann_yield_pct}%
-                </div>
-                <button type="button" onclick="applyLiveMegaStrike(${x.strike}, ${x.bid1}, ${spotVal || 'null'}, '${safeLabel}')"
-                    style="margin-top:3px; padding:3px 7px; border-radius:5px; border:1px solid rgba(16,185,129,0.55); background:rgba(16,185,129,0.2); color:#ecfdf5; font-size:0.72rem; font-weight:700; cursor:pointer; align-self:flex-start;">
-                    ⚡ 套用到下方換算器
-                </button>
-            </div>`;
+            </div>`
+            : '';
+
+        const rowsHtml = displayList.map(x => {
+            const isBest = bestOpt && x.strike === bestOpt.strike;
+            const isBase = closestToTarget && x.strike === closestToTarget.strike && targetStrike && Math.abs(x.strike - targetStrike) <= 200;
+            const rowBg = isBest ? 'rgba(16,185,129,0.14)' : 'transparent';
+            const tags = (isBest ? ' <span style="background:rgba(16,185,129,0.28);color:#a7f3d0;padding:1px 5px;border-radius:4px;font-size:0.68rem;">🏆最優</span>' : '')
+                + (isBase ? ' <span style="background:rgba(56,189,248,0.22);color:#bae6fd;padding:1px 5px;border-radius:4px;font-size:0.68rem;">📌策略基準</span>' : '')
+                + (x.illiquid ? ' <span style="background:rgba(244,63,94,0.22);color:#fda4af;padding:1px 5px;border-radius:4px;font-size:0.68rem;">⚠️滑價</span>' : '');
+            return `<tr style="background:${rowBg}; border-top:1px solid rgba(148,163,184,0.14);">
+                <td style="padding:5px 6px; font-family:monospace; font-weight:700; color:#f8fafc; white-space:nowrap;">${x.strike} C${tags}</td>
+                <td style="padding:5px 6px; text-align:right; font-family:monospace; color:#cbd5e1;">+${x.otm_pct.toFixed(2)}%</td>
+                <td style="padding:5px 6px; text-align:right; font-family:monospace; font-weight:700; color:#fda4af;">${x.bid1} <span style="font-size:0.68rem;color:#94a3b8;">(${x.bidq1 ?? '-'})</span></td>
+                <td style="padding:5px 6px; text-align:right; font-family:monospace; color:#fde68a;">$${(x.prem_twd * contracts).toLocaleString()}</td>
+                <td style="padding:5px 6px; text-align:right; font-family:monospace; color:#6ee7b7;">${x.yield_pct.toFixed(2)}%</td>
+                <td style="padding:5px 6px; text-align:right; font-family:monospace; color:#e2e8f0;">${x.delta != null ? (x.delta * 100).toFixed(0) + '%' : '--'}</td>
+                <td style="padding:5px 6px; text-align:right; font-family:monospace; color:#7dd3fc;">${x.eff_ratio != null ? x.eff_ratio.toFixed(2) : '--'}</td>
+            </tr>`;
         }).join('');
 
-        const modeHint = cc.mode === 'cc_scan'
-            ? `深度掃描中（${cc.count} 檔 OTM Call，距到期約 ${cc.dte_cal ?? '--'} 天）`
-            : `一般監控模式（目前掃描近價平 ${cc.count} 檔｜點右上「完整 17 檔掃描」可看更遠價外）`;
-
-        body.innerHTML = `<div style="display:flex; flex-wrap:wrap; gap:8px;">${cardsHtml}</div>
-            <div style="margin-top:5px; font-size:0.72rem; color:#94a3b8;">${modeHint}</div>`;
+        body.innerHTML = `${summaryHtml}
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; font-size:0.74rem; min-width:520px;">
+                    <thead>
+                        <tr style="color:#94a3b8; font-size:0.70rem; text-align:right;">
+                            <th style="padding:4px 6px; text-align:left;">履約價</th>
+                            <th style="padding:4px 6px;">價外%</th>
+                            <th style="padding:4px 6px;">即時 Bid1(量)</th>
+                            <th style="padding:4px 6px;">${contracts}口實收</th>
+                            <th style="padding:4px 6px;">單期%</th>
+                            <th style="padding:4px 6px;">穿價率Δ</th>
+                            <th style="padding:4px 6px;">效率(Y/Δ)</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+            </div>
+            <div style="margin-top:5px; font-size:0.71rem; color:#94a3b8;">
+                基準參考：策略目標 ${targetStrike ? targetStrike + ' C（OTM ' + (targetOtmPct ?? '--') + '%）' : '--'}｜目前即時合約：${cc.series_label || '--'}（距到期約 ${cc.dte_cal ?? '--'} 天，僅供對照參考、不覆寫下方欄位）
+            </div>`;
     }
+
+    window.rerenderMegaLiveCC = function () {
+        if (lastWrapCache) renderMegaCCCard(lastWrapCache);
+    };
 
     window.pollMegaLiveCC = async function () {
         if (document.hidden) return;
@@ -4033,7 +4078,8 @@ window.addEventListener('DOMContentLoaded', () => {
         try {
             const res = await fetch(`${RELAY_QUOTE_URL}?t=${Date.now()}`, { cache: 'no-store' });
             if (!res.ok) return;
-            renderMegaCCCard(await res.json());
+            lastWrapCache = await res.json();
+            renderMegaCCCard(lastWrapCache);
         } catch (e) {}
     };
 

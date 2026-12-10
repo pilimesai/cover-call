@@ -140,7 +140,7 @@
           <span class="text-xs font-bold text-emerald-200">🎯 Covered Call 最佳履約價即時排行（真實買價 Bid1 實拿試算）</span>
           <span id="cc-mode-badge" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600">一般模式（僅近價平 4~5 檔）</span>
         </div>
-        <span id="cc-meta-txt" class="text-[11px] font-mono text-slate-400">距到期約 -- 天｜點「套用」直接帶入主頁換算器</span>
+        <span id="cc-meta-txt" class="text-[11px] font-mono text-slate-400">距到期約 -- 天｜真實 Bid1 報價供 Covered Call 參考</span>
       </div>
 
       <!-- Top 3 Quick Picks -->
@@ -177,11 +177,10 @@
               <th class="py-2 px-2 text-right">最大漲幅%</th>
               <th class="py-2 px-2 text-right">滑價%</th>
               <th class="py-2 px-2 text-center text-amber-200">CP 分</th>
-              <th class="py-2 px-2 text-center">套用</th>
             </tr>
           </thead>
           <tbody id="tbody-cc-scan" class="divide-y divide-slate-800/80">
-            <tr><td colspan="12" class="py-5 text-center font-sans text-slate-400">等待即時價外 Call 報價...</td></tr>
+            <tr><td colspan="11" class="py-5 text-center font-sans text-slate-400">等待即時價外 Call 報價...</td></tr>
           </tbody>
         </table>
       </div>
@@ -262,22 +261,6 @@
     const f1 = v => (v === null || v === undefined || Number.isNaN(Number(v))) ? '--' : Number(v).toFixed(1).replace(/\.0$/, '');
     let lastSeriesSig = '';
     let currentScanMode = 'tquote';
-    let lastSpotForApply = null;
-    let lastSeriesLabelForApply = '';
-
-    window.applyStrikeToCoverCall = function (strike, bid1) {
-      try {
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({
-            type: 'APPLY_CC_STRIKE',
-            strike: Number(strike),
-            bid1: Number(bid1),
-            spot: lastSpotForApply ? Math.round(Number(lastSpotForApply)) : null,
-            series_label: lastSeriesLabelForApply || '',
-          }, '*');
-        }
-      } catch (e) {}
-    };
 
     window.switchMonitorMode = async function (mode) {
       const token = (document.getElementById('in-token').value || '').trim();
@@ -479,8 +462,6 @@
       // Covered Call Best-Efficiency Strike Ranking
       if (d.cc_scan) {
         const cc = d.cc_scan;
-        lastSpotForApply = cc.spot || (d.fut_near ? d.fut_near.px : null);
-        lastSeriesLabelForApply = cc.series_label || d.active_series || '';
         const mb = document.getElementById('cc-mode-badge');
         if (mb) {
           mb.textContent = cc.mode === 'cc_scan'
@@ -516,8 +497,8 @@
           const cands = (cc.candidates || []).slice().sort((a, b) => b.cc_score - a.cc_score);
           if (!cands.length) {
             tbCc.innerHTML = cc.mode !== 'cc_scan'
-              ? '<tr><td colspan="12" class="py-5 px-3 text-center font-sans text-amber-300">🛡️ 安全防呆：目前在「多空 T 字模式」，僅訂閱價平附近（太近危險已自動過濾）。請點上方 <b>「🎯 Covered Call 挑履約價（+1.5%～+9% 價外）」</b> 並於下方切換為對應合約（如 12月選 TXO）。</td></tr>'
-              : '<tr><td colspan="12" class="py-5 text-center font-sans text-slate-400">目前無符合安全價外（≥ +1.5% 且 Bid1 &gt; 0）之 Call 報價</td></tr>';
+              ? '<tr><td colspan="11" class="py-5 px-3 text-center font-sans text-amber-300">🛡️ 安全防呆：目前在「多空 T 字模式」，僅訂閱價平附近（太近危險已自動過濾）。請點上方 <b>「🎯 Covered Call 挑履約價（+1.5%～+9% 價外）」</b> 並於下方切換為對應合約（如 12月選 TXO）。</td></tr>'
+              : '<tr><td colspan="11" class="py-5 text-center font-sans text-slate-400">目前無符合安全價外（≥ +1.5% 且 Bid1 &gt; 0）之 Call 報價</td></tr>';
           } else {
             const tagHtml = (tags, illiq) => {
               let out = '';
@@ -544,7 +525,6 @@
                 <td class="py-2 px-2 text-right text-slate-200">+${x.max_cap_pct.toFixed(2)}%</td>
                 <td class="py-2 px-2 text-right ${spCls}">${x.spread_pct != null ? x.spread_pct.toFixed(1) + '%' : '--'}</td>
                 <td class="py-2 px-2 text-center font-extrabold ${x.cc_score >= 75 ? 'text-amber-300' : (x.cc_score >= 55 ? 'text-emerald-300' : 'text-slate-400')}">${x.cc_score}</td>
-                <td class="py-2 px-2 text-center"><button type="button" onclick="applyStrikeToCoverCall(${x.strike}, ${x.bid1})" class="px-2 py-0.5 rounded bg-emerald-600/80 hover:bg-emerald-500 text-white text-[11px] font-sans font-semibold cursor-pointer">⚡套用</button></td>
               </tr>`;
             }).join('');
           }

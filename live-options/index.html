@@ -106,49 +106,50 @@
       </div>
     </section>
 
-    <!-- 1.8 Intraday TXF Daytrade Auto-Detector (OR 30m + VWAP + Dual Filters) -->
+    <!-- 1.8 Dual-Engine TXF Day/Night Auto-Detector & Phase-1 Paper Trader -->
     <section id="dt-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="font-bold text-slate-200">⚡ 台指當沖自動偵測（OR 30分突破＋VWAP＋雙濾網）</span>
+          <span id="dt-title" class="font-bold text-slate-200">⚡ 台指當沖雙引擎自動偵測（日盤 OR突破 ｜ 夜盤 15分急衝回歸）</span>
           <span id="dt-sig-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border bg-slate-800 text-slate-300 border-slate-600">載入中...</span>
         </div>
-        <span class="text-[11px] text-slate-400">09:15-12:30 有效｜13:30 強平</span>
+        <span id="dt-win-txt" class="text-[11px] text-slate-400">日 09:15-12:30｜夜 22:30-01:30</span>
       </div>
-      <div id="dt-msg" class="text-xs text-slate-300 bg-slate-900/70 border border-slate-700/70 rounded-lg px-2.5 py-1.5">等待日盤開盤數據...</div>
+      <div id="dt-msg" class="text-xs text-slate-300 bg-slate-900/70 border border-slate-700/70 rounded-lg px-2.5 py-1.5">等待盤中數據...</div>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs font-mono">
         <div class="rounded-lg bg-[var(--background)] border border-slate-700/80 p-2">
-          <div class="text-[10px] font-sans text-slate-400">📈 開盤高點 (OR 高)</div>
+          <div id="dt-b1-lbl" class="text-[10px] font-sans text-slate-400">📈 開盤高點 (OR 高)</div>
           <div id="dt-or-hi" class="text-sm font-extrabold text-rose-300 mt-0.5">--</div>
         </div>
         <div class="rounded-lg bg-[var(--background)] border border-slate-700/80 p-2">
-          <div class="text-[10px] font-sans text-slate-400">📉 開盤低點 (OR 低)</div>
+          <div id="dt-b2-lbl" class="text-[10px] font-sans text-slate-400">📉 開盤低點 (OR 低)</div>
           <div id="dt-or-lo" class="text-sm font-extrabold text-emerald-300 mt-0.5">--</div>
         </div>
         <div class="rounded-lg bg-[var(--background)] border border-slate-700/80 p-2">
-          <div class="text-[10px] font-sans text-slate-400">⚖️ 日盤均價線 (VWAP)</div>
+          <div id="dt-b3-lbl" class="text-[10px] font-sans text-slate-400">⚖️ 日盤均價線 (VWAP)</div>
           <div id="dt-vwap" class="text-sm font-extrabold text-sky-300 mt-0.5">--</div>
         </div>
         <div class="rounded-lg bg-[var(--background)] border border-slate-700/80 p-2">
-          <div class="text-[10px] font-sans text-slate-400">🎯 參考停損 / 保本 / 停利</div>
+          <div class="text-[10px] font-sans text-slate-400">🎯 參考停損 / 停利</div>
           <div id="dt-plan" class="text-[11px] font-bold text-amber-300 mt-1">尚無進場訊號</div>
         </div>
       </div>
 
-      <!-- Phase 1 Automated Paper Trading Ledger (Read-Only, Zero Real Orders) -->
+      <!-- Phase 1 Automated Paper Trading Ledger (Day + Night Separated) -->
       <div class="pt-2 border-t border-slate-700/70 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="font-bold text-sky-200">🧪 階段一：全自動模擬交易戰績（零真錢風險・已扣 3.5 點摩擦成本）</span>
-            <span id="paper-pos-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold border bg-slate-800 text-slate-300 border-slate-600">⚪ 目前空手 (今日 0/2 筆)</span>
+            <span class="font-bold text-sky-200">🧪 階段一：日夜雙引擎全自動模擬戰績（零真錢風險）</span>
+            <span id="paper-pos-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold border bg-slate-800 text-slate-300 border-slate-600">⚪ 目前空手 (本場 0/2 筆)</span>
           </div>
           <span id="paper-kpi-txt" class="text-[11px] font-mono text-slate-300">累計 0 筆｜0.0 點（微台 $0 / 小台 $0）</span>
         </div>
+        <div id="paper-split-txt" class="text-[11px] font-mono text-slate-400">☀️ 日盤 OR突破：0 筆 (0.0點) ｜ 🌙 夜盤急衝回歸：0 筆 (0.0點)</div>
         <div id="paper-recent-wrap" class="hidden overflow-x-auto table-scroll">
-          <table class="w-full text-[11px] font-mono border-collapse min-w-[520px]">
+          <table class="w-full text-[11px] font-mono border-collapse min-w-[560px]">
             <thead>
               <tr class="text-slate-400 border-b border-slate-700/80 text-right">
-                <th class="py-1 px-2 text-left">日期時間</th>
+                <th class="py-1 px-2 text-left">場次 / 時間</th>
                 <th class="py-1 px-2 text-left">方向與點位</th>
                 <th class="py-1 px-2 text-center">出場</th>
                 <th class="py-1 px-2">淨點數</th>
@@ -549,21 +550,39 @@
         if (dc) dc.className = `bg-[var(--card)] border rounded-xl p-3 space-y-2 ${st.card}`;
         const dm = document.getElementById('dt-msg');
         if (dm) dm.textContent = dt.msg || '--';
+        const b1l = document.getElementById('dt-b1-lbl');
+        const b2l = document.getElementById('dt-b2-lbl');
+        const b3l = document.getElementById('dt-b3-lbl');
         const oh = document.getElementById('dt-or-hi');
-        if (oh) oh.textContent = dt.or_hi ? dt.or_hi.toLocaleString() : '--';
         const ol = document.getElementById('dt-or-lo');
-        if (ol) ol.textContent = dt.or_lo ? dt.or_lo.toLocaleString() : '--';
         const vw = document.getElementById('dt-vwap');
-        if (vw) vw.textContent = dt.vwap ? dt.vwap.toLocaleString() : '--';
+        if (dt.mode === 'night') {
+          if (b1l) b1l.textContent = '🌊 近 15 分漲跌幅 (門檻 ±0.75%)';
+          if (b2l) b2l.textContent = '📌 15 分前基準價';
+          if (b3l) b3l.textContent = '⏱️ 暖機累積時間';
+          if (oh) {
+            oh.textContent = dt.ret_15m_pct != null ? `${dt.ret_15m_pct >= 0 ? '+' : ''}${dt.ret_15m_pct.toFixed(2)}%` : '暖機中...';
+            oh.className = `text-sm font-extrabold mt-0.5 ${dt.ret_15m_pct >= 0.75 ? 'text-rose-400' : (dt.ret_15m_pct <= -0.75 ? 'text-emerald-400' : 'text-amber-300')}`;
+          }
+          if (ol) ol.textContent = dt.px_15m_ago ? dt.px_15m_ago.toLocaleString() : '--';
+          if (vw) vw.textContent = dt.hist_span_min != null ? `${dt.hist_span_min.toFixed(0)} / 15 分` : '--';
+        } else {
+          if (b1l) b1l.textContent = '📈 開盤高點 (OR 高)';
+          if (b2l) b2l.textContent = '📉 開盤低點 (OR 低)';
+          if (b3l) b3l.textContent = '⚖️ 日盤均價線 (VWAP)';
+          if (oh) { oh.textContent = dt.or_hi ? dt.or_hi.toLocaleString() : '--'; oh.className = 'text-sm font-extrabold text-rose-300 mt-0.5'; }
+          if (ol) ol.textContent = dt.or_lo ? dt.or_lo.toLocaleString() : '--';
+          if (vw) vw.textContent = dt.vwap ? dt.vwap.toLocaleString() : '--';
+        }
         const pl = document.getElementById('dt-plan');
         if (pl) {
           pl.textContent = dt.plan
-            ? `損 ${dt.plan.sl}｜保 ${dt.plan.be}｜利 ${dt.plan.tp}`
+            ? (dt.plan.be ? `損 ${dt.plan.sl}｜保 ${dt.plan.be}｜利 ${dt.plan.tp}` : `損 ${dt.plan.sl}｜利 ${dt.plan.tp}`)
             : '尚無進場訊號';
         }
       }
 
-      // Phase 1 Paper Trading Ledger
+      // Phase 1 Paper Trading Ledger (Day + Night)
       if (d.paper) {
         const pp = d.paper;
         const posPill = document.getElementById('paper-pos-pill');
@@ -571,18 +590,24 @@
           if (pp.open_pos) {
             const op = pp.open_pos;
             const u = op.unrl_pts || 0;
-            posPill.textContent = `🧪 模擬持倉：${op.side_txt} @ ${op.entry}｜浮盈 ${u >= 0 ? '+' : ''}${f1(u)}點｜損 ${op.sl}${op.moved_be ? '(已保本)' : ''} / 利 ${op.tp}`;
+            const sTag = op.session === '夜盤' ? '🌙夜盤' : '☀️日盤';
+            posPill.textContent = `🧪 ${sTag}持倉：${op.side_txt} @ ${op.entry}｜浮盈 ${u >= 0 ? '+' : ''}${f1(u)}點｜損 ${op.sl}${op.moved_be ? '(已保本)' : ''} / 利 ${op.tp}`;
             posPill.className = `px-2 py-0.5 rounded-full text-[11px] font-bold border ${u >= 0 ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/60' : 'bg-rose-500/20 text-rose-200 border-rose-400/60'}`;
           } else {
-            posPill.textContent = `⚪ 模擬空手（今日 ${pp.today_count || 0}/2 筆）`;
+            posPill.textContent = `⚪ 模擬空手（本場 ${pp.session_count || 0}/2 筆）`;
             posPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold border bg-slate-800 text-slate-300 border-slate-600';
           }
         }
         const kpi = document.getElementById('paper-kpi-txt');
         if (kpi) {
           const wrTxt = pp.win_rate != null ? `勝率 ${pp.win_rate}%｜` : '';
-          kpi.textContent = `累計 ${pp.total_trades || 0} 筆｜${wrTxt}${pp.cum_pts >= 0 ? '+' : ''}${f1(pp.cum_pts)} 點（微台 ${pp.cum_tmf_twd >= 0 ? '+' : ''}$${(pp.cum_tmf_twd || 0).toLocaleString()} / 小台 ${pp.cum_mtx_twd >= 0 ? '+' : ''}$${(pp.cum_mtx_twd || 0).toLocaleString()}）`;
+          kpi.textContent = `總計 ${pp.total_trades || 0} 筆｜${wrTxt}${pp.cum_pts >= 0 ? '+' : ''}${f1(pp.cum_pts)} 點（微台 ${pp.cum_tmf_twd >= 0 ? '+' : ''}$${(pp.cum_tmf_twd || 0).toLocaleString()} / 小台 ${pp.cum_mtx_twd >= 0 ? '+' : ''}$${(pp.cum_mtx_twd || 0).toLocaleString()}）`;
           kpi.className = `text-[11px] font-mono font-bold ${pp.cum_pts > 0 ? 'text-emerald-300' : (pp.cum_pts < 0 ? 'text-rose-300' : 'text-slate-300')}`;
+        }
+        const sp = document.getElementById('paper-split-txt');
+        if (sp && pp.day_stats && pp.night_stats) {
+          const ds = pp.day_stats, ns = pp.night_stats;
+          sp.textContent = `☀️ 日盤 OR突破：${ds.n} 筆${ds.wr != null ? ` (勝率 ${ds.wr}%)` : ''} ${ds.pts >= 0 ? '+' : ''}${f1(ds.pts)}點 ｜ 🌙 夜盤急衝回歸：${ns.n} 筆${ns.wr != null ? ` (勝率 ${ns.wr}%)` : ''} ${ns.pts >= 0 ? '+' : ''}${f1(ns.pts)}點`;
         }
         const wrapEl = document.getElementById('paper-recent-wrap');
         const tbP = document.getElementById('tbody-paper');
@@ -592,8 +617,11 @@
           if (list.length) {
             tbP.innerHTML = list.map(t => {
               const cls = t.net_pts > 0 ? 'text-emerald-300' : (t.net_pts < 0 ? 'text-rose-300' : 'text-slate-300');
+              const sBadge = t.session === '夜盤'
+                ? '<span class="px-1 py-0.5 rounded bg-indigo-500/25 text-indigo-200 text-[10px] mr-1">🌙夜</span>'
+                : '<span class="px-1 py-0.5 rounded bg-amber-500/20 text-amber-200 text-[10px] mr-1">☀️日</span>';
               return `<tr>
-                <td class="py-1 px-2 text-left text-slate-300">${t.date} ${t.entry_time}→${t.exit_time}</td>
+                <td class="py-1 px-2 text-left text-slate-300">${sBadge}${t.date} ${t.entry_time}→${t.exit_time}</td>
                 <td class="py-1 px-2 text-left text-slate-100">${t.side} ${t.entry}→${t.exit}</td>
                 <td class="py-1 px-2 text-center text-slate-300">${t.reason}</td>
                 <td class="py-1 px-2 text-right font-bold ${cls}">${t.net_pts >= 0 ? '+' : ''}${f1(t.net_pts)}</td>

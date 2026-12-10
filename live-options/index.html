@@ -134,6 +134,32 @@
           <div id="dt-plan" class="text-[11px] font-bold text-amber-300 mt-1">尚無進場訊號</div>
         </div>
       </div>
+
+      <!-- Phase 1 Automated Paper Trading Ledger (Read-Only, Zero Real Orders) -->
+      <div class="pt-2 border-t border-slate-700/70 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-bold text-sky-200">🧪 階段一：全自動模擬交易戰績（零真錢風險・已扣 3.5 點摩擦成本）</span>
+            <span id="paper-pos-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold border bg-slate-800 text-slate-300 border-slate-600">⚪ 目前空手 (今日 0/2 筆)</span>
+          </div>
+          <span id="paper-kpi-txt" class="text-[11px] font-mono text-slate-300">累計 0 筆｜0.0 點（微台 $0 / 小台 $0）</span>
+        </div>
+        <div id="paper-recent-wrap" class="hidden overflow-x-auto table-scroll">
+          <table class="w-full text-[11px] font-mono border-collapse min-w-[520px]">
+            <thead>
+              <tr class="text-slate-400 border-b border-slate-700/80 text-right">
+                <th class="py-1 px-2 text-left">日期時間</th>
+                <th class="py-1 px-2 text-left">方向與點位</th>
+                <th class="py-1 px-2 text-center">出場</th>
+                <th class="py-1 px-2">淨點數</th>
+                <th class="py-1 px-2">微台 (10元)</th>
+                <th class="py-1 px-2">小台 (50元)</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-paper" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- 2. Live Status Header -->
@@ -534,6 +560,48 @@
           pl.textContent = dt.plan
             ? `損 ${dt.plan.sl}｜保 ${dt.plan.be}｜利 ${dt.plan.tp}`
             : '尚無進場訊號';
+        }
+      }
+
+      // Phase 1 Paper Trading Ledger
+      if (d.paper) {
+        const pp = d.paper;
+        const posPill = document.getElementById('paper-pos-pill');
+        if (posPill) {
+          if (pp.open_pos) {
+            const op = pp.open_pos;
+            const u = op.unrl_pts || 0;
+            posPill.textContent = `🧪 模擬持倉：${op.side_txt} @ ${op.entry}｜浮盈 ${u >= 0 ? '+' : ''}${f1(u)}點｜損 ${op.sl}${op.moved_be ? '(已保本)' : ''} / 利 ${op.tp}`;
+            posPill.className = `px-2 py-0.5 rounded-full text-[11px] font-bold border ${u >= 0 ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/60' : 'bg-rose-500/20 text-rose-200 border-rose-400/60'}`;
+          } else {
+            posPill.textContent = `⚪ 模擬空手（今日 ${pp.today_count || 0}/2 筆）`;
+            posPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold border bg-slate-800 text-slate-300 border-slate-600';
+          }
+        }
+        const kpi = document.getElementById('paper-kpi-txt');
+        if (kpi) {
+          const wrTxt = pp.win_rate != null ? `勝率 ${pp.win_rate}%｜` : '';
+          kpi.textContent = `累計 ${pp.total_trades || 0} 筆｜${wrTxt}${pp.cum_pts >= 0 ? '+' : ''}${f1(pp.cum_pts)} 點（微台 ${pp.cum_tmf_twd >= 0 ? '+' : ''}$${(pp.cum_tmf_twd || 0).toLocaleString()} / 小台 ${pp.cum_mtx_twd >= 0 ? '+' : ''}$${(pp.cum_mtx_twd || 0).toLocaleString()}）`;
+          kpi.className = `text-[11px] font-mono font-bold ${pp.cum_pts > 0 ? 'text-emerald-300' : (pp.cum_pts < 0 ? 'text-rose-300' : 'text-slate-300')}`;
+        }
+        const wrapEl = document.getElementById('paper-recent-wrap');
+        const tbP = document.getElementById('tbody-paper');
+        if (wrapEl && tbP) {
+          const list = pp.recent || [];
+          wrapEl.classList.toggle('hidden', list.length === 0);
+          if (list.length) {
+            tbP.innerHTML = list.map(t => {
+              const cls = t.net_pts > 0 ? 'text-emerald-300' : (t.net_pts < 0 ? 'text-rose-300' : 'text-slate-300');
+              return `<tr>
+                <td class="py-1 px-2 text-left text-slate-300">${t.date} ${t.entry_time}→${t.exit_time}</td>
+                <td class="py-1 px-2 text-left text-slate-100">${t.side} ${t.entry}→${t.exit}</td>
+                <td class="py-1 px-2 text-center text-slate-300">${t.reason}</td>
+                <td class="py-1 px-2 text-right font-bold ${cls}">${t.net_pts >= 0 ? '+' : ''}${f1(t.net_pts)}</td>
+                <td class="py-1 px-2 text-right ${cls}">${t.tmf_twd >= 0 ? '+' : ''}$${t.tmf_twd.toLocaleString()}</td>
+                <td class="py-1 px-2 text-right ${cls}">${t.mtx_twd >= 0 ? '+' : ''}$${t.mtx_twd.toLocaleString()}</td>
+              </tr>`;
+            }).join('');
+          }
         }
       }
 

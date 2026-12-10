@@ -61,6 +61,20 @@
       </div>
     </div>
 
+    <!-- 1.5 Mode Switcher: Intraday T-Quote vs Covered Call OTM Scanner -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-slate-400 font-semibold">📡 監控模式：</span>
+        <button type="button" id="btn-mode-tquote" onclick="switchMonitorMode('tquote')" class="px-3 py-1.5 rounded-lg border font-bold cursor-pointer bg-sky-500/20 text-sky-200 border-sky-400/70">
+          📊 多空 T 字監控（±4檔）
+        </button>
+        <button type="button" id="btn-mode-cc" onclick="switchMonitorMode('cc_scan')" class="px-3 py-1.5 rounded-lg border font-bold cursor-pointer bg-slate-800 text-slate-300 border-slate-600 hover:bg-slate-700">
+          🎯 Covered Call 挑履約價（17檔價外Call）
+        </button>
+      </div>
+      <span id="mode-status-msg" class="text-[11px] text-slate-400">20 檔額度自由切換（需填入下方控制密鑰即可手機遠端切換）</span>
+    </div>
+
     <!-- 2. 4 Core Real-Time KPI Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
@@ -119,6 +133,60 @@
       </div>
     </section>
 
+    <!-- 2.8 Covered Call Best-Efficiency Strike Scanner -->
+    <section id="cc-scanner-card" class="bg-[var(--card)] border border-emerald-500/35 rounded-xl overflow-hidden">
+      <div class="px-3.5 py-2.5 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2 bg-emerald-950/20">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold text-emerald-200">🎯 Covered Call 最佳履約價即時排行（真實買價 Bid1 實拿試算）</span>
+          <span id="cc-mode-badge" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600">一般模式（僅近價平 4~5 檔）</span>
+        </div>
+        <span id="cc-meta-txt" class="text-[11px] font-mono text-slate-400">距到期約 -- 天｜點「套用」直接帶入主頁換算器</span>
+      </div>
+
+      <!-- Top 3 Quick Picks -->
+      <div id="cc-picks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 p-3 border-b border-slate-800/80 text-xs">
+        <div class="rounded-lg border border-amber-500/40 bg-amber-950/15 p-2.5 space-y-1">
+          <div class="flex items-center justify-between"><span class="font-bold text-amber-300">🏆 最佳 CP 值（推薦）</span><span id="cc-pick-best-score" class="font-mono text-[11px] text-amber-200">-- 分</span></div>
+          <div id="cc-pick-best-main" class="text-sm font-mono font-extrabold text-slate-100">--</div>
+          <div id="cc-pick-best-sub" class="text-[11px] text-slate-400">等待即時報價...</div>
+        </div>
+        <div class="rounded-lg border border-sky-500/40 bg-sky-950/15 p-2.5 space-y-1">
+          <div class="flex items-center justify-between"><span class="font-bold text-sky-300">🛡️ 穩健收租（低 Delta）</span><span id="cc-pick-cons-score" class="font-mono text-[11px] text-sky-200">-- 分</span></div>
+          <div id="cc-pick-cons-main" class="text-sm font-mono font-extrabold text-slate-100">--</div>
+          <div id="cc-pick-cons-sub" class="text-[11px] text-slate-400">切至「17檔價外Call」可掃描更遠價外</div>
+        </div>
+        <div class="rounded-lg border border-emerald-500/40 bg-emerald-950/15 p-2.5 space-y-1">
+          <div class="flex items-center justify-between"><span class="font-bold text-emerald-300">💰 高息進攻（高年化）</span><span id="cc-pick-hy-score" class="font-mono text-[11px] text-emerald-200">-- 分</span></div>
+          <div id="cc-pick-hy-main" class="text-sm font-mono font-extrabold text-slate-100">--</div>
+          <div id="cc-pick-hy-sub" class="text-[11px] text-slate-400">等待即時報價...</div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto table-scroll">
+        <table class="w-full text-xs font-mono border-collapse min-w-[820px]">
+          <thead>
+            <tr class="bg-slate-900/80 text-[11px] font-sans text-[var(--muted-foreground)] border-b border-slate-700">
+              <th class="py-2 px-2 text-left">履約價 / 標籤</th>
+              <th class="py-2 px-2 text-right">價外 %</th>
+              <th class="py-2 px-2 text-right text-rose-300">實拿 Bid1 (量)</th>
+              <th class="py-2 px-2 text-right text-amber-300">每口實收</th>
+              <th class="py-2 px-2 text-right text-emerald-300">單期 / 年化%</th>
+              <th class="py-2 px-2 text-right">Delta (穿價率)</th>
+              <th class="py-2 px-2 text-right text-sky-300">效率 (Y/Δ)</th>
+              <th class="py-2 px-2 text-right">IV% (溢價)</th>
+              <th class="py-2 px-2 text-right">最大漲幅%</th>
+              <th class="py-2 px-2 text-right">滑價%</th>
+              <th class="py-2 px-2 text-center text-amber-200">CP 分</th>
+              <th class="py-2 px-2 text-center">套用</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-cc-scan" class="divide-y divide-slate-800/80">
+            <tr><td colspan="12" class="py-5 text-center font-sans text-slate-400">等待即時價外 Call 報價...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- 3. Real-Time T-Quote Option Chain Table -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
       <div class="px-3.5 py-2.5 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
@@ -155,7 +223,7 @@
     </section>
 
     <!-- 4. Optional Remote Control (Switch Expiry / Re-center ATM from Phone) -->
-    <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+    <details id="remote-ctrl-box" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
       <summary class="cursor-pointer flex items-center justify-between text-xs font-bold text-slate-200 select-none">
         <span>📱 遠端切換合約／重鎖價平（選用｜手機在外控制家裡電腦訂閱標的）</span>
         <span id="ctrl-hint" class="text-[11px] font-normal text-sky-400">▼ 展開控制列</span>
@@ -193,6 +261,54 @@
     const TOKEN_KEY = 'mega_quote_relay_token_v1';
     const f1 = v => (v === null || v === undefined || Number.isNaN(Number(v))) ? '--' : Number(v).toFixed(1).replace(/\.0$/, '');
     let lastSeriesSig = '';
+    let currentScanMode = 'tquote';
+    let lastSpotForApply = null;
+    let lastSeriesLabelForApply = '';
+
+    window.applyStrikeToCoverCall = function (strike, bid1) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'APPLY_CC_STRIKE',
+            strike: Number(strike),
+            bid1: Number(bid1),
+            spot: lastSpotForApply ? Math.round(Number(lastSpotForApply)) : null,
+            series_label: lastSeriesLabelForApply || '',
+          }, '*');
+        }
+      } catch (e) {}
+    };
+
+    window.switchMonitorMode = async function (mode) {
+      const token = (document.getElementById('in-token').value || '').trim();
+      const statusEl = document.getElementById('mode-status-msg');
+      if (!token) {
+        const det = document.getElementById('remote-ctrl-box');
+        if (det) det.open = true;
+        const inp = document.getElementById('in-token');
+        if (inp) inp.focus();
+        statusEl.textContent = '⚠️ 請先在下方「遠端控制列」貼上 MEGA_RELAY_TOKEN 並儲存，即可一鍵切換模式';
+        statusEl.className = 'text-[11px] text-amber-300 font-semibold';
+        return;
+      }
+      statusEl.textContent = `切換為 ${mode === 'cc_scan' ? '🎯 Covered Call 17檔價外掃描' : '📊 多空 T 字監控'} 中...`;
+      statusEl.className = 'text-[11px] text-sky-300';
+      try {
+        const series = document.getElementById('sel-series').value || undefined;
+        const width = Number(document.getElementById('sel-width').value || 4);
+        const res = await fetch(`${RELAY_BASE}/api/cmd`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ action: 'set_mode', mode, series, width }),
+        });
+        const j = await res.json();
+        statusEl.textContent = j.ok ? '✅ 指令已送出（約 1～2 秒內自動重新訂閱）' : `❌ 失敗：${j.error || res.status}`;
+        statusEl.className = j.ok ? 'text-[11px] text-emerald-300' : 'text-[11px] text-rose-300';
+      } catch (e) {
+        statusEl.textContent = `❌ 網路錯誤：${e.message}`;
+        statusEl.className = 'text-[11px] text-rose-300';
+      }
+    };
 
     try {
       const saved = localStorage.getItem(TOKEN_KEY);
@@ -219,7 +335,7 @@
         const res = await fetch(`${RELAY_BASE}/api/cmd`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-          body: JSON.stringify({ action, series, width }),
+          body: JSON.stringify({ action, series, width, mode: currentScanMode }),
         });
         const j = await res.json();
         msgEl.textContent = j.ok ? '✅ 指令已送出（家裡電腦約 1 秒內自動重訂）' : `❌ 失敗：${j.error || res.status}`;
@@ -348,6 +464,89 @@
         ivv.textContent = ind.iv_delta != null ? `ΔIV ${ind.iv_delta > 0 ? '+' : ''}${ind.iv_delta.toFixed(1)}%` : '--';
         ivv.className = `text-sm font-mono font-bold ${ind.regime === 'trend' ? 'text-amber-300' : (ind.regime === 'chop' ? 'text-sky-300' : 'text-slate-200')}`;
         document.getElementById('ind-ivd-sub').textContent = ind.regime_label || 'IV 噴＝趨勢｜IV 縮＝盤整';
+      }
+
+      // Sync mode buttons
+      currentScanMode = d.scan_mode || (d.cc_scan && d.cc_scan.mode) || 'tquote';
+      const btnTq = document.getElementById('btn-mode-tquote');
+      const btnCc = document.getElementById('btn-mode-cc');
+      if (btnTq && btnCc) {
+        const isCc = currentScanMode === 'cc_scan';
+        btnTq.className = `px-3 py-1.5 rounded-lg border font-bold cursor-pointer ${!isCc ? 'bg-sky-500/20 text-sky-200 border-sky-400/70' : 'bg-slate-800 text-slate-300 border-slate-600 hover:bg-slate-700'}`;
+        btnCc.className = `px-3 py-1.5 rounded-lg border font-bold cursor-pointer ${isCc ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/80' : 'bg-slate-800 text-slate-300 border-slate-600 hover:bg-slate-700'}`;
+      }
+
+      // Covered Call Best-Efficiency Strike Ranking
+      if (d.cc_scan) {
+        const cc = d.cc_scan;
+        lastSpotForApply = cc.spot || (d.fut_near ? d.fut_near.px : null);
+        lastSeriesLabelForApply = cc.series_label || d.active_series || '';
+        const mb = document.getElementById('cc-mode-badge');
+        if (mb) {
+          mb.textContent = cc.mode === 'cc_scan'
+            ? `🎯 深度掃描中（${cc.count} 檔 OTM Call）`
+            : `一般模式（僅近價平 ${cc.count} 檔｜切至 17 檔可掃更遠）`;
+          mb.className = cc.mode === 'cc_scan'
+            ? 'text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/60 font-semibold'
+            : 'text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600';
+        }
+        const mt = document.getElementById('cc-meta-txt');
+        if (mt) mt.textContent = `${cc.series_label || '--'}｜距到期約 ${cc.dte_cal ?? '--'} 天｜現價 ${cc.spot ? Math.round(cc.spot).toLocaleString() : '--'}`;
+
+        const fillPick = (prefix, item, fallback) => {
+          const sc = document.getElementById(`cc-pick-${prefix}-score`);
+          const mn = document.getElementById(`cc-pick-${prefix}-main`);
+          const sb = document.getElementById(`cc-pick-${prefix}-sub`);
+          if (!item) {
+            if (sc) sc.textContent = '--';
+            if (mn) mn.textContent = '--';
+            if (sb) sb.textContent = fallback;
+            return;
+          }
+          if (sc) sc.textContent = `CP ${item.cc_score} 分`;
+          if (mn) mn.innerHTML = `${item.strike} C <span class="text-rose-300">Bid ${f1(item.bid1)}</span> <span class="text-[11px] text-amber-300">(NT$${item.prem_twd.toLocaleString()})</span>`;
+          if (sb) sb.textContent = `價外 +${item.otm_pct}%｜Δ ${item.delta != null ? item.delta.toFixed(2) : '--'}｜年化 ${item.ann_yield_pct}%｜最大漲幅 ${item.max_cap_pct}%`;
+        };
+        fillPick('best', cc.best, '等待有效價外 Call 買價...');
+        fillPick('cons', cc.conservative, '目前無 Delta ≤ 0.22 檔位（可切至 17 檔掃描模式）');
+        fillPick('hy', cc.high_yield, '目前無高息區間檔位');
+
+        const tbCc = document.getElementById('tbody-cc-scan');
+        if (tbCc) {
+          const cands = (cc.candidates || []).slice().sort((a, b) => b.cc_score - a.cc_score);
+          if (!cands.length) {
+            tbCc.innerHTML = '<tr><td colspan="12" class="py-5 text-center font-sans text-slate-400">目前無有效即時買價（Bid1 &gt; 0）之價外 Call</td></tr>';
+          } else {
+            const tagHtml = (tags, illiq) => {
+              let out = '';
+              if (tags.includes('best')) out += '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-200 border border-amber-400/60 text-[10px] font-sans">🏆最佳</span>';
+              if (tags.includes('conservative')) out += '<span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-400/50 text-[10px] font-sans">🛡️穩健</span>';
+              if (tags.includes('high_yield')) out += '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/50 text-[10px] font-sans">💰高息</span>';
+              if (illiq) out += '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[10px] font-sans">⚠️滑價</span>';
+              return out;
+            };
+            tbCc.innerHTML = cands.map(x => {
+              const isBest = x.tags.includes('best');
+              const rowCls = isBest ? 'bg-amber-500/10' : (x.illiquid ? 'opacity-60 hover:bg-slate-800/40' : 'hover:bg-slate-800/40');
+              const ivEdgeTxt = x.iv_edge != null ? ` (${x.iv_edge >= 0 ? '+' : ''}${x.iv_edge.toFixed(1)})` : '';
+              const spCls = (x.spread_pct != null && x.spread_pct > 10) ? 'text-rose-400' : 'text-slate-400';
+              return `<tr class="${rowCls}">
+                <td class="py-2 px-2 text-left font-bold text-slate-100 whitespace-nowrap">${x.strike} C${tagHtml(x.tags, x.illiquid)}</td>
+                <td class="py-2 px-2 text-right text-slate-300">${x.otm_pct >= 0 ? '+' : ''}${x.otm_pct.toFixed(2)}%</td>
+                <td class="py-2 px-2 text-right"><span class="text-rose-400 font-bold">${f1(x.bid1)}</span><span class="text-[10px] text-slate-400 ml-1">(${x.bidq1 ?? '-'})</span></td>
+                <td class="py-2 px-2 text-right text-amber-300 font-semibold">$${x.prem_twd.toLocaleString()}</td>
+                <td class="py-2 px-2 text-right text-emerald-300">${x.yield_pct.toFixed(2)}% <span class="text-[10px] text-slate-400">/ ${x.ann_yield_pct}%</span></td>
+                <td class="py-2 px-2 text-right text-slate-200">${x.delta != null ? (x.delta * 100).toFixed(0) + '%' : '--'}</td>
+                <td class="py-2 px-2 text-right text-sky-300 font-semibold">${x.eff_ratio != null ? x.eff_ratio.toFixed(2) : '--'}</td>
+                <td class="py-2 px-2 text-right text-slate-300">${x.iv != null ? x.iv.toFixed(1) + '%' : '--'}<span class="text-[10px] ${x.iv_edge > 0 ? 'text-emerald-300' : 'text-slate-500'}">${ivEdgeTxt}</span></td>
+                <td class="py-2 px-2 text-right text-slate-200">+${x.max_cap_pct.toFixed(2)}%</td>
+                <td class="py-2 px-2 text-right ${spCls}">${x.spread_pct != null ? x.spread_pct.toFixed(1) + '%' : '--'}</td>
+                <td class="py-2 px-2 text-center font-extrabold ${x.cc_score >= 75 ? 'text-amber-300' : (x.cc_score >= 55 ? 'text-emerald-300' : 'text-slate-400')}">${x.cc_score}</td>
+                <td class="py-2 px-2 text-center"><button type="button" onclick="applyStrikeToCoverCall(${x.strike}, ${x.bid1})" class="px-2 py-0.5 rounded bg-emerald-600/80 hover:bg-emerald-500 text-white text-[11px] font-sans font-semibold cursor-pointer">⚡套用</button></td>
+              </tr>`;
+            }).join('');
+          }
+        }
       }
 
       // T-Quote Table

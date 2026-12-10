@@ -3918,4 +3918,124 @@ window.addEventListener('DOMContentLoaded', () => {
     if (typeof window.scanAllStrategyLights === 'function') {
         window.scanAllStrategyLights(false);
     }
+    if (typeof window.pollMegaLiveCC === 'function') {
+        window.pollMegaLiveCC();
+    }
 });
+
+// ═══════════════════════════════════════════════════════════════
+// 📡 兆豐即時最佳 Covered Call 履約價連動模組 (Cloudflare Relay)
+// ═══════════════════════════════════════════════════════════════
+(function initMegaLiveCCBridge() {
+    const RELAY_QUOTE_URL = 'https://mega-quote-relay.pilimesai.workers.dev/api/quote';
+
+    window.applyLiveMegaStrike = function (strike, bid1, spot, label) {
+        const elF = document.getElementById('actual-futures-input');
+        const elS = document.getElementById('actual-strike-input');
+        const elP = document.getElementById('actual-premium-input');
+        if (elF && spot) {
+            elF.value = Math.round(Number(spot));
+            elF.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        if (elS && strike) {
+            elS.value = Number(strike);
+            elS.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        if (elP && bid1) {
+            elP.value = Number(bid1);
+            elP.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        const badge = document.getElementById('mega-cc-live-badge');
+        if (badge) {
+            badge.textContent = `✅ 已套用 ${strike}C @ ${bid1} 點${label ? ' (' + label + ')' : ''}`;
+            badge.style.color = '#34d399';
+        }
+    };
+
+    window.addEventListener('message', (ev) => {
+        const msg = ev && ev.data;
+        if (!msg || msg.type !== 'APPLY_CC_STRIKE') return;
+        if (typeof window.switchMainTab === 'function') {
+            window.switchMainTab('covercall');
+        }
+        window.applyLiveMegaStrike(msg.strike, msg.bid1, msg.spot, msg.series_label);
+        const sec = document.getElementById('section-advice');
+        if (sec && typeof sec.scrollIntoView === 'function') {
+            setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+        }
+    });
+
+    function renderMegaCCCard(wrap) {
+        const badge = document.getElementById('mega-cc-live-badge');
+        const body = document.getElementById('advice-mega-cc-body');
+        if (!badge || !body) return;
+        if (!wrap || !wrap.has_data || !wrap.data || !wrap.data.cc_scan) {
+            badge.textContent = '⚪ 尚未收到兆豐即時推播';
+            badge.style.color = '#94a3b8';
+            body.textContent = '家裡電腦開啟「啟動選擇權即時監控.bat」後，這裡會自動顯示真實買價（Bid1）CP 值最高的履約價。';
+            return;
+        }
+        const d = wrap.data;
+        const cc = d.cc_scan;
+        const isLive = Boolean(wrap.is_live) && d.status === 'ready';
+        badge.textContent = isLive
+            ? `🟢 即時 (${d.now || '--'}｜${cc.series_label || '--'})`
+            : `🟡 最後快照 ${d.now || '--'}`;
+        badge.style.color = isLive ? '#34d399' : '#fbbf24';
+
+        const picks = [
+            { title: '🏆 最佳 CP 值', color: '#fcd34d', bg: 'rgba(245,158,11,0.12)', bd: 'rgba(245,158,11,0.4)', item: cc.best },
+            { title: '🛡️ 穩健收租', color: '#7dd3fc', bg: 'rgba(14,165,233,0.10)', bd: 'rgba(56,189,248,0.35)', item: cc.conservative },
+            { title: '💰 高息進攻', color: '#6ee7b7', bg: 'rgba(16,185,129,0.10)', bd: 'rgba(16,185,129,0.35)', item: cc.high_yield },
+        ].filter(p => p.item);
+
+        if (!picks.length) {
+            body.textContent = `目前 ${cc.series_label || '--'} 無有效即時買價（Bid1 > 0）之價外 Call，請於開盤時段檢視或切至「17 檔掃描模式」。`;
+            return;
+        }
+
+        const spotVal = cc.spot || (d.fut_near ? d.fut_near.px : '');
+        const safeLabel = String(cc.series_label || '').replace(/'/g, '');
+        const cardsHtml = picks.map(p => {
+            const x = p.item;
+            return `<div style="flex:1 1 200px; background:${p.bg}; border:1px solid ${p.bd}; border-radius:8px; padding:7px 9px; display:flex; flex-direction:column; gap:3px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:700; color:${p.color}; font-size:0.75rem;">${p.title}</span>
+                    <span style="font-family:monospace; font-size:0.72rem; color:#e2e8f0;">CP ${x.cc_score}分</span>
+                </div>
+                <div style="font-family:monospace; font-weight:800; font-size:0.86rem; color:#f8fafc;">
+                    ${x.strike} C <span style="color:#fda4af;">Bid ${x.bid1}</span> <span style="font-size:0.72rem; color:#fde68a;">($${x.prem_twd.toLocaleString()})</span>
+                </div>
+                <div style="font-size:0.72rem; color:#cbd5e1;">
+                    價外 +${x.otm_pct}%｜Δ ${x.delta != null ? (x.delta * 100).toFixed(0) + '%' : '--'}｜年化 ${x.ann_yield_pct}%
+                </div>
+                <button type="button" onclick="applyLiveMegaStrike(${x.strike}, ${x.bid1}, ${spotVal || 'null'}, '${safeLabel}')"
+                    style="margin-top:3px; padding:3px 7px; border-radius:5px; border:1px solid rgba(16,185,129,0.55); background:rgba(16,185,129,0.2); color:#ecfdf5; font-size:0.72rem; font-weight:700; cursor:pointer; align-self:flex-start;">
+                    ⚡ 套用到下方換算器
+                </button>
+            </div>`;
+        }).join('');
+
+        const modeHint = cc.mode === 'cc_scan'
+            ? `深度掃描中（${cc.count} 檔 OTM Call，距到期約 ${cc.dte_cal ?? '--'} 天）`
+            : `一般監控模式（目前掃描近價平 ${cc.count} 檔｜點右上「完整 17 檔掃描」可看更遠價外）`;
+
+        body.innerHTML = `<div style="display:flex; flex-wrap:wrap; gap:8px;">${cardsHtml}</div>
+            <div style="margin-top:5px; font-size:0.72rem; color:#94a3b8;">${modeHint}</div>`;
+    }
+
+    window.pollMegaLiveCC = async function () {
+        if (document.hidden) return;
+        const pane = document.getElementById('tab-pane-covercall');
+        if (pane && pane.classList.contains('hidden')) return;
+        try {
+            const res = await fetch(`${RELAY_QUOTE_URL}?t=${Date.now()}`, { cache: 'no-store' });
+            if (!res.ok) return;
+            renderMegaCCCard(await res.json());
+        } catch (e) {}
+    };
+
+    setInterval(() => {
+        window.pollMegaLiveCC();
+    }, 5000);
+})();

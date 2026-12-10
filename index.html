@@ -401,6 +401,22 @@
                             <span class="advice-label">預估收取權利金：</span>
                             <span class="advice-val" id="advice-premium">---</span>
                         </div>
+                        <div class="advice-row" id="advice-mega-cc-row"
+                            style="background:rgba(14,165,233,0.07); border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:10px 12px; display:block;">
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
+                                <span style="font-size:0.82rem; font-weight:700; color:#bae6fd;">📡 兆豐即時最佳 Covered Call 履約價（真實 Bid1）</span>
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <span id="mega-cc-live-badge" style="font-size:0.72rem; color:#94a3b8;">連線中...</span>
+                                    <button type="button" onclick="switchMainTab('liveopt')"
+                                        style="font-size:0.72rem; padding:3px 8px; border-radius:6px; border:1px solid rgba(56,189,248,0.5); background:rgba(14,165,233,0.15); color:#e0f2fe; cursor:pointer; font-weight:600;">
+                                        📡 完整 17 檔掃描 →
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="advice-mega-cc-body" style="font-size:0.78rem; color:#cbd5e1; line-height:1.55;">
+                                正在讀取雲端兆豐即時報價...
+                            </div>
+                        </div>
                         <div class="advice-row live-calc-box" id="advice-live-calc-row">
                             <div class="live-calc-title">🔢 券商 APP 實際報價／台指期換算器（變更基準或輸入 APP 點數，停利單與鬧鐘自動重算）</div>
                             <div class="live-calc-grid">
@@ -794,7 +810,7 @@
         <div class="arb-toolbar">
             <span class="arb-toolbar-title">📡 選擇權即時監控：兆豐 API 即時 T 字報價 × 價平雙邊 × 即時 IV%（純報價唯讀・手機同步）</span>
         </div>
-        <iframe id="liveopt-frame" data-src="./live-options/index.html?v=106" title="選擇權即時監控面板" class="arb-iframe"></iframe>
+        <iframe id="liveopt-frame" data-src="./live-options/index.html?v=107" title="選擇權即時監控面板" class="arb-iframe"></iframe>
     </div>
 
     <footer class="app-footer">
@@ -805,7 +821,7 @@
         <img src="assets/app-banner.jpg?v=58" alt="槓桿收租術：融資 × Covered Call 雙重奏">
     </div>
     <script src="calendar-spread/engine.js?v=88"></script>
-    <script src="app.js?v=104"></script>
+    <script src="app.js?v=107"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

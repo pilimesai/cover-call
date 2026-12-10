@@ -22,25 +22,27 @@ export class QuoteRelayDO extends DurableObject {
     super(ctx, env);
     this.snapshot = null;
     this.pushedAt = 0;
+    this.lastPersistAt = 0;
     this.pendingCmd = null;
 
     ctx.blockConcurrencyWhile(async () => {
-      this.ctx.storage.sql.exec(`
-        CREATE TABLE IF NOT EXISTS kv_state (
-          k TEXT PRIMARY KEY,
-          v TEXT NOT NULL,
-          ts INTEGER NOT NULL
-        )
-      `);
-      const rows = this.ctx.storage.sql
-        .exec("SELECT v, ts FROM kv_state WHERE k = 'latest_quote'")
-        .toArray();
-      if (rows.length > 0) {
-        try {
+      try {
+        this.ctx.storage.sql.exec(`
+          CREATE TABLE IF NOT EXISTS kv_state (
+            k TEXT PRIMARY KEY,
+            v TEXT NOT NULL,
+            ts INTEGER NOT NULL
+          )
+        `);
+        const rows = this.ctx.storage.sql
+          .exec("SELECT v, ts FROM kv_state WHERE k = 'latest_quote'")
+          .toArray();
+        if (rows.length > 0) {
           this.snapshot = JSON.parse(rows[0].v);
           this.pushedAt = Number(rows[0].ts) || 0;
-        } catch (_) {}
-      }
+          this.lastPersistAt = this.pushedAt;
+        }
+      } catch (_) {}
     });
   }
 
@@ -48,12 +50,17 @@ export class QuoteRelayDO extends DurableObject {
     const now = Date.now();
     this.snapshot = payload;
     this.pushedAt = now;
-    // Persist every push so snapshot survives DO hibernation
-    this.ctx.storage.sql.exec(
-      "INSERT OR REPLACE INTO kv_state (k, v, ts) VALUES ('latest_quote', ?, ?)",
-      JSON.stringify(payload),
-      now
-    );
+    // Only persist to SQLite at most once every 60s (cuts DO SQLite writes by 60x, stays <2% of free tier)
+    if (now - this.lastPersistAt >= 60000) {
+      this.lastPersistAt = now;
+      try {
+        this.ctx.storage.sql.exec(
+          "INSERT OR REPLACE INTO kv_state (k, v, ts) VALUES ('latest_quote', ?, ?)",
+          JSON.stringify(payload),
+          now
+        );
+      } catch (_) {}
+    }
     const cmd = this.pendingCmd;
     this.pendingCmd = null;
     return { ok: true, pushed_at: now, cmd };

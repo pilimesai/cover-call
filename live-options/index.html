@@ -466,8 +466,10 @@
         if (mb) {
           mb.textContent = cc.mode === 'cc_scan'
             ? `🎯 深度掃描中（${cc.count} 檔 OTM Call）`
-            : `一般模式（僅近價平 ${cc.count} 檔｜切至 17 檔可掃更遠）`;
-          mb.className = cc.mode === 'cc_scan'
+            : (cc.auto_sweep
+                ? `🤖 全自動每分巡航（${cc.series_label || '--'}・${cc.count} 檔・${cc.updated_at || '--'}）`
+                : `一般模式（僅近價平 ${cc.count} 檔）`);
+          mb.className = (cc.mode === 'cc_scan' || cc.auto_sweep)
             ? 'text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/60 font-semibold'
             : 'text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600';
         }

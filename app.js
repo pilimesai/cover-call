@@ -3979,9 +3979,10 @@ window.addEventListener('DOMContentLoaded', () => {
         const d = wrap.data;
         const cc = d.cc_scan;
         const isLive = Boolean(wrap.is_live) && d.status === 'ready';
+        const updStr = cc.updated_at || d.now || '--';
         badge.textContent = isLive
-            ? `🟢 即時 (${d.now || '--'}｜${cc.series_label || '--'})`
-            : `🟡 最後快照 ${d.now || '--'} (${cc.series_label || '--'})`;
+            ? `🟢 ${cc.auto_sweep ? '全自動巡航' : '即時'} (${updStr}｜${cc.series_label || '--'})`
+            : `🟡 最後快照 ${updStr} (${cc.series_label || '--'})`;
         badge.style.color = isLive ? '#34d399' : '#fbbf24';
 
         const allCands = (cc.candidates || []).filter(x => x.bid1 > 0 && x.otm_pct >= 1.5);

@@ -106,6 +106,36 @@
       </div>
     </section>
 
+    <!-- 1.8 Intraday TXF Daytrade Auto-Detector (OR 30m + VWAP + Dual Filters) -->
+    <section id="dt-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-bold text-slate-200">⚡ 台指當沖自動偵測（OR 30分突破＋VWAP＋雙濾網）</span>
+          <span id="dt-sig-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border bg-slate-800 text-slate-300 border-slate-600">載入中...</span>
+        </div>
+        <span class="text-[11px] text-slate-400">09:15-12:30 有效｜13:30 強平</span>
+      </div>
+      <div id="dt-msg" class="text-xs text-slate-300 bg-slate-900/70 border border-slate-700/70 rounded-lg px-2.5 py-1.5">等待日盤開盤數據...</div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs font-mono">
+        <div class="rounded-lg bg-[var(--background)] border border-slate-700/80 p-2">
+          <div class="text-[10px] font-sans text-slate-400">📈 開盤高點 (OR 高)</div>
+          <div id="dt-or-hi" class="text-sm font-extrabold text-rose-300 mt-0.5">--</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-slate-700/80 p-2">
+          <div class="text-[10px] font-sans text-slate-400">📉 開盤低點 (OR 低)</div>
+          <div id="dt-or-lo" class="text-sm font-extrabold text-emerald-300 mt-0.5">--</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-slate-700/80 p-2">
+          <div class="text-[10px] font-sans text-slate-400">⚖️ 日盤均價線 (VWAP)</div>
+          <div id="dt-vwap" class="text-sm font-extrabold text-sky-300 mt-0.5">--</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-slate-700/80 p-2">
+          <div class="text-[10px] font-sans text-slate-400">🎯 參考停損 / 保本 / 停利</div>
+          <div id="dt-plan" class="text-[11px] font-bold text-amber-300 mt-1">尚無進場訊號</div>
+        </div>
+      </div>
+    </section>
+
     <!-- 2. Live Status Header -->
     <div id="status-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
       <div class="space-y-1">
@@ -469,6 +499,42 @@
         if (gf) gf.textContent = g.gamma_flip ? `${g.gamma_flip.toLocaleString()}${g.dist_flip != null ? ` (距 ${g.dist_flip >= 0 ? '+' : ''}${g.dist_flip})` : ''}` : '--';
         const mp = document.getElementById('gex-max-pain');
         if (mp) mp.textContent = g.max_pain ? g.max_pain.toLocaleString() : '--';
+      }
+
+      // Intraday Daytrade Auto-Detector
+      if (d.daytrade) {
+        const dt = d.daytrade;
+        const dp = document.getElementById('dt-sig-pill');
+        const dc = document.getElementById('dt-card');
+        const clsMap = {
+          long:        { pill: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/80', card: 'border-emerald-500/60' },
+          short:       { pill: 'bg-rose-500/25 text-rose-200 border-rose-400/80',         card: 'border-rose-500/60' },
+          blocked:     { pill: 'bg-amber-500/20 text-amber-200 border-amber-400/60',      card: 'border-amber-500/45' },
+          building_or: { pill: 'bg-sky-500/20 text-sky-200 border-sky-400/60',            card: 'border-[var(--border)]' },
+          wait:        { pill: 'bg-slate-800 text-slate-300 border-slate-600',            card: 'border-[var(--border)]' },
+          no_new:      { pill: 'bg-slate-800 text-amber-300 border-amber-500/40',         card: 'border-[var(--border)]' },
+          night:       { pill: 'bg-slate-800 text-slate-400 border-slate-700',            card: 'border-[var(--border)]' },
+        };
+        const st = clsMap[dt.sig] || clsMap.wait;
+        if (dp) {
+          dp.textContent = dt.label || '--';
+          dp.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${st.pill}`;
+        }
+        if (dc) dc.className = `bg-[var(--card)] border rounded-xl p-3 space-y-2 ${st.card}`;
+        const dm = document.getElementById('dt-msg');
+        if (dm) dm.textContent = dt.msg || '--';
+        const oh = document.getElementById('dt-or-hi');
+        if (oh) oh.textContent = dt.or_hi ? dt.or_hi.toLocaleString() : '--';
+        const ol = document.getElementById('dt-or-lo');
+        if (ol) ol.textContent = dt.or_lo ? dt.or_lo.toLocaleString() : '--';
+        const vw = document.getElementById('dt-vwap');
+        if (vw) vw.textContent = dt.vwap ? dt.vwap.toLocaleString() : '--';
+        const pl = document.getElementById('dt-plan');
+        if (pl) {
+          pl.textContent = dt.plan
+            ? `損 ${dt.plan.sl}｜保 ${dt.plan.be}｜利 ${dt.plan.tp}`
+            : '尚無進場訊號';
+        }
       }
 
       // Sync mode buttons

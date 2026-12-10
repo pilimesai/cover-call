@@ -312,7 +312,7 @@ function applySerializedPortfolio(saved) {
 }
 
 // Track which preset is active ('frugal' | 'stable' | 'custom' | null)
-let activePreset = 'frugal';
+let activePreset = 'stable';
 
 function setActivePreset(preset) {
     activePreset = preset;
@@ -540,8 +540,8 @@ window.addEventListener('DOMContentLoaded', async () => {
         loadCustomSlots();
         renderCustomSlots();
 
-        // Apply default frugal preset (小資組合)
-        applyPreset('frugal');
+        // Apply default stable preset (資金效率)
+        applyPreset('stable');
 
         // Render Institutional Options Table & KPIs
         renderInstitutionalOptionsTable();
@@ -3989,7 +3989,7 @@ window.addEventListener('DOMContentLoaded', () => {
         if (!allCands.length) {
             const targetTxt = targetStrike ? `策略基準 <b>${targetStrike}</b>（OTM ${targetOtmPct ?? '--'}%）` : '策略價外區間';
             body.innerHTML = cc.mode !== 'cc_scan'
-                ? `<div style="color:#fbbf24;">🛡️ 目前家裡電腦在「多空 T 字模式」（只訂價平 ±0.5%），尚未抓到 ${targetTxt} 附近報價。請點右上 <b>「📡 完整 17 檔掃描」</b> 切為 Covered Call 掃描（+1.5%～+9.5% 價外）並選對應合約（如 <b>12月選 TXO</b>）。</div>`
+                ? `<div style="color:#fbbf24;">⏳ 正在等待家裡電腦背景巡航抓取 ${targetTxt} 附近報價（每 60 秒自動更新一次，請稍候幾秒）。</div>`
                 : `目前 ${cc.series_label || '--'} 尚無價外 ≥ +1.5% 之有效即時買價（Bid1）。`;
             return;
         }

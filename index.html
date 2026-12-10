@@ -260,13 +260,13 @@
 
                 <!-- Preset Buttons -->
                 <div class="preset-row">
-                    <button type="button" class="preset-btn preset-btn--frugal active" id="preset-btn-frugal"
+                    <button type="button" class="preset-btn preset-btn--frugal" id="preset-btn-frugal"
                         onclick="applyPreset('frugal')" title="0050期貨 + 小台積期貨 + 00981A">
                         <span class="preset-icon">💰</span>
                         <span class="preset-label">小資組合</span>
                         <span class="preset-desc">0050F · QFF · 00981A</span>
                     </button>
-                    <button type="button" class="preset-btn preset-btn--stable" id="preset-btn-stable"
+                    <button type="button" class="preset-btn preset-btn--stable active" id="preset-btn-stable"
                         onclick="applyPreset('stable')" title="純小台指 MTX (100%) | 台指 · 周選 · OTM 5% · 2口 · B5避險">
                         <span class="preset-icon">⚡</span>
                         <span class="preset-label">資金效率</span>
@@ -405,13 +405,7 @@
                             style="background:rgba(14,165,233,0.07); border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:10px 12px; display:block;">
                             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
                                 <span style="font-size:0.82rem; font-weight:700; color:#bae6fd;">🎯 OTM 點位 × 兆豐即時報價：最優化 Sell Call 價位對照</span>
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <span id="mega-cc-live-badge" style="font-size:0.72rem; color:#94a3b8;">連線中...</span>
-                                    <button type="button" onclick="switchMainTab('liveopt')"
-                                        style="font-size:0.72rem; padding:3px 8px; border-radius:6px; border:1px solid rgba(56,189,248,0.5); background:rgba(14,165,233,0.15); color:#e0f2fe; cursor:pointer; font-weight:600;">
-                                        📡 完整 17 檔掃描 →
-                                    </button>
-                                </div>
+                                <span id="mega-cc-live-badge" style="font-size:0.72rem; color:#94a3b8;">連線中...</span>
                             </div>
                             <div id="advice-mega-cc-body" style="font-size:0.78rem; color:#cbd5e1; line-height:1.55;">
                                 正在讀取雲端兆豐即時報價...
@@ -821,7 +815,7 @@
         <img src="assets/app-banner.jpg?v=58" alt="槓桿收租術：融資 × Covered Call 雙重奏">
     </div>
     <script src="calendar-spread/engine.js?v=88"></script>
-    <script src="app.js?v=110"></script>
+    <script src="app.js?v=111"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

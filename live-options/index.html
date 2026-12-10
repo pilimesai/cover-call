@@ -57,7 +57,13 @@
         <span id="badge-series" class="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-slate-200">契約：--</span>
         <span id="badge-sub" class="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-slate-300">訂閱 0/20</span>
         <span id="badge-time" class="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-slate-400">--:--:--</span>
-        <button type="button" onclick="pollOnce()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer">🔄</button>
+        <select id="sel-poll-ms" onchange="changePollSpeed(this.value)" title="畫面刷新速度" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 text-xs cursor-pointer">
+          <option value="1000">1秒</option>
+          <option value="3000" selected>3秒(穩)</option>
+          <option value="5000">5秒(慢)</option>
+        </select>
+        <button type="button" id="btn-pause" onclick="togglePause()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer font-semibold">⏸️ 暫停</button>
+        <button type="button" onclick="pollOnce(true)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer">🔄</button>
       </div>
     </div>
 
@@ -93,7 +99,10 @@
           <span id="ind-bias-pill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border bg-slate-800 text-slate-300 border-slate-600">⚪ 多空膠著／盤整</span>
           <span id="ind-regime-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold border bg-slate-900/70 text-slate-300 border-slate-700">⚖️ 震盪觀察中</span>
         </div>
-        <span id="ind-score-txt" class="text-[11px] font-mono text-slate-400">綜合評分：0（範圍 -4 ~ +4）</span>
+        <span id="ind-score-txt" class="text-[11px] font-mono text-slate-400">綜合評分：0（範圍 -4 ~ +4｜15秒平滑防抖）</span>
+      </div>
+      <div id="ind-action-hint" class="rounded-lg bg-slate-900/75 border border-slate-700/80 px-3 py-2 text-xs text-slate-200 font-medium">
+        💡 等待盤中指標平滑計算中...
       </div>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
         <div id="box-flow" class="rounded-lg border border-slate-700/80 bg-[var(--background)] p-2.5 space-y-1">
@@ -175,7 +184,7 @@
     <!-- 3. Real-Time T-Quote Option Chain Table -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
       <div class="px-3.5 py-2.5 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
-        <div class="text-xs font-bold text-slate-100">📊 即時 T 字報價表（價平上下履約價｜每 1 秒自動刷新）</div>
+        <div id="tquote-title" class="text-xs font-bold text-slate-100">📊 即時 T 字報價表（價平上下履約價｜每 3 秒自動刷新）</div>
         <div class="text-[11px] text-slate-400">★ = 目前鎖定價平｜紅＝買價、綠＝賣價</div>
       </div>
       <div class="overflow-x-auto table-scroll">
@@ -370,7 +379,9 @@
         bp.className = `px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${bs.pill}`;
         document.getElementById('radar-card').className = `bg-[var(--card)] border rounded-xl p-3.5 space-y-3 ${bs.card}`;
         document.getElementById('ind-regime-pill').textContent = ind.regime_label || '⚖️ 震盪觀察中';
-        document.getElementById('ind-score-txt').textContent = `綜合評分：${ind.score > 0 ? '+' : ''}${ind.score}（範圍 -4 ~ +4）`;
+        document.getElementById('ind-score-txt').textContent = `綜合評分：${ind.score > 0 ? '+' : ''}${ind.score}（範圍 -4 ~ +4｜15秒平滑防抖）`;
+        const ah = document.getElementById('ind-action-hint');
+        if (ah && ind.action_hint) ah.textContent = `💡 ${ind.action_hint}`;
 
         const sigCls = (s) => s === 'bull' ? 'text-emerald-400' : (s === 'bear' ? 'text-rose-400' : 'text-slate-200');
         const boxCls = (s) => s === 'bull' ? 'border-emerald-500/45 bg-emerald-950/15' : (s === 'bear' ? 'border-rose-500/45 bg-rose-950/15' : 'border-slate-700/80 bg-[var(--background)]');
@@ -512,7 +523,56 @@
       }
     }
 
-    async function pollOnce() {
+    const SPEED_KEY = 'mega_quote_poll_ms_v1';
+    let pollMs = 3000;
+    let isPaused = false;
+    let pollTimer = null;
+
+    try {
+      const sp = Number(localStorage.getItem(SPEED_KEY));
+      if ([1000, 3000, 5000].includes(sp)) {
+        pollMs = sp;
+        const sel = document.getElementById('sel-poll-ms');
+        if (sel) sel.value = String(sp);
+      }
+    } catch (e) {}
+
+    function updateSpeedTitle() {
+      const el = document.getElementById('tquote-title');
+      if (el) el.textContent = isPaused
+        ? '📊 即時 T 字報價表（⏸️ 畫面已暫停定格｜點「繼續」恢復即時更新）'
+        : `📊 即時 T 字報價表（價平上下履約價｜每 ${pollMs / 1000} 秒自動刷新）`;
+    }
+
+    function restartPollTimer() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => {
+        if (!document.hidden && !isPaused) pollOnce();
+      }, pollMs);
+      updateSpeedTitle();
+    }
+
+    window.changePollSpeed = function (val) {
+      pollMs = Number(val) || 3000;
+      try { localStorage.setItem(SPEED_KEY, String(pollMs)); } catch (e) {}
+      restartPollTimer();
+    };
+
+    window.togglePause = function () {
+      isPaused = !isPaused;
+      const btn = document.getElementById('btn-pause');
+      if (btn) {
+        btn.textContent = isPaused ? '▶️ 繼續' : '⏸️ 暫停';
+        btn.className = isPaused
+          ? 'px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/70 text-amber-200 cursor-pointer font-semibold'
+          : 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer font-semibold';
+      }
+      updateSpeedTitle();
+      if (!isPaused) pollOnce(true);
+    };
+
+    async function pollOnce(force = false) {
+      if (isPaused && !force) return;
       try {
         const res = await fetch(`${RELAY_BASE}/api/quote?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -523,13 +583,11 @@
       }
     }
 
-    setInterval(() => {
-      if (!document.hidden) pollOnce();
-    }, 1000);
+    restartPollTimer();
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) pollOnce();
+      if (!document.hidden && !isPaused) pollOnce();
     });
-    pollOnce();
+    pollOnce(true);
   </script>
 </body>
 </html>

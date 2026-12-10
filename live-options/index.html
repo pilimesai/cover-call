@@ -61,20 +61,6 @@
       </div>
     </div>
 
-    <!-- 1.5 Mode Switcher: Intraday T-Quote vs Covered Call OTM Scanner -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-slate-400 font-semibold">📡 監控模式：</span>
-        <button type="button" id="btn-mode-tquote" onclick="switchMonitorMode('tquote')" class="px-3 py-1.5 rounded-lg border font-bold cursor-pointer bg-sky-500/20 text-sky-200 border-sky-400/70">
-          📊 多空 T 字監控（±4檔）
-        </button>
-        <button type="button" id="btn-mode-cc" onclick="switchMonitorMode('cc_scan')" class="px-3 py-1.5 rounded-lg border font-bold cursor-pointer bg-slate-800 text-slate-300 border-slate-600 hover:bg-slate-700">
-          🎯 Covered Call 挑履約價（+1.5%～+9% 價外）
-        </button>
-      </div>
-      <span id="mode-status-msg" class="text-[11px] text-slate-400">20 檔額度自由切換（需填入下方控制密鑰即可手機遠端切換）</span>
-    </div>
-
     <!-- 2. 4 Core Real-Time KPI Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
@@ -261,37 +247,6 @@
     const f1 = v => (v === null || v === undefined || Number.isNaN(Number(v))) ? '--' : Number(v).toFixed(1).replace(/\.0$/, '');
     let lastSeriesSig = '';
     let currentScanMode = 'tquote';
-
-    window.switchMonitorMode = async function (mode) {
-      const token = (document.getElementById('in-token').value || '').trim();
-      const statusEl = document.getElementById('mode-status-msg');
-      if (!token) {
-        const det = document.getElementById('remote-ctrl-box');
-        if (det) det.open = true;
-        const inp = document.getElementById('in-token');
-        if (inp) inp.focus();
-        statusEl.textContent = '⚠️ 請先在下方「遠端控制列」貼上 MEGA_RELAY_TOKEN 並儲存，即可一鍵切換模式';
-        statusEl.className = 'text-[11px] text-amber-300 font-semibold';
-        return;
-      }
-      statusEl.textContent = `切換為 ${mode === 'cc_scan' ? '🎯 Covered Call 17檔價外掃描' : '📊 多空 T 字監控'} 中...`;
-      statusEl.className = 'text-[11px] text-sky-300';
-      try {
-        const series = document.getElementById('sel-series').value || undefined;
-        const width = Number(document.getElementById('sel-width').value || 4);
-        const res = await fetch(`${RELAY_BASE}/api/cmd`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-          body: JSON.stringify({ action: 'set_mode', mode, series, width }),
-        });
-        const j = await res.json();
-        statusEl.textContent = j.ok ? '✅ 指令已送出（約 1～2 秒內自動重新訂閱）' : `❌ 失敗：${j.error || res.status}`;
-        statusEl.className = j.ok ? 'text-[11px] text-emerald-300' : 'text-[11px] text-rose-300';
-      } catch (e) {
-        statusEl.textContent = `❌ 網路錯誤：${e.message}`;
-        statusEl.className = 'text-[11px] text-rose-300';
-      }
-    };
 
     try {
       const saved = localStorage.getItem(TOKEN_KEY);

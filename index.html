@@ -15,7 +15,7 @@
     <meta name="apple-mobile-web-app-title" content="槓桿收租術">
     <meta property="og:title" content="槓桿收租術 | 融資 × Covered Call 雙重奏">
     <meta property="og:image" content="assets/app-banner.jpg?v=58">
-    <link rel="stylesheet" href="index.css?v=102">
+    <link rel="stylesheet" href="index.css?v=119">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -103,93 +103,33 @@
     <main class="app-container">
         <!-- Input Panel -->
         <section class="panel config-panel" id="section-config">
-            <div class="app-hero-banner"
-                onclick="const m=document.getElementById('hero-banner-modal'); if(m) m.style.display='flex';"
-                title="點擊放大檢視">
-                <img src="assets/app-banner.jpg?v=58" alt="槓桿收租術：融資 × Covered Call 雙重奏">
-            </div>
             <div class="panel-header">
-                <h2>⚙️ 策略參數配置</h2>
+                <h2>⚙️ 實戰參數</h2>
             </div>
 
             <form id="strategy-form" onsubmit="event.preventDefault();">
-                <!-- Capital Mode & Input -->
+                <!-- Top Quick Presets -->
+                <div class="preset-row" style="margin-bottom:0.85rem;">
+                    <button type="button" class="preset-btn preset-btn--stable active" id="preset-btn-stable"
+                        onclick="applyPreset('stable')" title="純小台指 MTX (100%) | 台指 · 周選 · OTM 5% · 2口 · B5避險">
+                        <span class="preset-icon">⚡</span>
+                        <span class="preset-label">資金效率</span>
+                        <span class="preset-desc">純 MTX 100% · 2口 · B5</span>
+                    </button>
+                    <button type="button" class="preset-btn preset-btn--frugal" id="preset-btn-frugal"
+                        onclick="applyPreset('frugal')" title="0050期貨 + 小台積期貨 + 00981A">
+                        <span class="preset-icon">💰</span>
+                        <span class="preset-label">小資組合</span>
+                        <span class="preset-desc">0050F · QFF · 00981A</span>
+                    </button>
+                </div>
+
+                <!-- Core Execution Controls -->
                 <div class="form-row">
                     <div class="input-group half">
-                        <label for="capital-mode">資金模式</label>
-                        <select id="capital-mode">
-                            <option value="fixed">自定義初始資金</option>
-                            <option value="auto-solve" selected>自動計算 1口 所需資金</option>
-                        </select>
-                    </div>
-                    <div class="input-group half" id="capital-input-container">
-                        <label for="input-capital">回測初始資金 (TWD) <small
-                                style="color:var(--text-muted)">（以回測開始日市價計算）</small></label>
-                        <input type="number" id="input-capital" value="1000000" min="100000" step="50000" disabled>
-                        <small id="today-capital-hint"
-                            style="display:none; color:var(--accent); margin-top:4px; display:block;"></small>
-                    </div>
-                </div>
-
-                <div class="form-row" id="target-ratio-row">
-                    <div class="input-group">
-                        <label for="target-margin-ratio">目標初始維持率 (%)</label>
-                        <input type="number" id="target-margin-ratio" value="200" min="100" max="500" step="5"
-                            style="background: var(--bg-card); color: var(--text); border: 1px solid var(--border); padding: 0.75rem; border-radius: 6px; font-weight: 500;">
-                        <small class="help-text" style="color: var(--warning); display: block; margin-top: 4px;">⚠️
-                            預設提升至 200% 安全水位。系統內建「維持率安全鎖」，若組合中同時含現股/ETF 與期貨，會自動控制現股比例以保留足夠期貨保證金緩衝。</small>
-                    </div>
-                </div>
-
-                <div class="input-group">
-                    <label for="portfolio-mode">投資組合模式</label>
-                    <select id="portfolio-mode">
-                        <option value="manual">手動比例分配 (Manual Weight)</option>
-                        <option value="delta-neutral" selected>自動 Delta 覆蓋對沖 (超越大盤模式)</option>
-                    </select>
-                </div>
-
-                <!-- Date Range Selection -->
-                <div class="form-row">
-                    <div class="input-group half">
-                        <label for="start-date">開始日期</label>
-                        <select id="start-date"></select>
-                    </div>
-                    <div class="input-group half">
-                        <label for="end-date">結束日期</label>
-                        <select id="end-date"></select>
-                    </div>
-                </div>
-
-                <hr class="divider">
-
-                <!-- Call Option Configuration -->
-                <div class="panel-subheader">
-                    <h3>🔔 選擇權賣出 (Short Call) 設定</h3>
-                </div>
-
-                <div class="form-row">
-                    <div class="input-group half">
-                        <label for="option-type">賣出選擇權標的</label>
-                        <select id="option-type">
-                            <option value="taiex" selected>台指選擇權 (TAIEX)</option>
-                            <option value="tsmc">台積電選擇權 (TSMC)</option>
-                        </select>
-                    </div>
-                    <div class="input-group half">
-                        <label for="option-cycle">合約滾動週期</label>
-                        <select id="option-cycle">
-                            <option value="weekly" selected>周選擇權 (Weekly)</option>
-                            <option value="monthly">月選擇權 (Monthly)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="input-group half">
-                        <label for="strike-rule">履約價選擇規則</label>
+                        <label for="strike-rule">履約價規則</label>
                         <select id="strike-rule">
-                            <option value="AUTO_OTM" selected>🤖 智慧動態 (平時 5% / 波動大自動 7%)</option>
+                            <option value="AUTO_OTM" selected>🤖 智慧動態 (5%/7%)</option>
                             <option value="ATM">ATM (等價平值)</option>
                             <option value="OTM_2">OTM 2%</option>
                             <option value="OTM_5">OTM 5% (收租甜點區)</option>
@@ -202,9 +142,8 @@
                     </div>
                     <div class="input-group half">
                         <label for="option-contracts">賣出部位口數</label>
-                        <input type="number" id="option-contracts" value="1" min="1" max="100"
+                        <input type="number" id="option-contracts" value="2" min="1" max="100"
                             style="background: var(--bg-card); color: var(--text); border: 1px solid var(--border); padding: 0.75rem; border-radius: 6px; font-weight: 500;">
-                        <small class="help-text">自定義賣出的選擇權口數</small>
                     </div>
                 </div>
 
@@ -213,132 +152,144 @@
                         <label for="custom-otm-value">自定義 OTM 比例 (%)</label>
                         <input type="number" id="custom-otm-value" value="4.5" min="0.0" max="50.0" step="0.5"
                             style="background: var(--bg-card); color: var(--text); border: 1px solid var(--border); padding: 0.75rem; border-radius: 6px; font-weight: 500;">
-                        <small class="help-text"
-                            style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 4px;">請輸入自定義的價外（OTM）百分比，例如
-                            7.5 代表履約價設為大盤現價的 +7.5%</small>
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="input-group">
-                        <label for="roll-defense-mode">⚡ 選擇權停利與防穿價轉倉機制</label>
-                        <select id="roll-defense-mode"
-                            style="border-color: rgba(16, 185, 129, 0.4); background-color: #0d1f1c; color: #f8fafc; font-weight: 600;">
-                            <option value="smart_both" selected>🔥 [實戰推薦] 85% 提前停利釋放保證金 + 觸價向上轉倉 (Roll Up)</option>
-                            <option value="take_profit">僅啟用 85% 提前停利 (跌市提前平倉釋放 20 萬保證金)</option>
-                            <option value="roll_up">僅啟用防穿價向上轉倉 (大漲觸碰履約價時自動拉高履約價)</option>
-                            <option value="hold_expiry">傳統抱到結算日 (不提前停利 / 不中途轉倉)</option>
-                        </select>
-                        <div id="roll-defense-desc" class="help-text"
-                            style="color: var(--text-muted); font-size: 0.78rem; display: block; margin-top: 6px; background: rgba(16, 185, 129, 0.06); border-left: 3px solid var(--success); padding: 8px 10px; border-radius: 4px; line-height: 1.55;">
-                            已內建計入真實交易成本（手續費、期交稅、期貨每月換月轉倉滑價、選擇權價差損耗，且現貨買進後長抱不每週洗盤）。</div>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="input-group">
-                        <label for="hedge-mode">🛡️ 下跌避險優化策略 (MA5 &lt; MA21)</label>
+                        <label for="hedge-mode">🛡️ 下跌避險策略 (MA5 &lt; MA21)</label>
                         <select id="hedge-mode"
                             style="border-color: rgba(59, 130, 246, 0.4); background-color: #0f1b2e; color: #f8fafc; font-weight: 600;">
                             <option value="none">不避險 (原始 Covered Call)</option>
-                            <option value="b5" selected>🔥 [推薦 B5] 買進價外 2% 台指周選 Put (高勝率+低回撤)</option>
-                            <option value="b3">[B3] 買進價平 (ATM) 台指周選 Put (強防護)</option>
+                            <option value="b5" selected>🔥 [推薦 B5] 買進價外 2% 台指周選 Put</option>
+                            <option value="b3">[B3] 買進價平 (ATM) 台指周選 Put</option>
                             <option value="a1">[A1] 降低多單部位至 50%</option>
                         </select>
-                        <div id="hedge-mode-desc" class="help-text"
-                            style="color: var(--text-muted); font-size: 0.78rem; display: block; margin-top: 6px; background: rgba(59, 130, 246, 0.06); border-left: 3px solid var(--primary); padding: 8px 10px; border-radius: 4px; line-height: 1.55;">
-                            當加權指數 5 日線跌破 21 日線時觸發保護機制；站回時自動平倉獲利/回收殘值。</div>
                     </div>
                 </div>
 
-                <hr class="divider">
-
-                <!-- Portfolio Presets & Custom Memory -->
-                <div class="panel-subheader">
-                    <h3>⭐ 快速選組合</h3>
-                </div>
-
-                <!-- Preset Buttons -->
-                <div class="preset-row">
-                    <button type="button" class="preset-btn preset-btn--frugal" id="preset-btn-frugal"
-                        onclick="applyPreset('frugal')" title="0050期貨 + 小台積期貨 + 00981A">
-                        <span class="preset-icon">💰</span>
-                        <span class="preset-label">小資組合</span>
-                        <span class="preset-desc">0050F · QFF · 00981A</span>
-                    </button>
-                    <button type="button" class="preset-btn preset-btn--stable active" id="preset-btn-stable"
-                        onclick="applyPreset('stable')" title="純小台指 MTX (100%) | 台指 · 周選 · OTM 5% · 2口 · B5避險">
-                        <span class="preset-icon">⚡</span>
-                        <span class="preset-label">資金效率</span>
-                        <span class="preset-desc">純 MTX 100% · 2口 · B5</span>
-                    </button>
-                </div>
-
-                <!-- Custom Portfolio Slots -->
-                <div class="custom-slots-header">
-                    <span class="custom-slots-title">🗂️ 自選記憶組合</span>
-                    <span class="custom-slots-hint">點儲存鍵記錄目前組合 → 下次快速一鍵載入</span>
-                </div>
-                <div class="custom-slots-row" id="custom-slots-row">
-                    <!-- Dynamically rendered by JS -->
-                </div>
-
-                <hr class="divider">
-
-                <!-- Asset Search & Portfolio Builder -->
-                <div class="panel-subheader">
-                    <h3>📋 多單組合標的（最多 3 組）</h3>
-                    <p class="subtitle" style="margin-top:2px;">搜尋台股代碼或名稱，加入 ETF、個股或期貨作為多單組合</p>
-                </div>
-
-                <!-- Search Box -->
-                <div class="asset-search-wrapper" id="asset-search-section">
-                    <div class="asset-search-input-row">
-                        <input type="search" id="asset-search-input" placeholder="搜尋標的代碼或名稱（如 0050、2330、台積電）"
-                            autocomplete="off">
+                <div class="form-row">
+                    <div class="input-group half">
+                        <label for="capital-mode">資金模式</label>
+                        <select id="capital-mode">
+                            <option value="fixed">自定義初始資金</option>
+                            <option value="auto-solve" selected>自動計算所需資金</option>
+                        </select>
                     </div>
-                    <div id="asset-search-dropdown" class="asset-dropdown hidden"></div>
-                </div>
-
-                <!-- TWSE data fetch status -->
-                <div id="data-fetch-status" class="data-fetch-status hidden"></div>
-
-                <div
-                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; margin-top: 1rem;">
-                    <span style="font-size: 0.8rem; color: var(--text-muted); letter-spacing: 0.5px;">多單部位權重分配</span>
-                    <label
-                        style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; cursor: pointer; color: var(--primary); font-weight: 500;">
-                        <input type="checkbox" id="chk-auto-weight" checked style="accent-color: var(--primary);">
-                        智慧權重分配 (期現貨最佳化)
-                    </label>
-                </div>
-
-                <!-- Selected Asset Cards -->
-                <div id="asset-cards-container"></div>
-
-                <!-- Weight Total Bar -->
-                <div class="weight-total-bar" id="weight-total-bar">
-                    <span class="weight-total-label">權重合計</span>
-                    <div class="weight-total-track">
-                        <div class="weight-total-fill" id="weight-total-fill"
-                            style="width:100%; background: var(--success);"></div>
-                    </div>
-                    <span class="weight-total-val ok" id="weight-total-val">100%</span>
-                </div>
-
-                <!-- Auto Delta info (shown in delta-neutral mode) -->
-                <div class="auto-weights-info hidden" id="auto-weights-container">
-                    <div class="info-card">
-                        <p>ℹ️ <strong>自動 Delta 覆蓋對沖模式已啟用 (超越大盤)</strong></p>
-                        <p class="desc">系統將根據每日選擇權 Delta，自動動態調整各多單標的的部位（目標曝險為 1.0 + Delta），使整體投資組合的淨多頭 Delta 始終維持在
-                            <strong>+1.0</strong>。這能確保您的持股 100% 跟隨標的成長，並將賣出選擇權所收取的權利金完全轉化為<strong>超額報酬 (Alpha)</strong>。
-                        </p>
-                        <p class="desc" style="margin-top: 5px;"><strong>配置分配基準（依各標的設定權重等比例分配）：</strong></p>
-                        <ul id="auto-weights-list"></ul>
+                    <div class="input-group half" id="capital-input-container">
+                        <label for="input-capital">初始資金 (TWD)</label>
+                        <input type="number" id="input-capital" value="1000000" min="100000" step="50000" disabled>
+                        <small id="today-capital-hint"
+                            style="display:none; color:var(--accent); margin-top:4px; display:block;"></small>
                     </div>
                 </div>
 
-                <button type="button" class="btn btn-primary" id="btn-run">🚀 開始執行策略回測</button>
+                <!-- Folded Advanced Settings & Custom Portfolio -->
+                <details class="cc-fold" style="margin-bottom:0.85rem;">
+                    <summary>⚙️ 展開進階設定／自訂標的與日期區間</summary>
+                    <div class="cc-fold-body">
+                        <div class="form-row" id="target-ratio-row">
+                            <div class="input-group">
+                                <label for="target-margin-ratio">目標初始維持率 (%)</label>
+                                <input type="number" id="target-margin-ratio" value="200" min="100" max="500" step="5"
+                                    style="background: var(--bg-card); color: var(--text); border: 1px solid var(--border); padding: 0.65rem; border-radius: 6px; font-weight: 500;">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="portfolio-mode">投資組合模式</label>
+                            <select id="portfolio-mode">
+                                <option value="manual">手動比例分配 (Manual Weight)</option>
+                                <option value="delta-neutral" selected>自動 Delta 覆蓋對沖 (超越大盤模式)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="input-group half">
+                                <label for="start-date">開始日期</label>
+                                <select id="start-date"></select>
+                            </div>
+                            <div class="input-group half">
+                                <label for="end-date">結束日期</label>
+                                <select id="end-date"></select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="input-group half">
+                                <label for="option-type">賣出選擇權標的</label>
+                                <select id="option-type">
+                                    <option value="taiex" selected>台指選擇權 (TAIEX)</option>
+                                    <option value="tsmc">台積電選擇權 (TSMC)</option>
+                                </select>
+                            </div>
+                            <div class="input-group half">
+                                <label for="option-cycle">合約滾動週期</label>
+                                <select id="option-cycle">
+                                    <option value="weekly" selected>周選擇權 (Weekly)</option>
+                                    <option value="monthly">月選擇權 (Monthly)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label for="roll-defense-mode">⚡ 停利與防穿價轉倉機制</label>
+                                <select id="roll-defense-mode"
+                                    style="border-color: rgba(16, 185, 129, 0.4); background-color: #0d1f1c; color: #f8fafc; font-weight: 600;">
+                                    <option value="smart_both" selected>🔥 [實戰推薦] 85% 提前停利 + 觸價向上轉倉</option>
+                                    <option value="take_profit">僅啟用 85% 提前停利</option>
+                                    <option value="roll_up">僅啟用防穿價向上轉倉</option>
+                                    <option value="hold_expiry">傳統抱到結算日</option>
+                                </select>
+                                <div id="roll-defense-desc" class="help-text" style="color: var(--text-muted); font-size: 0.74rem; margin-top: 4px;"></div>
+                                <div id="hedge-mode-desc" class="help-text" style="color: var(--text-muted); font-size: 0.74rem; margin-top: 4px;"></div>
+                            </div>
+                        </div>
+
+                        <div class="custom-slots-header">
+                            <span class="custom-slots-title">🗂️ 自選記憶組合</span>
+                        </div>
+                        <div class="custom-slots-row" id="custom-slots-row"></div>
+
+                        <hr class="divider">
+
+                        <div class="panel-subheader">
+                            <h3>📋 多單組合標的（最多 3 組）</h3>
+                        </div>
+                        <div class="asset-search-wrapper" id="asset-search-section">
+                            <div class="asset-search-input-row">
+                                <input type="search" id="asset-search-input" placeholder="搜尋標的代碼或名稱（如 0050、2330）"
+                                    autocomplete="off">
+                            </div>
+                            <div id="asset-search-dropdown" class="asset-dropdown hidden"></div>
+                        </div>
+                        <div id="data-fetch-status" class="data-fetch-status hidden"></div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; margin-top: 0.75rem;">
+                            <span style="font-size: 0.78rem; color: var(--text-muted);">權重分配</span>
+                            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; cursor: pointer; color: var(--primary);">
+                                <input type="checkbox" id="chk-auto-weight" checked style="accent-color: var(--primary);">
+                                智慧權重
+                            </label>
+                        </div>
+                        <div id="asset-cards-container"></div>
+                        <div class="weight-total-bar" id="weight-total-bar">
+                            <span class="weight-total-label">權重合計</span>
+                            <div class="weight-total-track">
+                                <div class="weight-total-fill" id="weight-total-fill" style="width:100%; background: var(--success);"></div>
+                            </div>
+                            <span class="weight-total-val ok" id="weight-total-val">100%</span>
+                        </div>
+                        <div class="auto-weights-info hidden" id="auto-weights-container">
+                            <div class="info-card">
+                                <ul id="auto-weights-list"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <button type="button" class="btn btn-primary" id="btn-run">🚀 重新計算與回測</button>
             </form>
         </section>
 
@@ -388,11 +339,6 @@
                         <h2>📌 現階段交易部位判斷 (今日建倉建議)</h2>
                     </div>
                     <div class="advice-content">
-                        <div class="advice-row" id="advice-otm-benchmark-row"
-                            style="background:rgba(16,185,129,0.07); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:10px 12px; display:block;">
-                            <div id="advice-otm-benchmark-box" style="width:100%; font-size:0.82rem; line-height:1.55;">
-                                計算中...</div>
-                        </div>
                         <div class="advice-row">
                             <span class="advice-label">建議 Sell Call 位置：</span>
                             <span class="advice-valhighlight" id="advice-strike">---</span>
@@ -411,28 +357,6 @@
                                 正在讀取雲端兆豐即時報價...
                             </div>
                         </div>
-                        <div class="advice-row live-calc-box" id="advice-live-calc-row">
-                            <div class="live-calc-title">🔢 券商 APP 實際報價／台指期換算器（變更基準或輸入 APP 點數，停利單與鬧鐘自動重算）</div>
-                            <div class="live-calc-grid">
-                                <label class="live-calc-field live-calc-field--wide"><span>計算基準</span><select
-                                        id="otm-bench-select">
-                                        <option value="auto" selected>🤖 系統智慧判斷 (推薦)</option>
-                                        <option value="spot">📈 加權指數 (現貨)</option>
-                                        <option value="futures_day">⚡ 台指期近月 (日盤)</option>
-                                        <option value="futures_night">🌙 台指期近月 (夜盤/最新)</option>
-                                    </select></label>
-                                <label class="live-calc-field"><span>加權收盤</span><input type="number"
-                                        id="actual-index-input" step="10" placeholder="自動帶入"></label>
-                                <label class="live-calc-field"><span>台指期報價</span><input type="number"
-                                        id="actual-futures-input" step="10" placeholder="自動帶入"></label>
-                                <label class="live-calc-field"><span>實際履約價</span><input type="number"
-                                        id="actual-strike-input" step="100" placeholder="自動帶入"></label>
-                                <label class="live-calc-field"><span>APP 實際點數</span><input type="number"
-                                        id="actual-premium-input" step="0.5" min="0.5" placeholder="輸入點數"></label>
-                                <div class="live-calc-actions"><button type="button" id="btn-reset-actual"
-                                        class="live-calc-reset">↺ 重置</button></div>
-                            </div>
-                        </div>
                         <div class="advice-row" id="advice-roll-row">
                             <span class="advice-label">⚡ 停利 / 轉倉實戰掛單：</span>
                             <span class="advice-val" id="advice-roll-sop">---</span>
@@ -441,6 +365,38 @@
                             <span class="advice-label">🛡️ 均線避險狀態 (MA5 vs MA21)：</span>
                             <span class="advice-val" id="advice-hedge-status">---</span>
                         </div>
+                        <details class="cc-fold">
+                            <summary>🔢 展開手動換算器 ／ 期現貨基準說明（選用）</summary>
+                            <div class="cc-fold-body">
+                                <div class="advice-row" id="advice-otm-benchmark-row"
+                                    style="background:rgba(16,185,129,0.07); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:10px 12px; display:block; margin-bottom:8px;">
+                                    <div id="advice-otm-benchmark-box" style="width:100%; font-size:0.82rem; line-height:1.55;">
+                                        計算中...</div>
+                                </div>
+                                <div class="advice-row live-calc-box" id="advice-live-calc-row">
+                                    <div class="live-calc-title">🔢 券商 APP 實際報價／台指期換算器（變更基準或輸入 APP 點數，停利單與鬧鐘自動重算）</div>
+                                    <div class="live-calc-grid">
+                                        <label class="live-calc-field live-calc-field--wide"><span>計算基準</span><select
+                                                id="otm-bench-select">
+                                                <option value="auto" selected>🤖 系統智慧判斷 (推薦)</option>
+                                                <option value="spot">📈 加權指數 (現貨)</option>
+                                                <option value="futures_day">⚡ 台指期近月 (日盤)</option>
+                                                <option value="futures_night">🌙 台指期近月 (夜盤/最新)</option>
+                                            </select></label>
+                                        <label class="live-calc-field"><span>加權收盤</span><input type="number"
+                                                id="actual-index-input" step="10" placeholder="自動帶入"></label>
+                                        <label class="live-calc-field"><span>台指期報價</span><input type="number"
+                                                id="actual-futures-input" step="10" placeholder="自動帶入"></label>
+                                        <label class="live-calc-field"><span>實際履約價</span><input type="number"
+                                                id="actual-strike-input" step="100" placeholder="自動帶入"></label>
+                                        <label class="live-calc-field"><span>APP 實際點數</span><input type="number"
+                                                id="actual-premium-input" step="0.5" min="0.5" placeholder="輸入點數"></label>
+                                        <div class="live-calc-actions"><button type="button" id="btn-reset-actual"
+                                                class="live-calc-reset">↺ 重置</button></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </details>
                         <div class="advice-table-wrapper">
                             <table class="advice-table">
                                 <thead>
@@ -508,8 +464,10 @@
                     </div>
                 </section>
 
-                <!-- Strategy Rules Explanation -->
-                <section class="panel rules-panel">
+                <!-- Strategy Rules Explanation (Folded) -->
+                <details class="cc-fold">
+                    <summary>📖 展開實戰下單操作指南與回測機制說明</summary>
+                    <section class="panel rules-panel" style="margin-top:0.6rem;">
                     <div class="panel-header">
                         <h2>📝 實戰下單操作指南與回測機制說明</h2>
                     </div>
@@ -557,11 +515,14 @@
                         </details>
                     </div>
                 </section>
+                </details>
             </div>
         </div>
 
-        <!-- 🧭 持倉管理中心 (Full-Width) -->
-        <section class="panel pm-panel panel--full" id="section-position">
+        <!-- 🧭 持倉管理中心 (Folded Full-Width) -->
+        <details class="cc-fold cc-fold--full panel--full" id="fold-position">
+            <summary>🧭 展開持倉管理中心（訊號燈 ｜ 部位監控 ｜ 保證金試算）</summary>
+            <section class="panel pm-panel" id="section-position" style="margin-top:0.6rem;">
                 <div class="panel-header pm-header">
                     <h2>🧭 持倉管理中心（訊號燈 ｜ 部位監控 ｜ 保證金試算）</h2>
                     <div class="pm-header-actions">
@@ -654,9 +615,12 @@
                     </div>
                 </div>
             </section>
+        </details>
 
-        <!-- Institutional Options Flow Panel (Full-Width) -->
-        <section class="panel inst-options-panel panel--full" id="section-inst">
+        <!-- Institutional Options Flow Panel (Folded Full-Width) -->
+        <details class="cc-fold cc-fold--full panel--full" id="fold-inst">
+            <summary>📊 展開外資／三大法人臺指選擇權未平倉金流追蹤表</summary>
+            <section class="panel inst-options-panel" id="section-inst" style="margin-top:0.6rem;">
                 <div class="panel-header"
                     style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                     <div>
@@ -751,6 +715,7 @@
                 </div>
                 <div id="inst-mobile-cards" class="inst-mobile-cards"></div>
             </section>
+        </details>
     </main>
     </div><!-- /#tab-pane-covercall -->
 

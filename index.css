@@ -444,8 +444,8 @@ input[type="range"]::-webkit-slider-thumb:hover {
 /* Bottom Grid layout */
 .bottom-grid {
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 2rem;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
 }
 
 @media (max-width: 900px) {
@@ -2534,4 +2534,55 @@ html, body {
         top: 0.42rem;
         right: 0.65rem;
     }
+}
+
+/* ═════════════════════════════════════════════
+   📦 Covered Call 精簡實戰收合折疊條 (v119)
+   ═════════════════════════════════════════════ */
+.cc-fold {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 10px;
+    padding: 0.55rem 0.85rem;
+}
+
+.cc-fold > summary {
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #94a3b8;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+}
+
+.cc-fold > summary::-webkit-details-marker {
+    display: none;
+}
+
+.cc-fold > summary::after {
+    content: "▼";
+    font-size: 0.7rem;
+    color: #64748b;
+    transition: transform 0.15s ease;
+}
+
+.cc-fold[open] > summary::after {
+    transform: rotate(180deg);
+}
+
+.cc-fold > summary:hover {
+    color: #e2e8f0;
+}
+
+.cc-fold-body {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.cc-fold--full {
+    padding: 0.7rem 1.1rem;
 }

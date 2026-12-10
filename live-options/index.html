@@ -122,7 +122,7 @@
     <!-- 3. Real-Time T-Quote Option Chain Table -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
       <div class="px-3.5 py-2.5 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
-        <div class="text-xs font-bold text-slate-100">📊 即時 T 字報價表（價平上下履約價｜每 2 秒自動刷新）</div>
+        <div class="text-xs font-bold text-slate-100">📊 即時 T 字報價表（價平上下履約價｜每 1 秒自動刷新）</div>
         <div class="text-[11px] text-slate-400">★ = 目前鎖定價平｜紅＝買價、綠＝賣價</div>
       </div>
       <div class="overflow-x-auto table-scroll">
@@ -222,7 +222,7 @@
           body: JSON.stringify({ action, series, width }),
         });
         const j = await res.json();
-        msgEl.textContent = j.ok ? '✅ 指令已送出（家裡電腦約 2 秒內自動重訂）' : `❌ 失敗：${j.error || res.status}`;
+        msgEl.textContent = j.ok ? '✅ 指令已送出（家裡電腦約 1 秒內自動重訂）' : `❌ 失敗：${j.error || res.status}`;
       } catch (e) {
         msgEl.textContent = `❌ 網路錯誤：${e.message}`;
       }
@@ -246,7 +246,7 @@
         pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold border bg-slate-800 text-slate-300 border-slate-600';
         dot.className = 'pulse-dot bg-slate-500';
         lbl.textContent = '⚪ 待命中（尚未收到推播）';
-        desc.textContent = '中繼站連線正常。請在家裡 Windows 電腦開啟「啟動選擇權即時監控.bat」，報價就會每 2 秒同步到這裡。';
+        desc.textContent = '中繼站連線正常。請在家裡 Windows 電腦開啟「啟動選擇權即時監控.bat」，報價就會每 1 秒同步到這裡。';
         card.className = 'bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5';
         return;
       }
@@ -387,7 +387,7 @@
 
     setInterval(() => {
       if (!document.hidden) pollOnce();
-    }, 2000);
+    }, 1000);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) pollOnce();
     });

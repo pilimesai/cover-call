@@ -77,6 +77,35 @@
       </div>
     </section>
 
+    <!-- 1.5 TXO Dealer GEX Key Structure Levels (Official TAIFEX OI) -->
+    <section id="gex-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-bold text-slate-200">🧲 造市商 GEX 結構關鍵位（期交所官方 OI）</span>
+          <span id="gex-zone-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold border bg-slate-800 text-slate-300 border-slate-600">載入中...</span>
+        </div>
+        <span id="gex-meta" class="text-[11px] font-mono text-slate-400">合約：--｜不佔兆豐 20 檔額度</span>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs font-mono">
+        <div class="rounded-lg bg-[var(--background)] border border-rose-500/30 p-2">
+          <div class="text-[10px] font-sans text-slate-400">🧱 Call Wall（上檔壓力牆）</div>
+          <div id="gex-call-wall" class="text-sm font-extrabold text-rose-300 mt-0.5">--</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-emerald-500/30 p-2">
+          <div class="text-[10px] font-sans text-slate-400">🛡️ Put Wall（下檔支撐牆）</div>
+          <div id="gex-put-wall" class="text-sm font-extrabold text-emerald-300 mt-0.5">--</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-amber-500/30 p-2">
+          <div class="text-[10px] font-sans text-slate-400">⚡ Gamma Flip（波動轉折點）</div>
+          <div id="gex-flip" class="text-sm font-extrabold text-amber-300 mt-0.5">--</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-sky-500/30 p-2">
+          <div class="text-[10px] font-sans text-slate-400">🎯 Max Pain（最大痛點）</div>
+          <div id="gex-max-pain" class="text-sm font-extrabold text-sky-300 mt-0.5">--</div>
+        </div>
+      </div>
+    </section>
+
     <!-- 2. Live Status Header -->
     <div id="status-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
       <div class="space-y-1">
@@ -413,6 +442,33 @@
         ivv.textContent = ind.iv_delta != null ? `ΔIV ${ind.iv_delta > 0 ? '+' : ''}${ind.iv_delta.toFixed(1)}%` : '--';
         ivv.className = `text-sm font-mono font-bold ${ind.regime === 'trend' ? 'text-amber-300' : (ind.regime === 'chop' ? 'text-sky-300' : 'text-slate-200')}`;
         document.getElementById('ind-ivd-sub').textContent = ind.regime_label || 'IV 噴＝趨勢｜IV 縮＝盤整';
+      }
+
+      // TXO Dealer GEX Levels
+      if (d.gex && d.gex.primary) {
+        const g = d.gex.primary;
+        const zp = document.getElementById('gex-zone-pill');
+        if (zp) {
+          if (g.zone === 'pos') {
+            zp.textContent = `🟢 正 Gamma 區（Net ${g.net_gex_yi >= 0 ? '+' : ''}${g.net_gex_yi}億｜壓波動・利賣方）`;
+            zp.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold border bg-emerald-500/20 text-emerald-200 border-emerald-400/60';
+          } else if (g.zone === 'neg') {
+            zp.textContent = `🔴 負 Gamma 區（Net ${g.net_gex_yi >= 0 ? '+' : ''}${g.net_gex_yi}億｜放大波動・利突破）`;
+            zp.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold border bg-rose-500/20 text-rose-200 border-rose-400/60';
+          } else {
+            zp.textContent = `Net GEX ${g.net_gex_yi >= 0 ? '+' : ''}${g.net_gex_yi}億`;
+          }
+        }
+        const gm = document.getElementById('gex-meta');
+        if (gm) gm.textContent = `主力週三 ${g.mat} (${g.exp_date}結算)｜資料日 ${g.trade_date}`;
+        const cw = document.getElementById('gex-call-wall');
+        if (cw) cw.textContent = g.call_wall ? `${g.call_wall.toLocaleString()}${g.dist_call_wall != null ? ` (上方 ${g.dist_call_wall >= 0 ? '+' : ''}${g.dist_call_wall})` : ''}` : '--';
+        const pw = document.getElementById('gex-put-wall');
+        if (pw) pw.textContent = g.put_wall ? `${g.put_wall.toLocaleString()}${g.dist_put_wall != null ? ` (下方 -${g.dist_put_wall})` : ''}` : '--';
+        const gf = document.getElementById('gex-flip');
+        if (gf) gf.textContent = g.gamma_flip ? `${g.gamma_flip.toLocaleString()}${g.dist_flip != null ? ` (距 ${g.dist_flip >= 0 ? '+' : ''}${g.dist_flip})` : ''}` : '--';
+        const mp = document.getElementById('gex-max-pain');
+        if (mp) mp.textContent = g.max_pain ? g.max_pain.toLocaleString() : '--';
       }
 
       // Sync mode buttons

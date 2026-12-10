@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-10T15:31:17+08:00",
+ "generated_at": "2026-12-10T21:15:44+08:00",
  "errors": [],
  "tx": {
   "date": "20261210",
@@ -111,42 +111,6 @@
  },
  "exdiv": [
   {
-   "date": "2026-12-08",
-   "code": "00400A",
-   "name": "主動國泰動能高息",
-   "type": "息",
-   "cash_dividend": 0.06,
-   "is_constituent": false,
-   "impact_points": 0.0
-  },
-  {
-   "date": "2026-12-08",
-   "code": "4414",
-   "name": "如興",
-   "type": "息",
-   "cash_dividend": 0.00915,
-   "is_constituent": true,
-   "impact_points": 0.001
-  },
-  {
-   "date": "2026-12-08",
-   "code": "4912",
-   "name": "聯德控股-KY",
-   "type": "息",
-   "cash_dividend": 1.0,
-   "is_constituent": true,
-   "impact_points": 0.021
-  },
-  {
-   "date": "2026-12-08",
-   "code": "6277",
-   "name": "宏正",
-   "type": "息",
-   "cash_dividend": 2.3,
-   "is_constituent": true,
-   "impact_points": 0.084
-  },
-  {
    "date": "2026-12-10",
    "code": "00940",
    "name": "元大台灣價值高息",
@@ -205,7 +169,7 @@
    "code": "00401A",
    "name": "主動摩根台灣鑫收",
    "type": "息",
-   "cash_dividend": null,
+   "cash_dividend": 0.133,
    "is_constituent": false,
    "impact_points": 0.0
   },
@@ -658,6 +622,15 @@
    "cash_dividend": 1.9,
    "is_constituent": true,
    "impact_points": 0.086
+  },
+  {
+   "date": "2026-12-30",
+   "code": "7631",
+   "name": "聚賢研發-創",
+   "type": "息",
+   "cash_dividend": 1.986552,
+   "is_constituent": true,
+   "impact_points": 0.012
   }
  ]
 }

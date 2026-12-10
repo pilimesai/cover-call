@@ -3860,6 +3860,9 @@ window.switchMainTab = function (tab) {
             const anchorArg = item.subAnchor ? `, '${item.subAnchor}'` : '';
             return `<button type="button" class="radar-pill is-${item.state}" title="${esc(tip)}" onclick="jumpToStrategyTab('${item.key}'${anchorArg})"><span>${esc(item.name)}</span><span>${esc(item.badge)}</span>${subHtml}</button>`;
         }).join('');
+        if (typeof window.syncTopLiveOptRadarPill === 'function') {
+            window.syncTopLiveOptRadarPill();
+        }
     }
 
     window.jumpToStrategyTab = function (tabKey, subAnchor) {
@@ -4068,19 +4071,60 @@ window.addEventListener('DOMContentLoaded', () => {
             </div>`;
     }
 
+    window.syncTopLiveOptRadarPill = function () {
+        const pillsEl = document.getElementById('radar-pills');
+        if (!pillsEl) return;
+        let btn = document.getElementById('radar-pill-liveopt');
+        if (!btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'radar-pill-liveopt';
+            btn.onclick = () => {
+                if (typeof window.jumpToStrategyTab === 'function') window.jumpToStrategyTab('liveopt');
+            };
+            pillsEl.prepend(btn);
+        }
+        const wrap = lastWrapCache;
+        if (!wrap || !wrap.has_data || !wrap.data || !wrap.data.indicators) {
+            btn.className = 'radar-pill is-idle';
+            btn.title = '盤中多空即時雷達（兆豐即時報價）— 點擊前往監控分頁';
+            btn.innerHTML = '<span>🧭 盤中多空</span><span>⚪ 待命中</span>';
+            return;
+        }
+        const d = wrap.data;
+        const ind = d.indicators;
+        const isLive = Boolean(wrap.is_live) && d.status === 'ready';
+        const stateCls = !isLive ? 'idle' : (ind.bias === 'bull' ? 'green' : (ind.bias === 'bear' ? 'red' : 'idle'));
+        const scoreStr = `${ind.score > 0 ? '+' : ''}${ind.score}`;
+        const badgeTxt = !isLive
+            ? '🟡 離線／休盤'
+            : (ind.bias === 'bull' ? `🟢 偏多 (${scoreStr})` : (ind.bias === 'bear' ? `🔴 偏空 (${scoreStr})` : `⚪ 膠著 (${scoreStr})`));
+        const subTxt = isLive && ind.regime === 'trend'
+            ? '｜🔥趨勢盤'
+            : (isLive && ind.regime === 'chop' ? '｜🧊盤整盤' : '');
+        btn.className = `radar-pill is-${stateCls}`;
+        btn.title = `🧭 盤中多空即時雷達（${d.now || '--'}）：${ind.action_hint || ind.bias_label} — 點擊前往監控分頁`;
+        btn.innerHTML = `<span>🧭 盤中多空</span><span>${badgeTxt}</span>${subTxt ? `<span class="radar-pill-sub">${subTxt}</span>` : ''}<span class="radar-pill-arrow">→</span>`;
+    };
+
     window.rerenderMegaLiveCC = function () {
-        if (lastWrapCache) renderMegaCCCard(lastWrapCache);
+        if (lastWrapCache) {
+            renderMegaCCCard(lastWrapCache);
+            window.syncTopLiveOptRadarPill();
+        }
     };
 
     window.pollMegaLiveCC = async function () {
         if (document.hidden) return;
-        const pane = document.getElementById('tab-pane-covercall');
-        if (pane && pane.classList.contains('hidden')) return;
         try {
             const res = await fetch(`${RELAY_QUOTE_URL}?t=${Date.now()}`, { cache: 'no-store' });
             if (!res.ok) return;
             lastWrapCache = await res.json();
-            renderMegaCCCard(lastWrapCache);
+            window.syncTopLiveOptRadarPill();
+            const pane = document.getElementById('tab-pane-covercall');
+            if (!pane || !pane.classList.contains('hidden')) {
+                renderMegaCCCard(lastWrapCache);
+            }
         } catch (e) {}
     };
 

@@ -368,6 +368,7 @@ def main():
             t_data = taifex_records.get(d_str, {})
             # If fresh data was fetched for this date
             if t_data:
+                f_bp_cnt = t_data.get("foreign_put_b_cnt", 0)
                 f_bp_amt = t_data.get("foreign_put_b_amt", 0)
                 f_sp_cnt = t_data.get("foreign_put_s_cnt", 0)
                 f_sp_amt = t_data.get("foreign_put_s_amt", 0)
@@ -377,7 +378,9 @@ def main():
                 f_sc_cnt = t_data.get("foreign_call_s_cnt", 0)
                 f_sc_amt = t_data.get("foreign_call_s_amt", 0)
                 
+                d_bp_cnt = t_data.get("dealer_put_b_cnt", 0)
                 d_bp_amt = t_data.get("dealer_put_b_amt", 0)
+                d_sp_cnt = t_data.get("dealer_put_s_cnt", 0)
                 d_sp_amt = t_data.get("dealer_put_s_amt", 0)
                 d_bc_amt = t_data.get("dealer_call_b_amt", 0)
                 d_sc_amt = t_data.get("dealer_call_s_amt", 0)
@@ -395,6 +398,7 @@ def main():
                     foreign_bc_sc_diff = 0
                 
                 r["institutional_options"] = {
+                    "foreign_bp_cnt": f_bp_cnt,
                     "foreign_bp_amt": f_bp_amt,
                     "foreign_sp_cnt": f_sp_cnt,
                     "foreign_sp_amt": f_sp_amt,
@@ -404,7 +408,9 @@ def main():
                     "foreign_sc_cnt": f_sc_cnt,
                     "foreign_sc_amt": f_sc_amt,
                     "foreign_bc_sc_diff": foreign_bc_sc_diff,
+                    "dealer_bp_cnt": d_bp_cnt,
                     "dealer_bp_amt": d_bp_amt,
+                    "dealer_sp_cnt": d_sp_cnt,
                     "dealer_sp_amt": d_sp_amt,
                     "dealer_bc_amt": d_bc_amt,
                     "dealer_sc_amt": d_sc_amt,

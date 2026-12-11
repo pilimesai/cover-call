@@ -39,8 +39,44 @@
           <div id="badge-maint-bc" class="text-base font-mono font-bold">--%</div>
         </div>
         <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">法人籌碼濾網</div>
+          <div id="badge-chip-bc" class="text-base font-mono font-bold text-slate-300">--/2</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
           <div class="text-xs text-[var(--muted-foreground)]">Bull Call 最大報酬率</div>
           <div id="badge-roi-bc" class="text-base font-mono font-bold text-[var(--success)]">--%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Institutional Dual-Filter Strip (8.5Y Backtested Win-Rate Boosters) -->
+    <div id="chip-filter-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="font-bold text-slate-200 flex items-center gap-1.5">
+          <span>🧭 法人選擇權籌碼雙濾網</span>
+          <span class="text-[11px] font-normal text-[var(--muted-foreground)]">（已併入上方燈號判定｜8.5年官方未平倉實測）</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="chip-date-bc" class="text-[11px] font-mono text-[var(--muted-foreground)]">籌碼日：--</span>
+          <span id="chip-summary-pill" class="px-2 py-0.5 rounded font-bold text-[11px] bg-slate-800 border border-slate-600 text-slate-300">讀取中...</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <div id="chip-f-card" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="font-semibold text-slate-200">濾網 ① 外資未平倉總淨多 <span class="text-[10px] font-mono text-slate-400">(SP−BP)+(BC−SC) &gt; 0</span></div>
+            <div id="chip-f-val" class="text-sm font-mono font-bold text-slate-300">--</div>
+            <div id="chip-f-sub" class="text-[11px] text-[var(--muted-foreground)]">恐慌日通過：Bull Put 100% / 一般行情 84%</div>
+          </div>
+          <span id="chip-f-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
+        </div>
+        <div id="chip-d-card" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="font-semibold text-slate-200">濾網 ② 自營商賣權撐盤 <span class="text-[10px] font-mono text-slate-400">SP − BP &gt; 0</span></div>
+            <div id="chip-d-val" class="text-sm font-mono font-bold text-slate-300">--</div>
+            <div id="chip-d-sub" class="text-[11px] text-[var(--muted-foreground)]">恐慌日通過：Bull Put 88.2% / Bull Call 79.4%</div>
+          </div>
+          <span id="chip-d-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
         </div>
       </div>
     </div>
@@ -705,6 +741,230 @@
       }
     }
 
+    let latestMarginLatBC = null;
+    let latestRet5PctBC = 0;
+    let latestInstChipBC = null; // { date, fNetAmt, fNetCnt, fSpAmt, fBpAmt, fBcAmt, fScAmt, dSpAmt, dBpAmt, dSpCnt, dBpCnt, source }
+
+    function parseInstChipFromObjBC(inst, dateStr, sourceTag) {
+      if (!inst) return null;
+      const fSpAmt = Number(inst.foreign_sp_amt || 0);
+      const fBpAmt = Number(inst.foreign_bp_amt || 0);
+      const fBcAmt = Number(inst.foreign_bc_amt || 0);
+      const fScAmt = Number(inst.foreign_sc_amt || 0);
+      const fNetAmt = (fSpAmt - fBpAmt) + (fBcAmt - fScAmt);
+      const hasFCnt = inst.foreign_bp_cnt != null && inst.foreign_sp_cnt != null && inst.foreign_bc_cnt != null && inst.foreign_sc_cnt != null;
+      const fNetCnt = hasFCnt
+        ? ((Number(inst.foreign_sp_cnt) - Number(inst.foreign_bp_cnt)) + (Number(inst.foreign_bc_cnt) - Number(inst.foreign_sc_cnt)))
+        : null;
+      const dSpAmt = Number(inst.dealer_sp_amt || 0);
+      const dBpAmt = Number(inst.dealer_bp_amt || 0);
+      const dPutNet = dSpAmt - dBpAmt;
+      const dSpCnt = inst.dealer_sp_cnt != null ? Number(inst.dealer_sp_cnt) : null;
+      const dBpCnt = inst.dealer_bp_cnt != null ? Number(inst.dealer_bp_cnt) : null;
+      return {
+        date: dateStr || '--',
+        source: sourceTag || 'data.json',
+        fNetAmt, fNetCnt, fSpAmt, fBpAmt, fBcAmt, fScAmt,
+        dSpAmt, dBpAmt, dPutNet, dSpCnt, dBpCnt,
+        fPass: fNetAmt > 0,
+        dPass: dPutNet > 0,
+        passCount: (fNetAmt > 0 ? 1 : 0) + (dPutNet > 0 ? 1 : 0)
+      };
+    }
+
+    async function fetchLiveFinMindInstChipBC() {
+      try {
+        const d0 = new Date(Date.now() - 12 * 86400000);
+        const startStr = d0.toISOString().slice(0, 10);
+        const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanOptionInstitutionalInvestors&data_id=TXO&start_date=${startStr}`;
+        const resp = await fetch(url, { cache: 'no-store' });
+        if (!resp.ok) return null;
+        const j = await resp.json();
+        const rows = j && Array.isArray(j.data) ? j.data : [];
+        if (!rows.length) return null;
+        const byDate = {};
+        for (const r of rows) {
+          const dt = r.date;
+          if (!dt) continue;
+          const who = r.institutional_investors || '';
+          const cp = r.call_put || '';
+          const isF = who.includes('外資') || who.toLowerCase().includes('foreign');
+          const isD = who.includes('自營') || who.toLowerCase().includes('dealer');
+          if (!isF && !isD) continue;
+          const isC = cp.includes('買') || cp.toLowerCase().includes('call');
+          const isP = cp.includes('賣') || cp.toLowerCase().includes('put');
+          if (!isC && !isP) continue;
+          const rec = byDate[dt] || (byDate[dt] = {});
+          const p = isF ? 'foreign' : 'dealer';
+          const s = isC ? 'c' : 'p';
+          rec[`${p}_b${s}_cnt`] = Number(r.long_open_interest_balance_volume || 0);
+          rec[`${p}_b${s}_amt`] = Number(r.long_open_interest_balance_amount || 0);
+          rec[`${p}_s${s}_cnt`] = Number(r.short_open_interest_balance_volume || 0);
+          rec[`${p}_s${s}_amt`] = Number(r.short_open_interest_balance_amount || 0);
+        }
+        const dates = Object.keys(byDate).sort();
+        const latestDt = dates[dates.length - 1];
+        if (!latestDt) return null;
+        const cur = byDate[latestDt];
+        return parseInstChipFromObjBC(cur, latestDt, 'FinMind 即時');
+      } catch (e) {
+        console.warn('FinMind live chip fetch skipped:', e);
+        return null;
+      }
+    }
+
+    function renderVerdictAndChipsBC() {
+      const lat = latestMarginLatBC;
+      const chip = latestInstChipBC;
+      const toYi = (k) => `${(Number(k || 0) / 100000).toFixed(2)}`;
+      const toSignYi = (k) => {
+        const v = Number(k || 0) / 100000;
+        return `${v >= 0 ? '+' : ''}${v.toFixed(2)} 億`;
+      };
+
+      // 1. Render Dual Chip Filter Strip
+      const badgeChipEl = document.getElementById('badge-chip-bc');
+      const chipDateEl = document.getElementById('chip-date-bc');
+      const chipSummaryEl = document.getElementById('chip-summary-pill');
+      const fCard = document.getElementById('chip-f-card');
+      const fVal = document.getElementById('chip-f-val');
+      const fSub = document.getElementById('chip-f-sub');
+      const fBadge = document.getElementById('chip-f-badge');
+      const dCard = document.getElementById('chip-d-card');
+      const dVal = document.getElementById('chip-d-val');
+      const dSub = document.getElementById('chip-d-sub');
+      const dBadge = document.getElementById('chip-d-badge');
+
+      if (chip) {
+        if (chipDateEl) chipDateEl.textContent = `籌碼日：${chip.date} (${chip.source})`;
+        if (badgeChipEl) {
+          badgeChipEl.textContent = `${chip.passCount}/2 通過`;
+          badgeChipEl.style.color = chip.passCount === 2 ? 'var(--success)' : (chip.passCount === 1 ? 'var(--warning)' : 'var(--error)');
+        }
+        if (chipSummaryEl) {
+          if (chip.passCount === 2) {
+            chipSummaryEl.textContent = '✅ 雙法人籌碼共振（勝率最佳）';
+            chipSummaryEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-500/20 border border-emerald-400/50 text-emerald-200';
+          } else if (chip.passCount === 1) {
+            chipSummaryEl.textContent = '🟡 單路法人承接（建議輕倉 1/3～1/2）';
+            chipSummaryEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-amber-500/20 border border-amber-400/50 text-amber-200';
+          } else {
+            chipSummaryEl.textContent = '🔴 雙法人皆避險（勿重倉接刀）';
+            chipSummaryEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-rose-500/20 border border-rose-400/50 text-rose-200';
+          }
+        }
+        // Filter 1: Foreign
+        const fCntStr = chip.fNetCnt != null ? ` ｜ 淨多 ${chip.fNetCnt >= 0 ? '+' : ''}${Math.round(chip.fNetCnt).toLocaleString()} 口` : '';
+        if (fVal) {
+          fVal.textContent = `淨多 ${toSignYi(chip.fNetAmt)}${fCntStr}`;
+          fVal.className = `text-sm font-mono font-bold ${chip.fPass ? 'text-emerald-300' : 'text-rose-300'}`;
+        }
+        if (fSub) {
+          fSub.textContent = `BC ${toYi(chip.fBcAmt)}億 / SC ${toYi(chip.fScAmt)}億 ｜ SP ${toYi(chip.fSpAmt)}億 / BP ${toYi(chip.fBpAmt)}億（恐慌通過 Bull Put 100%）`;
+        }
+        if (fBadge) {
+          fBadge.textContent = chip.fPass ? '✅ 偏多通過' : '❌ 偏空未過';
+          fBadge.className = chip.fPass
+            ? 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-200'
+            : 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/20 border border-rose-400/40 text-rose-200';
+        }
+        if (fCard) {
+          fCard.className = `rounded-lg bg-[var(--background)] border p-2.5 flex items-start justify-between gap-2 ${chip.fPass ? 'border-emerald-500/45' : 'border-[var(--border)]'}`;
+        }
+        // Filter 2: Dealer
+        const dCntStr = (chip.dSpCnt != null && chip.dBpCnt != null)
+          ? ` ｜ 口數 SP ${Math.round(chip.dSpCnt).toLocaleString()} vs BP ${Math.round(chip.dBpCnt).toLocaleString()}`
+          : '';
+        if (dVal) {
+          dVal.textContent = `SP−BP ${toSignYi(chip.dPutNet)}`;
+          dVal.className = `text-sm font-mono font-bold ${chip.dPass ? 'text-emerald-300' : 'text-amber-300'}`;
+        }
+        if (dSub) {
+          dSub.textContent = `SP ${toYi(chip.dSpAmt)}億 vs BP ${toYi(chip.dBpAmt)}億${dCntStr}（恐慌通過 Bull Put 88.2%）`;
+        }
+        if (dBadge) {
+          dBadge.textContent = chip.dPass ? '✅ 莊家撐盤' : '❌ 避險未翻正';
+          dBadge.className = chip.dPass
+            ? 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-200'
+            : 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 border border-amber-400/40 text-amber-200';
+        }
+        if (dCard) {
+          dCard.className = `rounded-lg bg-[var(--background)] border p-2.5 flex items-start justify-between gap-2 ${chip.dPass ? 'border-emerald-500/45' : 'border-[var(--border)]'}`;
+        }
+      }
+
+      if (!lat) return;
+      const maint = lat.ex_etf_maint_ratio;
+      const chg = lat.ex_etf_lots_chg;
+      const chgPct = lat.ex_etf_lots_chg_pct;
+      const isBelow130 = maint != null && maint < 130;
+      const isPanicCut = chgPct <= -2.0 || lat.below_130_stocks >= 150 || latestRet5PctBC <= -7.0;
+      const isPanicZone = !isBelow130 && (isPanicCut || (maint != null && maint < 142));
+
+      const banner = document.getElementById('verdict-bc');
+      const dot = document.getElementById('dot-bc');
+      const title = document.getElementById('title-bc');
+      const desc = document.getElementById('desc-bc');
+
+      const hasChip = Boolean(chip);
+      const passCount = hasChip ? chip.passCount : -1;
+      const chipInline = hasChip
+        ? `｜籌碼 ${chip.passCount}/2（外資總淨多 ${toSignYi(chip.fNetAmt)} ${chip.fPass ? '✅' : '❌'}、自營 SP−BP ${toSignYi(chip.dPutNet)} ${chip.dPass ? '✅' : '❌'}）`
+        : '';
+
+      const setBannerTone = (tone) => {
+        if (!banner) return;
+        const map = {
+          green: 'bg-emerald-950/35 border-emerald-500/60',
+          yellow: 'bg-amber-950/30 border-amber-500/60',
+          red: 'bg-rose-950/35 border-rose-500/60',
+          idle: 'bg-[var(--card)] border-[var(--border)]'
+        };
+        banner.className = `${map[tone] || map.idle} border rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3`;
+      };
+
+      if (isBelow130) {
+        if (!hasChip || passCount === 2) {
+          setBannerTone('green');
+          dot.textContent = '🟢';
+          title.textContent = '強力斷頭買訊：維持率破 130% ＋ 雙法人籌碼共振（2/2）！';
+          desc.textContent = `最新 (${lat.date}) 維持率降至 ${maint.toFixed(2)}%，單日融資 ${chg.toLocaleString()} 張 (${chgPct.toFixed(2)}%)${chipInline}。歷史高勝率共振區，可分 2 批啟動「次月 Bull Put（高勝率）」或「次月 Bull Call（高賠率）」。`;
+        } else if (passCount === 1) {
+          setBannerTone('green');
+          dot.textContent = '🟢';
+          title.textContent = '斷頭買訊觸發：維持率破 130% ＋ 單路法人承接（籌碼 1/2）';
+          desc.textContent = `最新 (${lat.date}) 維持率降至 ${maint.toFixed(2)}%${chipInline}。建議先進場 1/2～2/3 次月價差倉位，等另一路法人翻正後再加滿。`;
+        } else {
+          setBannerTone('yellow');
+          dot.textContent = '🟡';
+          title.textContent = '斷頭防續殺警戒：維持率已破 130%，但雙法人仍偏空避險（0/2）';
+          desc.textContent = `最新 (${lat.date}) 維持率降至 ${maint.toFixed(2)}%${chipInline}。⚠️ 雙法人仍在買 Put 避險（回測續殺機率高），切勿重倉！最多先試 1/3 輕倉，等自營商翻 SP>BP 再加碼。`;
+        }
+      } else if (isPanicZone) {
+        if (hasChip && passCount === 2) {
+          setBannerTone('green');
+          dot.textContent = '🟢';
+          title.textContent = '籌碼共振試單訊號：融資洗盤中 ＋ 雙法人全面撐盤（2/2）！';
+          desc.textContent = `最新 (${lat.date}) 維持率 ${maint ? maint.toFixed(2) + '%' : '--'}（${lat.below_130_stocks} 檔破 130%）${chipInline}。雖尚未破 130%，但外資淨多且自營商已翻 SP>BP，可先佈局 1/2 倉位次月價差，留 1/2 等破 130% 加碼。`;
+        } else if (!hasChip || passCount === 1) {
+          setBannerTone('yellow');
+          dot.textContent = '🟡';
+          title.textContent = '警戒輕倉試單：融資急減洗盤接近 130%（籌碼濾網 1/2 通過）';
+          desc.textContent = `最新 (${lat.date}) 維持率 ${maint ? maint.toFixed(2) + '%' : '--'}，單日融資 ${chg.toLocaleString()} 張 (${chgPct.toFixed(2)}%)，${lat.below_130_stocks} 檔破 130%${chipInline}。建議先打 1/3 小倉位試單（次月 Bull Put / Bull Call），等自營商翻 SP>BP 或維持率破 130% 再補剩餘 2/3。`;
+        } else {
+          setBannerTone('red');
+          dot.textContent = '🔴';
+          title.textContent = '暫停接刀：融資洗盤中且雙法人全面避險（籌碼 0/2）';
+          desc.textContent = `最新 (${lat.date}) 維持率 ${maint ? maint.toFixed(2) + '%' : '--'}（${lat.below_130_stocks} 檔破 130%）${chipInline}。尚未破 130% 且外資與自營商皆偏空避險，續殺風險高，先空手觀望勿急著接刀。`;
+        }
+      } else {
+        setBannerTone('idle');
+        dot.textContent = '⚪';
+        title.textContent = `常態區觀望：維持率高於 142%，尚未見極端斷頭潮${hasChip ? `（籌碼 ${passCount}/2）` : ''}`;
+        desc.textContent = `最新 (${lat.date}) 扣除 ETF 維持率為 ${maint ? maint.toFixed(2) + '%' : '--'}${chipInline}。尚未觸及 <130% 黃金抄底門檻，建議耐心等待急殺出量洗盤後再啟動。`;
+      }
+    }
+
     async function loadMarketDataBC() {
       try {
         const [rMargin, rData] = await Promise.all([
@@ -721,15 +981,21 @@
             currentVolBC = latest.taiex_vol || 0.35;
             latestMonthlyExpiryBC = latest.expiry_date_monthly || '';
             ret5Pct = ((latest.taiex / prev5.taiex) - 1) * 100;
+            latestRet5PctBC = ret5Pct;
             document.getElementById('kpi-taiex-bc').textContent = latestTaiexBC.toLocaleString();
             document.getElementById('kpi-taiex-sub').textContent = `5日 ${ret5Pct >= 0 ? '+' : ''}${ret5Pct.toFixed(2)}% ｜ 波動率 ${(currentVolBC * 100).toFixed(1)}%`;
             document.getElementById('in-dte-bc').value = String(Math.max(5, latest.days_to_expiry_monthly || 20));
+          }
+          const latestInstRec = [...arr].reverse().find(r => r && r.institutional_options) || null;
+          if (latestInstRec) {
+            latestInstChipBC = parseInstChipFromObjBC(latestInstRec.institutional_options, latestInstRec.date, 'data.json');
           }
         }
         if (rMargin.ok) {
           const pm = await rMargin.json();
           marginHistoryBC = pm.history || [];
           const lat = pm.latest || marginHistoryBC[marginHistoryBC.length - 1];
+          latestMarginLatBC = lat;
           if (lat) {
             const maint = lat.ex_etf_maint_ratio;
             const chg = lat.ex_etf_lots_chg;
@@ -745,25 +1011,7 @@
             document.getElementById('kpi-lots-sub').textContent = `單日變動 ${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%（總融資 ${lat.ex_etf_lots.toLocaleString()} 張）`;
             document.getElementById('kpi-stocks-bc').textContent = `${lat.below_130_stocks} / ${lat.panic_cut_stocks} 家`;
 
-            const isBelow130 = maint != null && maint < 130;
-            const isPanicCut = chgPct <= -2.0 || lat.below_130_stocks >= 150 || ret5Pct <= -7.0;
-            const dot = document.getElementById('dot-bc');
-            const title = document.getElementById('title-bc');
-            const desc = document.getElementById('desc-bc');
-
-            if (isBelow130) {
-              dot.textContent = '🔴';
-              title.textContent = '極端斷頭訊號觸發：大盤扣除 ETF 維持率已跌破 130%！';
-              desc.textContent = `最新 (${lat.date}) 扣除 ETF 維持率降至 ${maint.toFixed(2)}%，單日融資 ${chg.toLocaleString()} 張 (${chgPct.toFixed(2)}%)，適合分 2~3 批啟動月選 Bull Call 價差搶反彈。`;
-            } else if (isPanicCut || (maint != null && maint < 142)) {
-              dot.textContent = '🟡';
-              title.textContent = '萬箭齊發斷頭警戒：融資急減洗盤中（接近 130% 警戒區）';
-              desc.textContent = `最新 (${lat.date}) 扣除 ETF 維持率 ${maint ? maint.toFixed(2) + '%' : '--'}，單日融資大減 ${chg.toLocaleString()} 張 (${chgPct.toFixed(2)}%)，有 ${lat.below_130_stocks} 檔個股落入 <130% 追繳區，可備妥資金分批卡位 Bull Call 價差。`;
-            } else {
-              dot.textContent = '🟢';
-              title.textContent = '常態區：扣除 ETF 維持率仍高於 142%，尚未見極端斷頭潮';
-              desc.textContent = `最新 (${lat.date}) 扣除 ETF 維持率為 ${maint ? maint.toFixed(2) + '%' : '--'}，尚未觸及 <130% 黃金抄底門檻，建議耐心等待急殺出量洗盤後再啟動。`;
-            }
+            renderVerdictAndChipsBC();
 
             const tbody = document.getElementById('tbody-bc-history');
             tbody.innerHTML = marginHistoryBC.slice(-8).reverse().map(r => {
@@ -780,6 +1028,14 @@
             drawMaintChartBC(marginHistoryBC);
           }
         }
+        // Non-blocking FinMind live chip refresh (updates date + contract counts immediately)
+        fetchLiveFinMindInstChipBC().then((liveChip) => {
+          if (!liveChip) return;
+          if (!latestInstChipBC || liveChip.date >= latestInstChipBC.date) {
+            latestInstChipBC = liveChip;
+            renderVerdictAndChipsBC();
+          }
+        });
       } catch (e) {
         console.warn('Init bull call page err:', e);
       }

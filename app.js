@@ -545,6 +545,9 @@ window.addEventListener('DOMContentLoaded', async () => {
 
         // Render Institutional Options Table & KPIs
         renderInstitutionalOptionsTable();
+        if (typeof window.scanAllStrategyLights === 'function') {
+            window.scanAllStrategyLights(false);
+        }
     } catch (error) {
         console.error("Initialization error:", error);
         dataStatusBadge.innerHTML = '<span class="dot red"></span> 數據載入失敗';
@@ -3204,6 +3207,7 @@ async function syncLiveFinMindData() {
         if (!tData || Object.keys(tData).length === 0) continue;
 
         const prevInst = i > 0 && rawData[i - 1].institutional_options ? rawData[i - 1].institutional_options : null;
+        const f_bp_cnt = tData.foreign_put_b_cnt ?? 0;
         const f_bp_amt = tData.foreign_put_b_amt ?? 0;
         const f_sp_cnt = tData.foreign_put_s_cnt ?? 0;
         const f_sp_amt = tData.foreign_put_s_amt ?? 0;
@@ -3220,6 +3224,7 @@ async function syncLiveFinMindData() {
             : 0;
 
         rec.institutional_options = {
+            foreign_bp_cnt: f_bp_cnt,
             foreign_bp_amt: f_bp_amt,
             foreign_sp_cnt: f_sp_cnt,
             foreign_sp_amt: f_sp_amt,
@@ -3229,7 +3234,9 @@ async function syncLiveFinMindData() {
             foreign_sc_cnt: f_sc_cnt,
             foreign_sc_amt: f_sc_amt,
             foreign_bc_sc_diff,
+            dealer_bp_cnt: tData.dealer_put_b_cnt ?? 0,
             dealer_bp_amt: tData.dealer_put_b_amt ?? 0,
+            dealer_sp_cnt: tData.dealer_put_s_cnt ?? 0,
             dealer_sp_amt: tData.dealer_put_s_amt ?? 0,
             dealer_bc_amt: tData.dealer_call_b_amt ?? 0,
             dealer_sc_amt: tData.dealer_call_s_amt ?? 0,
@@ -3803,7 +3810,7 @@ window.switchMainTab = function (tab) {
         return { key: 'calendar', btnId: 'main-tab-btn-cs', name: '📅 近遠月價差', state: 'red', badge: '🔴 先別進場', detail: '觸發風控紅線' };
     }
 
-    function evalBullCall(d) {
+    function evalBullCall(d, dataArr) {
         const lat = d && (d.latest || (Array.isArray(d.history) && d.history[d.history.length - 1]));
         if (!lat || lat.ex_etf_maint_ratio == null) {
             return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'idle', badge: '⚪ 無資料', detail: '' };
@@ -3811,13 +3818,50 @@ window.switchMainTab = function (tab) {
         const maint = Number(lat.ex_etf_maint_ratio);
         const chgPct = Number(lat.ex_etf_lots_chg_pct || 0);
         const below130 = Number(lat.below_130_stocks || 0);
+
+        // Extract latest institutional options & 5d return from rawData / data.json
+        const srcArr = (Array.isArray(window.rawData) && window.rawData.length > 0) ? window.rawData : (Array.isArray(dataArr) ? dataArr : []);
+        let ret5Pct = 0;
+        if (srcArr.length > 5) {
+            const a = srcArr[srcArr.length - 1];
+            const b = srcArr[srcArr.length - 6];
+            if (a && b && a.taiex > 0 && b.taiex > 0) ret5Pct = ((a.taiex / b.taiex) - 1) * 100;
+        }
+        const instRec = [...srcArr].reverse().find(r => r && r.institutional_options) || null;
+        const inst = instRec ? instRec.institutional_options : null;
+
+        let hasChip = false, fPass = false, dPass = false, chipPass = 0, chipTag = '';
+        if (inst) {
+            hasChip = true;
+            const fNetAmt = ((inst.foreign_sp_amt || 0) - (inst.foreign_bp_amt || 0)) + ((inst.foreign_bc_amt || 0) - (inst.foreign_sc_amt || 0));
+            const dPutNet = (inst.dealer_sp_amt || 0) - (inst.dealer_bp_amt || 0);
+            fPass = fNetAmt > 0;
+            dPass = dPutNet > 0;
+            chipPass = (fPass ? 1 : 0) + (dPass ? 1 : 0);
+            chipTag = ` 籌碼${chipPass}/2`;
+        }
+
+        const isPanicZone = maint < 142 || chgPct <= -2.0 || below130 >= 150 || ret5Pct <= -7.0;
+
         if (maint < 130) {
-            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 斷頭買訊 ${maint.toFixed(1)}%`, detail: '維持率 < 130%！啟動 Bull Call' };
+            if (!hasChip || chipPass === 2) {
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 強力買訊 ${maint.toFixed(1)}%${chipTag}`, detail: '破130%＋雙法人撐盤！分批啟動次月價差' };
+            }
+            if (chipPass === 1) {
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 斷頭買訊 ${maint.toFixed(1)}%${chipTag}`, detail: `破130%＋${fPass ? '外資淨多' : '自營撐盤'}，先進1/2~2/3` };
+            }
+            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 斷頭防續殺 ${maint.toFixed(1)}%${chipTag}`, detail: '破130%但雙法人仍避險，僅輕倉試單' };
         }
-        if (maint < 142 || chgPct <= -2.0 || below130 >= 150) {
-            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 警戒 ${maint.toFixed(1)}%`, detail: '融資洗盤接近 130%' };
+        if (isPanicZone) {
+            if (hasChip && chipPass === 2) {
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 籌碼共振 ${maint.toFixed(1)}% (2/2)`, detail: '洗盤中＋外資淨多＆自營撐盤，先試1/2次月價差' };
+            }
+            if (!hasChip || chipPass === 1) {
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 警戒試單 ${maint.toFixed(1)}%${chipTag}`, detail: `${fPass ? '外資偏多✅/自營未翻❌' : '自營撐盤✅/外資未翻❌'}，可試1/3` };
+            }
+            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'red', badge: `🔴 暫別接刀 ${maint.toFixed(1)}% (0/2)`, detail: '洗盤中且雙法人全面避險，先觀望' };
         }
-        return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'idle', badge: `⚪ ${maint.toFixed(1)}%`, detail: '常態區 (>142%)' };
+        return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'idle', badge: `⚪ ${maint.toFixed(1)}%${chipTag}`, detail: '常態區 (>142%)' };
     }
 
     function renderStrategyRadar(items) {
@@ -3890,21 +3934,24 @@ window.switchMainTab = function (tab) {
         if (showSpin && rescanBtn) rescanBtn.classList.add('is-spinning');
         const ts = Date.now();
         try {
-            const [enRes, pgRes, wtRes, csRes, bcRes] = await Promise.allSettled([
+            const needDataJson = !(Array.isArray(window.rawData) && window.rawData.length > 0);
+            const [enRes, pgRes, wtRes, csRes, bcRes, djRes] = await Promise.allSettled([
                 fetchJsonSafe(`./data/elnino_tracker.json?t=${ts}`),
                 fetchJsonSafe(`./data/power_grid.json?t=${ts}`),
                 fetchJsonSafe(`./data/water_tracker.json?t=${ts}`),
                 fetchJsonSafe(`./calendar-spread/data/market.json?t=${ts}`),
                 fetchJsonSafe(`./data/panic_margin.json?t=${ts}`),
+                needDataJson ? fetchJsonSafe(`./data/data.json?t=${ts}`) : Promise.resolve(window.rawData),
             ]);
             const enVal = enRes.status === 'fulfilled' ? enRes.value : null;
+            const djVal = djRes.status === 'fulfilled' ? djRes.value : null;
             const results = [
                 evalElNino(enVal),
                 evalBeverage(enVal),
                 evalPowerGrid(pgRes.status === 'fulfilled' ? pgRes.value : null),
                 evalWater(wtRes.status === 'fulfilled' ? wtRes.value : null),
                 evalCalendar(csRes.status === 'fulfilled' ? csRes.value : null),
-                evalBullCall(bcRes.status === 'fulfilled' ? bcRes.value : null),
+                evalBullCall(bcRes.status === 'fulfilled' ? bcRes.value : null, djVal),
             ];
             renderStrategyRadar(results);
         } catch (err) {

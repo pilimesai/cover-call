@@ -39,8 +39,8 @@
           <div id="badge-maint-bc" class="text-base font-mono font-bold">--%</div>
         </div>
         <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-          <div class="text-xs text-[var(--muted-foreground)]">法人籌碼濾網</div>
-          <div id="badge-chip-bc" class="text-base font-mono font-bold text-slate-300">--/2</div>
+          <div class="text-xs text-[var(--muted-foreground)]">法人籌碼主／輔判定</div>
+          <div id="badge-chip-bc" class="text-base font-mono font-bold text-slate-300">--</div>
         </div>
         <div class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
           <div class="text-xs text-[var(--muted-foreground)]">Bull Call 最大報酬率</div>
@@ -53,8 +53,8 @@
     <div id="chip-filter-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5 text-xs">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="font-bold text-slate-200 flex items-center gap-1.5">
-          <span>🧭 法人選擇權籌碼雙濾網</span>
-          <span class="text-[11px] font-normal text-[var(--muted-foreground)]">（已併入上方燈號判定｜8.5年官方未平倉實測）</span>
+          <span>🧭 法人選擇權籌碼濾網（外資為主 × 自營商避雷）</span>
+          <span class="text-[11px] font-normal text-[var(--muted-foreground)]">（8.5年 2×2 實測加權｜已併入上方燈號）</span>
         </div>
         <div class="flex items-center gap-2">
           <span id="chip-date-bc" class="text-[11px] font-mono text-[var(--muted-foreground)]">籌碼日：--</span>
@@ -64,17 +64,17 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         <div id="chip-f-card" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
           <div class="space-y-0.5">
-            <div class="font-semibold text-slate-200">濾網 ① 外資未平倉總淨多 <span class="text-[10px] font-mono text-slate-400">(SP−BP)+(BC−SC) &gt; 0</span></div>
+            <div class="font-semibold text-slate-200">👑 主指標 ① 外資未平倉總淨多 <span class="text-[10px] font-mono text-slate-400">(SP−BP)+(BC−SC) &gt; 0</span></div>
             <div id="chip-f-val" class="text-sm font-mono font-bold text-slate-300">--</div>
-            <div id="chip-f-sub" class="text-[11px] text-[var(--muted-foreground)]">恐慌日通過：Bull Put 100% / 一般行情 84%</div>
+            <div id="chip-f-sub" class="text-[11px] text-[var(--muted-foreground)]">全行情最強(t=+9.7)；恐慌通過 Bull Put 91%～100%（免等自營）</div>
           </div>
           <span id="chip-f-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
         </div>
         <div id="chip-d-card" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
           <div class="space-y-0.5">
-            <div class="font-semibold text-slate-200">濾網 ② 自營商賣權撐盤 <span class="text-[10px] font-mono text-slate-400">SP − BP &gt; 0</span></div>
+            <div class="font-semibold text-slate-200">🛡️ 輔助避雷 ② 自營商賣權撐盤 <span class="text-[10px] font-mono text-slate-400">SP − BP &gt; 0</span></div>
             <div id="chip-d-val" class="text-sm font-mono font-bold text-slate-300">--</div>
-            <div id="chip-d-sub" class="text-[11px] text-[var(--muted-foreground)]">恐慌日通過：Bull Put 88.2% / Bull Call 79.4%</div>
+            <div id="chip-d-sub" class="text-[11px] text-[var(--muted-foreground)]">僅在外資偏空時抓雷區：撐盤 87.5% vs 雙空僅 38%～44%</div>
           </div>
           <span id="chip-d-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
         </div>
@@ -836,60 +836,77 @@
       const dBadge = document.getElementById('chip-d-badge');
 
       if (chip) {
+        const fBothPos = chip.fPass && chip.fNetCnt != null && chip.fNetCnt > 0;
         if (chipDateEl) chipDateEl.textContent = `籌碼日：${chip.date} (${chip.source})`;
         if (badgeChipEl) {
-          badgeChipEl.textContent = `${chip.passCount}/2 通過`;
-          badgeChipEl.style.color = chip.passCount === 2 ? 'var(--success)' : (chip.passCount === 1 ? 'var(--warning)' : 'var(--error)');
+          if (chip.fPass) {
+            badgeChipEl.textContent = chip.dPass ? '👑 雙共振' : '👑 外資多';
+            badgeChipEl.style.color = 'var(--success)';
+          } else if (chip.dPass) {
+            badgeChipEl.textContent = '🛡️ 自營撐';
+            badgeChipEl.style.color = 'var(--warning)';
+          } else {
+            badgeChipEl.textContent = '🔴 雙空雷';
+            badgeChipEl.style.color = 'var(--error)';
+          }
         }
         if (chipSummaryEl) {
-          if (chip.passCount === 2) {
-            chipSummaryEl.textContent = '✅ 雙法人籌碼共振（勝率最佳）';
+          if (chip.fPass) {
+            chipSummaryEl.textContent = chip.dPass
+              ? '👑 雙法人共振（最高勝率 100% 區）'
+              : '👑 外資主指標偏多（恐慌勝率 91%～100%｜免等自營）';
             chipSummaryEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-500/20 border border-emerald-400/50 text-emerald-200';
-          } else if (chip.passCount === 1) {
-            chipSummaryEl.textContent = '🟡 單路法人承接（建議輕倉 1/3～1/2）';
+          } else if (chip.dPass) {
+            chipSummaryEl.textContent = '🛡️ 外資空但自營撐盤補位（恐慌勝率 87.5%）';
             chipSummaryEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-amber-500/20 border border-amber-400/50 text-amber-200';
           } else {
-            chipSummaryEl.textContent = '🔴 雙法人皆避險（勿重倉接刀）';
+            chipSummaryEl.textContent = '🔴 雙空雷區：外資＋自營齊避險（嚴禁重倉接刀）';
             chipSummaryEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-rose-500/20 border border-rose-400/50 text-rose-200';
           }
         }
-        // Filter 1: Foreign
+        // Filter 1 (Primary): Foreign
         const fCntStr = chip.fNetCnt != null ? ` ｜ 淨多 ${chip.fNetCnt >= 0 ? '+' : ''}${Math.round(chip.fNetCnt).toLocaleString()} 口` : '';
         if (fVal) {
           fVal.textContent = `淨多 ${toSignYi(chip.fNetAmt)}${fCntStr}`;
           fVal.className = `text-sm font-mono font-bold ${chip.fPass ? 'text-emerald-300' : 'text-rose-300'}`;
         }
         if (fSub) {
-          fSub.textContent = `BC ${toYi(chip.fBcAmt)}億 / SC ${toYi(chip.fScAmt)}億 ｜ SP ${toYi(chip.fSpAmt)}億 / BP ${toYi(chip.fBpAmt)}億（恐慌通過 Bull Put 100%）`;
+          fSub.textContent = `BC ${toYi(chip.fBcAmt)}億 / SC ${toYi(chip.fScAmt)}億 ｜ SP ${toYi(chip.fSpAmt)}億 / BP ${toYi(chip.fBpAmt)}億（8.5年恐慌通過 Bull Put 91%～100%）`;
         }
         if (fBadge) {
-          fBadge.textContent = chip.fPass ? '✅ 偏多通過' : '❌ 偏空未過';
+          fBadge.textContent = chip.fPass ? (fBothPos ? '👑 金額+口數雙多' : '👑 主力偏多通過') : '❌ 外資偏空';
           fBadge.className = chip.fPass
             ? 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-200'
             : 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/20 border border-rose-400/40 text-rose-200';
         }
         if (fCard) {
-          fCard.className = `rounded-lg bg-[var(--background)] border p-2.5 flex items-start justify-between gap-2 ${chip.fPass ? 'border-emerald-500/45' : 'border-[var(--border)]'}`;
+          fCard.className = `rounded-lg bg-[var(--background)] border p-2.5 flex items-start justify-between gap-2 ${chip.fPass ? 'border-emerald-500/60' : 'border-rose-500/35'}`;
         }
-        // Filter 2: Dealer
+        // Filter 2 (Safeguard): Dealer
         const dCntStr = (chip.dSpCnt != null && chip.dBpCnt != null)
           ? ` ｜ 口數 SP ${Math.round(chip.dSpCnt).toLocaleString()} vs BP ${Math.round(chip.dBpCnt).toLocaleString()}`
           : '';
         if (dVal) {
           dVal.textContent = `SP−BP ${toSignYi(chip.dPutNet)}`;
-          dVal.className = `text-sm font-mono font-bold ${chip.dPass ? 'text-emerald-300' : 'text-amber-300'}`;
+          dVal.className = `text-sm font-mono font-bold ${chip.dPass ? 'text-emerald-300' : (chip.fPass ? 'text-slate-300' : 'text-rose-300')}`;
         }
         if (dSub) {
-          dSub.textContent = `SP ${toYi(chip.dSpAmt)}億 vs BP ${toYi(chip.dBpAmt)}億${dCntStr}（恐慌通過 Bull Put 88.2%）`;
+          dSub.textContent = `SP ${toYi(chip.dSpAmt)}億 vs BP ${toYi(chip.dBpAmt)}億${dCntStr}（外資空時防雙空雷區）`;
         }
         if (dBadge) {
-          dBadge.textContent = chip.dPass ? '✅ 莊家撐盤' : '❌ 避險未翻正';
-          dBadge.className = chip.dPass
-            ? 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-200'
-            : 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 border border-amber-400/40 text-amber-200';
+          if (chip.dPass) {
+            dBadge.textContent = chip.fPass ? '✅ 雙共振加分' : '🛡️ 莊家撐盤補位';
+            dBadge.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-200';
+          } else if (chip.fPass) {
+            dBadge.textContent = '⚪ 外資已主導(免等)';
+            dBadge.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 border border-slate-600 text-slate-300';
+          } else {
+            dBadge.textContent = '🔴 觸發雙空雷區';
+            dBadge.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/25 border border-rose-400/50 text-rose-200';
+          }
         }
         if (dCard) {
-          dCard.className = `rounded-lg bg-[var(--background)] border p-2.5 flex items-start justify-between gap-2 ${chip.dPass ? 'border-emerald-500/45' : 'border-[var(--border)]'}`;
+          dCard.className = `rounded-lg bg-[var(--background)] border p-2.5 flex items-start justify-between gap-2 ${chip.dPass ? 'border-emerald-500/45' : (chip.fPass ? 'border-[var(--border)]' : 'border-rose-500/50')}`;
         }
       }
 
@@ -907,9 +924,9 @@
       const desc = document.getElementById('desc-bc');
 
       const hasChip = Boolean(chip);
-      const passCount = hasChip ? chip.passCount : -1;
+      const fCntInline = (hasChip && chip.fNetCnt != null) ? ` / ${chip.fNetCnt >= 0 ? '+' : ''}${Math.round(chip.fNetCnt).toLocaleString()} 口` : '';
       const chipInline = hasChip
-        ? `｜籌碼 ${chip.passCount}/2（外資總淨多 ${toSignYi(chip.fNetAmt)} ${chip.fPass ? '✅' : '❌'}、自營 SP−BP ${toSignYi(chip.dPutNet)} ${chip.dPass ? '✅' : '❌'}）`
+        ? `｜主指標外資總淨多 ${toSignYi(chip.fNetAmt)}${fCntInline} ${chip.fPass ? '👑' : '❌'}、輔助自營 SP−BP ${toSignYi(chip.dPutNet)} ${chip.dPass ? '🛡️' : (chip.fPass ? '⚪' : '🔴')}`
         : '';
 
       const setBannerTone = (tone) => {
@@ -924,43 +941,48 @@
       };
 
       if (isBelow130) {
-        if (!hasChip || passCount === 2) {
+        if (!hasChip || chip.fPass) {
           setBannerTone('green');
           dot.textContent = '🟢';
-          title.textContent = '強力斷頭買訊：維持率破 130% ＋ 雙法人籌碼共振（2/2）！';
-          desc.textContent = `最新 (${lat.date}) 維持率降至 ${maint.toFixed(2)}%，單日融資 ${chg.toLocaleString()} 張 (${chgPct.toFixed(2)}%)${chipInline}。歷史高勝率共振區，可分 2 批啟動「次月 Bull Put（高勝率）」或「次月 Bull Call（高賠率）」。`;
-        } else if (passCount === 1) {
+          title.textContent = hasChip && chip.dPass
+            ? '強力斷頭買訊：維持率破 130% ＋ 雙法人籌碼共振！'
+            : '強力斷頭買訊：維持率破 130% ＋ 外資主指標偏多！';
+          desc.textContent = `最新 (${lat.date}) 維持率降至 ${maint.toFixed(2)}%，單日融資 ${chg.toLocaleString()} 張 (${chgPct.toFixed(2)}%)${chipInline}。8.5 年恐慌回測最高勝率區（Bull Put 91%～100%），可分 2 批啟動「次月 Bull Put（穩健）」或「次月 Bull Call（高賠率）」。`;
+        } else if (chip.dPass) {
           setBannerTone('green');
           dot.textContent = '🟢';
-          title.textContent = '斷頭買訊觸發：維持率破 130% ＋ 單路法人承接（籌碼 1/2）';
-          desc.textContent = `最新 (${lat.date}) 維持率降至 ${maint.toFixed(2)}%${chipInline}。建議先進場 1/2～2/3 次月價差倉位，等另一路法人翻正後再加滿。`;
+          title.textContent = '斷頭買訊觸發：維持率破 130% ＋ 自營商撐盤補位！';
+          desc.textContent = `最新 (${lat.date}) 維持率降至 ${maint.toFixed(2)}%${chipInline}。外資雖未翻正，但自營商 SP>BP 撐盤（恐慌回測 Bull Put 87.5%），可先分批進場 1/2～2/3 次月價差。`;
         } else {
           setBannerTone('yellow');
           dot.textContent = '🟡';
-          title.textContent = '斷頭防續殺警戒：維持率已破 130%，但雙法人仍偏空避險（0/2）';
-          desc.textContent = `最新 (${lat.date}) 維持率降至 ${maint.toFixed(2)}%${chipInline}。⚠️ 雙法人仍在買 Put 避險（回測續殺機率高），切勿重倉！最多先試 1/3 輕倉，等自營商翻 SP>BP 再加碼。`;
+          title.textContent = '斷頭防續殺警戒：維持率已破 130%，但觸發「雙空雷區」';
+          desc.textContent = `最新 (${lat.date}) 維持率降至 ${maint.toFixed(2)}%${chipInline}。⚠️ 外資與自營商同步買 Put 避險（回測 Bull Call 勝率跌至 38%～44%），切勿重倉！最多先試 1/3 輕倉，等外資或自營翻正再加碼。`;
         }
       } else if (isPanicZone) {
-        if (hasChip && passCount === 2) {
+        if (hasChip && chip.fPass) {
           setBannerTone('green');
           dot.textContent = '🟢';
-          title.textContent = '籌碼共振試單訊號：融資洗盤中 ＋ 雙法人全面撐盤（2/2）！';
-          desc.textContent = `最新 (${lat.date}) 維持率 ${maint ? maint.toFixed(2) + '%' : '--'}（${lat.below_130_stocks} 檔破 130%）${chipInline}。雖尚未破 130%，但外資淨多且自營商已翻 SP>BP，可先佈局 1/2 倉位次月價差，留 1/2 等破 130% 加碼。`;
-        } else if (!hasChip || passCount === 1) {
+          title.textContent = chip.dPass
+            ? '雙法人共振試單買訊：急殺洗盤中 ＋ 外資＆自營全面偏多！'
+            : '外資領先試單買訊：急殺洗盤接近 130% ＋ 外資主指標已偏多！';
+          desc.textContent = `最新 (${lat.date}) 維持率 ${maint ? maint.toFixed(2) + '%' : '--'}（${lat.below_130_stocks} 檔破 130%）${chipInline}。雖尚未破 130%，但主指標外資已偏多（恐慌回測 Bull Put 91%～100%，無需苦等自營翻正），建議先打 1/2 倉位次月 Bull Put / Bull Call，保留 1/2 等若再殺破 130% 加碼。`;
+        } else if (!hasChip || chip.dPass) {
           setBannerTone('yellow');
           dot.textContent = '🟡';
-          title.textContent = '警戒輕倉試單：融資急減洗盤接近 130%（籌碼濾網 1/2 通過）';
-          desc.textContent = `最新 (${lat.date}) 維持率 ${maint ? maint.toFixed(2) + '%' : '--'}，單日融資 ${chg.toLocaleString()} 張 (${chgPct.toFixed(2)}%)，${lat.below_130_stocks} 檔破 130%${chipInline}。建議先打 1/3 小倉位試單（次月 Bull Put / Bull Call），等自營商翻 SP>BP 或維持率破 130% 再補剩餘 2/3。`;
+          title.textContent = '警戒輕倉試單：洗盤接近 130%（外資未翻多，自營商撐盤補位）';
+          desc.textContent = `最新 (${lat.date}) 維持率 ${maint ? maint.toFixed(2) + '%' : '--'}，單日融資 ${chg.toLocaleString()} 張 (${chgPct.toFixed(2)}%)，${lat.below_130_stocks} 檔破 130%${chipInline}。建議先打 1/3 輕倉試探（優先次月 Bull Put），等外資翻多或維持率破 130% 再補後面 2/3。`;
         } else {
           setBannerTone('red');
           dot.textContent = '🔴';
-          title.textContent = '暫停接刀：融資洗盤中且雙法人全面避險（籌碼 0/2）';
-          desc.textContent = `最新 (${lat.date}) 維持率 ${maint ? maint.toFixed(2) + '%' : '--'}（${lat.below_130_stocks} 檔破 130%）${chipInline}。尚未破 130% 且外資與自營商皆偏空避險，續殺風險高，先空手觀望勿急著接刀。`;
+          title.textContent = '暫停接刀：尚未破 130% 且觸發「雙空雷區」';
+          desc.textContent = `最新 (${lat.date}) 維持率 ${maint ? maint.toFixed(2) + '%' : '--'}（${lat.below_130_stocks} 檔破 130%）${chipInline}。外資與自營商全面避險（回測 4% 恐慌日雙空平均虧損），續殺風險高，先空手觀望勿急著接刀。`;
         }
       } else {
+        const idleNote = hasChip ? (chip.fPass ? '（外資偏多）' : (chip.dPass ? '（自營撐盤）' : '（雙空避險）')) : '';
         setBannerTone('idle');
         dot.textContent = '⚪';
-        title.textContent = `常態區觀望：維持率高於 142%，尚未見極端斷頭潮${hasChip ? `（籌碼 ${passCount}/2）` : ''}`;
+        title.textContent = `常態區觀望：維持率高於 142%，尚未見極端斷頭潮${idleNote}`;
         desc.textContent = `最新 (${lat.date}) 扣除 ETF 維持率為 ${maint ? maint.toFixed(2) + '%' : '--'}${chipInline}。尚未觸及 <130% 黃金抄底門檻，建議耐心等待急殺出量洗盤後再啟動。`;
       }
     }

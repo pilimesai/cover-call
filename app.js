@@ -3830,38 +3830,39 @@ window.switchMainTab = function (tab) {
         const instRec = [...srcArr].reverse().find(r => r && r.institutional_options) || null;
         const inst = instRec ? instRec.institutional_options : null;
 
-        let hasChip = false, fPass = false, dPass = false, chipPass = 0, chipTag = '';
+        let hasChip = false, fPass = false, dPass = false;
         if (inst) {
             hasChip = true;
             const fNetAmt = ((inst.foreign_sp_amt || 0) - (inst.foreign_bp_amt || 0)) + ((inst.foreign_bc_amt || 0) - (inst.foreign_sc_amt || 0));
             const dPutNet = (inst.dealer_sp_amt || 0) - (inst.dealer_bp_amt || 0);
             fPass = fNetAmt > 0;
             dPass = dPutNet > 0;
-            chipPass = (fPass ? 1 : 0) + (dPass ? 1 : 0);
-            chipTag = ` 籌碼${chipPass}/2`;
         }
 
         const isPanicZone = maint < 142 || chgPct <= -2.0 || below130 >= 150 || ret5Pct <= -7.0;
 
         if (maint < 130) {
-            if (!hasChip || chipPass === 2) {
-                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 強力買訊 ${maint.toFixed(1)}%${chipTag}`, detail: '破130%＋雙法人撐盤！分批啟動次月價差' };
+            if (!hasChip || fPass) {
+                const tag = hasChip ? (dPass ? ' 雙共振' : ' 外資多') : '';
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 強力買訊 ${maint.toFixed(1)}%${tag}`, detail: '破130%＋外資主指標偏多！分2批啟動次月價差' };
             }
-            if (chipPass === 1) {
-                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 斷頭買訊 ${maint.toFixed(1)}%${chipTag}`, detail: `破130%＋${fPass ? '外資淨多' : '自營撐盤'}，先進1/2~2/3` };
+            if (dPass) {
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 斷頭買訊 ${maint.toFixed(1)}% 自營撐`, detail: '破130%＋自營SP>BP補位，先進1/2~2/3次月價差' };
             }
-            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 斷頭防續殺 ${maint.toFixed(1)}%${chipTag}`, detail: '破130%但雙法人仍避險，僅輕倉試單' };
+            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 斷頭防續殺 ${maint.toFixed(1)}% 雙空`, detail: '破130%但雙法人皆避險，最多1/3輕倉試單' };
         }
         if (isPanicZone) {
-            if (hasChip && chipPass === 2) {
-                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 籌碼共振 ${maint.toFixed(1)}% (2/2)`, detail: '洗盤中＋外資淨多＆自營撐盤，先試1/2次月價差' };
+            if (hasChip && fPass) {
+                const tag = dPass ? '雙共振' : '外資多';
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 外資領先 ${maint.toFixed(1)}% (${tag})`, detail: '洗盤中＋外資已偏多，先試1/2次月價差（留1/2防破130%）' };
             }
-            if (!hasChip || chipPass === 1) {
-                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 警戒試單 ${maint.toFixed(1)}%${chipTag}`, detail: `${fPass ? '外資偏多✅/自營未翻❌' : '自營撐盤✅/外資未翻❌'}，可試1/3` };
+            if (!hasChip || dPass) {
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 警戒試單 ${maint.toFixed(1)}%${hasChip ? ' 自營撐' : ''}`, detail: '外資未翻多但自營撐盤，先試1/3輕倉' };
             }
-            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'red', badge: `🔴 暫別接刀 ${maint.toFixed(1)}% (0/2)`, detail: '洗盤中且雙法人全面避險，先觀望' };
+            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'red', badge: `🔴 暫別接刀 ${maint.toFixed(1)}% 雙空`, detail: '洗盤中且外資＋自營雙空避險，先觀望' };
         }
-        return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'idle', badge: `⚪ ${maint.toFixed(1)}%${chipTag}`, detail: '常態區 (>142%)' };
+        const idleTag = hasChip ? (fPass ? ' 外資多' : (dPass ? ' 自營撐' : ' 雙空')) : '';
+        return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'idle', badge: `⚪ ${maint.toFixed(1)}%${idleTag}`, detail: '常態區 (>142%)' };
     }
 
     function renderStrategyRadar(items) {

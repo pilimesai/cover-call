@@ -102,7 +102,7 @@
       <div class="md:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
         <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
           <h2 class="text-sm font-bold">🎯 Bull Call 價差試算</h2>
-          <span class="text-[11px] text-[var(--success)] font-mono whitespace-nowrap">⚡ 共享主頁即時大盤</span>
+          <span id="mega-bc-badge" class="text-[11px] text-[var(--success)] font-mono whitespace-nowrap">⚡ 連線兆豐即時報價中...</span>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -184,6 +184,35 @@
       </div>
     </div>
 
+    <!-- Live Mega API Real Bull Call Spread Quote Table -->
+    <div class="bg-[var(--card)] border border-sky-500/35 rounded-xl p-4 space-y-2.5 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h2 class="text-sm font-bold text-sky-200">📡 兆豐即時 Bull Call 價差報價（真實 Buy ATM Ask1 − Sell OTM Bid1）</h2>
+          <span id="mega-bc-live-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold border bg-slate-800 text-slate-300 border-slate-600">讀取中...</span>
+        </div>
+        <span id="mega-bc-meta" class="text-[11px] font-mono text-slate-400">點擊任一列即可帶入上方損益試算</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-right font-mono min-w-[660px]">
+          <thead class="text-[11px] font-sans text-[var(--muted-foreground)] border-b border-[var(--border)]">
+            <tr>
+              <th class="py-1.5 text-left">組合寬度</th>
+              <th class="py-1.5 text-left">買進腿 K1 (真實 Ask1)</th>
+              <th class="py-1.5 text-left">賣出腿 K2 (真實 Bid1)</th>
+              <th class="py-1.5 text-amber-300">真實淨付點數 (本金)</th>
+              <th class="py-1.5 text-emerald-300">滿賺最大獲利</th>
+              <th class="py-1.5 text-sky-300">損益兩平點</th>
+              <th class="py-1.5 text-emerald-300">真實最大 ROI%</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-mega-bc" class="divide-y divide-[var(--border)]/60">
+            <tr><td colspan="7" class="py-4 text-center font-sans text-slate-400">正在讀取雲端兆豐即時選擇權報價...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- 20Y Backtest Reference -->
     <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 text-xs">
       <h2 class="text-sm font-bold">📚 20 年歷史斷頭潮實測對照（2006–2026，N = 32 次恐慌急殺｜持有 20 個交易日）</h2>
@@ -247,6 +276,10 @@
     let latestTaiexBC = 36033;
     let latestMonthlyExpiryBC = '';
     let currentWidthPctBC = 0.05;
+    let megaLiveReadyBC = false;
+    let userEditedInputsBC = false;
+    let lastMegaWrapBC = null;
+    const MEGA_RELAY_URL_BC = 'https://mega-quote-relay.pilimesai.workers.dev/api/quote';
 
     function normCdf(x) {
       const t = 1 / (1 + 0.2316419 * Math.abs(x));
@@ -286,7 +319,9 @@
       const k2 = Math.round((idx * (1 + pct)) / 100) * 100;
       document.getElementById('in-k1-bc').value = String(k1);
       document.getElementById('in-k2-bc').value = String(Math.max(k1 + 200, k2));
-      estimateDebitBC();
+      if (!tryApplyMegaDebitToCalcBC()) {
+        estimateDebitBC();
+      }
       calcBC();
     }
 
@@ -304,6 +339,7 @@
     }
 
     function applySharedQuoteBC(q) {
+      if (megaLiveReadyBC) return true; // 已由兆豐真實即時報價接管，不被較慢的 Yahoo 覆寫
       if (!q || !(Number(q.taiex) > 0 || Number(q.txNear) > 0)) return false;
       const isDay = isTaipeiDaySession();
       const useTxNear = !isDay && Number(q.txNear) > 0;
@@ -590,14 +626,176 @@
       }
     }
 
+    function findLiveLegCallBC(kTarget, cc) {
+      if (!cc) return null;
+      const pool = [];
+      if (cc.atm_call && cc.atm_call.strike) pool.push(cc.atm_call);
+      if (Array.isArray(cc.candidates)) pool.push(...cc.candidates);
+      if (!pool.length) return null;
+      let best = null, bestDiff = Infinity;
+      for (const item of pool) {
+        const diff = Math.abs(Number(item.strike) - kTarget);
+        if (diff < bestDiff) { bestDiff = diff; best = item; }
+      }
+      return bestDiff <= 150 ? best : null;
+    }
+
+    function tryApplyMegaDebitToCalcBC() {
+      const d = lastMegaWrapBC && lastMegaWrapBC.data;
+      const cc = d && d.cc_scan;
+      if (!cc) return false;
+      const k1 = parseFloat(document.getElementById('in-k1-bc').value) || 0;
+      const k2 = parseFloat(document.getElementById('in-k2-bc').value) || 0;
+      const leg1 = findLiveLegCallBC(k1, cc);
+      const leg2 = findLiveLegCallBC(k2, cc);
+      const p1 = leg1 && (leg1.ask1 || leg1.mid || leg1.last);
+      const p2 = leg2 && (leg2.bid1 || leg2.mid || leg2.last);
+      if (!(p1 > 0 && p2 > 0 && p1 > p2)) return false;
+      const debit = Math.max(5, Math.round((p1 - p2) * 10) / 10);
+      document.getElementById('in-debit-bc').value = String(debit);
+      const hint = document.getElementById('out-bs-hint-bc');
+      if (hint) {
+        hint.innerHTML = `<span class="text-emerald-300 font-semibold">📡 兆豐真實報價 (${cc.series_label || '--'})</span>：買 ${leg1.strike}C Ask1=<b>${p1}</b> − 賣 ${leg2.strike}C Bid1=<b>${p2}</b> = 真實淨付 <b>${debit} 點</b>`;
+      }
+      return true;
+    }
+
+    window.pickMegaSpreadRowBC = function (k1, k2, debit, dteCal) {
+      userEditedInputsBC = true;
+      document.getElementById('in-k1-bc').value = String(k1);
+      document.getElementById('in-k2-bc').value = String(k2);
+      document.getElementById('in-debit-bc').value = String(debit);
+      if (dteCal > 0) document.getElementById('in-dte-bc').value = String(Math.max(1, Math.round(dteCal)));
+      tryApplyMegaDebitToCalcBC();
+      calcBC();
+    };
+
+    function renderMegaBullCallTable(wrap) {
+      const badge = document.getElementById('mega-bc-badge');
+      const pill = document.getElementById('mega-bc-live-pill');
+      const meta = document.getElementById('mega-bc-meta');
+      const tb = document.getElementById('tbody-mega-bc');
+      if (!wrap || !wrap.has_data || !wrap.data) {
+        if (pill) pill.textContent = '⚪ 尚未收到兆豐推播';
+        return;
+      }
+      const d = wrap.data;
+      const isLive = Boolean(wrap.is_live) && d.status === 'ready';
+      const fut = d.fut_near;
+      const cc = d.cc_scan;
+
+      // 1. 同步兆豐即時台指期價格
+      if (fut && fut.px > 0) {
+        megaLiveReadyBC = true;
+        const px = Math.round(Number(fut.px));
+        const chg = Number(fut.chg || 0);
+        latestTaiexBC = px;
+        if (badge) {
+          badge.textContent = isLive
+            ? `🟢 兆豐即時 ${px.toLocaleString()} (${d.now || '--'})`
+            : `🟡 兆豐快照 ${px.toLocaleString()} (${d.now || '--'})`;
+        }
+        document.getElementById('kpi-taiex-bc').textContent = px.toLocaleString();
+        document.getElementById('kpi-taiex-sub').textContent = `📡 兆豐 ${fut.symbol || 'TXF'} ${chg >= 0 ? '+' : ''}${chg.toFixed(0)} ｜ 買1 ${fut.bid1 ?? '--'} / 賣1 ${fut.ask1 ?? '--'} (${d.now || '--'})`;
+        if (!userEditedInputsBC) {
+          document.getElementById('in-idx-bc').value = String(px);
+          if (cc && cc.dte_cal > 0) {
+            document.getElementById('in-dte-bc').value = String(Math.max(1, Math.round(cc.dte_cal)));
+          }
+          if (cc && cc.series_label) latestMonthlyExpiryBC = cc.series_label;
+          setSpreadWidthBC(currentWidthPctBC || 0.05);
+        }
+      }
+
+      if (!cc || !cc.atm_call || !(cc.candidates && cc.candidates.length)) {
+        if (pill) pill.textContent = isLive ? '⏳ 等待下一次巡航收齊 ATM+OTM Call...' : '🟡 家裡電腦離線／休盤';
+        if (tb) tb.innerHTML = '<tr><td colspan="7" class="py-4 text-center font-sans text-slate-400">背景巡航每 60 秒自動抓取週三／月選 ATM Call ＋ 16 檔 OTM Call 真實買賣價，請稍候...</td></tr>';
+        return;
+      }
+
+      const ac = cc.atm_call;
+      const buyPx = ac.ask1 || ac.mid || ac.last;
+      if (!buyPx || buyPx <= 0) return;
+
+      if (pill) {
+        pill.textContent = isLive
+          ? `🟢 即時巡航 (${cc.series_label}｜更新 ${cc.updated_at || d.now})`
+          : `🟡 最後快照 (${cc.series_label}｜${cc.updated_at || d.now})`;
+        pill.className = isLive
+          ? 'px-2 py-0.5 rounded-full text-[11px] font-bold border bg-emerald-500/20 text-emerald-200 border-emerald-400/60'
+          : 'px-2 py-0.5 rounded-full text-[11px] font-bold border bg-amber-500/20 text-amber-200 border-amber-400/60';
+      }
+      if (meta) meta.textContent = `距到期約 ${cc.dte_cal ?? '--'} 天｜買進腿鎖定價平 ${ac.strike}C (Ask1 ${buyPx})｜點擊任一列帶入上方試算`;
+
+      const targets = [
+        { pct: 0.03, label: '+3% (近目標)' },
+        { pct: 0.05, label: '+5% (20年回測推薦)' },
+        { pct: 0.07, label: '+7% (高倍數)' },
+      ];
+      const feePerLot = parseFloat(document.getElementById('in-fee-bc').value) || 20;
+      const rowsHtml = [];
+      const seenK2 = new Set();
+
+      for (const tg of targets) {
+        const wantK2 = ac.strike * (1 + tg.pct);
+        const leg2 = cc.candidates.reduce((best, cur) => {
+          if (!cur.bid1 || cur.bid1 <= 0 || cur.strike <= ac.strike) return best;
+          if (!best) return cur;
+          return Math.abs(cur.strike - wantK2) < Math.abs(best.strike - wantK2) ? cur : best;
+        }, null);
+        if (!leg2 || seenK2.has(leg2.strike)) continue;
+        seenK2.add(leg2.strike);
+        const sellPx = leg2.bid1;
+        const debit = Math.round((buyPx - sellPx) * 10) / 10;
+        const width = leg2.strike - ac.strike;
+        if (debit <= 0 || width <= debit) continue;
+        const costNT = Math.round(debit * 50 + feePerLot * 2);
+        const maxProfitNT = Math.round((width - debit) * 50 - feePerLot * 2);
+        const roiPct = costNT > 0 ? (maxProfitNT / costNT * 100) : 0;
+        const be = Math.round(ac.strike + debit + (feePerLot * 2) / 50);
+        const goodBadge = roiPct >= 120 ? ' <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 text-[10px] font-sans">🏆划算</span>' : '';
+        rowsHtml.push(`<tr onclick="pickMegaSpreadRowBC(${ac.strike}, ${leg2.strike}, ${debit}, ${cc.dte_cal || 5})" class="cursor-pointer hover:bg-sky-500/15 transition-colors">
+          <td class="py-2 text-left font-sans font-semibold text-slate-200">${tg.label}${goodBadge}</td>
+          <td class="py-2 text-left text-emerald-300">${ac.strike} C <span class="text-slate-400">(Ask ${buyPx})</span></td>
+          <td class="py-2 text-left text-rose-300">${leg2.strike} C <span class="text-slate-400">(Bid ${sellPx})</span></td>
+          <td class="py-2 text-amber-300 font-bold">${debit} 點 <span class="text-[10px] text-slate-400">($${costNT.toLocaleString()})</span></td>
+          <td class="py-2 text-emerald-300 font-bold">+$${maxProfitNT.toLocaleString()}</td>
+          <td class="py-2 text-sky-300">${be.toLocaleString()}</td>
+          <td class="py-2 font-extrabold ${roiPct >= 120 ? 'text-emerald-300' : 'text-slate-200'}">+${roiPct.toFixed(1)}%</td>
+        </tr>`);
+      }
+      if (tb) {
+        tb.innerHTML = rowsHtml.length
+          ? rowsHtml.join('')
+          : '<tr><td colspan="7" class="py-4 text-center font-sans text-slate-400">目前盤面價差過寬或缺乏有效 Ask1/Bid1 報價</td></tr>';
+      }
+    }
+
+    async function pollMegaQuoteBC() {
+      if (document.hidden) return;
+      try {
+        const res = await fetch(`${MEGA_RELAY_URL_BC}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        lastMegaWrapBC = await res.json();
+        renderMegaBullCallTable(lastMegaWrapBC);
+      } catch (e) {}
+    }
+
     (async function initBullCallPage() {
       await loadMarketDataBC();
+      ['in-idx-bc', 'in-k1-bc', 'in-k2-bc', 'in-debit-bc'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', () => { userEditedInputsBC = true; });
+      });
       let synced = false;
       try {
         const shared = window.parent && window.parent !== window && window.parent.__SHARED_LIVE_QUOTE__;
         if (shared) synced = applySharedQuoteBC(shared);
       } catch (e) {}
       if (!synced) applyRecommendedBC(true);
+      pollMegaQuoteBC();
+      setInterval(pollMegaQuoteBC, 3000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) pollMegaQuoteBC(); });
     })();
   </script>
 </body>

@@ -97,18 +97,35 @@
       </div>
     </div>
 
-    <!-- Live Mega API Real Bull Call Spread Quote Table (Top Priority) -->
-    <div class="bg-[var(--card)] border border-sky-500/35 rounded-xl p-4 space-y-2.5 text-xs">
+    <!-- Live Mega API Strategy Switcher & Real-Time Spread Comparison -->
+    <div class="bg-[var(--card)] border border-sky-500/35 rounded-xl p-4 space-y-3 text-xs">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 flex-wrap">
-          <h2 class="text-sm font-bold text-sky-200">📡 兆豐即時 Bull Call 價差報價（真實 Buy ATM Ask1 − Sell OTM Bid1）</h2>
-          <span id="mega-bc-live-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold border bg-slate-800 text-slate-300 border-slate-600">讀取中...</span>
+          <span class="text-sm font-bold text-sky-200">📡 選擇搶反彈價差策略：</span>
+          <button type="button" id="btn-strat-bc" onclick="setStrategyTypeBC('bull_call')"
+            class="px-3 py-1.5 rounded-lg border font-bold cursor-pointer bg-emerald-500/20 border-emerald-400/70 text-emerald-200">
+            📈 Bull Call 價差（買ATM＋賣Call｜拚V轉翻倍）
+          </button>
+          <button type="button" id="btn-strat-bp" onclick="setStrategyTypeBC('bull_put')"
+            class="px-3 py-1.5 rounded-lg border font-bold cursor-pointer bg-slate-800 border-slate-600 text-slate-300 hover:border-sky-400">
+            🛡️ Bull Put 價差（賣ATM＋買Put｜75%高勝率收租）
+          </button>
         </div>
+        <span id="mega-bc-live-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold border bg-slate-800 text-slate-300 border-slate-600">讀取中...</span>
+      </div>
+
+      <!-- Head-to-head real-time verdict: Bull Call vs Bull Put -->
+      <div id="mega-compare-verdict" class="rounded-lg bg-slate-900/80 border border-slate-700/80 px-3 py-2 text-xs text-slate-200">
+        ⚖️ 正在以兆豐即時 Ask1/Bid1 比價 Bull Call (+5%) vs Bull Put (-5%) 哪個現在比較划算...
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="mega-tbl-title" class="text-xs font-bold text-slate-200">📊 兆豐即時 Bull Call 價差報價（真實 Buy ATM Ask1 − Sell OTM Bid1）</h2>
         <span id="mega-bc-meta" class="text-[11px] font-mono text-slate-400">點擊任一列即可切換下方損益曲線</span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-right font-mono min-w-[660px]">
-          <thead class="text-[11px] font-sans text-[var(--muted-foreground)] border-b border-[var(--border)]">
+          <thead id="thead-mega-bc" class="text-[11px] font-sans text-[var(--muted-foreground)] border-b border-[var(--border)]">
             <tr>
               <th class="py-1.5 text-left">組合寬度</th>
               <th class="py-1.5 text-left">買進腿 K1 (真實 Ask1)</th>
@@ -126,23 +143,23 @@
       </div>
     </div>
 
-    <!-- Bull Call Spread Calculator (Auto-Synced with Mega Live Quotes) -->
+    <!-- Bull Call / Bull Put Spread Calculator (Auto-Synced with Mega Live Quotes) -->
     <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
       <div class="md:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
         <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
-          <h2 class="text-sm font-bold">🎯 Bull Call 即時試算</h2>
+          <h2 id="calc-box-title" class="text-sm font-bold">🎯 Bull Call 即時試算</h2>
           <span id="mega-bc-badge" class="text-[11px] text-[var(--success)] font-mono whitespace-nowrap">⚡ 連線兆豐即時報價中...</span>
         </div>
 
         <div class="flex flex-wrap gap-2 items-center">
           <span class="text-[var(--muted-foreground)]">選擇寬度：</span>
-          <button type="button" id="btn-w-3" onclick="setSpreadWidthBC(0.03)" class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">+3%</button>
-          <button type="button" id="btn-w-5" onclick="setSpreadWidthBC(0.05)" class="px-2.5 py-1 rounded bg-[var(--primary)]/20 border border-[var(--primary)]/60 text-[var(--primary)] font-bold cursor-pointer">+5% (20年推薦)</button>
-          <button type="button" id="btn-w-7" onclick="setSpreadWidthBC(0.07)" class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">+7%</button>
+          <button type="button" id="btn-w-3" onclick="setSpreadWidthBC(0.03)" class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">3%</button>
+          <button type="button" id="btn-w-5" onclick="setSpreadWidthBC(0.05)" class="px-2.5 py-1 rounded bg-[var(--primary)]/20 border border-[var(--primary)]/60 text-[var(--primary)] font-bold cursor-pointer">5% (20年推薦)</button>
+          <button type="button" id="btn-w-7" onclick="setSpreadWidthBC(0.07)" class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">7%</button>
         </div>
 
         <div class="flex items-center gap-3">
-          <label for="in-lots-bc" class="text-[var(--primary)] font-bold whitespace-nowrap">📦 買進口數 (N)：</label>
+          <label for="in-lots-bc" class="text-[var(--primary)] font-bold whitespace-nowrap">📦 交易口數 (N)：</label>
           <input id="in-lots-bc" type="number" value="1" min="1" step="1" oninput="calcBC()" class="w-24 px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--primary)] font-mono font-bold text-center" />
           <span class="text-[11px] text-[var(--muted-foreground)]">其餘價位皆由兆豐即時自動帶入</span>
         </div>
@@ -165,12 +182,12 @@
       <div class="md:col-span-7 space-y-4">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
-            <div class="text-[var(--muted-foreground)]">投入本金 (最大虧損)</div>
+            <div id="lbl-cost-bc" class="text-[var(--muted-foreground)]">投入本金 (最大虧損)</div>
             <div id="out-cost-bc" class="text-base font-mono font-bold text-[var(--warning)] mt-1">--</div>
             <div id="out-cost-sub-bc" class="text-[11px] text-[var(--muted-foreground)] mt-0.5">買方價差免保證金/絕不追繳</div>
           </div>
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
-            <div class="text-[var(--muted-foreground)]">最大獲利 (≥ K2)</div>
+            <div id="lbl-max-bc" class="text-[var(--muted-foreground)]">最大獲利 (≥ K2)</div>
             <div id="out-max-bc" class="text-base font-mono font-bold text-[var(--success)] mt-1">--</div>
             <div id="out-max-sub-bc" class="text-[11px] text-[var(--muted-foreground)] mt-0.5">--</div>
           </div>
@@ -180,7 +197,7 @@
             <div id="out-be-sub-bc" class="text-[11px] text-[var(--muted-foreground)] mt-0.5">--</div>
           </div>
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
-            <div class="text-[var(--muted-foreground)]">滿賺最大報酬率</div>
+            <div id="lbl-roi-bc" class="text-[var(--muted-foreground)]">滿賺最大報酬率</div>
             <div id="out-roi-bc" class="text-base font-mono font-bold text-[var(--primary)] mt-1">--%</div>
             <div id="out-roi-sub-bc" class="text-[11px] text-[var(--muted-foreground)] mt-0.5">建議 ≥ +120% 才進場</div>
           </div>
@@ -256,10 +273,38 @@
     let latestTaiexBC = 36033;
     let latestMonthlyExpiryBC = '';
     let currentWidthPctBC = 0.05;
+    let currentStratTypeBC = 'bull_call'; // 'bull_call' | 'bull_put'
     let megaLiveReadyBC = false;
     let userEditedInputsBC = false;
     let lastMegaWrapBC = null;
     const MEGA_RELAY_URL_BC = 'https://mega-quote-relay.pilimesai.workers.dev/api/quote';
+
+    function bsPut(S, K, T, r, sigma) {
+      if (T <= 1e-6) return Math.max(0, K - S);
+      const d1 = (Math.log(S / K) + (r + 0.5 * sigma * sigma) * T) / (sigma * Math.sqrt(T));
+      const d2 = d1 - sigma * Math.sqrt(T);
+      return K * Math.exp(-r * T) * normCdf(-d2) - S * normCdf(-d1);
+    }
+
+    window.setStrategyTypeBC = function (type) {
+      currentStratTypeBC = type === 'bull_put' ? 'bull_put' : 'bull_call';
+      userEditedInputsBC = false;
+      const b1 = document.getElementById('btn-strat-bc');
+      const b2 = document.getElementById('btn-strat-bp');
+      if (b1 && b2) {
+        const isCall = currentStratTypeBC === 'bull_call';
+        b1.className = isCall
+          ? 'px-3 py-1.5 rounded-lg border font-bold cursor-pointer bg-emerald-500/20 border-emerald-400/70 text-emerald-200'
+          : 'px-3 py-1.5 rounded-lg border font-bold cursor-pointer bg-slate-800 border-slate-600 text-slate-300 hover:border-emerald-400';
+        b2.className = !isCall
+          ? 'px-3 py-1.5 rounded-lg border font-bold cursor-pointer bg-sky-500/20 border-sky-400/70 text-sky-200'
+          : 'px-3 py-1.5 rounded-lg border font-bold cursor-pointer bg-slate-800 border-slate-600 text-slate-300 hover:border-sky-400';
+      }
+      const ct = document.getElementById('calc-box-title');
+      if (ct) ct.textContent = currentStratTypeBC === 'bull_put' ? '🛡️ Bull Put 即時試算（收租高勝率）' : '🎯 Bull Call 即時試算（拚V轉翻倍）';
+      setSpreadWidthBC(currentWidthPctBC || 0.05);
+      if (lastMegaWrapBC) renderMegaBullCallTable(lastMegaWrapBC);
+    };
 
     function normCdf(x) {
       const t = 1 / (1 + 0.2316419 * Math.abs(x));
@@ -282,13 +327,19 @@
       const dte = Math.max(1, parseFloat(document.getElementById('in-dte-bc').value) || 20);
       const T = dte / 252;
       const iv = Math.max(currentVolBC, 0.22);
-      const c1 = bsCall(idx, k1, T, 0.017, iv);
-      const c2 = bsCall(idx, k2, T, 0.017, iv);
-      const spreadPts = Math.max(10, Math.round(c1 - c2));
-      document.getElementById('in-debit-bc').value = String(spreadPts);
       const hint = document.getElementById('out-bs-hint-bc');
-      if (hint) {
-        hint.textContent = `📐 BS 理論估算（IV=${(iv * 100).toFixed(1)}%, ${dte}天）：K1≈${Math.round(c1)}點 − K2≈${Math.round(c2)}點 = 淨付 ${spreadPts}點（請依券商實盤 Ask−Bid 修改）`;
+      if (currentStratTypeBC === 'bull_put') {
+        const p1 = bsPut(idx, k1, T, 0.017, iv);
+        const p2 = bsPut(idx, k2, T, 0.017, iv);
+        const creditPts = Math.max(10, Math.round(p1 - p2));
+        document.getElementById('in-debit-bc').value = String(creditPts);
+        if (hint) hint.textContent = `📐 BS 理論估算（IV=${(iv * 100).toFixed(1)}%, ${dte}天）：賣 ${k1}P≈${Math.round(p1)} − 買 ${k2}P≈${Math.round(p2)} = 淨收 ${creditPts} 點`;
+      } else {
+        const c1 = bsCall(idx, k1, T, 0.017, iv);
+        const c2 = bsCall(idx, k2, T, 0.017, iv);
+        const spreadPts = Math.max(10, Math.round(c1 - c2));
+        document.getElementById('in-debit-bc').value = String(spreadPts);
+        if (hint) hint.textContent = `📐 BS 理論估算（IV=${(iv * 100).toFixed(1)}%, ${dte}天）：買 ${k1}C≈${Math.round(c1)} − 賣 ${k2}C≈${Math.round(c2)} = 淨付 ${spreadPts} 點`;
       }
     }
 
@@ -305,9 +356,11 @@
       });
       const idx = parseFloat(document.getElementById('in-idx-bc').value) || 36000;
       const k1 = Math.round(idx / 100) * 100;
-      const k2 = Math.round((idx * (1 + pct)) / 100) * 100;
+      const k2 = currentStratTypeBC === 'bull_put'
+        ? Math.min(k1 - 200, Math.round((idx * (1 - pct)) / 100) * 100)
+        : Math.max(k1 + 200, Math.round((idx * (1 + pct)) / 100) * 100);
       document.getElementById('in-k1-bc').value = String(k1);
-      document.getElementById('in-k2-bc').value = String(Math.max(k1 + 200, k2));
+      document.getElementById('in-k2-bc').value = String(k2);
       if (!tryApplyMegaDebitToCalcBC()) {
         estimateDebitBC();
       }
@@ -364,11 +417,65 @@
       const k1 = parseFloat(document.getElementById('in-k1-bc').value) || 36000;
       const k2 = parseFloat(document.getElementById('in-k2-bc').value) || 37800;
       const lots = Math.max(1, parseInt(document.getElementById('in-lots-bc').value, 10) || 1);
-      const debitPts = Math.max(1, parseFloat(document.getElementById('in-debit-bc').value) || 650);
+      const ptsVal = Math.max(1, parseFloat(document.getElementById('in-debit-bc').value) || 650);
       const feePerLot = parseFloat(document.getElementById('in-fee-bc').value) || 20;
-
-      const widthPts = Math.max(0, k2 - k1);
       const totalFees = lots * 2 * feePerLot;
+      const dteVal = parseFloat(document.getElementById('in-dte-bc').value) || 20;
+      const ym = latestMonthlyExpiryBC ? latestMonthlyExpiryBC.slice(0, 7).replace('-', '') : '';
+      const contractTag = latestMonthlyExpiryBC ? `TXO ${latestMonthlyExpiryBC}` : 'TXO 月選';
+      const roiEl = document.getElementById('out-roi-bc');
+      const roiSubEl = document.getElementById('out-roi-sub-bc');
+
+      if (currentStratTypeBC === 'bull_put') {
+        const widthPts = Math.max(0, k1 - k2);
+        const creditPts = ptsVal;
+        const maxRiskPts = Math.max(1, widthPts - creditPts);
+        const maxCostNT = Math.round(lots * maxRiskPts * 50 + totalFees);
+        const maxProfitNT = Math.round(lots * creditPts * 50 - totalFees);
+        const maxRoiNum = maxCostNT > 0 ? (maxProfitNT / maxCostNT) * 100 : 0;
+        const creditRatioPct = widthPts > 0 ? (creditPts / widthPts) * 100 : 0;
+        const beIdx = k1 - creditPts + (totalFees / (lots * 50));
+        const bePct = (((beIdx - idx) / idx) * 100).toFixed(2);
+
+        document.getElementById('lbl-cost-bc').textContent = '最大風險 (賣方價差保證金)';
+        document.getElementById('lbl-max-bc').textContent = `最大獲利 (≥ ${k1.toLocaleString()} 全賺)`;
+        document.getElementById('lbl-roi-bc').textContent = '淨收報酬率 (ROI%)';
+        document.getElementById('out-cost-bc').textContent = 'NT$' + maxCostNT.toLocaleString();
+        document.getElementById('out-cost-sub-bc').textContent = `單口最大虧 ${maxRiskPts} 點（下檔 ${k2} 封頂保護）`;
+        document.getElementById('out-max-bc').textContent = '+NT$' + Math.max(0, maxProfitNT).toLocaleString();
+        document.getElementById('out-max-sub-bc').textContent = `單口淨收 ${creditPts} 點（佔寬度 ${creditRatioPct.toFixed(1)}%）`;
+        document.getElementById('out-be-bc').textContent = Math.round(beIdx).toLocaleString() + ' 點';
+        document.getElementById('out-be-sub-bc').textContent = `緩衝空間 ${bePct}%（不跌破即賺）`;
+        roiEl.textContent = `+${maxRoiNum.toFixed(1)}%`;
+        document.getElementById('badge-roi-bc').textContent = `+${maxRoiNum.toFixed(1)}%`;
+
+        if (creditRatioPct >= 33) {
+          roiEl.style.color = 'var(--success)';
+          if (roiSubEl) roiSubEl.textContent = `✅ 很划算（淨收達寬度 ${creditRatioPct.toFixed(0)}% ≥ 33%）`;
+        } else if (creditRatioPct >= 25) {
+          roiEl.style.color = 'var(--warning)';
+          if (roiSubEl) roiSubEl.textContent = `🟡 合理區間（淨收佔寬度 ${creditRatioPct.toFixed(0)}%）`;
+        } else {
+          roiEl.style.color = 'var(--error)';
+          if (roiSubEl) roiSubEl.textContent = `⛔ 權利金偏薄（僅佔寬度 ${creditRatioPct.toFixed(0)}% < 25%）`;
+        }
+
+        const tpClosePts = Math.max(5, Math.round(creditPts * 0.35));
+        const tpNetNT = Math.round(lots * (creditPts - tpClosePts) * 50 - totalFees);
+        document.getElementById('out-order-bc').innerHTML =
+          `<div class="text-sky-200 font-semibold">🛡️ 進場賣權多頭價差（${contractTag}｜貸方價差先收權利金）</div>` +
+          `<div class="text-[var(--success)]">賣 ${k1} Put × ${lots}口 ＋ 買 ${k2} Put × ${lots}口</div>` +
+          `<div class="text-[var(--muted-foreground)]">單口淨收 <span class="text-amber-300 font-bold">${creditPts}</span> 點（總收 NT$${Math.max(0, maxProfitNT).toLocaleString()}｜最大風險保證金 NT$${maxCostNT.toLocaleString()}）</div>` +
+          `<div class="text-[11px] text-[var(--success)] mb-2">📈 獲利條件：結算價 <span class="font-bold">≥ ${k1.toLocaleString()} 點</span> 賺滿全部權利金（即使小跌只要 &gt; ${Math.round(beIdx).toLocaleString()} 仍賺錢）</div>` +
+          `<div class="border-t border-[var(--border)] pt-2 text-[var(--primary)] font-semibold">🎯 提早停利建議（收滿 65% 即平倉防尾盤突襲）</div>` +
+          `<div class="text-[var(--warning)]">買 ${k1} Put × ${lots}口 ＋ 賣 ${k2} Put × ${lots}口（當價差縮至 ≤ ${tpClosePts} 點掛單平倉，實賺約 +NT$${tpNetNT.toLocaleString()}）</div>`;
+
+        drawPayoffBC(idx, k1, k2, creditPts, lots, totalFees, 'bull_put');
+        return;
+      }
+
+      const debitPts = ptsVal;
+      const widthPts = Math.max(0, k2 - k1);
       const maxCostNT = Math.round(lots * debitPts * 50 + totalFees);
       const maxProfitNT = Math.round(lots * (widthPts - debitPts) * 50 - totalFees);
       const maxRoiPct = maxCostNT > 0 ? ((maxProfitNT / maxCostNT) * 100).toFixed(1) : '0.0';
@@ -376,6 +483,9 @@
       const bePct = (((beIdx - idx) / idx) * 100).toFixed(2);
 
       const netProfitPtsPerLot = Math.max(0, widthPts - debitPts);
+      document.getElementById('lbl-cost-bc').textContent = '投入本金 (最大虧損)';
+      document.getElementById('lbl-max-bc').textContent = `最大獲利 (≥ ${k2.toLocaleString()})`;
+      document.getElementById('lbl-roi-bc').textContent = '滿賺最大報酬率';
       document.getElementById('out-cost-bc').textContent = 'NT$' + maxCostNT.toLocaleString();
       const costSubEl = document.getElementById('out-cost-sub-bc');
       if (costSubEl) {
@@ -387,8 +497,6 @@
       document.getElementById('out-be-sub-bc').textContent = `需反彈 ${bePct > 0 ? '+' : ''}${bePct}% 回本`;
       const maxRoiNum = maxCostNT > 0 ? (maxProfitNT / maxCostNT) * 100 : 0;
       const maxBuyPts = Math.floor(widthPts * 0.45);
-      const roiEl = document.getElementById('out-roi-bc');
-      const roiSubEl = document.getElementById('out-roi-sub-bc');
       roiEl.textContent = `+${maxRoiPct}%`;
       document.getElementById('badge-roi-bc').textContent = `+${maxRoiPct}%`;
       if (maxRoiNum >= 120) {
@@ -405,40 +513,35 @@
       const tp75Pts = Math.round(debitPts + 0.75 * Math.max(0, widthPts - debitPts));
       const tp75NetNT = Math.round(lots * (tp75Pts - debitPts) * 50 - totalFees);
       const tp75RoiPct = maxCostNT > 0 ? ((tp75NetNT / maxCostNT) * 100).toFixed(1) : '0.0';
-      const dteVal = parseFloat(document.getElementById('in-dte-bc').value) || 20;
-      const ym = latestMonthlyExpiryBC ? latestMonthlyExpiryBC.slice(0, 7).replace('-', '') : '';
-      const contractTag = latestMonthlyExpiryBC
-        ? `TXO 月選 ${ym}（結算 ${latestMonthlyExpiryBC}）`
-        : 'TXO 月選（建議 15~30 天期）';
       const shortDteWarn = dteVal < 12 ? ' <span class="text-[var(--warning)]">⚠️ 剩餘天數 &lt;12天，建議改選次月月選</span>' : '';
 
       document.getElementById('out-order-bc').innerHTML =
         `<div class="text-[var(--foreground)] font-semibold">📌 進場複式單（${contractTag}｜借方價差，免保證金）${shortDteWarn}</div>` +
-        `<div class="text-[11px] text-[var(--primary)]">⏰ 建議建倉時間：扣除 ETF 維持率 &lt;130% 亮紅燈後，日盤 09:00 後或 13:00 ~ 13:35 掛中間價分批進場</div>` +
         `<div class="text-[var(--success)]">買 ${k1} Call × ${lots}口 ＋ 賣 ${k2} Call × ${lots}口</div>` +
-        `<div class="text-[var(--muted-foreground)]">委託價填 App 單口淨付 <span class="text-[var(--foreground)] font-bold">+${debitPts}</span> 點（${lots}口總淨付 <span class="text-[var(--foreground)] font-bold">${debitPts * lots}</span> 點｜總投入 NT$${maxCostNT.toLocaleString()}，上限賺 NT$${maxProfitNT.toLocaleString()}）</div>` +
-        `<div class="text-[11px] text-[var(--success)] mb-2">📈 獲利條件：結算價 <span class="font-bold">&gt; ${Math.round(beIdx).toLocaleString()} 點</span> 開始獲利（需反彈 ${bePct > 0 ? '+' : ''}${bePct}%）｜<span class="font-bold">≥ ${k2.toLocaleString()} 點</span> 賺滿上限 +NT$${maxProfitNT.toLocaleString()}</div>` +
-        `<div class="border-t border-[var(--border)] pt-2 text-[var(--primary)] font-semibold">🎯 平倉停利建議（同合約 ${ym || '月選'}｜達標 75% 獲利即反手了結）</div>` +
-        `<div class="text-[var(--warning)]">賣 ${k1} Call × ${lots}口 ＋ 買 ${k2} Call × ${lots}口</div>` +
-        `<div class="text-[var(--muted-foreground)]">當單口價差漲至 <span class="text-[var(--foreground)] font-bold">${tp75Pts}</span> 點（${lots}口總計 ${tp75Pts * lots} 點｜反彈至 ${k2.toLocaleString()} 附近）掛淨收 <span class="text-[var(--foreground)] font-bold">-${tp75Pts}</span> 點 IOC 限價平倉，實賺約 <span class="text-[var(--success)] font-bold">+NT$${tp75NetNT.toLocaleString()} (+${tp75RoiPct}%)</span>；未反彈則抱到結算或等下波加碼，絕不追繳。</div>`;
+        `<div class="text-[var(--muted-foreground)]">單口淨付 <span class="text-[var(--foreground)] font-bold">+${debitPts}</span> 點（總投入 NT$${maxCostNT.toLocaleString()}，上限賺 NT$${maxProfitNT.toLocaleString()}）</div>` +
+        `<div class="text-[11px] text-[var(--success)] mb-2">📈 獲利條件：結算價 <span class="font-bold">&gt; ${Math.round(beIdx).toLocaleString()} 點</span> 開始獲利（需反彈 ${bePct > 0 ? '+' : ''}${bePct}%）｜<span class="font-bold">≥ ${k2.toLocaleString()} 點</span> 賺滿上限</div>` +
+        `<div class="border-t border-[var(--border)] pt-2 text-[var(--primary)] font-semibold">🎯 平倉停利建議（達標 75% 獲利即反手了結）</div>` +
+        `<div class="text-[var(--warning)]">賣 ${k1} Call × ${lots}口 ＋ 買 ${k2} Call × ${lots}口（漲至 ${tp75Pts} 點平倉，實賺約 +NT$${tp75NetNT.toLocaleString()} / +${tp75RoiPct}%）</div>`;
 
-      drawPayoffBC(idx, k1, k2, debitPts, lots, totalFees);
+      drawPayoffBC(idx, k1, k2, debitPts, lots, totalFees, 'bull_call');
     }
 
-    function drawPayoffBC(idx, k1, k2, debitPts, lots, totalFees) {
+    function drawPayoffBC(idx, k1, k2, ptsVal, lots, totalFees, mode = 'bull_call') {
       const canvas = document.getElementById('canvas-bc-payoff');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const W = canvas.width, H = canvas.height;
       ctx.clearRect(0, 0, W, H);
 
-      const minS = Math.min(idx * 0.92, k1 - 800);
-      const maxS = Math.max(k2 + 800, idx * 1.10);
+      const minS = mode === 'bull_put' ? Math.min(k2 - 800, idx * 0.88) : Math.min(idx * 0.92, k1 - 800);
+      const maxS = mode === 'bull_put' ? Math.max(k1 + 800, idx * 1.08) : Math.max(k2 + 800, idx * 1.10);
       const pts = [];
       let minP = 0, maxP = 1000;
       for (let i = 0; i <= 100; i++) {
         const s = minS + ((maxS - minS) * i) / 100;
-        const val = Math.max(0, s - k1) - Math.max(0, s - k2) - debitPts;
+        const val = mode === 'bull_put'
+          ? (ptsVal - Math.max(0, k1 - s) + Math.max(0, k2 - s))
+          : (Math.max(0, s - k1) - Math.max(0, s - k2) - ptsVal);
         const nt = val * 50 * lots - totalFees;
         pts.push({ s, nt });
         if (nt < minP) minP = nt;
@@ -615,18 +718,14 @@
       }
     }
 
-    function findLiveLegCallBC(kTarget, cc) {
-      if (!cc) return null;
-      const pool = [];
-      if (cc.atm_call && cc.atm_call.strike) pool.push(cc.atm_call);
-      if (Array.isArray(cc.candidates)) pool.push(...cc.candidates);
-      if (!pool.length) return null;
+    function findLiveLegOptionBC(kTarget, pool) {
+      if (!pool || !pool.length) return null;
       let best = null, bestDiff = Infinity;
       for (const item of pool) {
         const diff = Math.abs(Number(item.strike) - kTarget);
         if (diff < bestDiff) { bestDiff = diff; best = item; }
       }
-      return bestDiff <= 150 ? best : null;
+      return bestDiff <= 250 ? best : null;
     }
 
     function tryApplyMegaDebitToCalcBC() {
@@ -635,25 +734,50 @@
       if (!cc) return false;
       const k1 = parseFloat(document.getElementById('in-k1-bc').value) || 0;
       const k2 = parseFloat(document.getElementById('in-k2-bc').value) || 0;
-      const leg1 = findLiveLegCallBC(k1, cc);
-      const leg2 = findLiveLegCallBC(k2, cc);
+      const hint = document.getElementById('out-bs-hint-bc');
+
+      if (currentStratTypeBC === 'bull_put') {
+        const putPool = [];
+        if (cc.atm_put && cc.atm_put.strike) putPool.push(cc.atm_put);
+        if (Array.isArray(cc.otm_puts)) putPool.push(...cc.otm_puts);
+        const leg1 = findLiveLegOptionBC(k1, putPool);
+        const leg2 = findLiveLegOptionBC(k2, putPool);
+        const p1 = leg1 && (leg1.bid1 || leg1.mid || leg1.last);
+        const p2 = leg2 && (leg2.ask1 || leg2.mid || leg2.last);
+        if (!(p1 > 0 && p2 > 0 && p1 > p2)) return false;
+        const credit = Math.max(5, Math.round((p1 - p2) * 10) / 10);
+        document.getElementById('in-k1-bc').value = String(leg1.strike);
+        document.getElementById('in-k2-bc').value = String(leg2.strike);
+        document.getElementById('in-debit-bc').value = String(credit);
+        if (hint) {
+          hint.innerHTML = `<span class="text-sky-300 font-semibold">📡 兆豐真實報價 (${cc.series_label || '--'})</span>：賣 ${leg1.strike}P Bid1=<b>${p1}</b> − 買 ${leg2.strike}P Ask1=<b>${p2}</b> = 真實淨收 <b>${credit} 點</b>`;
+        }
+        return true;
+      }
+
+      const callPool = [];
+      if (cc.atm_call && cc.atm_call.strike) callPool.push(cc.atm_call);
+      if (Array.isArray(cc.candidates)) callPool.push(...cc.candidates);
+      const leg1 = findLiveLegOptionBC(k1, callPool);
+      const leg2 = findLiveLegOptionBC(k2, callPool);
       const p1 = leg1 && (leg1.ask1 || leg1.mid || leg1.last);
       const p2 = leg2 && (leg2.bid1 || leg2.mid || leg2.last);
       if (!(p1 > 0 && p2 > 0 && p1 > p2)) return false;
       const debit = Math.max(5, Math.round((p1 - p2) * 10) / 10);
+      document.getElementById('in-k1-bc').value = String(leg1.strike);
+      document.getElementById('in-k2-bc').value = String(leg2.strike);
       document.getElementById('in-debit-bc').value = String(debit);
-      const hint = document.getElementById('out-bs-hint-bc');
       if (hint) {
         hint.innerHTML = `<span class="text-emerald-300 font-semibold">📡 兆豐真實報價 (${cc.series_label || '--'})</span>：買 ${leg1.strike}C Ask1=<b>${p1}</b> − 賣 ${leg2.strike}C Bid1=<b>${p2}</b> = 真實淨付 <b>${debit} 點</b>`;
       }
       return true;
     }
 
-    window.pickMegaSpreadRowBC = function (k1, k2, debit, dteCal) {
+    window.pickMegaSpreadRowBC = function (k1, k2, ptsVal, dteCal) {
       userEditedInputsBC = true;
       document.getElementById('in-k1-bc').value = String(k1);
       document.getElementById('in-k2-bc').value = String(k2);
-      document.getElementById('in-debit-bc').value = String(debit);
+      document.getElementById('in-debit-bc').value = String(ptsVal);
       if (dteCal > 0) document.getElementById('in-dte-bc').value = String(Math.max(1, Math.round(dteCal)));
       tryApplyMegaDebitToCalcBC();
       calcBC();
@@ -663,6 +787,9 @@
       const badge = document.getElementById('mega-bc-badge');
       const pill = document.getElementById('mega-bc-live-pill');
       const meta = document.getElementById('mega-bc-meta');
+      const verdictEl = document.getElementById('mega-compare-verdict');
+      const tblTitle = document.getElementById('mega-tbl-title');
+      const thead = document.getElementById('thead-mega-bc');
       const tb = document.getElementById('tbody-mega-bc');
       if (!wrap || !wrap.has_data || !wrap.data) {
         if (pill) pill.textContent = '⚪ 尚未收到兆豐推播';
@@ -672,6 +799,7 @@
       const isLive = Boolean(wrap.is_live) && d.status === 'ready';
       const fut = d.fut_near;
       const cc = d.cc_scan;
+      const feePerLot = parseFloat(document.getElementById('in-fee-bc').value) || 20;
 
       // 1. 同步兆豐即時台指期價格
       if (fut && fut.px > 0) {
@@ -688,23 +816,63 @@
         document.getElementById('kpi-taiex-sub').textContent = `📡 兆豐 ${fut.symbol || 'TXF'} ${chg >= 0 ? '+' : ''}${chg.toFixed(0)} ｜ 買1 ${fut.bid1 ?? '--'} / 賣1 ${fut.ask1 ?? '--'} (${d.now || '--'})`;
         if (!userEditedInputsBC) {
           document.getElementById('in-idx-bc').value = String(px);
-          if (cc && cc.dte_cal > 0) {
-            document.getElementById('in-dte-bc').value = String(Math.max(1, Math.round(cc.dte_cal)));
-          }
+          if (cc && cc.dte_cal > 0) document.getElementById('in-dte-bc').value = String(Math.max(1, Math.round(cc.dte_cal)));
           if (cc && cc.series_label) latestMonthlyExpiryBC = cc.series_label;
           setSpreadWidthBC(currentWidthPctBC || 0.05);
         }
       }
 
-      if (!cc || !cc.atm_call || !(cc.candidates && cc.candidates.length)) {
-        if (pill) pill.textContent = isLive ? '⏳ 等待下一次巡航收齊 ATM+OTM Call...' : '🟡 家裡電腦離線／休盤';
-        if (tb) tb.innerHTML = '<tr><td colspan="7" class="py-4 text-center font-sans text-slate-400">背景巡航每 60 秒自動抓取週三／月選 ATM Call ＋ 16 檔 OTM Call 真實買賣價，請稍候...</td></tr>';
-        return;
+      if (!cc) return;
+
+      // 2. 計算 Bull Call (+5%) vs Bull Put (-5%) 即時比價 PK
+      let bc5Ratio = null, bc5Roi = null, bp5Ratio = null, bp5Roi = null;
+      if (cc.atm_call && Array.isArray(cc.candidates) && cc.candidates.length) {
+        const ac = cc.atm_call;
+        const bp1 = ac.ask1 || ac.mid || ac.last;
+        const leg2 = findLiveLegOptionBC(ac.strike * 1.05, cc.candidates);
+        const sp2 = leg2 && leg2.bid1;
+        if (bp1 > 0 && sp2 > 0 && leg2.strike > ac.strike) {
+          const w = leg2.strike - ac.strike;
+          const deb = bp1 - sp2;
+          if (deb > 0 && w > deb) {
+            bc5Ratio = deb / w * 100;
+            bc5Roi = ((w - deb) * 50 - feePerLot * 2) / (deb * 50 + feePerLot * 2) * 100;
+          }
+        }
+      }
+      if (cc.atm_put && Array.isArray(cc.otm_puts) && cc.otm_puts.length) {
+        const ap = cc.atm_put;
+        const sp1 = ap.bid1 || ap.mid || ap.last;
+        const leg2 = findLiveLegOptionBC(ap.strike * 0.95, cc.otm_puts);
+        const bp2 = leg2 && (leg2.ask1 || leg2.mid || leg2.last);
+        if (sp1 > 0 && bp2 > 0 && ap.strike > leg2.strike) {
+          const w = ap.strike - leg2.strike;
+          const cred = sp1 - bp2;
+          if (cred > 0 && w > cred) {
+            bp5Ratio = cred / w * 100;
+            bp5Roi = (cred * 50 - feePerLot * 2) / ((w - cred) * 50 + feePerLot * 2) * 100;
+          }
+        }
       }
 
-      const ac = cc.atm_call;
-      const buyPx = ac.ask1 || ac.mid || ac.last;
-      if (!buyPx || buyPx <= 0) return;
+      if (verdictEl) {
+        if (bc5Ratio != null && bp5Ratio != null) {
+          // 比較基準：Bull Call 淨付 <=40% 越低越好 (score = 45 - bc5Ratio)；Bull Put 淨收 >=33% 越高越好 (score = bp5Ratio - 30)
+          const bcEdge = 42 - bc5Ratio;
+          const bpEdge = bp5Ratio - 33;
+          let winner = '';
+          if (bpEdge > bcEdge + 2 && bp5Ratio >= 33) {
+            winner = `<span class="text-sky-300 font-extrabold">🏆 目前 Bull Put 較划算（Put 溢價偏肥！）</span>`;
+          } else if (bcEdge > bpEdge + 2 && bc5Roi >= 120) {
+            winner = `<span class="text-emerald-300 font-extrabold">🏆 目前 Bull Call 較划算（翻倍賠率甜！）</span>`;
+          } else {
+            winner = `<span class="text-amber-300 font-extrabold">⚖️ 兩者報價相當（拚V轉選 Call｜求75%穩贏選 Put）</span>`;
+          }
+          verdictEl.innerHTML = `${winner} <span class="text-slate-300 ml-1">｜ 📈 Bull Call(+5%) 淨付佔寬度 <b>${bc5Ratio.toFixed(0)}%</b> (ROI <b>+${bc5Roi.toFixed(0)}%</b>) vs 🛡️ Bull Put(-5%) 淨收佔寬度 <b>${bp5Ratio.toFixed(0)}%</b> (ROI <b>+${bp5Roi.toFixed(0)}%</b>)</span>`;
+        } else if (bc5Ratio != null) {
+          verdictEl.innerHTML = `📈 Bull Call(+5%) 淨付佔寬度 <b>${bc5Ratio.toFixed(0)}%</b> (ROI <b>+${bc5Roi.toFixed(0)}%</b>)｜⏳ 等待下次背景巡航收齊 Put 報價即可並排 PK`;
+        }
+      }
 
       if (pill) {
         pill.textContent = isLive
@@ -714,44 +882,121 @@
           ? 'px-2 py-0.5 rounded-full text-[11px] font-bold border bg-emerald-500/20 text-emerald-200 border-emerald-400/60'
           : 'px-2 py-0.5 rounded-full text-[11px] font-bold border bg-amber-500/20 text-amber-200 border-amber-400/60';
       }
-      if (meta) meta.textContent = `距到期約 ${cc.dte_cal ?? '--'} 天｜買進腿鎖定價平 ${ac.strike}C (Ask1 ${buyPx})｜點擊任一列帶入上方試算`;
 
-      const targets = [
-        { pct: 0.03, label: '+3% (近目標)' },
-        { pct: 0.05, label: '+5% (20年回測推薦)' },
-        { pct: 0.07, label: '+7% (高倍數)' },
-      ];
-      const feePerLot = parseFloat(document.getElementById('in-fee-bc').value) || 20;
+      // 3. 依選擇模式渲染報價表 (Bull Call 或 Bull Put)
       const rowsHtml = [];
-      const seenK2 = new Set();
+      if (currentStratTypeBC === 'bull_put') {
+        if (tblTitle) tblTitle.textContent = '🛡️ 兆豐即時 Bull Put 價差報價（真實 Sell Put Bid1 − Buy Put Ask1｜淨收佔寬度 ≥33% 划算）';
+        if (thead) {
+          thead.innerHTML = `<tr>
+            <th class="py-1.5 text-left">組合方案</th>
+            <th class="py-1.5 text-left">賣出腿 K1 (真實 Bid1)</th>
+            <th class="py-1.5 text-left">買進腿 K2 (真實 Ask1)</th>
+            <th class="py-1.5 text-emerald-300">真實淨收 (最大獲利)</th>
+            <th class="py-1.5 text-amber-300">最大風險 (保證金)</th>
+            <th class="py-1.5 text-sky-300">淨收 / 寬度%</th>
+            <th class="py-1.5 text-emerald-300">真實 ROI%</th>
+          </tr>`;
+        }
+        const ap = cc.atm_put;
+        const oputs = cc.otm_puts || [];
+        if (!ap || !oputs.length) {
+          if (tb) tb.innerHTML = '<tr><td colspan="7" class="py-4 text-center font-sans text-slate-400">背景巡航每 60 秒自動抓取 ATM Put ＋ 5 檔 OTM Put 真實買賣價，請稍候...</td></tr>';
+          return;
+        }
+        const sellAtm = ap.bid1 || ap.mid || ap.last;
+        if (meta) meta.textContent = `距到期約 ${cc.dte_cal ?? '--'} 天｜點擊任一列立即切換下方損益曲線`;
 
-      for (const tg of targets) {
-        const wantK2 = ac.strike * (1 + tg.pct);
-        const leg2 = cc.candidates.reduce((best, cur) => {
-          if (!cur.bid1 || cur.bid1 <= 0 || cur.strike <= ac.strike) return best;
-          if (!best) return cur;
-          return Math.abs(cur.strike - wantK2) < Math.abs(best.strike - wantK2) ? cur : best;
-        }, null);
-        if (!leg2 || seenK2.has(leg2.strike)) continue;
-        seenK2.add(leg2.strike);
-        const sellPx = leg2.bid1;
-        const debit = Math.round((buyPx - sellPx) * 10) / 10;
-        const width = leg2.strike - ac.strike;
-        if (debit <= 0 || width <= debit) continue;
-        const costNT = Math.round(debit * 50 + feePerLot * 2);
-        const maxProfitNT = Math.round((width - debit) * 50 - feePerLot * 2);
-        const roiPct = costNT > 0 ? (maxProfitNT / costNT * 100) : 0;
-        const be = Math.round(ac.strike + debit + (feePerLot * 2) / 50);
-        const goodBadge = roiPct >= 120 ? ' <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 text-[10px] font-sans">🏆划算</span>' : '';
-        rowsHtml.push(`<tr onclick="pickMegaSpreadRowBC(${ac.strike}, ${leg2.strike}, ${debit}, ${cc.dte_cal || 5})" class="cursor-pointer hover:bg-sky-500/15 transition-colors">
-          <td class="py-2 text-left font-sans font-semibold text-slate-200">${tg.label}${goodBadge}</td>
-          <td class="py-2 text-left text-emerald-300">${ac.strike} C <span class="text-slate-400">(Ask ${buyPx})</span></td>
-          <td class="py-2 text-left text-rose-300">${leg2.strike} C <span class="text-slate-400">(Bid ${sellPx})</span></td>
-          <td class="py-2 text-amber-300 font-bold">${debit} 點 <span class="text-[10px] text-slate-400">($${costNT.toLocaleString()})</span></td>
-          <td class="py-2 text-emerald-300 font-bold">+$${maxProfitNT.toLocaleString()}</td>
-          <td class="py-2 text-sky-300">${be.toLocaleString()}</td>
-          <td class="py-2 font-extrabold ${roiPct >= 120 ? 'text-emerald-300' : 'text-slate-200'}">+${roiPct.toFixed(1)}%</td>
-        </tr>`);
+        const bpPlans = [
+          { label: '-3% (ATM→-3%)', leg1: ap, wantK2: ap.strike * 0.97 },
+          { label: '-5% (20年回測款)', leg1: ap, wantK2: ap.strike * 0.95 },
+          { label: '-7% (寬防護)', leg1: ap, wantK2: ap.strike * 0.93 },
+        ];
+        // 外加價外穩健款（賣 -2%~-3% Put，買 -5%~-7% Put）
+        const otmShort = findLiveLegOptionBC(ap.strike * 0.97, oputs);
+        if (otmShort && otmShort.strike < ap.strike) {
+          bpPlans.push({ label: '🛡️ 價外穩健 (-3%→-7%)', leg1: otmShort, wantK2: ap.strike * 0.93 });
+        }
+
+        const seenPair = new Set();
+        for (const pl of bpPlans) {
+          const l1 = pl.leg1;
+          const sPx = l1 && (l1.bid1 || l1.mid || l1.last);
+          const l2 = findLiveLegOptionBC(pl.wantK2, oputs);
+          const bPx = l2 && (l2.ask1 || l2.mid || l2.last);
+          if (!l1 || !l2 || l2.strike >= l1.strike || !(sPx > 0 && bPx > 0 && sPx > bPx)) continue;
+          const pKey = `${l1.strike}_${l2.strike}`;
+          if (seenPair.has(pKey)) continue;
+          seenPair.add(pKey);
+          const credit = Math.round((sPx - bPx) * 10) / 10;
+          const width = l1.strike - l2.strike;
+          const ratioPct = credit / width * 100;
+          const profitNT = Math.round(credit * 50 - feePerLot * 2);
+          const riskNT = Math.round((width - credit) * 50 + feePerLot * 2);
+          const roiPct = riskNT > 0 ? (profitNT / riskNT * 100) : 0;
+          const goodBadge = ratioPct >= 33 ? ' <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 text-[10px] font-sans">🏆划算</span>' : '';
+          rowsHtml.push(`<tr onclick="pickMegaSpreadRowBC(${l1.strike}, ${l2.strike}, ${credit}, ${cc.dte_cal || 5})" class="cursor-pointer hover:bg-sky-500/15 transition-colors">
+            <td class="py-2 text-left font-sans font-semibold text-slate-200">${pl.label}${goodBadge}</td>
+            <td class="py-2 text-left text-emerald-300">${l1.strike} P <span class="text-slate-400">(Bid ${sPx})</span></td>
+            <td class="py-2 text-left text-rose-300">${l2.strike} P <span class="text-slate-400">(Ask ${bPx})</span></td>
+            <td class="py-2 text-emerald-300 font-bold">${credit} 點 <span class="text-[10px] text-slate-400">(+$${profitNT.toLocaleString()})</span></td>
+            <td class="py-2 text-amber-300">$${riskNT.toLocaleString()}</td>
+            <td class="py-2 font-bold ${ratioPct >= 33 ? 'text-emerald-300' : 'text-sky-300'}">${ratioPct.toFixed(1)}%</td>
+            <td class="py-2 font-extrabold text-emerald-300">+${roiPct.toFixed(1)}%</td>
+          </tr>`);
+        }
+      } else {
+        if (tblTitle) tblTitle.textContent = '📈 兆豐即時 Bull Call 價差報價（真實 Buy ATM Ask1 − Sell OTM Bid1｜ROI ≥120% 划算）';
+        if (thead) {
+          thead.innerHTML = `<tr>
+            <th class="py-1.5 text-left">組合寬度</th>
+            <th class="py-1.5 text-left">買進腿 K1 (真實 Ask1)</th>
+            <th class="py-1.5 text-left">賣出腿 K2 (真實 Bid1)</th>
+            <th class="py-1.5 text-amber-300">真實淨付點數 (本金)</th>
+            <th class="py-1.5 text-emerald-300">滿賺最大獲利</th>
+            <th class="py-1.5 text-sky-300">損益兩平點</th>
+            <th class="py-1.5 text-emerald-300">真實最大 ROI%</th>
+          </tr>`;
+        }
+        const ac = cc.atm_call;
+        const ocalls = cc.candidates || [];
+        if (!ac || !ocalls.length) {
+          if (tb) tb.innerHTML = '<tr><td colspan="7" class="py-4 text-center font-sans text-slate-400">背景巡航每 60 秒自動抓取 ATM Call ＋ OTM Call 真實買賣價，請稍候...</td></tr>';
+          return;
+        }
+        const buyPx = ac.ask1 || ac.mid || ac.last;
+        if (!buyPx || buyPx <= 0) return;
+        if (meta) meta.textContent = `距到期約 ${cc.dte_cal ?? '--'} 天｜買進腿鎖定價平 ${ac.strike}C (Ask1 ${buyPx})｜點擊任一列切換損益曲線`;
+
+        const targets = [
+          { pct: 0.03, label: '+3% (近目標)' },
+          { pct: 0.05, label: '+5% (20年回測推薦)' },
+          { pct: 0.07, label: '+7% (高倍數)' },
+        ];
+        const seenK2 = new Set();
+        for (const tg of targets) {
+          const leg2 = findLiveLegOptionBC(ac.strike * (1 + tg.pct), ocalls);
+          if (!leg2 || leg2.strike <= ac.strike || !leg2.bid1 || seenK2.has(leg2.strike)) continue;
+          seenK2.add(leg2.strike);
+          const sellPx = leg2.bid1;
+          const debit = Math.round((buyPx - sellPx) * 10) / 10;
+          const width = leg2.strike - ac.strike;
+          if (debit <= 0 || width <= debit) continue;
+          const costNT = Math.round(debit * 50 + feePerLot * 2);
+          const maxProfitNT = Math.round((width - debit) * 50 - feePerLot * 2);
+          const roiPct = costNT > 0 ? (maxProfitNT / costNT * 100) : 0;
+          const be = Math.round(ac.strike + debit + (feePerLot * 2) / 50);
+          const goodBadge = roiPct >= 120 ? ' <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 text-[10px] font-sans">🏆划算</span>' : '';
+          rowsHtml.push(`<tr onclick="pickMegaSpreadRowBC(${ac.strike}, ${leg2.strike}, ${debit}, ${cc.dte_cal || 5})" class="cursor-pointer hover:bg-sky-500/15 transition-colors">
+            <td class="py-2 text-left font-sans font-semibold text-slate-200">${tg.label}${goodBadge}</td>
+            <td class="py-2 text-left text-emerald-300">${ac.strike} C <span class="text-slate-400">(Ask ${buyPx})</span></td>
+            <td class="py-2 text-left text-rose-300">${leg2.strike} C <span class="text-slate-400">(Bid ${sellPx})</span></td>
+            <td class="py-2 text-amber-300 font-bold">${debit} 點 <span class="text-[10px] text-slate-400">($${costNT.toLocaleString()})</span></td>
+            <td class="py-2 text-emerald-300 font-bold">+$${maxProfitNT.toLocaleString()}</td>
+            <td class="py-2 text-sky-300">${be.toLocaleString()}</td>
+            <td class="py-2 font-extrabold ${roiPct >= 120 ? 'text-emerald-300' : 'text-slate-200'}">+${roiPct.toFixed(1)}%</td>
+          </tr>`);
+        }
       }
       if (tb) {
         tb.innerHTML = rowsHtml.length

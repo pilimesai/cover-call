@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-11T15:31:20+08:00",
+ "generated_at": "2026-12-11T21:15:46+08:00",
  "errors": [],
  "tx": {
   "date": "20261211",
@@ -178,7 +178,7 @@
    "code": "00936",
    "name": "台新永續高息中小",
    "type": "息",
-   "cash_dividend": null,
+   "cash_dividend": 0.12,
    "is_constituent": false,
    "impact_points": 0.0
   },
@@ -187,7 +187,7 @@
    "code": "00962",
    "name": "台新AI優息動能",
    "type": "息",
-   "cash_dividend": null,
+   "cash_dividend": 0.02,
    "is_constituent": false,
    "impact_points": 0.0
   },
@@ -214,7 +214,7 @@
    "code": "00881",
    "name": "國泰台灣科技龍頭",
    "type": "息",
-   "cash_dividend": null,
+   "cash_dividend": 1.35,
    "is_constituent": false,
    "impact_points": 0.0
   },
@@ -622,6 +622,15 @@
    "cash_dividend": 1.9,
    "is_constituent": true,
    "impact_points": 0.081
+  },
+  {
+   "date": "2026-12-30",
+   "code": "6831",
+   "name": "邁科",
+   "type": "權",
+   "cash_dividend": 0.0,
+   "is_constituent": true,
+   "impact_points": 0.0
   },
   {
    "date": "2026-12-30",

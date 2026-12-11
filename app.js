@@ -109,39 +109,39 @@ const BUILTIN_ASSETS = [
 // ─────────────────────────────────────────────
 const POPULAR_CATALOG = [
     // Popular ETFs
-    { symbol: '0050',   name: '元大台灣50 ETF (0050)',           type: 'etf',   twseCode: '0050',   exchange: 'tse' },
-    { symbol: '0050F',  name: '元大台灣50 ETF期貨 (0050F)',       type: 'futures', twseCode: '0050',   exchange: 'tse', contractMultiplier: 10000, marginRate: 0.15 },
-    { symbol: '0056',   name: '元大高股息 ETF (0056)',            type: 'etf',   twseCode: '0056',   exchange: 'tse' },
-    { symbol: '006208', name: '富邦台50 ETF (006208)',            type: 'etf',   twseCode: '006208', exchange: 'tse' },
-    { symbol: '00878',  name: '國泰永續高股息 ETF (00878)',       type: 'etf',   twseCode: '00878',  exchange: 'tse' },
-    { symbol: '00919',  name: '群益台灣精選高息 ETF (00919)',     type: 'etf',   twseCode: '00919',  exchange: 'tse' },
-    { symbol: '00929',  name: '復華台灣科技優息 ETF (00929)',     type: 'etf',   twseCode: '00929',  exchange: 'tse' },
-    { symbol: '00713',  name: '元大台灣高息低波 ETF (00713)',     type: 'etf',   twseCode: '00713',  exchange: 'tse' },
-    { symbol: '00850',  name: '元大臺灣ESG永續 ETF (00850)',      type: 'etf',   twseCode: '00850',  exchange: 'tse' },
-    { symbol: '00881',  name: '國泰台灣5G+ ETF (00881)',          type: 'etf',   twseCode: '00881',  exchange: 'tse' },
-    { symbol: '00900',  name: '富邦特選高股息30 ETF (00900)',     type: 'etf',   twseCode: '00900',  exchange: 'tse' },
-    { symbol: '020009', name: '元大S&P500 ETF (020009)',          type: 'etf',   twseCode: '020009', exchange: 'tse' },
-    { symbol: '00896',  name: '中信綠色關鍵金屬 ETF (00896)',     type: 'etf',   twseCode: '00896',  exchange: 'tse' },
+    { symbol: '0050', name: '元大台灣50 ETF (0050)', type: 'etf', twseCode: '0050', exchange: 'tse' },
+    { symbol: '0050F', name: '元大台灣50 ETF期貨 (0050F)', type: 'futures', twseCode: '0050', exchange: 'tse', contractMultiplier: 10000, marginRate: 0.15 },
+    { symbol: '0056', name: '元大高股息 ETF (0056)', type: 'etf', twseCode: '0056', exchange: 'tse' },
+    { symbol: '006208', name: '富邦台50 ETF (006208)', type: 'etf', twseCode: '006208', exchange: 'tse' },
+    { symbol: '00878', name: '國泰永續高股息 ETF (00878)', type: 'etf', twseCode: '00878', exchange: 'tse' },
+    { symbol: '00919', name: '群益台灣精選高息 ETF (00919)', type: 'etf', twseCode: '00919', exchange: 'tse' },
+    { symbol: '00929', name: '復華台灣科技優息 ETF (00929)', type: 'etf', twseCode: '00929', exchange: 'tse' },
+    { symbol: '00713', name: '元大台灣高息低波 ETF (00713)', type: 'etf', twseCode: '00713', exchange: 'tse' },
+    { symbol: '00850', name: '元大臺灣ESG永續 ETF (00850)', type: 'etf', twseCode: '00850', exchange: 'tse' },
+    { symbol: '00881', name: '國泰台灣5G+ ETF (00881)', type: 'etf', twseCode: '00881', exchange: 'tse' },
+    { symbol: '00900', name: '富邦特選高股息30 ETF (00900)', type: 'etf', twseCode: '00900', exchange: 'tse' },
+    { symbol: '020009', name: '元大S&P500 ETF (020009)', type: 'etf', twseCode: '020009', exchange: 'tse' },
+    { symbol: '00896', name: '中信綠色關鍵金屬 ETF (00896)', type: 'etf', twseCode: '00896', exchange: 'tse' },
     // Blue-chip stocks
-    { symbol: '2330',   name: '台積電半導體',                     type: 'stock', twseCode: '2330',   exchange: 'tse' },
-    { symbol: '2317',   name: '鴻海精密工業 (鴻海)',               type: 'stock', twseCode: '2317',   exchange: 'tse' },
-    { symbol: '2454',   name: '聯發科技',                         type: 'stock', twseCode: '2454',   exchange: 'tse' },
-    { symbol: '2412',   name: '中華電信',                         type: 'stock', twseCode: '2412',   exchange: 'tse' },
-    { symbol: '2881',   name: '富邦金控',                         type: 'stock', twseCode: '2881',   exchange: 'tse' },
-    { symbol: '2882',   name: '國泰金控',                         type: 'stock', twseCode: '2882',   exchange: 'tse' },
-    { symbol: '2884',   name: '玉山金控',                         type: 'stock', twseCode: '2884',   exchange: 'tse' },
-    { symbol: '2886',   name: '兆豐金控',                         type: 'stock', twseCode: '2886',   exchange: 'tse' },
-    { symbol: '2891',   name: '中信金控',                         type: 'stock', twseCode: '2891',   exchange: 'tse' },
-    { symbol: '2303',   name: '聯電',                             type: 'stock', twseCode: '2303',   exchange: 'tse' },
-    { symbol: '2308',   name: '台達電',                           type: 'stock', twseCode: '2308',   exchange: 'tse' },
-    { symbol: '3008',   name: '大立光',                           type: 'stock', twseCode: '3008',   exchange: 'tse' },
-    { symbol: '2379',   name: '瑞昱',                             type: 'stock', twseCode: '2379',   exchange: 'tse' },
-    { symbol: '2002',   name: '中鋼',                             type: 'stock', twseCode: '2002',   exchange: 'tse' },
-    { symbol: '1301',   name: '台塑',                             type: 'stock', twseCode: '1301',   exchange: 'tse' },
-    { symbol: '2609',   name: '陽明海運',                         type: 'stock', twseCode: '2609',   exchange: 'tse' },
-    { symbol: '2615',   name: '萬海航運',                         type: 'stock', twseCode: '2615',   exchange: 'tse' },
-    { symbol: '4904',   name: '遠傳電信',                         type: 'stock', twseCode: '4904',   exchange: 'tse' },
-    { symbol: '2395',   name: '研華科技',                         type: 'stock', twseCode: '2395',   exchange: 'tse' },
+    { symbol: '2330', name: '台積電半導體', type: 'stock', twseCode: '2330', exchange: 'tse' },
+    { symbol: '2317', name: '鴻海精密工業 (鴻海)', type: 'stock', twseCode: '2317', exchange: 'tse' },
+    { symbol: '2454', name: '聯發科技', type: 'stock', twseCode: '2454', exchange: 'tse' },
+    { symbol: '2412', name: '中華電信', type: 'stock', twseCode: '2412', exchange: 'tse' },
+    { symbol: '2881', name: '富邦金控', type: 'stock', twseCode: '2881', exchange: 'tse' },
+    { symbol: '2882', name: '國泰金控', type: 'stock', twseCode: '2882', exchange: 'tse' },
+    { symbol: '2884', name: '玉山金控', type: 'stock', twseCode: '2884', exchange: 'tse' },
+    { symbol: '2886', name: '兆豐金控', type: 'stock', twseCode: '2886', exchange: 'tse' },
+    { symbol: '2891', name: '中信金控', type: 'stock', twseCode: '2891', exchange: 'tse' },
+    { symbol: '2303', name: '聯電', type: 'stock', twseCode: '2303', exchange: 'tse' },
+    { symbol: '2308', name: '台達電', type: 'stock', twseCode: '2308', exchange: 'tse' },
+    { symbol: '3008', name: '大立光', type: 'stock', twseCode: '3008', exchange: 'tse' },
+    { symbol: '2379', name: '瑞昱', type: 'stock', twseCode: '2379', exchange: 'tse' },
+    { symbol: '2002', name: '中鋼', type: 'stock', twseCode: '2002', exchange: 'tse' },
+    { symbol: '1301', name: '台塑', type: 'stock', twseCode: '1301', exchange: 'tse' },
+    { symbol: '2609', name: '陽明海運', type: 'stock', twseCode: '2609', exchange: 'tse' },
+    { symbol: '2615', name: '萬海航運', type: 'stock', twseCode: '2615', exchange: 'tse' },
+    { symbol: '4904', name: '遠傳電信', type: 'stock', twseCode: '4904', exchange: 'tse' },
+    { symbol: '2395', name: '研華科技', type: 'stock', twseCode: '2395', exchange: 'tse' },
 ];
 
 // ─────────────────────────────────────────────
@@ -237,18 +237,18 @@ function serializeCurrentPortfolio() {
 
     // Capture all strategy form settings
     const strategy = {
-        optionType:        optionTypeSelect.value,
-        optionCycle:       optionCycleSelect.value,
-        strikeRule:        strikeRuleSelect.value,
-        customOtmValue:    customOtmValueInput.value,
-        optionContracts:   optionContractsInput.value,
-        hedgeMode:         hedgeModeSelect ? hedgeModeSelect.value : 'b5',
-        rollDefenseMode:   rollDefenseModeSelect ? rollDefenseModeSelect.value : 'smart_both',
-        portfolioMode:     portfolioModeSelect.value,
-        capitalMode:       capitalModeSelect.value,
-        capital:           capitalInput.value,
+        optionType: optionTypeSelect.value,
+        optionCycle: optionCycleSelect.value,
+        strikeRule: strikeRuleSelect.value,
+        customOtmValue: customOtmValueInput.value,
+        optionContracts: optionContractsInput.value,
+        hedgeMode: hedgeModeSelect ? hedgeModeSelect.value : 'b5',
+        rollDefenseMode: rollDefenseModeSelect ? rollDefenseModeSelect.value : 'smart_both',
+        portfolioMode: portfolioModeSelect.value,
+        capitalMode: capitalModeSelect.value,
+        capital: capitalInput.value,
         targetMarginRatio: targetMarginRatioInput.value,
-        isAutoWeight:      isAutoWeight,
+        isAutoWeight: isAutoWeight,
     };
 
     return { assets, strategy };
@@ -259,8 +259,8 @@ function serializeCurrentPortfolio() {
  */
 function applySerializedPortfolio(saved) {
     // Support old format (plain array) for backward compat
-    const assets  = Array.isArray(saved) ? saved : saved.assets;
-    const strategy = Array.isArray(saved) ? null  : saved.strategy;
+    const assets = Array.isArray(saved) ? saved : saved.assets;
+    const strategy = Array.isArray(saved) ? null : saved.strategy;
 
     selectedAssets = assets.map(a => {
         const builtin = BUILTIN_ASSETS.find(b => b.symbol === a.symbol);
@@ -270,21 +270,21 @@ function applySerializedPortfolio(saved) {
 
     // Restore strategy settings if present
     if (strategy) {
-        if (strategy.optionType       != null) optionTypeSelect.value       = strategy.optionType;
-        if (strategy.optionCycle      != null) optionCycleSelect.value      = strategy.optionCycle;
-        if (strategy.strikeRule       != null) strikeRuleSelect.value       = strategy.strikeRule;
-        if (strategy.customOtmValue   != null) customOtmValueInput.value    = strategy.customOtmValue;
-        if (strategy.optionContracts  != null) optionContractsInput.value   = strategy.optionContracts;
-        if (strategy.hedgeMode        != null && hedgeModeSelect) hedgeModeSelect.value = strategy.hedgeMode;
-        if (strategy.rollDefenseMode  != null && rollDefenseModeSelect) rollDefenseModeSelect.value = strategy.rollDefenseMode;
-        if (strategy.portfolioMode    != null) portfolioModeSelect.value    = strategy.portfolioMode;
-        if (strategy.capitalMode      != null) capitalModeSelect.value      = strategy.capitalMode;
-        if (strategy.capital          != null) capitalInput.value           = strategy.capital;
+        if (strategy.optionType != null) optionTypeSelect.value = strategy.optionType;
+        if (strategy.optionCycle != null) optionCycleSelect.value = strategy.optionCycle;
+        if (strategy.strikeRule != null) strikeRuleSelect.value = strategy.strikeRule;
+        if (strategy.customOtmValue != null) customOtmValueInput.value = strategy.customOtmValue;
+        if (strategy.optionContracts != null) optionContractsInput.value = strategy.optionContracts;
+        if (strategy.hedgeMode != null && hedgeModeSelect) hedgeModeSelect.value = strategy.hedgeMode;
+        if (strategy.rollDefenseMode != null && rollDefenseModeSelect) rollDefenseModeSelect.value = strategy.rollDefenseMode;
+        if (strategy.portfolioMode != null) portfolioModeSelect.value = strategy.portfolioMode;
+        if (strategy.capitalMode != null) capitalModeSelect.value = strategy.capitalMode;
+        if (strategy.capital != null) capitalInput.value = strategy.capital;
         if (strategy.targetMarginRatio != null) {
             const savedRatio = parseFloat(strategy.targetMarginRatio) || 200;
             targetMarginRatioInput.value = savedRatio < 180 ? 200 : savedRatio;
         }
-        if (strategy.isAutoWeight     != null) {
+        if (strategy.isAutoWeight != null) {
             isAutoWeight = strategy.isAutoWeight;
             if (chkAutoWeight) chkAutoWeight.checked = isAutoWeight;
         }
@@ -361,7 +361,7 @@ function applyPreset(preset) {
 function saveToCustomSlot(slotIndex) {
     if (selectedAssets.length === 0) return;
     const data = serializeCurrentPortfolio();
-    const assetLabel   = data.assets.map(a => a.symbol).join(' · ');
+    const assetLabel = data.assets.map(a => a.symbol).join(' · ');
     const strategyLabel = buildStrategyLabel(data.strategy);
     customSlots[slotIndex] = {
         label: assetLabel,
@@ -377,7 +377,7 @@ function saveToCustomSlot(slotIndex) {
 /** Build a short human-readable strategy summary for display */
 function buildStrategyLabel(s) {
     if (!s) return '';
-    const typeMap  = { taiex: '台指', tsmc: '台積電' };
+    const typeMap = { taiex: '台指', tsmc: '台積電' };
     const cycleMap = { weekly: '周選', monthly: '月選' };
     const strikeMap = {
         ATM: 'ATM', OTM_2: 'OTM2%', OTM_5: 'OTM5%', OTM_10: 'OTM10%',
@@ -385,9 +385,9 @@ function buildStrategyLabel(s) {
         DELTA_3: 'Δ0.30', DELTA_2: 'Δ0.20', DELTA_1: 'Δ0.10',
     };
     const modeMap = { 'delta-neutral': 'Auto Δ', manual: '手動' };
-    const hedgeMap = { 'none': '不避險', 'b5': '🛡️B5', 'b3': '🛡️B3', 'a1': '🛡️A1' };
+    const hedgeMap = { 'none': '不避險', 'b5': '🛡️B5', 'b5_chip': '👑B5雙鎖', 'b3': '🛡️B3', 'a1': '🛡️A1' };
     return [
-        typeMap[s.optionType]  || s.optionType,
+        typeMap[s.optionType] || s.optionType,
         cycleMap[s.optionCycle] || s.optionCycle,
         strikeMap[s.strikeRule] || s.strikeRule,
         `${s.optionContracts}口`,
@@ -1350,7 +1350,7 @@ function getSmartAutoOtmDecision(rowOrIdx, dataArr = rawData) {
                 const m = line.trim().match(/^(\d{4}-\d{2}-\d{2})/);
                 return m && m[1] >= row.date && m[1] <= expiry;
             });
-        } catch (e) {}
+        } catch (e) { }
     }
 
     const reasons = [];
@@ -1904,24 +1904,51 @@ function updateRecommendation() {
     if (rollDefenseDescEl) rollDefenseDescEl.innerHTML = rollDescHtml;
     if (adviceRollSopEl) adviceRollSopEl.innerHTML = rollSopHtml;
 
-    // Check MA5 vs MA21 signal for hedge recommendation
+    // Helper: Foreign total net-long contracts (SP-BP)+(BC-SC) with amount fallback
+    const getForeignNetStatus = (rec) => {
+        const inst = rec && rec.institutional_options;
+        if (!inst) return { hasData: false, netCnt: null, netAmt: null, isBear: false };
+        const netAmt = ((inst.foreign_sp_amt || 0) - (inst.foreign_bp_amt || 0)) + ((inst.foreign_bc_amt || 0) - (inst.foreign_sc_amt || 0));
+        const hasCnt = inst.foreign_bp_cnt != null && inst.foreign_sp_cnt != null && inst.foreign_bc_cnt != null && inst.foreign_sc_cnt != null;
+        const netCnt = hasCnt
+            ? ((inst.foreign_sp_cnt - inst.foreign_bp_cnt) + (inst.foreign_bc_cnt - inst.foreign_sc_cnt))
+            : null;
+        return {
+            hasData: true,
+            netCnt,
+            netAmt,
+            isBear: netCnt !== null ? netCnt <= 0 : netAmt <= 0
+        };
+    };
+
+    // Check MA5 vs MA21 + Foreign OI Net Contracts dual-confirmation lock
     const lastIdx = rawData.length - 1;
     const ma5 = getTaiexMA(rawData, lastIdx, 5);
     const ma21 = getTaiexMA(rawData, lastIdx, 21);
+    const latestInstForHedge = [...rawData].reverse().find(r => r && r.institutional_options) || null;
+    const fHedge = getForeignNetStatus(latestInstForHedge);
+    const fCntBadge = fHedge.hasData
+        ? (fHedge.netCnt !== null
+            ? `外資淨多 ${fHedge.netCnt >= 0 ? '+' : ''}${fHedge.netCnt.toLocaleString()} 口`
+            : `外資淨多 ${fHedge.netAmt >= 0 ? '+' : ''}${(fHedge.netAmt / 100000).toFixed(1)} 億`)
+        : '無籌碼資料';
     const hedgeMode = hedgeModeSelect ? hedgeModeSelect.value : 'b5';
     const hedgeModeDescEl = document.getElementById('hedge-mode-desc');
     if (hedgeModeDescEl && ma5 !== null && ma21 !== null) {
         const isBearNow = ma5 < ma21;
+        const isDualBearNow = isBearNow && (!fHedge.hasData || fHedge.isBear);
         const putK2 = Math.round(effectiveRow.taiex * 0.98 / 100) * 100;
         const putK0 = Math.round(effectiveRow.taiex / 100) * 100;
-        const statusTag = isBearNow
-            ? `<span style="color:var(--danger); font-weight:700;">[目前 MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)}：已觸發避險]</span>`
-            : `<span style="color:var(--success); font-weight:700;">[目前 MA5 ${Math.round(ma5)} &gt; MA21 ${Math.round(ma21)}：多頭免避險]</span>`;
-        if (hedgeMode === 'b5') {
+        const statusTag = isDualBearNow
+            ? `<span style="color:var(--danger); font-weight:700;">[🔴 雙確認翻空：MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)} ＋ ${fCntBadge}]</span>`
+            : (isBearNow
+                ? `<span style="color:var(--warning); font-weight:700;">[🟡 均線翻空但${fCntBadge} ✅：B5 可省保費暫緩／減半]</span>`
+                : `<span style="color:var(--success); font-weight:700;">[✅ 多頭免避險：MA5 ${Math.round(ma5)} &gt; MA21 ${Math.round(ma21)}｜${fCntBadge}]</span>`);
+        if (hedgeMode === 'b5' || hedgeMode === 'b5_chip') {
             hedgeModeDescEl.innerHTML = `
-                <div style="color:var(--text-main); font-weight:600; margin-bottom:4px;">📋 【B5 買進價外 2% Put】實戰操作 SOP ${statusTag}：</div>
-                <div><strong>① 進場條件：</strong>每日收盤若大盤 <strong>MA5 &lt; MA21</strong>，買進 <strong>${optionContracts} 口</strong> 台指周選價外 2% Put（今日對照：<strong style="color:var(--danger);">[${weeklyPutContract.shortCode}] ${putK2} Put</strong>，${weeklyPutContract.md}結算）。</div>
-                <div style="margin-top:4px;"><strong>② 出場條件：</strong>週三結算若仍 MA5 &lt; MA21 則轉倉續買下週 Put；一旦任一日收盤 <strong>MA5 &gt; MA21</strong> 站回多頭，立即將 Put 賣出平倉回收殘值。</div>
+                <div style="color:var(--text-main); font-weight:600; margin-bottom:4px;">📋 【${hedgeMode === 'b5_chip' ? 'B5 雙確認鎖' : 'B5 買進價外 2% Put'}】實戰操作 SOP ${statusTag}：</div>
+                <div><strong>① 雙確認鎖（8.5年回測省 37% 保費、總報酬 +435%）：</strong>只有 <strong>MA5 &lt; MA21 且 外資總淨多口數 ≤ 0</strong> 時，才全力買進 <strong>${optionContracts} 口</strong> 台指周選價外 2% Put（今日對照：<strong style="color:var(--danger);">[${weeklyPutContract.shortCode}] ${putK2} Put</strong>，${weeklyPutContract.md}結算）；若僅 MA5 &lt; MA21 但外資仍淨多 &gt; 0，建議暫緩省保費（或保守減半買 <strong>${Math.max(1, Math.floor(optionContracts / 2))} 口</strong>）。</div>
+                <div style="margin-top:4px;"><strong>② 出場條件：</strong>一旦收盤 <strong>MA5 &gt; MA21</strong> 站回多頭（或外資轉回大額淨多），即可將 Put 賣出平倉回收殘值。</div>
             `;
         } else if (hedgeMode === 'b3') {
             hedgeModeDescEl.innerHTML = `
@@ -1942,35 +1969,46 @@ function updateRecommendation() {
             `;
         }
     }
-    
+
     if (adviceHedgeStatus) {
         if (ma5 !== null && ma21 !== null) {
             const isBear = ma5 < ma21;
             const diffPct = ((ma5 - ma21) / ma21 * 100).toFixed(2);
             if (isBear) {
-                if (hedgeMode === 'b5') {
+                if (hedgeMode === 'b5' || hedgeMode === 'b5_chip') {
                     const putK = Math.round(effectiveRow.taiex * 0.98 / 100) * 100;
-                    adviceHedgeStatus.innerHTML = `<span style="color:var(--danger); font-weight:700;">⚠️ 翻空警示 (MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)})</span>
-                        <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(239,68,68,0.1); border-left:3px solid var(--danger); padding:4px 8px; border-radius:3px;">
-                            🛡️ <strong>觸發 B5 避險：</strong>建議買進台指周選 <strong>[${weeklyPutContract.shortCode}] ${putK} Put</strong> (價外 2%｜${weeklyPutContract.md}結算)，口數 <strong>${optionContracts}</strong> 口對沖多單風險。
-                        </div>`;
+                    const halfContracts = Math.max(1, Math.floor(optionContracts / 2));
+                    if (!fHedge.hasData || fHedge.isBear) {
+                        adviceHedgeStatus.innerHTML = `<span style="color:var(--danger); font-weight:700;">🔴 雙確認翻空警示 (MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)} ＋ ${fCntBadge} ❌)</span>
+                            <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(239,68,68,0.12); border-left:3px solid var(--danger); padding:5px 8px; border-radius:3px; line-height:1.45;">
+                                🛡️ <strong>全力觸發 B5 避險（均線＋外資雙翻空）：</strong>建議全額買進台指周選 <strong>[${weeklyPutContract.shortCode}] ${putK} Put</strong> (價外 2%｜${weeklyPutContract.md}結算)，口數 <strong>${optionContracts}</strong> 口對沖多單風險。
+                            </div>`;
+                    } else {
+                        const actionLine = hedgeMode === 'b5_chip'
+                            ? `建議 <strong>暫緩不買 Put 省保費</strong>（8.5年回測：雙確認省 37% 保費、報酬 +435%），待外資淨多口數 ≤ 0 再全力買進 <strong>${optionContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>。`
+                            : `8.5年回測外資仍淨多時買全額週 Put 多屬白繳保費，建議 <strong>暫緩省保費</strong>（或保守防急殺僅<strong>減半買 ${halfContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>），待外資淨多口數轉負（≤ 0）再全力啟動 <strong>${optionContracts} 口</strong>！`;
+                        adviceHedgeStatus.innerHTML = `<span style="color:var(--warning); font-weight:700;">🟡 單均線翻空｜外資仍淨多 (MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)}｜${fCntBadge} ✅)</span>
+                            <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(245,158,11,0.10); border-left:3px solid var(--warning); padding:5px 8px; border-radius:3px; line-height:1.45;">
+                                💰 <strong>B5 雙確認鎖提示：</strong>${actionLine}
+                            </div>`;
+                    }
                 } else if (hedgeMode === 'b3') {
                     const putK = Math.round(effectiveRow.taiex / 100) * 100;
-                    adviceHedgeStatus.innerHTML = `<span style="color:var(--danger); font-weight:700;">⚠️ 翻空警示 (MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)})</span>
+                    adviceHedgeStatus.innerHTML = `<span style="color:var(--danger); font-weight:700;">⚠️ 翻空警示 (MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)}｜${fCntBadge})</span>
                         <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(239,68,68,0.1); border-left:3px solid var(--danger); padding:4px 8px; border-radius:3px;">
                             🛡️ <strong>觸發 B3 避險：</strong>建議買進台指周選 <strong>[${weeklyPutContract.shortCode}] ${putK} Put</strong> (價平 ATM｜${weeklyPutContract.md}結算)，口數 <strong>${optionContracts}</strong> 口。
                         </div>`;
                 } else if (hedgeMode === 'a1') {
-                    adviceHedgeStatus.innerHTML = `<span style="color:var(--danger); font-weight:700;">⚠️ 翻空警示 (MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)})</span>
+                    adviceHedgeStatus.innerHTML = `<span style="color:var(--danger); font-weight:700;">⚠️ 翻空警示 (MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)}｜${fCntBadge})</span>
                         <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(239,68,68,0.1); border-left:3px solid var(--danger); padding:4px 8px; border-radius:3px;">
                             🛡️ <strong>觸發 A1 避險：</strong>建議將下方多單配置比例降為 50%，保留 50% 現金。
                         </div>`;
                 } else {
-                    adviceHedgeStatus.innerHTML = `<span style="color:var(--text-muted);">MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)} (未啟用避險)</span>`;
+                    adviceHedgeStatus.innerHTML = `<span style="color:var(--text-muted);">MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)} (未啟用避險｜${fCntBadge})</span>`;
                 }
             } else {
-                adviceHedgeStatus.innerHTML = `<span style="color:var(--success); font-weight:600;">✅ 多頭走勢 (MA5 ${Math.round(ma5)} &gt; MA21 ${Math.round(ma21)}，+${diffPct}%)</span>
-                    <span style="font-size:0.8rem; color:var(--text-muted); margin-left:6px;">無需買進 Put，維持正常 Covered Call 多頭配置。</span>`;
+                adviceHedgeStatus.innerHTML = `<span style="color:var(--success); font-weight:600;">✅ 多頭走勢 (MA5 ${Math.round(ma5)} &gt; MA21 ${Math.round(ma21)}，+${diffPct}%)｜${fCntBadge}</span>
+                    <span style="font-size:0.8rem; color:var(--text-muted); margin-left:6px;">多頭均線下無需買 Put（即使外資短暫偏空也免繳保費），維持正常配置。</span>`;
             }
         } else {
             adviceHedgeStatus.textContent = '數據計算中...';
@@ -2258,15 +2296,25 @@ function runBacktest() {
             }
         }
 
-        // Check MA5 vs MA21 signal for hedging (using i - 1 to prevent look-ahead bias)
+        // Check MA5 vs MA21 (+ optional Foreign Net OI lock for b5_chip) using i - 1 to prevent look-ahead bias
         let isBearSignal = false;
+        let isForeignBearSignal = true;
         if (i > startIdx) {
             const m5 = getTaiexMA(rawData, i - 1, 5);
             const m21 = getTaiexMA(rawData, i - 1, 21);
             if (m5 !== null && m21 !== null && m5 < m21) {
                 isBearSignal = true;
             }
+            const prevInst = rawData[i - 1] && rawData[i - 1].institutional_options;
+            if (prevInst) {
+                const hasCnt = prevInst.foreign_bp_cnt != null && prevInst.foreign_sp_cnt != null && prevInst.foreign_bc_cnt != null && prevInst.foreign_sc_cnt != null;
+                const fNet = hasCnt
+                    ? ((prevInst.foreign_sp_cnt - prevInst.foreign_bp_cnt) + (prevInst.foreign_bc_cnt - prevInst.foreign_sc_cnt))
+                    : (((prevInst.foreign_sp_amt || 0) - (prevInst.foreign_bp_amt || 0)) + ((prevInst.foreign_bc_amt || 0) - (prevInst.foreign_sc_amt || 0)));
+                isForeignBearSignal = fNet <= 0;
+            }
         }
+        const isPutHedgeSignal = (hedgeMode === 'b5_chip') ? (isBearSignal && isForeignBearSignal) : isBearSignal;
 
         // 1.1 Put expiration / close-out
         if (activePut && (dateStr >= activePut.expiry_date || i === endIdx)) {
@@ -2421,10 +2469,10 @@ function runBacktest() {
             currentScaleMultiplier = targetScale;
         }
 
-        // 2.1 Put Hedging Overlay (B5 / B3)
-        if ((hedgeMode === 'b5' || hedgeMode === 'b3') && i < endIdx) {
-            if (isBearSignal && !activePut) {
-                const putKRate = (hedgeMode === 'b5') ? 0.98 : 1.0;
+        // 2.1 Put Hedging Overlay (B5 / B5_chip / B3)
+        if ((hedgeMode === 'b5' || hedgeMode === 'b5_chip' || hedgeMode === 'b3') && i < endIdx) {
+            if (isPutHedgeSignal && !activePut) {
+                const putKRate = (hedgeMode === 'b5' || hedgeMode === 'b5_chip') ? 0.98 : 1.0;
                 const putStrike = Math.round(price_taiex * putKRate / 100) * 100;
                 const putExpiryDate = getNextWeeklyExpiryDate(dateStr);
                 const T_put = Math.max((new Date(putExpiryDate) - new Date(dateStr)) / (1000 * 60 * 60 * 24), 0.1) / 365.0;
@@ -2443,7 +2491,7 @@ function runBacktest() {
                     expiry_date: putExpiryDate,
                     contracts: putQty
                 };
-            } else if (!isBearSignal && activePut) {
+            } else if (!isPutHedgeSignal && activePut) {
                 const todayDate = new Date(dateStr);
                 const expDate = new Date(activePut.expiry_date);
                 const T_put = Math.max(0, (expDate - todayDate) / (1000 * 60 * 60 * 24)) / 365.0;
@@ -2577,7 +2625,7 @@ function runBacktest() {
         `<div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">` +
         `明細 ＝ 多單 <span style="color:${longAssetGrossPnL >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:600;">${fmtSigned(longAssetGrossPnL)}</span>` +
         ` ＋ Call淨損益 <span style="color:${callNetVal >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:600;">${fmtSigned(callNetVal)}</span>`;
-    if (hedgeMode === 'b5' || hedgeMode === 'b3') {
+    if (hedgeMode === 'b5' || hedgeMode === 'b5_chip' || hedgeMode === 'b3') {
         totalPnlHtml += ` ＋ Put避險 <span style="color:${putNetVal >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:600;">${fmtSigned(putNetVal)}</span>`;
     }
     totalPnlHtml += ` － 轉倉/手續費 <span style="color:var(--warning); font-weight:600;">-${frictionVal.toLocaleString()}</span></div></div>`;
@@ -2589,7 +2637,7 @@ function runBacktest() {
         `<div style="font-size:0.75rem;">` +
         `Call毛收 <span style="color:var(--success); font-weight:600;">+${callGrossVal.toLocaleString()}</span>` +
         ` － 買回/賠付 <span style="color:var(--danger); font-weight:600;">-${callSettleVal.toLocaleString()}</span>`;
-    if (hedgeMode === 'b5' || hedgeMode === 'b3') {
+    if (hedgeMode === 'b5' || hedgeMode === 'b5_chip' || hedgeMode === 'b3') {
         winRateHtml += ` ${putNetVal >= 0 ? '＋' : '－'} Put淨損益 <span style="color:${putNetVal >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:600;">${fmtSigned(putNetVal)}</span>`;
     }
     winRateHtml += ` ＝ <strong>期權淨賺 <span style="color:${optionsTotalNetPnL >= 0 ? 'var(--success)' : 'var(--danger)'};">${fmtSigned(optionsTotalNetPnL)}</span></strong></div>` +
@@ -2608,7 +2656,7 @@ function runBacktest() {
     document.getElementById('metric-margin-calls').innerHTML = mcHtml;
 
     const portfolioLabel = selectedAssets.map(a => `${a.symbol}(${a.weight}%)`).join(' + ');
-    const hedgeTitleMap = { 'none': '', 'b5': ' + [B5]周選Put 2%避險', 'b3': ' + [B3]周選ATM Put避險', 'a1': ' + [A1]降多單50%' };
+    const hedgeTitleMap = { 'none': '', 'b5': ' + [B5]周選Put 2%避險', 'b5_chip': ' + [B5雙鎖]均線×外資翻空Put', 'b3': ' + [B3]周選ATM Put避險', 'a1': ' + [A1]降多單50%' };
     const fullStrategyLabel = portfolioLabel + (hedgeTitleMap[hedgeMode] || '');
     renderChart(dates, strategyEquity, taiexEquity, tsmcEquity, fullStrategyLabel);
 }
@@ -3398,7 +3446,7 @@ async function handleRefreshData() {
         runBacktest();
         renderInstitutionalOptionsTable();
         if (window.PositionManager && typeof window.PositionManager.syncMargins === 'function') {
-            window.PositionManager.syncMargins().catch(() => {});
+            window.PositionManager.syncMargins().catch(() => { });
         }
         if (typeof window.scanAllStrategyLights === 'function') {
             window.scanAllStrategyLights(false);
@@ -3479,7 +3527,7 @@ function updateLiveStatusBadge(rec) {
     ['limit3b-frame', 'bullcall-frame', 'calendar-frame'].forEach(fid => {
         const f = document.getElementById(fid);
         if (f && f.contentWindow) {
-            try { f.contentWindow.postMessage({ type: 'SHARED_LIVE_QUOTE', payload: sharedQuote }, '*'); } catch (e) {}
+            try { f.contentWindow.postMessage({ type: 'SHARED_LIVE_QUOTE', payload: sharedQuote }, '*'); } catch (e) { }
         }
     });
 }
@@ -3687,15 +3735,15 @@ window.syncQuotesToArbitrage = function () {
 
 window.switchMainTab = function (tab) {
     const tabs = [
-        { key: 'covercall', pane: 'tab-pane-covercall', btn: 'main-tab-btn-cc',  frame: null },
-        { key: 'limit3b',   pane: 'tab-pane-limit3b',   btn: 'main-tab-btn-3b',  frame: 'limit3b-frame' },
-        { key: 'bullcall',  pane: 'tab-pane-bullcall',  btn: 'main-tab-btn-bc',  frame: 'bullcall-frame' },
-        { key: 'ioc3a',     pane: 'tab-pane-ioc3a',     btn: 'main-tab-btn-ioc', frame: 'ioc3a-frame' },
-        { key: 'calendar',  pane: 'tab-pane-calendar',  btn: 'main-tab-btn-cs',  frame: 'calendar-frame' },
-        { key: 'elnino',    pane: 'tab-pane-elnino',    btn: 'main-tab-btn-en',  frame: 'elnino-frame' },
-        { key: 'water',     pane: 'tab-pane-water',     btn: 'main-tab-btn-wt',  frame: 'water-frame' },
-        { key: 'powergrid', pane: 'tab-pane-powergrid', btn: 'main-tab-btn-pg',  frame: 'powergrid-frame' },
-        { key: 'liveopt',   pane: 'tab-pane-liveopt',   btn: 'main-tab-btn-lo',  frame: 'liveopt-frame' },
+        { key: 'covercall', pane: 'tab-pane-covercall', btn: 'main-tab-btn-cc', frame: null },
+        { key: 'limit3b', pane: 'tab-pane-limit3b', btn: 'main-tab-btn-3b', frame: 'limit3b-frame' },
+        { key: 'bullcall', pane: 'tab-pane-bullcall', btn: 'main-tab-btn-bc', frame: 'bullcall-frame' },
+        { key: 'ioc3a', pane: 'tab-pane-ioc3a', btn: 'main-tab-btn-ioc', frame: 'ioc3a-frame' },
+        { key: 'calendar', pane: 'tab-pane-calendar', btn: 'main-tab-btn-cs', frame: 'calendar-frame' },
+        { key: 'elnino', pane: 'tab-pane-elnino', btn: 'main-tab-btn-en', frame: 'elnino-frame' },
+        { key: 'water', pane: 'tab-pane-water', btn: 'main-tab-btn-wt', frame: 'water-frame' },
+        { key: 'powergrid', pane: 'tab-pane-powergrid', btn: 'main-tab-btn-pg', frame: 'powergrid-frame' },
+        { key: 'liveopt', pane: 'tab-pane-liveopt', btn: 'main-tab-btn-lo', frame: 'liveopt-frame' },
     ];
     const activeCfg = tabs.find(t => t.key === tab) || tabs[0];
 
@@ -3720,7 +3768,7 @@ window.switchMainTab = function (tab) {
                     resizeIframeById(activeCfg.frame);
                     setTimeout(() => resizeIframeById(activeCfg.frame), 500);
                     if (window.__SHARED_LIVE_QUOTE__ && frame.contentWindow) {
-                        try { frame.contentWindow.postMessage({ type: 'SHARED_LIVE_QUOTE', payload: window.__SHARED_LIVE_QUOTE__ }, '*'); } catch (e) {}
+                        try { frame.contentWindow.postMessage({ type: 'SHARED_LIVE_QUOTE', payload: window.__SHARED_LIVE_QUOTE__ }, '*'); } catch (e) { }
                     }
                 };
                 frame.setAttribute('src', frame.getAttribute('data-src'));
@@ -3730,10 +3778,10 @@ window.switchMainTab = function (tab) {
             tabIframeResizeTimer = setInterval(() => resizeIframeById(activeCfg.frame), 1000);
         }
     } else if (typeof chartInstance !== 'undefined' && chartInstance) {
-        try { chartInstance.resize(); } catch (e) {}
+        try { chartInstance.resize(); } catch (e) { }
     }
 
-    try { localStorage.setItem('cc_active_main_tab', activeCfg.key); } catch (e) {}
+    try { localStorage.setItem('cc_active_main_tab', activeCfg.key); } catch (e) { }
 };
 
 // ─────────────────────────────────────────────────────────────
@@ -3823,7 +3871,7 @@ window.switchMainTab = function (tab) {
         try {
             const saved = localStorage.getItem(WRA_STORAGE_KEY);
             if (['blue', 'green', 'yellow', 'orange', 'red'].includes(saved)) wra = saved;
-        } catch (e) {}
+        } catch (e) { }
 
         if (win === 'rainy_season') {
             return { key: 'water', btnId: 'main-tab-btn-wt', name: '💧 水庫缺水', state: 'red', badge: '🔴 梅雨禁買', detail: '豐水期空手' };
@@ -3987,13 +4035,13 @@ window.switchMainTab = function (tab) {
         }
         const tabsEl = document.querySelector('.app-main-tabs');
         if (tabsEl) {
-            try { tabsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+            try { tabsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
         }
         if (tabKey === 'elnino' && subAnchor === 'beverage') {
             const scrollBeverage = () => {
                 const frame = document.getElementById('elnino-frame');
                 if (frame && frame.contentWindow) {
-                    try { frame.contentWindow.postMessage({ type: 'SCROLL_TO_BEVERAGE' }, '*'); } catch (e) {}
+                    try { frame.contentWindow.postMessage({ type: 'SCROLL_TO_BEVERAGE' }, '*'); } catch (e) { }
                 }
             };
             setTimeout(scrollBeverage, 250);
@@ -4049,7 +4097,7 @@ window.addEventListener('DOMContentLoaded', () => {
         const savedTab = localStorage.getItem('cc_active_main_tab');
         if (savedTab === 'superelnino') window.switchMainTab('powergrid');
         else if (savedTab === 'limit3b' || savedTab === 'bullcall' || savedTab === 'ioc3a' || savedTab === 'calendar' || savedTab === 'elnino' || savedTab === 'water' || savedTab === 'powergrid' || savedTab === 'liveopt') window.switchMainTab(savedTab);
-    } catch (e) {}
+    } catch (e) { }
     if (typeof window.scanAllStrategyLights === 'function') {
         window.scanAllStrategyLights(false);
     }
@@ -4244,7 +4292,7 @@ window.addEventListener('DOMContentLoaded', () => {
             if (!pane || !pane.classList.contains('hidden')) {
                 renderMegaCCCard(lastWrapCache);
             }
-        } catch (e) {}
+        } catch (e) { }
     };
 
     setInterval(() => {

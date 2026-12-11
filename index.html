@@ -162,6 +162,7 @@
                             style="border-color: rgba(59, 130, 246, 0.4); background-color: #0f1b2e; color: #f8fafc; font-weight: 600;">
                             <option value="none">不避險 (原始 Covered Call)</option>
                             <option value="b5" selected>🔥 [推薦 B5] 買進價外 2% 台指周選 Put</option>
+                            <option value="b5_chip">👑 [B5 雙鎖] MA5&lt;MA21 且 外資翻空買 2% Put</option>
                             <option value="b3">[B3] 買進價平 (ATM) 台指周選 Put</option>
                             <option value="a1">[A1] 降低多單部位至 50%</option>
                         </select>
@@ -362,7 +363,7 @@
                             <span class="advice-val" id="advice-roll-sop">---</span>
                         </div>
                         <div class="advice-row" id="advice-hedge-row">
-                            <span class="advice-label">🛡️ 均線避險狀態 (MA5 vs MA21)：</span>
+                            <span class="advice-label">🛡️ 避險狀態 (MA5×外資)：</span>
                             <span class="advice-val" id="advice-hedge-status">---</span>
                         </div>
                         <details class="cc-fold">
@@ -794,7 +795,7 @@
         <img src="assets/app-banner.jpg?v=58" alt="槓桿收租術：融資 × Covered Call 雙重奏">
     </div>
     <script src="calendar-spread/engine.js?v=88"></script>
-    <script src="app.js?v=127"></script>
+    <script src="app.js?v=128"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

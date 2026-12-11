@@ -110,10 +110,18 @@
     <section id="dt-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 flex-wrap">
-          <span id="dt-title" class="font-bold text-slate-200">⚡ 台指當沖雙引擎自動偵測（日盤 OR突破 ｜ 夜盤 15分急衝回歸）</span>
+          <span id="dt-title" class="font-bold text-slate-200">⚡ 台指當沖雙引擎（日盤 OR15回測×籌碼 ｜ 夜盤 15分回歸×外資）</span>
           <span id="dt-sig-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border bg-slate-800 text-slate-300 border-slate-600">載入中...</span>
         </div>
-        <span id="dt-win-txt" class="text-[11px] text-slate-400">日 09:15-12:30｜夜 22:30-01:30</span>
+        <span id="dt-win-txt" class="text-[11px] text-slate-400">日 09:00-12:30｜夜 22:30-01:30</span>
+      </div>
+      <!-- 🧭 Institutional Chip Bias Strip (TXO Foreign + MTX Retail Contrarian) -->
+      <div id="dt-chip-bar" class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono bg-slate-900/65 border border-slate-700/70 rounded-lg px-2.5 py-1.5 text-slate-300">
+        <span id="dt-chip-nums">🧭 盤後籌碼濾網：載入外資 TXO 與小台散戶多空比中...</span>
+        <div class="flex items-center gap-1.5 flex-wrap font-sans">
+          <span id="dt-chip-day-pill" class="px-2 py-0.5 rounded font-bold bg-slate-800 border border-slate-600 text-slate-300">☀️日盤：--</span>
+          <span id="dt-chip-night-pill" class="px-2 py-0.5 rounded font-bold bg-slate-800 border border-slate-600 text-slate-300">🌙夜盤：--</span>
+        </div>
       </div>
       <div id="dt-msg" class="text-xs text-slate-300 bg-slate-900/70 border border-slate-700/70 rounded-lg px-2.5 py-1.5">等待盤中數據...</div>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs font-mono">
@@ -144,7 +152,7 @@
           </div>
           <span id="paper-kpi-txt" class="text-[11px] font-mono text-slate-300">累計 0 筆｜0.0 點（微台 $0 / 小台 $0）</span>
         </div>
-        <div id="paper-split-txt" class="text-[11px] font-mono text-slate-400">☀️ 日盤 OR突破：0 筆 (0.0點) ｜ 🌙 夜盤急衝回歸：0 筆 (0.0點)</div>
+        <div id="paper-split-txt" class="text-[11px] font-mono text-slate-400">☀️ 日盤 OR15回測：0 筆 (0.0點) ｜ 🌙 夜盤回歸×外資：0 筆 (0.0點)</div>
         <div id="paper-recent-wrap" class="hidden overflow-x-auto table-scroll">
           <table class="w-full text-[11px] font-mono border-collapse min-w-[560px]">
             <thead>
@@ -536,6 +544,7 @@
         const clsMap = {
           long:        { pill: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/80', card: 'border-emerald-500/60' },
           short:       { pill: 'bg-rose-500/25 text-rose-200 border-rose-400/80',         card: 'border-rose-500/60' },
+          armed:       { pill: 'bg-amber-500/25 text-amber-200 border-amber-400/80',      card: 'border-amber-400/70' },
           blocked:     { pill: 'bg-amber-500/20 text-amber-200 border-amber-400/60',      card: 'border-amber-500/45' },
           building_or: { pill: 'bg-sky-500/20 text-sky-200 border-sky-400/60',            card: 'border-[var(--border)]' },
           wait:        { pill: 'bg-slate-800 text-slate-300 border-slate-600',            card: 'border-[var(--border)]' },
@@ -548,6 +557,27 @@
           dp.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${st.pill}`;
         }
         if (dc) dc.className = `bg-[var(--card)] border rounded-xl p-3 space-y-2 ${st.card}`;
+        // Chip Bias Strip
+        const ch = dt.chip;
+        const cNums = document.getElementById('dt-chip-nums');
+        const cDay = document.getElementById('dt-chip-day-pill');
+        const cNight = document.getElementById('dt-chip-night-pill');
+        if (ch && cNums) {
+          const amtTxt = `${ch.f_opt_amt_yi >= 0 ? '+' : ''}${ch.f_opt_amt_yi.toFixed(2)}億`;
+          const chgTxt = `Δ${ch.f_opt_cnt_chg >= 0 ? '+' : ''}${ch.f_opt_cnt_chg.toLocaleString()}口`;
+          const mtxTxt = ch.mtx_retail_net != null
+            ? ` ｜ 散戶小台 ${ch.mtx_retail_net >= 0 ? '+' : ''}${ch.mtx_retail_net.toLocaleString()}口(${ch.mtx_retail_net < 0 ? '偏多✅' : '偏空'})`
+            : '';
+          cNums.textContent = `🧭 籌碼(${ch.date.slice(5)})：外資TXO ${amtTxt} (${chgTxt})${mtxTxt}`;
+          if (cDay) {
+            cDay.textContent = `☀️日盤：${ch.day_bias_label}`;
+            cDay.className = `px-2 py-0.5 rounded font-bold border ${ch.day_bias === 'long' ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200' : (ch.day_bias === 'short' ? 'bg-rose-500/20 border-rose-400/50 text-rose-200' : 'bg-amber-500/15 border-amber-400/40 text-amber-200')}`;
+          }
+          if (cNight) {
+            cNight.textContent = `🌙夜盤：${ch.night_bias_label}`;
+            cNight.className = `px-2 py-0.5 rounded font-bold border ${ch.night_bias === 'long' ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200' : 'bg-rose-500/20 border-rose-400/50 text-rose-200'}`;
+          }
+        }
         const dm = document.getElementById('dt-msg');
         if (dm) dm.textContent = dt.msg || '--';
         const b1l = document.getElementById('dt-b1-lbl');
@@ -567,12 +597,12 @@
           if (ol) ol.textContent = dt.px_15m_ago ? dt.px_15m_ago.toLocaleString() : '--';
           if (vw) vw.textContent = dt.hist_span_min != null ? `${dt.hist_span_min.toFixed(0)} / 15 分` : '--';
         } else {
-          if (b1l) b1l.textContent = '📈 開盤高點 (OR 高)';
-          if (b2l) b2l.textContent = '📉 開盤低點 (OR 低)';
-          if (b3l) b3l.textContent = '⚖️ 日盤均價線 (VWAP)';
+          if (b1l) b1l.textContent = '📈 OR15 開盤高點 (+15武裝)';
+          if (b2l) b2l.textContent = '📉 OR15 開盤低點 (-15武裝)';
+          if (b3l) b3l.textContent = dt.armed ? `🎯 等待回測價 (${dt.armed.dir === 1 ? '做多' : '做空'})` : '⚖️ 日盤均價線 (VWAP)';
           if (oh) { oh.textContent = dt.or_hi ? dt.or_hi.toLocaleString() : '--'; oh.className = 'text-sm font-extrabold text-rose-300 mt-0.5'; }
           if (ol) ol.textContent = dt.or_lo ? dt.or_lo.toLocaleString() : '--';
-          if (vw) vw.textContent = dt.vwap ? dt.vwap.toLocaleString() : '--';
+          if (vw) vw.textContent = dt.armed ? dt.armed.target.toLocaleString() : (dt.vwap ? dt.vwap.toLocaleString() : '--');
         }
         const pl = document.getElementById('dt-plan');
         if (pl) {
@@ -607,7 +637,7 @@
         const sp = document.getElementById('paper-split-txt');
         if (sp && pp.day_stats && pp.night_stats) {
           const ds = pp.day_stats, ns = pp.night_stats;
-          sp.textContent = `☀️ 日盤 OR突破：${ds.n} 筆${ds.wr != null ? ` (勝率 ${ds.wr}%)` : ''} ${ds.pts >= 0 ? '+' : ''}${f1(ds.pts)}點 ｜ 🌙 夜盤急衝回歸：${ns.n} 筆${ns.wr != null ? ` (勝率 ${ns.wr}%)` : ''} ${ns.pts >= 0 ? '+' : ''}${f1(ns.pts)}點`;
+          sp.textContent = `☀️ 日盤 OR15回測：${ds.n} 筆${ds.wr != null ? ` (勝率 ${ds.wr}%)` : ''} ${ds.pts >= 0 ? '+' : ''}${f1(ds.pts)}點 ｜ 🌙 夜盤回歸×外資：${ns.n} 筆${ns.wr != null ? ` (勝率 ${ns.wr}%)` : ''} ${ns.pts >= 0 ? '+' : ''}${f1(ns.pts)}點`;
         }
         const wrapEl = document.getElementById('paper-recent-wrap');
         const tbP = document.getElementById('tbody-paper');

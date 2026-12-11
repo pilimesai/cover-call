@@ -649,46 +649,60 @@
 
                 <!-- Summary KPI Cards -->
                 <div class="inst-kpi-grid"
-                    style="display:grid; grid-template-columns:repeat(auto-fit, minmax(185px, 1fr)); gap:0.85rem; margin-top:0.75rem; margin-bottom:1.1rem;">
+                    style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:0.75rem; margin-top:0.75rem; margin-bottom:0.95rem;">
                     <div class="inst-kpi-card"
-                        style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.35); border-radius:8px; padding:0.85rem 1rem;">
+                        style="background:rgba(16,185,129,0.10); border:1px solid rgba(16,185,129,0.45); border-radius:8px; padding:0.8rem 0.95rem;">
+                        <div style="font-size:0.75rem; color:#6ee7b7; font-weight:700;">👑 外資總淨多（主指標）</div>
+                        <div id="kpi-foreign-net-total"
+                            style="font-size:1.18rem; font-weight:700; color:var(--success); margin-top:4px;">-- 億 / -- 口</div>
+                        <div id="kpi-foreign-net-sub" style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">
+                            (SP−BP)+(BC−SC) &gt; 0 偏多</div>
+                    </div>
+                    <div class="inst-kpi-card"
+                        style="background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:0.8rem 0.95rem;">
+                        <div style="font-size:0.75rem; color:#7dd3fc; font-weight:700;">🛡️ 自營商 SP−BP（避雷）</div>
+                        <div id="kpi-dealer-put-net"
+                            style="font-size:1.18rem; font-weight:700; color:var(--warning); margin-top:4px;">-- 億</div>
+                        <div id="kpi-dealer-put-sub" style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">
+                            外資空時防雙空雷區</div>
+                    </div>
+                    <div class="inst-kpi-card"
+                        style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.35); border-radius:8px; padding:0.8rem 0.95rem;">
                         <div style="font-size:0.75rem; color:var(--text-muted);">⚖️ 臺指選 Put / Call Ratio</div>
                         <div id="kpi-pc-ratio"
-                            style="font-size:1.25rem; font-weight:700; color:var(--warning); margin-top:4px;">--%</div>
+                            style="font-size:1.18rem; font-weight:700; color:var(--warning); margin-top:4px;">--%</div>
                         <div id="kpi-pc-ratio-sub" style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">
-                            未平倉 P/C 比（>100% 偏多支撐）</div>
+                            未平倉 P/C 比（&gt;100% 偏多支撐）</div>
                     </div>
                     <div class="inst-kpi-card"
-                        style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.3); border-radius:8px; padding:0.85rem 1rem;">
-                        <div style="font-size:0.75rem; color:var(--text-muted);">🛡️ 外資 BP 未平倉金額</div>
+                        style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.3); border-radius:8px; padding:0.8rem 0.95rem;">
+                        <div style="font-size:0.75rem; color:var(--text-muted);">🛡️ 外資 BP 未平倉（口/億）</div>
                         <div id="kpi-foreign-bp-amt"
-                            style="font-size:1.3rem; font-weight:700; color:var(--danger); margin-top:4px;">-- 億</div>
-                        <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">Buy Put 買進賣權 (大跌避險)
-                        </div>
+                            style="font-size:1.15rem; font-weight:700; color:var(--danger); margin-top:4px;">-- 口 / -- 億</div>
+                        <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">Buy Put 買賣權（留意口數增減）</div>
                     </div>
                     <div class="inst-kpi-card"
-                        style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.3); border-radius:8px; padding:0.85rem 1rem;">
-                        <div style="font-size:0.75rem; color:var(--text-muted);">📈 外資 SP 未平倉口數 / 金額</div>
+                        style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.3); border-radius:8px; padding:0.8rem 0.95rem;">
+                        <div style="font-size:0.75rem; color:var(--text-muted);">📈 外資 SP 未平倉（口/億）</div>
                         <div id="kpi-foreign-sp"
-                            style="font-size:1.3rem; font-weight:700; color:var(--primary); margin-top:4px;">-- 口 / -- 億
-                        </div>
-                        <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">Sell Put 賣出賣權 (看多/不看跌)
-                        </div>
+                            style="font-size:1.15rem; font-weight:700; color:var(--primary); margin-top:4px;">-- 口 / -- 億</div>
+                        <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">Sell Put 賣賣權（看多／撐盤）</div>
                     </div>
                     <div class="inst-kpi-card"
-                        style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.3); border-radius:8px; padding:0.85rem 1rem;">
-                        <div style="font-size:0.75rem; color:var(--text-muted);">⚖️ (SP增幅 − BP增幅) 單日淨差</div>
-                        <div id="kpi-foreign-sp-bp-diff"
-                            style="font-size:1.3rem; font-weight:700; color:var(--success); margin-top:4px;">-- 萬</div>
-                        <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">正值偏多回補，負值代表擴大避險</div>
-                    </div>
-                    <div class="inst-kpi-card"
-                        style="background:rgba(168,85,247,0.08); border:1px solid rgba(168,85,247,0.3); border-radius:8px; padding:0.85rem 1rem;">
-                        <div style="font-size:0.75rem; color:var(--text-muted);">🎯 外資 BC 未平倉金額</div>
+                        style="background:rgba(168,85,247,0.08); border:1px solid rgba(168,85,247,0.3); border-radius:8px; padding:0.8rem 0.95rem;">
+                        <div style="font-size:0.75rem; color:var(--text-muted);">🎯 外資 BC / SC 未平倉</div>
                         <div id="kpi-foreign-bc-amt"
-                            style="font-size:1.3rem; font-weight:700; color:#c084fc; margin-top:4px;">-- 億</div>
-                        <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">Buy Call 買進買權做多</div>
+                            style="font-size:1.15rem; font-weight:700; color:#c084fc; margin-top:4px;">-- 億 / -- 億</div>
+                        <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">買 Call vs 賣 Call 淨結構</div>
                     </div>
+                </div>
+
+                <!-- 📖 籌碼多空判定公式與實戰解讀 -->
+                <div id="inst-rules-legend"
+                    style="margin-bottom:0.9rem; background:rgba(15,23,42,0.62); border:1px solid rgba(148,163,184,0.22); border-radius:8px; padding:0.75rem 0.95rem; font-size:0.76rem; line-height:1.55; color:var(--text-muted);">
+                    <div style="font-weight:700; color:var(--text-main); margin-bottom:4px;">📖 怎麼判斷「外資偏多」與「籌碼判定」欄位？（8.5 年官方未平倉 2×2 回測規則）</div>
+                    <div>• <strong style="color:#6ee7b7;">👑 主指標 ① 外資總淨多 ＝ (外資 SP − 外資 BP) ＋ (外資 BC − 外資 SC)</strong>（同時列<strong>金額</strong>與<strong>口數</strong>）：只要 <strong>&gt; 0</strong> 即判 <strong style="color:#6ee7b7;">👑 外資多</strong>（全行情最準 <code>t=+9.7</code>；恐慌日次月 Bull Put 勝率 <strong>91%～100%</strong>，無需苦等自營翻正）。大跌日 BP 金額常因漲價暴衝，看「總淨多＋口數」才不會被單一欄位誤導。</div>
+                    <div>• <strong style="color:#7dd3fc;">🛡️ 輔助避雷 ② 自營商 SP − BP</strong>（賣 Put 金額減買 Put 金額）：平常多為造市對沖單不必單獨看；<strong>僅在「外資偏空（≤ 0）」時用來抓雷區</strong>——自營 <code>SP &gt; BP</code> 判 <strong style="color:#fbbf24;">🛡️ 自營撐</strong>（恐慌日勝率 <strong>87.5%</strong>）；若連自營也 <code>BP ≥ SP</code> 則判 <strong style="color:#fca5a5;">🔴 雙空雷</strong>（Bull Call 勝率掉到 <strong>38%～44%</strong>，嚴禁重倉接刀）。</div>
                 </div>
 
                 <!-- Sheet Table Container (Desktop: compact 10-col no-scroll; Mobile: card list) -->
@@ -698,14 +712,14 @@
                             <tr>
                                 <th style="text-align:center;">日期</th>
                                 <th>加權 (漲跌)</th>
-                                <th style="background:rgba(245,158,11,0.16); color:#fde68a;">P/C 比</th>
-                                <th style="background:rgba(239,68,68,0.14); color:#fca5a5;">外資 BP</th>
-                                <th style="background:rgba(59,130,246,0.14); color:#93c5fd;">外資 SP (口/億)</th>
-                                <th style="background:rgba(245,158,11,0.14); color:#fde68a;">SP−BP 差</th>
-                                <th>外資 BC</th>
-                                <th>外資 SC</th>
-                                <th>自營 BP</th>
-                                <th>自營 SP</th>
+                                <th style="background:rgba(16,185,129,0.16); color:#6ee7b7;">👑 外資總淨多 (億/口)</th>
+                                <th style="background:rgba(56,189,248,0.14); color:#7dd3fc;">🧭 籌碼判定</th>
+                                <th style="background:rgba(245,158,11,0.14); color:#fde68a;">P/C 比</th>
+                                <th style="background:rgba(239,68,68,0.12); color:#fca5a5;">外資 BP (口/億)</th>
+                                <th style="background:rgba(59,130,246,0.12); color:#93c5fd;">外資 SP (口/億)</th>
+                                <th>外資 BC / SC</th>
+                                <th>自營 BP / SP</th>
+                                <th style="background:rgba(56,189,248,0.14); color:#7dd3fc;">🛡️ 自營 SP−BP</th>
                             </tr>
                         </thead>
                         <tbody id="inst-table-tbody">
@@ -780,7 +794,7 @@
         <img src="assets/app-banner.jpg?v=58" alt="槓桿收租術：融資 × Covered Call 雙重奏">
     </div>
     <script src="calendar-spread/engine.js?v=88"></script>
-    <script src="app.js?v=126"></script>
+    <script src="app.js?v=127"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

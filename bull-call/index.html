@@ -97,57 +97,66 @@
       </div>
     </div>
 
-    <!-- Bull Call Spread Calculator -->
+    <!-- Live Mega API Real Bull Call Spread Quote Table (Top Priority) -->
+    <div class="bg-[var(--card)] border border-sky-500/35 rounded-xl p-4 space-y-2.5 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h2 class="text-sm font-bold text-sky-200">📡 兆豐即時 Bull Call 價差報價（真實 Buy ATM Ask1 − Sell OTM Bid1）</h2>
+          <span id="mega-bc-live-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold border bg-slate-800 text-slate-300 border-slate-600">讀取中...</span>
+        </div>
+        <span id="mega-bc-meta" class="text-[11px] font-mono text-slate-400">點擊任一列即可切換下方損益曲線</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-right font-mono min-w-[660px]">
+          <thead class="text-[11px] font-sans text-[var(--muted-foreground)] border-b border-[var(--border)]">
+            <tr>
+              <th class="py-1.5 text-left">組合寬度</th>
+              <th class="py-1.5 text-left">買進腿 K1 (真實 Ask1)</th>
+              <th class="py-1.5 text-left">賣出腿 K2 (真實 Bid1)</th>
+              <th class="py-1.5 text-amber-300">真實淨付點數 (本金)</th>
+              <th class="py-1.5 text-emerald-300">滿賺最大獲利</th>
+              <th class="py-1.5 text-sky-300">損益兩平點</th>
+              <th class="py-1.5 text-emerald-300">真實最大 ROI%</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-mega-bc" class="divide-y divide-[var(--border)]/60">
+            <tr><td colspan="7" class="py-4 text-center font-sans text-slate-400">正在讀取雲端兆豐即時選擇權報價...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Bull Call Spread Calculator (Auto-Synced with Mega Live Quotes) -->
     <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
       <div class="md:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
         <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
-          <h2 class="text-sm font-bold">🎯 Bull Call 價差試算</h2>
+          <h2 class="text-sm font-bold">🎯 Bull Call 即時試算</h2>
           <span id="mega-bc-badge" class="text-[11px] text-[var(--success)] font-mono whitespace-nowrap">⚡ 連線兆豐即時報價中...</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[var(--muted-foreground)] mb-1">大盤即時 / 進場指數</label>
-            <input id="in-idx-bc" type="number" value="36033" step="50" oninput="applyRecommendedBC(false)" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono" />
-          </div>
-          <div>
-            <label class="block text-[var(--muted-foreground)] mb-1">距月選結算天數 (DTE)</label>
-            <input id="in-dte-bc" type="number" value="20" min="1" max="45" step="1" oninput="estimateDebitBC(); calcBC()" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono" />
-          </div>
+        <div class="flex flex-wrap gap-2 items-center">
+          <span class="text-[var(--muted-foreground)]">選擇寬度：</span>
+          <button type="button" id="btn-w-3" onclick="setSpreadWidthBC(0.03)" class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">+3%</button>
+          <button type="button" id="btn-w-5" onclick="setSpreadWidthBC(0.05)" class="px-2.5 py-1 rounded bg-[var(--primary)]/20 border border-[var(--primary)]/60 text-[var(--primary)] font-bold cursor-pointer">+5% (20年推薦)</button>
+          <button type="button" id="btn-w-7" onclick="setSpreadWidthBC(0.07)" class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">+7%</button>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[var(--success)] font-medium mb-1">買進腿 Buy K1（價平 ATM）</label>
-            <input id="in-k1-bc" type="number" value="36000" step="100" oninput="estimateDebitBC(); calcBC()" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono" />
-          </div>
-          <div>
-            <label class="block text-[var(--primary)] font-medium mb-1">賣出腿 Sell K2（+5% 天花板）</label>
-            <input id="in-k2-bc" type="number" value="37800" step="100" oninput="estimateDebitBC(); calcBC()" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono" />
-          </div>
+        <div class="flex items-center gap-3">
+          <label for="in-lots-bc" class="text-[var(--primary)] font-bold whitespace-nowrap">📦 買進口數 (N)：</label>
+          <input id="in-lots-bc" type="number" value="1" min="1" step="1" oninput="calcBC()" class="w-24 px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--primary)] font-mono font-bold text-center" />
+          <span class="text-[11px] text-[var(--muted-foreground)]">其餘價位皆由兆豐即時自動帶入</span>
         </div>
 
-        <div class="flex gap-2 items-center">
-          <span class="text-[var(--muted-foreground)]">快速設定 K2 寬度：</span>
-          <button type="button" onclick="setSpreadWidthBC(0.03)" class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]">+3%</button>
-          <button type="button" onclick="setSpreadWidthBC(0.05)" class="px-2 py-0.5 rounded bg-[var(--primary)]/20 border border-[var(--primary)]/50 text-[var(--primary)]">+5% (20年回測推薦)</button>
-          <button type="button" onclick="setSpreadWidthBC(0.07)" class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]">+7%</button>
+        <!-- Hidden auto-synced fields (kept for calcBC engine compatibility) -->
+        <div class="hidden" aria-hidden="true">
+          <input id="in-idx-bc" type="number" value="36033" />
+          <input id="in-dte-bc" type="number" value="20" />
+          <input id="in-k1-bc" type="number" value="36000" />
+          <input id="in-k2-bc" type="number" value="37800" />
+          <input id="in-debit-bc" type="number" value="650" />
+          <input id="in-fee-bc" type="number" value="20" />
         </div>
 
-        <div class="grid grid-cols-3 gap-2.5">
-          <div>
-            <label class="block text-[var(--primary)] font-medium mb-1">📦 口數 (N)</label>
-            <input id="in-lots-bc" type="number" value="1" min="1" step="1" oninput="calcBC()" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--primary)] font-mono font-bold" />
-          </div>
-          <div>
-            <label class="block text-[var(--muted-foreground)] mb-1">單口淨付點數</label>
-            <input id="in-debit-bc" type="number" value="650" step="10" oninput="calcBC()" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono" />
-          </div>
-          <div>
-            <label class="block text-[var(--muted-foreground)] mb-1">單口手續費+稅</label>
-            <input id="in-fee-bc" type="number" value="20" step="1" oninput="calcBC()" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono" />
-          </div>
-        </div>
         <div id="out-bs-hint-bc" class="text-[11px] text-[var(--muted-foreground)]">--</div>
 
         <div id="out-order-bc" class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 font-mono leading-relaxed">--</div>
@@ -181,35 +190,6 @@
           <div class="text-sm font-bold">📈 結算損益曲線（下檔損失封頂 × 上檔反彈翻倍區間）</div>
           <canvas id="canvas-bc-payoff" width="600" height="200" class="w-full rounded bg-[var(--background)] border border-[var(--border)]"></canvas>
         </div>
-      </div>
-    </div>
-
-    <!-- Live Mega API Real Bull Call Spread Quote Table -->
-    <div class="bg-[var(--card)] border border-sky-500/35 rounded-xl p-4 space-y-2.5 text-xs">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 flex-wrap">
-          <h2 class="text-sm font-bold text-sky-200">📡 兆豐即時 Bull Call 價差報價（真實 Buy ATM Ask1 − Sell OTM Bid1）</h2>
-          <span id="mega-bc-live-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold border bg-slate-800 text-slate-300 border-slate-600">讀取中...</span>
-        </div>
-        <span id="mega-bc-meta" class="text-[11px] font-mono text-slate-400">點擊任一列即可帶入上方損益試算</span>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-right font-mono min-w-[660px]">
-          <thead class="text-[11px] font-sans text-[var(--muted-foreground)] border-b border-[var(--border)]">
-            <tr>
-              <th class="py-1.5 text-left">組合寬度</th>
-              <th class="py-1.5 text-left">買進腿 K1 (真實 Ask1)</th>
-              <th class="py-1.5 text-left">賣出腿 K2 (真實 Bid1)</th>
-              <th class="py-1.5 text-amber-300">真實淨付點數 (本金)</th>
-              <th class="py-1.5 text-emerald-300">滿賺最大獲利</th>
-              <th class="py-1.5 text-sky-300">損益兩平點</th>
-              <th class="py-1.5 text-emerald-300">真實最大 ROI%</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-mega-bc" class="divide-y divide-[var(--border)]/60">
-            <tr><td colspan="7" class="py-4 text-center font-sans text-slate-400">正在讀取雲端兆豐即時選擇權報價...</td></tr>
-          </tbody>
-        </table>
       </div>
     </div>
 
@@ -314,6 +294,15 @@
 
     function setSpreadWidthBC(pct) {
       currentWidthPctBC = pct;
+      userEditedInputsBC = false;
+      [3, 5, 7].forEach(w => {
+        const b = document.getElementById(`btn-w-${w}`);
+        if (!b) return;
+        const active = Math.abs(pct * 100 - w) < 0.1;
+        b.className = active
+          ? 'px-2.5 py-1 rounded bg-[var(--primary)]/20 border border-[var(--primary)]/60 text-[var(--primary)] font-bold cursor-pointer'
+          : 'px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer';
+      });
       const idx = parseFloat(document.getElementById('in-idx-bc').value) || 36000;
       const k1 = Math.round(idx / 100) * 100;
       const k2 = Math.round((idx * (1 + pct)) / 100) * 100;

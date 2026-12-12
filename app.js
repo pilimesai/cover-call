@@ -1904,11 +1904,13 @@ function updateRecommendation() {
     if (rollDefenseDescEl) rollDefenseDescEl.innerHTML = rollDescHtml;
     if (adviceRollSopEl) adviceRollSopEl.innerHTML = rollSopHtml;
 
-    // Helper: Foreign total net-long contracts (SP-BP)+(BC-SC) with amount fallback
+    // Helper: Foreign total net-long contracts (SP-BP)+(BC-SC) with amount fallback & high-BP check
     const getForeignNetStatus = (rec) => {
         const inst = rec && rec.institutional_options;
-        if (!inst) return { hasData: false, netCnt: null, netAmt: null, isBear: false };
-        const netAmt = ((inst.foreign_sp_amt || 0) - (inst.foreign_bp_amt || 0)) + ((inst.foreign_bc_amt || 0) - (inst.foreign_sc_amt || 0));
+        if (!inst) return { hasData: false, netCnt: null, netAmt: null, bpAmt: 0, putNetAmt: 0, isHighBpCallHedged: false, isBear: false };
+        const bpAmt = inst.foreign_bp_amt || 0;
+        const putNetAmt = (inst.foreign_sp_amt || 0) - bpAmt;
+        const netAmt = putNetAmt + ((inst.foreign_bc_amt || 0) - (inst.foreign_sc_amt || 0));
         const hasCnt = inst.foreign_bp_cnt != null && inst.foreign_sp_cnt != null && inst.foreign_bc_cnt != null && inst.foreign_sc_cnt != null;
         const netCnt = hasCnt
             ? ((inst.foreign_sp_cnt - inst.foreign_bp_cnt) + (inst.foreign_bc_cnt - inst.foreign_sc_cnt))
@@ -1917,6 +1919,9 @@ function updateRecommendation() {
             hasData: true,
             netCnt,
             netAmt,
+            bpAmt,
+            putNetAmt,
+            isHighBpCallHedged: netAmt > 0 && putNetAmt <= 0 && bpAmt >= 2500000,
             isBear: netCnt !== null ? netCnt <= 0 : netAmt <= 0
         };
     };
@@ -1932,6 +1937,8 @@ function updateRecommendation() {
             ? `外資淨多 ${fHedge.netCnt >= 0 ? '+' : ''}${fHedge.netCnt.toLocaleString()} 口`
             : `外資淨多 ${fHedge.netAmt >= 0 ? '+' : ''}${(fHedge.netAmt / 100000).toFixed(1)} 億`)
         : '無籌碼資料';
+    const curHv20Pct = Math.round(((effectiveRow && effectiveRow.taiex_vol) || 0) * 100);
+    const isExpensivePutEnv = fHedge.isHighBpCallHedged || curHv20Pct >= 45;
     const hedgeMode = hedgeModeSelect ? hedgeModeSelect.value : 'b5';
     const hedgeModeDescEl = document.getElementById('hedge-mode-desc');
     if (hedgeModeDescEl && ma5 !== null && ma21 !== null) {
@@ -1942,12 +1949,12 @@ function updateRecommendation() {
         const statusTag = isDualBearNow
             ? `<span style="color:var(--danger); font-weight:700;">[🔴 雙確認翻空：MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)} ＋ ${fCntBadge}]</span>`
             : (isBearNow
-                ? `<span style="color:var(--warning); font-weight:700;">[🟡 均線翻空但${fCntBadge} ✅：B5 可省保費暫緩／減半]</span>`
+                ? `<span style="color:var(--warning); font-weight:700;">[🟡 均線翻空但${fCntBadge}${fHedge.isHighBpCallHedged ? ` · BP高 ${(fHedge.bpAmt / 100000).toFixed(1)}億` : ' ✅'}：B5 暫緩不追買天價 Put]</span>`
                 : `<span style="color:var(--success); font-weight:700;">[✅ 多頭免避險：MA5 ${Math.round(ma5)} &gt; MA21 ${Math.round(ma21)}｜${fCntBadge}]</span>`);
         if (hedgeMode === 'b5' || hedgeMode === 'b5_chip') {
             hedgeModeDescEl.innerHTML = `
                 <div style="color:var(--text-main); font-weight:600; margin-bottom:4px;">📋 【${hedgeMode === 'b5_chip' ? 'B5 雙確認鎖' : 'B5 買進價外 2% Put'}】實戰操作 SOP ${statusTag}：</div>
-                <div><strong>① 雙確認鎖（8.5年回測省 37% 保費、總報酬 +435%）：</strong>只有 <strong>MA5 &lt; MA21 且 外資總淨多口數 ≤ 0</strong> 時，才全力買進 <strong>${optionContracts} 口</strong> 台指周選價外 2% Put（今日對照：<strong style="color:var(--danger);">[${weeklyPutContract.shortCode}] ${putK2} Put</strong>，${weeklyPutContract.md}結算）；若僅 MA5 &lt; MA21 但外資仍淨多 &gt; 0，建議暫緩省保費（或保守減半買 <strong>${Math.max(1, Math.floor(optionContracts / 2))} 口</strong>）。</div>
+                <div><strong>① 雙確認鎖（8.5年回測省 37% 保費、報酬 +360%~+435%）：</strong>只有 <strong>MA5 &lt; MA21 且 外資總淨多口數 ≤ 0</strong> 時，才全力買進 <strong>${optionContracts} 口</strong> 台指周選價外 2% Put（今日對照：<strong style="color:var(--danger);">[${weeklyPutContract.shortCode}] ${putK2} Put</strong>，${weeklyPutContract.md}結算）；若外資仍淨多 &gt; 0（包含 <strong>🟡 買Call(BP高)</strong> 高波動恐慌盤，此時週 Put 保費極貴），建議暫緩不追買 Put，若擔心續殺改適度微降多單口數更划算。</div>
                 <div style="margin-top:4px;"><strong>② 出場條件：</strong>一旦收盤 <strong>MA5 &gt; MA21</strong> 站回多頭（或外資轉回大額淨多），即可將 Put 賣出平倉回收殘值。</div>
             `;
         } else if (hedgeMode === 'b3') {
@@ -1984,12 +1991,20 @@ function updateRecommendation() {
                                 🛡️ <strong>全力觸發 B5 避險（均線＋外資雙翻空）：</strong>建議全額買進台指周選 <strong>[${weeklyPutContract.shortCode}] ${putK} Put</strong> (價外 2%｜${weeklyPutContract.md}結算)，口數 <strong>${optionContracts}</strong> 口對沖多單風險。
                             </div>`;
                     } else {
+                        const headerLabel = fHedge.isHighBpCallHedged
+                            ? `🟡 單均線翻空｜外資買Call(BP高 ${(fHedge.bpAmt / 100000).toFixed(1)}億) (MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)}｜${fCntBadge})`
+                            : `🟡 單均線翻空｜外資仍淨多 (MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)}｜${fCntBadge} ✅)`;
+                        const highIvWarn = isExpensivePutEnv
+                            ? `<div style="margin-top:3px; color:#fcd34d;">⚠️ <strong>高 BP／高波動提醒（HV20 ${curHv20Pct}%）：</strong>此時週 Put 保費極貴，8.5年實測追買 Put 反虧保費，<strong>切勿高價追買週 Put</strong>；若擔心續殺，直接適度微降多單口數比買天價 Put 划算！</div>`
+                            : '';
                         const actionLine = hedgeMode === 'b5_chip'
-                            ? `建議 <strong>暫緩不買 Put 省保費</strong>（8.5年回測：雙確認省 37% 保費、報酬 +435%），待外資淨多口數 ≤ 0 再全力買進 <strong>${optionContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>。`
-                            : `8.5年回測外資仍淨多時買全額週 Put 多屬白繳保費，建議 <strong>暫緩省保費</strong>（或保守防急殺僅<strong>減半買 ${halfContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>），待外資淨多口數轉負（≤ 0）再全力啟動 <strong>${optionContracts} 口</strong>！`;
-                        adviceHedgeStatus.innerHTML = `<span style="color:var(--warning); font-weight:700;">🟡 單均線翻空｜外資仍淨多 (MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)}｜${fCntBadge} ✅)</span>
+                            ? `建議 <strong>暫緩不買 Put 省保費</strong>（8.5年回測：雙確認省 37% 保費），待外資淨多口數 ≤ 0 再全力買進 <strong>${optionContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>。`
+                            : (isExpensivePutEnv
+                                ? `目前外資口數仍為正且處高波動區，建議 <strong>暫緩不買 Put 省下昂貴保費</strong>，待外資淨多口數轉負（≤ 0）再全力啟動 <strong>${optionContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>！`
+                                : `8.5年回測外資仍淨多時買全額週 Put 多屬白繳保費，建議 <strong>暫緩省保費</strong>（或保守防急殺僅<strong>減半買 ${halfContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>），待外資淨多口數轉負（≤ 0）再全力啟動 <strong>${optionContracts} 口</strong>！`);
+                        adviceHedgeStatus.innerHTML = `<span style="color:var(--warning); font-weight:700;">${headerLabel}</span>
                             <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(245,158,11,0.10); border-left:3px solid var(--warning); padding:5px 8px; border-radius:3px; line-height:1.45;">
-                                💰 <strong>B5 雙確認鎖提示：</strong>${actionLine}
+                                💰 <strong>B5 雙確認鎖提示：</strong>${actionLine}${highIvWarn}
                             </div>`;
                     }
                 } else if (hedgeMode === 'b3') {

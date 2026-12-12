@@ -2030,6 +2030,101 @@ function updateRecommendation() {
         }
     }
 
+    // Update Covered Call Topmost At-a-Glance Signal & Recommended Action Banner
+    const ccBanner = document.getElementById('cc-top-signal-banner');
+    const ccMain = document.getElementById('cc-ts-main');
+    const ccSub = document.getElementById('cc-ts-sub');
+    const ccPillMa = document.getElementById('cc-ts-pill-ma');
+    const ccPillChip = document.getElementById('cc-ts-pill-chip');
+    const ccPillBp = document.getElementById('cc-ts-pill-bp');
+    if (ccBanner && ccMain && ccSub && ma5 !== null && ma21 !== null) {
+        const isBearTop = ma5 < ma21;
+        const isDualBearTop = isBearTop && (!fHedge.hasData || fHedge.isBear);
+        const putK2Top = Math.round(effectiveRow.taiex * 0.98 / 100) * 100;
+        const putK0Top = Math.round(effectiveRow.taiex / 100) * 100;
+        const callActTxt = `賣出 [${curContract.shortCode}] ${optInfo.strike} Call × ${optionContracts}口（估 ~${optInfo.premium}點）`;
+        const tpShortTxt = optInfo.premium >= 15 ? `建倉後預掛 ${tpTargetPts} 點買回停利` : `抱到 ${curContract.md} 結算`;
+
+        // Pill 1: MA Trend
+        if (ccPillMa) {
+            ccPillMa.textContent = isBearTop
+                ? `📉 均線翻空 (MA5 ${Math.round(ma5)} < MA21 ${Math.round(ma21)})`
+                : `📈 均線偏多 (MA5 ${Math.round(ma5)} > MA21 ${Math.round(ma21)})`;
+            ccPillMa.className = `cc-ts-pill ${isBearTop ? 'is-red' : 'is-green'}`;
+        }
+        // Pill 2: Foreign Options Chip
+        if (ccPillChip) {
+            if (!fHedge.hasData) {
+                ccPillChip.textContent = '👑 外資：無資料';
+                ccPillChip.className = 'cc-ts-pill';
+            } else if (fHedge.isBear) {
+                ccPillChip.textContent = `🔴 ${fCntBadge}`;
+                ccPillChip.className = 'cc-ts-pill is-red';
+            } else if (fHedge.isHighBpCallHedged) {
+                ccPillChip.textContent = `🟡 買Call(BP高 ${(fHedge.bpAmt / 100000).toFixed(1)}億｜${fCntBadge})`;
+                ccPillChip.className = 'cc-ts-pill is-yellow';
+            } else {
+                ccPillChip.textContent = `👑 ${fCntBadge}`;
+                ccPillChip.className = 'cc-ts-pill is-green';
+            }
+        }
+
+        let topTone = 'tone-green';
+        let mainStr = '';
+        let subStr = '';
+        let bpPillTxt = '🛡️ ❌ 免買 BP';
+        let bpPillCls = 'cc-ts-pill is-green';
+
+        if (!isBearTop) {
+            topTone = 'tone-green';
+            mainStr = `🟢 綠燈・正常收租：只要抱多單 ＋ ${callActTxt}，不用買 BP！`;
+            subStr = `大盤站穩月線多頭，安心專心收 Call 租金（${tpShortTxt}），省下 Put 保費。`;
+            bpPillTxt = '🛡️ ❌ 免買 BP（多頭免避險）';
+            bpPillCls = 'cc-ts-pill is-green';
+        } else if (!isDualBearTop && (hedgeMode === 'b5' || hedgeMode === 'b5_chip' || hedgeMode === 'none')) {
+            topTone = 'tone-yellow';
+            mainStr = `🟡 黃燈・只要 Sell Call，不用加買 BP！→ ${callActTxt}`;
+            const hiVolReason = isExpensivePutEnv
+                ? `目前處高波動恐慌盤（HV20 ${curHv20Pct}%），週 Put 保費貴 4～5 倍、8.5 年實測追買反虧保費；若擔心續殺，直接少抱一點期貨多單比買天價 BP 划算！`
+                : `均線雖翻空但外資總口數仍為正，8.5 年實測暫緩買 Put 可省 37% 保費；等外資淨多口數翻負（≤0）再買 BP。`;
+            subStr = `${hiVolReason}（${tpShortTxt}）`;
+            bpPillTxt = isExpensivePutEnv ? '🛡️ ❌ 免買 BP（高波動太貴）' : '🛡️ ❌ 暫緩免買 BP';
+            bpPillCls = 'cc-ts-pill is-yellow';
+        } else if (hedgeMode === 'b5' || hedgeMode === 'b5_chip') {
+            topTone = 'tone-red';
+            mainStr = `🔴 紅燈・雙翻空啟動避險：${callActTxt} ＋ 加買 [${weeklyPutContract.shortCode}] ${putK2Top} Put × ${optionContracts}口！`;
+            subStr = `MA5 < MA21 且外資總淨多口數翻負（觸發 B5 雙確認鎖），立即買進價外 2% 週 Put 對沖多單下跌風險；站回 MA5 > MA21 再平倉 Put。`;
+            bpPillTxt = `🛡️ ✅ 加買 ${optionContracts}口 ${putK2Top}P`;
+            bpPillCls = 'cc-ts-pill is-red';
+        } else if (hedgeMode === 'b3') {
+            topTone = 'tone-red';
+            mainStr = `🔴 紅燈・B3 避險觸發：${callActTxt} ＋ 加買 [${weeklyPutContract.shortCode}] ${putK0Top} Put × ${optionContracts}口！`;
+            subStr = `MA5 < MA21 均線翻空，依所選 B3 模式買進價平 ATM 週 Put 強效保護。`;
+            bpPillTxt = `🛡️ ✅ 加買 ${optionContracts}口 ${putK0Top}P`;
+            bpPillCls = 'cc-ts-pill is-red';
+        } else if (hedgeMode === 'a1') {
+            topTone = 'tone-red';
+            mainStr = `🔴 紅燈・A1 減碼避險：多單直接減半為 50% ＋ ${callActTxt}（免買 BP）`;
+            subStr = `MA5 < MA21 均線翻空，依所選 A1 模式將底層多單降為一半、保留 50% 現金，站回 MA5 > MA21 再買回。`;
+            bpPillTxt = '🛡️ 多單減半 50%（免買BP）';
+            bpPillCls = 'cc-ts-pill is-yellow';
+        } else {
+            topTone = 'tone-yellow';
+            mainStr = `🟡 黃燈・未啟用避險：僅執行 ${callActTxt}（目前設定不買 BP）`;
+            subStr = `均線與外資雙翻空，但你目前選擇「不避險」；建議可切換為「B5 雙鎖」保護大幅回撤。`;
+            bpPillTxt = '🛡️ 未啟用避險';
+            bpPillCls = 'cc-ts-pill is-yellow';
+        }
+
+        ccBanner.className = `cc-top-signal-banner ${topTone}`;
+        ccMain.textContent = mainStr;
+        ccSub.textContent = subStr;
+        if (ccPillBp) {
+            ccPillBp.textContent = bpPillTxt;
+            ccPillBp.className = bpPillCls;
+        }
+    }
+
     // Build target allocations via Smart Residual Exposure Sizing
     const targetExposure = portfolioMode === 'delta-neutral'
         ? optionContracts * (1.0 + delta) * multiplier * S_underlying

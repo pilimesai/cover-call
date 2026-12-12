@@ -15,7 +15,7 @@
     <meta name="apple-mobile-web-app-title" content="槓桿收租術">
     <meta property="og:title" content="槓桿收租術 | 融資 × Covered Call 雙重奏">
     <meta property="og:image" content="assets/app-banner.jpg?v=58">
-    <link rel="stylesheet" href="index.css?v=131">
+    <link rel="stylesheet" href="index.css?v=132">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,6 +99,22 @@
             href="#section-advice" class="mobile-nav-item">📌 建倉</a><a href="#section-position"
             class="mobile-nav-item">🧭 持倉</a><a href="#section-metrics" class="mobile-nav-item">📈 圖表</a><a
             href="#section-inst" class="mobile-nav-item">📊 籌碼</a></nav>
+
+    <!-- Covered Call Topmost At-a-Glance Signal & Action Banner -->
+    <div class="cc-top-signal-wrap">
+        <div id="cc-top-signal-banner" class="cc-top-signal-banner tone-idle" role="status" aria-live="polite">
+            <div class="cc-ts-left">
+                <div class="cc-ts-kicker">🚦 Covered Call 當下燈號 ＆ 推薦操作（看這排就好）</div>
+                <div class="cc-ts-main" id="cc-ts-main">⏳ 正在計算 Covered Call 最新燈號與操作建議...</div>
+                <div class="cc-ts-sub" id="cc-ts-sub">自動整合均線（MA5 vs MA21）、外資選擇權籌碼、波動率與最佳賣出履約價</div>
+            </div>
+            <div class="cc-ts-pills">
+                <div class="cc-ts-pill" id="cc-ts-pill-ma">📈 均線：--</div>
+                <div class="cc-ts-pill" id="cc-ts-pill-chip">👑 外資：--</div>
+                <div class="cc-ts-pill cc-ts-pill--action" id="cc-ts-pill-bp">🛡️ BP 避險：--</div>
+            </div>
+        </div>
+    </div>
 
     <main class="app-container">
         <!-- Input Panel -->
@@ -794,7 +810,7 @@
         <img src="assets/app-banner.jpg?v=58" alt="槓桿收租術：融資 × Covered Call 雙重奏">
     </div>
     <script src="calendar-spread/engine.js?v=88"></script>
-    <script src="app.js?v=134"></script>
+    <script src="app.js?v=135"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

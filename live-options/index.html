@@ -40,6 +40,16 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 md:p-5 m-0 min-h-screen">
   <div class="max-w-6xl mx-auto space-y-4">
 
+    <!-- 0. Simplest 1-Line Right-Now Action Banner (Topmost for Mobile Glance) -->
+    <section id="live-simple-action" class="rounded-xl border border-sky-500/45 bg-sky-950/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+      <div class="space-y-0.5">
+        <div class="text-[11px] font-bold tracking-wide text-sky-300">⚡ 當下最簡單操作建議（手機 1 秒看這行）</div>
+        <div id="live-sa-main" class="text-sm md:text-base font-extrabold text-white">連線讀取即時狀態中...</div>
+        <div id="live-sa-sub" class="text-[11px] text-slate-300">已套用：日盤 OR15 回測 × 籌碼 × 強反向雷達(|score|≥2) ｜ 夜盤急衝回歸 × 外資 ｜ SL100 ＋ 移利 +80/50</div>
+      </div>
+      <span id="live-sa-badge" class="shrink-0 self-start sm:self-center px-2.5 py-1 rounded-lg font-mono font-bold text-[11px] bg-slate-800 border border-slate-600 text-slate-200">雷達濾網 |score|≥2</span>
+    </section>
+
     <!-- 1. Intraday Bull/Bear Radar (Topmost for At-a-Glance Reading) -->
     <section id="radar-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -625,6 +635,34 @@
                 ? `損 ${dt.plan.sl}｜移利 ${dt.plan.trail_act}啟動(回吐${dt.plan.trail_dist || 50})`
                 : (dt.plan.be ? `損 ${dt.plan.sl}｜保 ${dt.plan.be}｜利 ${dt.plan.tp}` : `損 ${dt.plan.sl}｜利 ${dt.plan.tp}`))
             : '尚無進場訊號';
+        }
+        // Render Topmost Simplest Right-Now Action Banner
+        const saBox = document.getElementById('live-simple-action');
+        const saMain = document.getElementById('live-sa-main');
+        const saSub = document.getElementById('live-sa-sub');
+        const saBdg = document.getElementById('live-sa-badge');
+        if (saBox && saMain && saSub) {
+          const sa = dt.simple_action || {
+            tone: dt.sig === 'long' ? 'bull' : (dt.sig === 'short' ? 'bear' : (dt.sig === 'armed' || dt.sig === 'blocked' ? 'warn' : 'idle')),
+            main: dt.label || '👀 空手耐心等訊號',
+            sub: dt.msg || '等待盤中數據...'
+          };
+          const saToneMap = {
+            bull:  'border-emerald-500/70 bg-emerald-950/35',
+            bear:  'border-rose-500/70 bg-rose-950/35',
+            warn:  'border-amber-500/65 bg-amber-950/30',
+            sleep: 'border-sky-500/60 bg-sky-950/30',
+            idle:  'border-slate-600/60 bg-slate-900/55',
+          };
+          saBox.className = `rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${saToneMap[sa.tone] || saToneMap.idle}`;
+          saMain.textContent = sa.main;
+          saSub.textContent = sa.sub;
+          if (saBdg) {
+            const scNow = d.indicators ? d.indicators.score : null;
+            saBdg.textContent = scNow != null
+              ? `雷達 ${scNow > 0 ? '+' : ''}${scNow}（≥±2擋反向）`
+              : '雷達濾網 |score|≥2';
+          }
         }
       }
 

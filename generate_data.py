@@ -53,6 +53,10 @@ def fetch_taifex_institutional_options(start_date, end_date):
 
     # 2. Fallback to TAIFEX official CSV if FinMind returned 0 records
     if len(records) == 0:
+        if end_date.weekday() == 5:
+            end_date = end_date - datetime.timedelta(days=1)
+        elif end_date.weekday() == 6:
+            end_date = end_date - datetime.timedelta(days=2)
         print(f"Falling back to TAIFEX official CSV download ({start_date} ~ {end_date})...")
         url = "https://www.taifex.com.tw/cht/3/callsAndPutsDateDown"
         headers = {
@@ -93,6 +97,198 @@ def fetch_taifex_institutional_options(start_date, end_date):
         print(f"TAIFEX CSV fetched records for {len(records)} dates.")
 
     return records
+
+
+def _b76_px(F, K, T, sig, cp):
+    s = sig * math.sqrt(T)
+    if s <= 1e-9:
+        return max(0.0, F - K) if cp == "C" else max(0.0, K - F)
+    d1 = (math.log(F / K) + 0.5 * sig * sig * T) / s
+    d2 = d1 - s
+    return F * norm_cdf(d1) - K * norm_cdf(d2) if cp == "C" else K * norm_cdf(-d2) - F * norm_cdf(-d1)
+
+
+def _implied_vol_b76(price, F, K, T, cp):
+    if price <= 0 or F <= 0 or K <= 0 or T <= 0:
+        return None
+    intrinsic = max(0.0, F - K) if cp == "C" else max(0.0, K - F)
+    if price <= intrinsic + 0.2:
+        return None
+    lo, hi = 0.03, 2.50
+    for _ in range(26):
+        mid = 0.5 * (lo + hi)
+        if _b76_px(F, K, T, mid, cp) > price:
+            hi = mid
+        else:
+            lo = mid
+    iv = 0.5 * (lo + hi)
+    return iv if (0.04 < iv < 2.20) else None
+
+
+def fetch_taifex_options_microstructure(start_date, end_date, spot_map):
+    """
+    Fetch official TAIFEX daily TXO option chain (optDataDown, zero API quota)
+    and compute daily front/back ATM IV, term structure ratio, OTM 5% skew,
+    and synthetic futures basis % for 14Y-verified panic-rebound detection.
+    """
+    url = "https://www.taifex.com.tw/cht/3/optDataDown"
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "Referer": "https://www.taifex.com.tw/cht/3/optDailyMarketReport",
+    }
+    by_day_cm = {}
+    if end_date.weekday() == 5:
+        end_date = end_date - datetime.timedelta(days=1)
+    elif end_date.weekday() == 6:
+        end_date = end_date - datetime.timedelta(days=2)
+    cur = start_date
+    while cur <= end_date:
+        nxt = min(cur + datetime.timedelta(days=14), end_date)
+        try:
+            resp = requests.post(
+                url,
+                data={
+                    "down_type": "1",
+                    "commodity_id": "TXO",
+                    "queryStartDate": cur.strftime("%Y/%m/%d"),
+                    "queryEndDate": nxt.strftime("%Y/%m/%d"),
+                },
+                headers=headers,
+                timeout=20,
+            )
+            if resp.status_code == 200 and len(resp.content) >= 500:
+                reader = csv.reader(io.StringIO(resp.content.decode("cp950", errors="ignore")))
+                next(reader, None)
+                for r in reader:
+                    if len(r) < 18 or r[1].strip() != "TXO" or r[17].strip() != "一般":
+                        continue
+                    cm = r[2].strip()
+                    if len(cm) != 6 or not cm.isdigit():
+                        continue
+                    parts = r[0].strip().replace("/", "-").split("-")
+                    if len(parts) != 3:
+                        continue
+                    d_iso = f"{int(parts[0]):04d}-{int(parts[1]):02d}-{int(parts[2]):02d}"
+                    try:
+                        k_val = float(r[3].strip())
+                    except ValueError:
+                        continue
+                    cp = "C" if ("買" in r[4] or "call" in r[4].lower()) else "P"
+                    px = None
+                    for col_i in (8, 10):
+                        raw_v = r[col_i].strip()
+                        if raw_v and raw_v != "-":
+                            try:
+                                v = float(raw_v)
+                                if v > 0:
+                                    px = v
+                                    break
+                            except ValueError:
+                                pass
+                    if px is None:
+                        try:
+                            b_v, a_v = float(r[12].strip()), float(r[13].strip())
+                            if b_v > 0 and a_v > 0:
+                                px = 0.5 * (b_v + a_v)
+                        except ValueError:
+                            pass
+                    if px is None or px <= 0:
+                        continue
+                    cm_dict = by_day_cm.setdefault(d_iso, {}).setdefault(cm, {"C": {}, "P": {}})
+                    if k_val not in cm_dict[cp]:
+                        cm_dict[cp][k_val] = px
+        except Exception as e:
+            print(f"Warning: TAIFEX optDataDown error ({cur} ~ {nxt}): {e}")
+        cur = nxt + datetime.timedelta(days=1)
+
+    def _analyze_cm(cm_dict, S, dte):
+        T = dte / 365.0
+        cs, ps = cm_dict["C"], cm_dict["P"]
+        common_ks = [k for k in cs if k in ps]
+        if not common_ks:
+            return None, None, None
+        common_ks.sort(key=lambda k: abs(k - S))
+        top3 = common_ks[:3]
+        F = float(np.median([k + cs[k] - ps[k] for k in top3]))
+        basis_pct = (F - S) / S * 100.0
+        k_atm = common_ks[0]
+        ivs = [v for v in (_implied_vol_b76(cs[k_atm], F, k_atm, T, "C"), _implied_vol_b76(ps[k_atm], F, k_atm, T, "P")) if v is not None]
+        atm_iv = (sum(ivs) / len(ivs) * 100.0) if ivs else None
+        iv_p = iv_c = None
+        if ps:
+            kp = min(ps.keys(), key=lambda k: abs(k - F * 0.95))
+            if abs(kp / F - 0.95) < 0.03:
+                iv_p = _implied_vol_b76(ps[kp], F, kp, T, "P")
+        if cs:
+            kc = min(cs.keys(), key=lambda k: abs(k - F * 1.05))
+            if abs(kc / F - 1.05) < 0.03:
+                iv_c = _implied_vol_b76(cs[kc], F, kc, T, "C")
+        skew = ((iv_p - iv_c) * 100.0) if (iv_p is not None and iv_c is not None) else None
+        return atm_iv, skew, basis_pct
+
+    out = {}
+    for d_iso, d_dict in sorted(by_day_cm.items()):
+        S = spot_map.get(d_iso)
+        if not S or S <= 0:
+            continue
+        cur_dt = datetime.date.fromisoformat(d_iso)
+        avail = []
+        for cm in d_dict:
+            ed = get_third_wednesday(int(cm[:4]), int(cm[4:6]))
+            dte = (ed - cur_dt).days
+            if dte >= 5:
+                avail.append((dte, cm))
+        avail.sort()
+        if not avail:
+            continue
+        f_iv, f_skew, f_basis = _analyze_cm(d_dict[avail[0][1]], S, avail[0][0])
+        b_iv = _analyze_cm(d_dict[avail[1][1]], S, avail[1][0])[0] if len(avail) >= 2 else None
+        tr = (f_iv / b_iv) if (f_iv is not None and b_iv is not None and b_iv > 5) else None
+        out[d_iso] = {
+            "atm_iv": round(f_iv, 2) if f_iv is not None else None,
+            "back_iv": round(b_iv, 2) if b_iv is not None else None,
+            "term_ratio": round(tr, 3) if tr is not None else None,
+            "skew": round(f_skew, 2) if f_skew is not None else None,
+            "basis_pct": round(f_basis, 3) if f_basis is not None else None,
+        }
+    print(f"Computed TAIFEX options microstructure for {len(out)} dates.")
+    return out
+
+
+def enrich_options_micro_signals(records):
+    """Compute rolling 5-day IV Crush & synthetic basis convergence flags across sorted records."""
+    iv_hist = []
+    basis_hist = []
+    prev_basis = None
+    for r in records:
+        m = r.get("options_micro")
+        if not m or m.get("atm_iv") is None:
+            continue
+        iv = float(m["atm_iv"])
+        tr = m.get("term_ratio")
+        bs = m.get("basis_pct")
+        iv_hist.append(iv)
+        if len(iv_hist) > 5:
+            iv_hist.pop(0)
+        iv_hi5 = max(iv_hist)
+        iv_drop_hi5 = ((iv / iv_hi5) - 1.0) * 100.0 if iv_hi5 > 0 else 0.0
+        m["iv_hi5"] = round(iv_hi5, 2)
+        m["iv_drop_hi5"] = round(iv_drop_hi5, 2)
+        if bs is not None:
+            bs_f = float(bs)
+            basis_hist.append(bs_f)
+            if len(basis_hist) > 5:
+                basis_hist.pop(0)
+            bs_lo5 = min(basis_hist)
+            bs_chg1 = (bs_f - prev_basis) if prev_basis is not None else 0.0
+            m["basis_lo5"] = round(bs_lo5, 3)
+            m["basis_chg1"] = round(bs_chg1, 3)
+            prev_basis = bs_f
+        else:
+            bs_lo5, bs_chg1 = None, None
+        m["sig_term"] = bool(tr is not None and tr >= 1.15)
+        m["sig_iv_crush"] = bool(iv_hi5 >= 22.0 and iv_drop_hi5 <= -10.0)
+        m["sig_basis_rev"] = bool(bs_lo5 is not None and bs_lo5 <= -0.8 and bs_chg1 is not None and bs_chg1 >= 0.3)
 
 def norm_cdf(x):
     return 0.5 * (1.0 + math.erf(x / math.sqrt(2.0)))
@@ -156,6 +352,7 @@ def get_weekly_expiration(current_date):
 def main():
     # Load existing data.json to preserve historical data
     existing_inst_map = {}
+    existing_micro_map = {}
     if os.path.exists("data/data.json"):
         try:
             with open("data/data.json", "r", encoding="utf-8") as f:
@@ -163,7 +360,9 @@ def main():
                 for item in old_records:
                     if item.get("institutional_options"):
                         existing_inst_map[item["date"]] = item["institutional_options"]
-            print(f"Loaded {len(existing_inst_map)} existing institutional_options records for preservation.")
+                    if item.get("options_micro"):
+                        existing_micro_map[item["date"]] = item["options_micro"]
+            print(f"Loaded {len(existing_inst_map)} existing institutional_options & {len(existing_micro_map)} options_micro records for preservation.")
         except Exception as e:
             print(f"Notice: Could not load existing data.json: {e}")
 
@@ -453,6 +652,21 @@ def main():
                 r["institutional_options"]["pc_vol_ratio"] = pcr_map[r["date"]]["pc_vol_ratio"]
     except Exception as e:
         print(f"Warning: Failed to fetch TAIFEX PutCallRatio: {e}")
+
+    # Fetch Official TAIFEX TXO Options Microstructure (Front/Back ATM IV, Term Ratio, Skew, Synthetic Basis)
+    try:
+        spot_lookup = {r["date"]: float(r["taiex"]) for r in output_records if r.get("taiex")}
+        micro_start = datetime.date.today() - datetime.timedelta(days=14)
+        fresh_micro = fetch_taifex_options_microstructure(micro_start, datetime.date.today(), spot_lookup)
+        for r in output_records:
+            d_str = r["date"]
+            if d_str in fresh_micro:
+                r["options_micro"] = fresh_micro[d_str]
+            elif d_str in existing_micro_map:
+                r["options_micro"] = existing_micro_map[d_str]
+        enrich_options_micro_signals(output_records)
+    except Exception as e:
+        print(f"Warning: Failed to compute TAIFEX options microstructure: {e}")
 
     # Fetch TX near-month futures (regular session + latest after_market session) from Official TAIFEX OpenAPI & MIS
     try:

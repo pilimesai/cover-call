@@ -165,6 +165,20 @@
       "dealer_sc_amt": 556754,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 24.75,
+      "back_iv": 23.52,
+      "term_ratio": 1.052,
+      "skew": 11.14,
+      "basis_pct": -0.503,
+      "iv_hi5": 24.75,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.503,
+      "basis_chg1": 0.0,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -333,6 +347,20 @@
       "dealer_sc_amt": 471320,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 28.6,
+      "back_iv": 25.18,
+      "term_ratio": 1.136,
+      "skew": 11.92,
+      "basis_pct": -0.453,
+      "iv_hi5": 28.6,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.503,
+      "basis_chg1": 0.05,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -501,6 +529,20 @@
       "dealer_sc_amt": 430119,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 28.32,
+      "back_iv": 25.37,
+      "term_ratio": 1.116,
+      "skew": 11.78,
+      "basis_pct": -0.831,
+      "iv_hi5": 28.6,
+      "iv_drop_hi5": -0.98,
+      "basis_lo5": -0.831,
+      "basis_chg1": -0.378,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -669,6 +711,20 @@
       "dealer_sc_amt": 405234,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 29.05,
+      "back_iv": 25.56,
+      "term_ratio": 1.137,
+      "skew": 12.45,
+      "basis_pct": -0.762,
+      "iv_hi5": 29.05,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.831,
+      "basis_chg1": 0.069,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -837,6 +893,20 @@
       "dealer_sc_amt": 479106,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 26.68,
+      "back_iv": 25.57,
+      "term_ratio": 1.044,
+      "skew": 13.3,
+      "basis_pct": 0.115,
+      "iv_hi5": 29.05,
+      "iv_drop_hi5": -8.16,
+      "basis_lo5": -0.831,
+      "basis_chg1": 0.877,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": true
     }
   },
   {
@@ -1005,6 +1075,20 @@
       "dealer_sc_amt": 565038,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.59,
+      "back_iv": 23.29,
+      "term_ratio": 1.013,
+      "skew": 10.68,
+      "basis_pct": -0.378,
+      "iv_hi5": 29.05,
+      "iv_drop_hi5": -18.8,
+      "basis_lo5": -0.831,
+      "basis_chg1": -0.493,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -1173,6 +1257,20 @@
       "dealer_sc_amt": 610926,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.78,
+      "back_iv": 22.12,
+      "term_ratio": 1.03,
+      "skew": 10.4,
+      "basis_pct": -0.291,
+      "iv_hi5": 29.05,
+      "iv_drop_hi5": -21.58,
+      "basis_lo5": -0.831,
+      "basis_chg1": 0.087,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -1341,6 +1439,20 @@
       "dealer_sc_amt": 748285,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.33,
+      "back_iv": 21.72,
+      "term_ratio": 0.982,
+      "skew": 10.99,
+      "basis_pct": 0.112,
+      "iv_hi5": 29.05,
+      "iv_drop_hi5": -26.57,
+      "basis_lo5": -0.762,
+      "basis_chg1": 0.403,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -1509,6 +1621,20 @@
       "dealer_sc_amt": 795628,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.96,
+      "back_iv": 21.33,
+      "term_ratio": 1.03,
+      "skew": 9.21,
+      "basis_pct": -0.018,
+      "iv_hi5": 26.68,
+      "iv_drop_hi5": -17.69,
+      "basis_lo5": -0.378,
+      "basis_chg1": -0.13,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -1677,6 +1803,20 @@
       "dealer_sc_amt": 775635,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.42,
+      "back_iv": 21.0,
+      "term_ratio": 0.973,
+      "skew": 9.29,
+      "basis_pct": -0.167,
+      "iv_hi5": 23.59,
+      "iv_drop_hi5": -13.44,
+      "basis_lo5": -0.378,
+      "basis_chg1": -0.149,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -1845,6 +1985,20 @@
       "dealer_sc_amt": 836968,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 16.69,
+      "back_iv": 20.16,
+      "term_ratio": 0.828,
+      "skew": 5.6,
+      "basis_pct": -0.086,
+      "iv_hi5": 22.78,
+      "iv_drop_hi5": -26.73,
+      "basis_lo5": -0.291,
+      "basis_chg1": 0.081,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -2013,6 +2167,20 @@
       "dealer_sc_amt": 677348,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.97,
+      "back_iv": 21.06,
+      "term_ratio": 1.043,
+      "skew": 6.89,
+      "basis_pct": -0.436,
+      "iv_hi5": 21.97,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.436,
+      "basis_chg1": -0.35,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -2181,6 +2349,20 @@
       "dealer_sc_amt": 673478,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.14,
+      "back_iv": 22.09,
+      "term_ratio": 1.002,
+      "skew": 7.34,
+      "basis_pct": -0.353,
+      "iv_hi5": 22.14,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.436,
+      "basis_chg1": 0.083,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -2349,6 +2531,20 @@
       "dealer_sc_amt": 237705,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.01,
+      "back_iv": 22.18,
+      "term_ratio": 0.947,
+      "skew": 6.61,
+      "basis_pct": -0.573,
+      "iv_hi5": 22.14,
+      "iv_drop_hi5": -5.1,
+      "basis_lo5": -0.573,
+      "basis_chg1": -0.22,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -2517,6 +2713,20 @@
       "dealer_sc_amt": 234774,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.92,
+      "back_iv": 21.74,
+      "term_ratio": 0.962,
+      "skew": 7.41,
+      "basis_pct": -0.766,
+      "iv_hi5": 22.14,
+      "iv_drop_hi5": -5.51,
+      "basis_lo5": -0.766,
+      "basis_chg1": -0.193,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -2685,6 +2895,20 @@
       "dealer_sc_amt": 229753,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.97,
+      "back_iv": 20.98,
+      "term_ratio": 1.0,
+      "skew": 7.17,
+      "basis_pct": -0.874,
+      "iv_hi5": 22.14,
+      "iv_drop_hi5": -5.28,
+      "basis_lo5": -0.874,
+      "basis_chg1": -0.108,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -2853,6 +3077,20 @@
       "dealer_sc_amt": 225228,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.38,
+      "back_iv": 22.15,
+      "term_ratio": 0.965,
+      "skew": 7.79,
+      "basis_pct": -0.713,
+      "iv_hi5": 22.14,
+      "iv_drop_hi5": -3.43,
+      "basis_lo5": -0.874,
+      "basis_chg1": 0.161,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -3021,6 +3259,20 @@
       "dealer_sc_amt": 204008,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.85,
+      "back_iv": 23.34,
+      "term_ratio": 0.936,
+      "skew": 7.34,
+      "basis_pct": -0.513,
+      "iv_hi5": 21.85,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.874,
+      "basis_chg1": 0.2,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -3189,6 +3441,20 @@
       "dealer_sc_amt": 216855,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.43,
+      "back_iv": 23.2,
+      "term_ratio": 0.924,
+      "skew": 7.46,
+      "basis_pct": -0.528,
+      "iv_hi5": 21.85,
+      "iv_drop_hi5": -1.92,
+      "basis_lo5": -0.874,
+      "basis_chg1": -0.015,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -3357,6 +3623,20 @@
       "dealer_sc_amt": 273093,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.94,
+      "back_iv": 23.33,
+      "term_ratio": 0.983,
+      "skew": 6.87,
+      "basis_pct": -0.142,
+      "iv_hi5": 22.94,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.874,
+      "basis_chg1": 0.386,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": true
     }
   },
   {
@@ -3525,6 +3805,20 @@
       "dealer_sc_amt": 190078,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.7,
+      "back_iv": 22.63,
+      "term_ratio": 1.003,
+      "skew": 9.55,
+      "basis_pct": -0.603,
+      "iv_hi5": 22.94,
+      "iv_drop_hi5": -1.05,
+      "basis_lo5": -0.713,
+      "basis_chg1": -0.461,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -3693,6 +3987,20 @@
       "dealer_sc_amt": 187297,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.47,
+      "back_iv": 19.6,
+      "term_ratio": 1.095,
+      "skew": 9.9,
+      "basis_pct": -0.71,
+      "iv_hi5": 22.94,
+      "iv_drop_hi5": -6.41,
+      "basis_lo5": -0.71,
+      "basis_chg1": -0.107,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -3861,6 +4169,20 @@
       "dealer_sc_amt": 251053,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.5,
+      "back_iv": 20.24,
+      "term_ratio": 0.963,
+      "skew": 8.07,
+      "basis_pct": -0.583,
+      "iv_hi5": 22.94,
+      "iv_drop_hi5": -15.0,
+      "basis_lo5": -0.71,
+      "basis_chg1": 0.127,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -4029,6 +4351,20 @@
       "dealer_sc_amt": 266458,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.46,
+      "back_iv": 17.99,
+      "term_ratio": 1.026,
+      "skew": 7.99,
+      "basis_pct": -0.546,
+      "iv_hi5": 22.94,
+      "iv_drop_hi5": -19.53,
+      "basis_lo5": -0.71,
+      "basis_chg1": 0.037,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -4197,6 +4533,20 @@
       "dealer_sc_amt": 282718,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.44,
+      "back_iv": 18.36,
+      "term_ratio": 1.004,
+      "skew": 7.64,
+      "basis_pct": -0.419,
+      "iv_hi5": 22.7,
+      "iv_drop_hi5": -18.77,
+      "basis_lo5": -0.71,
+      "basis_chg1": 0.127,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -4365,6 +4715,20 @@
       "dealer_sc_amt": 313038,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.57,
+      "back_iv": 19.16,
+      "term_ratio": 0.969,
+      "skew": 6.81,
+      "basis_pct": -0.355,
+      "iv_hi5": 21.47,
+      "iv_drop_hi5": -13.51,
+      "basis_lo5": -0.71,
+      "basis_chg1": 0.064,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -4533,6 +4897,20 @@
       "dealer_sc_amt": 475352,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.14,
+      "back_iv": 18.39,
+      "term_ratio": 1.041,
+      "skew": 4.77,
+      "basis_pct": -0.567,
+      "iv_hi5": 19.5,
+      "iv_drop_hi5": -1.85,
+      "basis_lo5": -0.583,
+      "basis_chg1": -0.212,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -4701,6 +5079,20 @@
       "dealer_sc_amt": 427638,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.0,
+      "back_iv": 19.09,
+      "term_ratio": 0.943,
+      "skew": 6.61,
+      "basis_pct": -0.548,
+      "iv_hi5": 19.14,
+      "iv_drop_hi5": -5.96,
+      "basis_lo5": -0.567,
+      "basis_chg1": 0.019,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -4869,6 +5261,20 @@
       "dealer_sc_amt": 418388,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.84,
+      "back_iv": 19.08,
+      "term_ratio": 0.935,
+      "skew": 6.16,
+      "basis_pct": -0.143,
+      "iv_hi5": 19.14,
+      "iv_drop_hi5": -6.79,
+      "basis_lo5": -0.567,
+      "basis_chg1": 0.405,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -5037,6 +5443,20 @@
       "dealer_sc_amt": 338815,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.23,
+      "back_iv": 19.84,
+      "term_ratio": 1.07,
+      "skew": 11.96,
+      "basis_pct": -0.607,
+      "iv_hi5": 21.23,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.607,
+      "basis_chg1": -0.464,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -5205,6 +5625,20 @@
       "dealer_sc_amt": 356760,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.6,
+      "back_iv": 21.2,
+      "term_ratio": 0.972,
+      "skew": 5.09,
+      "basis_pct": -1.737,
+      "iv_hi5": 21.23,
+      "iv_drop_hi5": -2.97,
+      "basis_lo5": -1.737,
+      "basis_chg1": -1.13,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -5373,6 +5807,20 @@
       "dealer_sc_amt": 391168,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.51,
+      "back_iv": 21.03,
+      "term_ratio": 0.975,
+      "skew": 6.3,
+      "basis_pct": -1.997,
+      "iv_hi5": 21.23,
+      "iv_drop_hi5": -3.39,
+      "basis_lo5": -1.997,
+      "basis_chg1": -0.26,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -5541,6 +5989,20 @@
       "dealer_sc_amt": 239331,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.8,
+      "back_iv": 20.14,
+      "term_ratio": 0.983,
+      "skew": 6.64,
+      "basis_pct": -1.98,
+      "iv_hi5": 21.23,
+      "iv_drop_hi5": -6.74,
+      "basis_lo5": -1.997,
+      "basis_chg1": 0.017,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -5709,6 +6171,20 @@
       "dealer_sc_amt": 231892,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.92,
+      "back_iv": 21.24,
+      "term_ratio": 0.985,
+      "skew": 8.22,
+      "basis_pct": -1.388,
+      "iv_hi5": 21.23,
+      "iv_drop_hi5": -1.46,
+      "basis_lo5": -1.997,
+      "basis_chg1": 0.592,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": true
     }
   },
   {
@@ -5877,6 +6353,20 @@
       "dealer_sc_amt": 242763,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.59,
+      "back_iv": 20.12,
+      "term_ratio": 1.023,
+      "skew": 7.57,
+      "basis_pct": -1.791,
+      "iv_hi5": 20.92,
+      "iv_drop_hi5": -1.58,
+      "basis_lo5": -1.997,
+      "basis_chg1": -0.403,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -6045,6 +6535,20 @@
       "dealer_sc_amt": 219187,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.79,
+      "back_iv": 21.26,
+      "term_ratio": 1.072,
+      "skew": 7.6,
+      "basis_pct": -1.238,
+      "iv_hi5": 22.79,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -1.997,
+      "basis_chg1": 0.553,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": true
     }
   },
   {
@@ -6213,6 +6717,20 @@
       "dealer_sc_amt": 351280,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.76,
+      "back_iv": 21.0,
+      "term_ratio": 0.988,
+      "skew": 7.01,
+      "basis_pct": -1.117,
+      "iv_hi5": 22.79,
+      "iv_drop_hi5": -8.91,
+      "basis_lo5": -1.98,
+      "basis_chg1": 0.121,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -6381,6 +6899,20 @@
       "dealer_sc_amt": 355286,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.8,
+      "back_iv": 20.62,
+      "term_ratio": 0.96,
+      "skew": 5.53,
+      "basis_pct": -1.189,
+      "iv_hi5": 22.79,
+      "iv_drop_hi5": -13.12,
+      "basis_lo5": -1.791,
+      "basis_chg1": -0.072,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -6549,6 +7081,20 @@
       "dealer_sc_amt": 359339,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.13,
+      "back_iv": 20.56,
+      "term_ratio": 0.931,
+      "skew": 6.12,
+      "basis_pct": -1.669,
+      "iv_hi5": 22.79,
+      "iv_drop_hi5": -16.06,
+      "basis_lo5": -1.791,
+      "basis_chg1": -0.48,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -6717,6 +7263,20 @@
       "dealer_sc_amt": 403041,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.31,
+      "back_iv": 20.13,
+      "term_ratio": 1.009,
+      "skew": 5.11,
+      "basis_pct": -2.091,
+      "iv_hi5": 22.79,
+      "iv_drop_hi5": -10.88,
+      "basis_lo5": -2.091,
+      "basis_chg1": -0.422,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -6885,6 +7445,20 @@
       "dealer_sc_amt": 377563,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.74,
+      "back_iv": 20.67,
+      "term_ratio": 1.052,
+      "skew": 6.4,
+      "basis_pct": -0.521,
+      "iv_hi5": 21.74,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -2.091,
+      "basis_chg1": 1.57,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": true
     }
   },
   {
@@ -7053,6 +7627,20 @@
       "dealer_sc_amt": 445586,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.18,
+      "back_iv": 21.43,
+      "term_ratio": 0.989,
+      "skew": 6.37,
+      "basis_pct": -0.956,
+      "iv_hi5": 21.74,
+      "iv_drop_hi5": -2.58,
+      "basis_lo5": -2.091,
+      "basis_chg1": -0.435,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -7221,6 +7809,20 @@
       "dealer_sc_amt": 386851,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.67,
+      "back_iv": 19.9,
+      "term_ratio": 1.089,
+      "skew": 5.84,
+      "basis_pct": -0.827,
+      "iv_hi5": 21.74,
+      "iv_drop_hi5": -0.32,
+      "basis_lo5": -2.091,
+      "basis_chg1": 0.129,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -7389,6 +7991,20 @@
       "dealer_sc_amt": 484147,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.01,
+      "back_iv": 20.89,
+      "term_ratio": 1.005,
+      "skew": 7.56,
+      "basis_pct": -0.198,
+      "iv_hi5": 21.74,
+      "iv_drop_hi5": -3.36,
+      "basis_lo5": -2.091,
+      "basis_chg1": 0.629,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": true
     }
   },
   {
@@ -7557,6 +8173,20 @@
       "dealer_sc_amt": 412574,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.77,
+      "back_iv": 21.13,
+      "term_ratio": 1.03,
+      "skew": 8.9,
+      "basis_pct": -0.481,
+      "iv_hi5": 21.77,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.956,
+      "basis_chg1": -0.283,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -7725,6 +8355,20 @@
       "dealer_sc_amt": 381251,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.35,
+      "back_iv": 21.47,
+      "term_ratio": 1.087,
+      "skew": 9.46,
+      "basis_pct": -0.485,
+      "iv_hi5": 23.35,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.956,
+      "basis_chg1": -0.004,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -7893,6 +8537,20 @@
       "dealer_sc_amt": 358118,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.26,
+      "back_iv": 20.89,
+      "term_ratio": 1.114,
+      "skew": 9.42,
+      "basis_pct": -0.453,
+      "iv_hi5": 23.35,
+      "iv_drop_hi5": -0.39,
+      "basis_lo5": -0.827,
+      "basis_chg1": 0.032,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -8061,6 +8719,20 @@
       "dealer_sc_amt": 351698,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.61,
+      "back_iv": 20.29,
+      "term_ratio": 0.967,
+      "skew": 8.01,
+      "basis_pct": -0.408,
+      "iv_hi5": 23.35,
+      "iv_drop_hi5": -16.02,
+      "basis_lo5": -0.485,
+      "basis_chg1": 0.045,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -8229,6 +8901,20 @@
       "dealer_sc_amt": 411308,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.35,
+      "back_iv": 19.51,
+      "term_ratio": 0.992,
+      "skew": 7.15,
+      "basis_pct": -0.393,
+      "iv_hi5": 23.35,
+      "iv_drop_hi5": -17.13,
+      "basis_lo5": -0.485,
+      "basis_chg1": 0.015,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -8397,6 +9083,20 @@
       "dealer_sc_amt": 426635,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.59,
+      "back_iv": 19.21,
+      "term_ratio": 0.916,
+      "skew": 9.27,
+      "basis_pct": 0.066,
+      "iv_hi5": 23.35,
+      "iv_drop_hi5": -24.67,
+      "basis_lo5": -0.485,
+      "basis_chg1": 0.459,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -8565,6 +9265,20 @@
       "dealer_sc_amt": 366952,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.88,
+      "back_iv": 19.98,
+      "term_ratio": 0.995,
+      "skew": 5.05,
+      "basis_pct": -0.982,
+      "iv_hi5": 23.26,
+      "iv_drop_hi5": -14.53,
+      "basis_lo5": -0.982,
+      "basis_chg1": -1.048,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -8733,6 +9447,20 @@
       "dealer_sc_amt": 452434,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.88,
+      "back_iv": 19.31,
+      "term_ratio": 0.978,
+      "skew": 5.29,
+      "basis_pct": -0.683,
+      "iv_hi5": 19.88,
+      "iv_drop_hi5": -5.03,
+      "basis_lo5": -0.982,
+      "basis_chg1": 0.299,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -8901,6 +9629,20 @@
       "dealer_sc_amt": 295052,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.0,
+      "back_iv": 19.41,
+      "term_ratio": 0.979,
+      "skew": 5.53,
+      "basis_pct": -0.577,
+      "iv_hi5": 19.88,
+      "iv_drop_hi5": -4.43,
+      "basis_lo5": -0.982,
+      "basis_chg1": 0.106,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -9069,6 +9811,20 @@
       "dealer_sc_amt": 422736,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.74,
+      "back_iv": 17.45,
+      "term_ratio": 1.074,
+      "skew": 5.65,
+      "basis_pct": 0.081,
+      "iv_hi5": 19.88,
+      "iv_drop_hi5": -5.73,
+      "basis_lo5": -0.982,
+      "basis_chg1": 0.658,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": true
     }
   },
   {
@@ -9237,6 +9993,20 @@
       "dealer_sc_amt": 384634,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.08,
+      "back_iv": 18.17,
+      "term_ratio": 0.94,
+      "skew": 5.57,
+      "basis_pct": -0.518,
+      "iv_hi5": 19.88,
+      "iv_drop_hi5": -14.08,
+      "basis_lo5": -0.982,
+      "basis_chg1": -0.599,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -9405,6 +10175,20 @@
       "dealer_sc_amt": 382014,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.06,
+      "back_iv": 18.07,
+      "term_ratio": 1.0,
+      "skew": 6.15,
+      "basis_pct": -0.504,
+      "iv_hi5": 19.0,
+      "iv_drop_hi5": -4.95,
+      "basis_lo5": -0.683,
+      "basis_chg1": 0.014,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -9573,6 +10357,20 @@
       "dealer_sc_amt": 315956,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.72,
+      "back_iv": 18.7,
+      "term_ratio": 1.054,
+      "skew": 7.32,
+      "basis_pct": 0.096,
+      "iv_hi5": 19.72,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.577,
+      "basis_chg1": 0.6,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -9741,6 +10539,20 @@
       "dealer_sc_amt": 365331,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.81,
+      "back_iv": 18.58,
+      "term_ratio": 1.012,
+      "skew": 6.34,
+      "basis_pct": -0.539,
+      "iv_hi5": 19.72,
+      "iv_drop_hi5": -4.61,
+      "basis_lo5": -0.539,
+      "basis_chg1": -0.635,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -9909,6 +10721,20 @@
       "dealer_sc_amt": 433440,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.18,
+      "back_iv": 18.88,
+      "term_ratio": 1.016,
+      "skew": 5.32,
+      "basis_pct": -0.307,
+      "iv_hi5": 19.72,
+      "iv_drop_hi5": -2.74,
+      "basis_lo5": -0.539,
+      "basis_chg1": 0.232,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -10077,6 +10903,20 @@
       "dealer_sc_amt": 401900,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.15,
+      "back_iv": 19.2,
+      "term_ratio": 0.997,
+      "skew": 5.31,
+      "basis_pct": -0.515,
+      "iv_hi5": 19.72,
+      "iv_drop_hi5": -2.89,
+      "basis_lo5": -0.539,
+      "basis_chg1": -0.208,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -10245,6 +11085,20 @@
       "dealer_sc_amt": 452704,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.89,
+      "back_iv": 19.65,
+      "term_ratio": 1.013,
+      "skew": 5.73,
+      "basis_pct": -0.12,
+      "iv_hi5": 19.89,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.539,
+      "basis_chg1": 0.395,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -10413,6 +11267,20 @@
       "dealer_sc_amt": 362219,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.8,
+      "back_iv": 19.94,
+      "term_ratio": 1.043,
+      "skew": 7.45,
+      "basis_pct": -0.188,
+      "iv_hi5": 20.8,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.539,
+      "basis_chg1": -0.068,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -10581,6 +11449,20 @@
       "dealer_sc_amt": 410038,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.78,
+      "back_iv": 19.74,
+      "term_ratio": 1.002,
+      "skew": 7.02,
+      "basis_pct": -0.442,
+      "iv_hi5": 20.8,
+      "iv_drop_hi5": -4.9,
+      "basis_lo5": -0.515,
+      "basis_chg1": -0.254,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -10749,6 +11631,20 @@
       "dealer_sc_amt": 531023,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.71,
+      "back_iv": 20.23,
+      "term_ratio": 1.024,
+      "skew": 6.86,
+      "basis_pct": 0.168,
+      "iv_hi5": 20.8,
+      "iv_drop_hi5": -0.43,
+      "basis_lo5": -0.515,
+      "basis_chg1": 0.61,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -10917,6 +11813,20 @@
       "dealer_sc_amt": 372141,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.74,
+      "back_iv": 19.5,
+      "term_ratio": 1.012,
+      "skew": 9.49,
+      "basis_pct": -0.398,
+      "iv_hi5": 20.8,
+      "iv_drop_hi5": -5.1,
+      "basis_lo5": -0.442,
+      "basis_chg1": -0.566,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -11085,6 +11995,20 @@
       "dealer_sc_amt": 489844,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.37,
+      "back_iv": 18.59,
+      "term_ratio": 0.988,
+      "skew": 6.3,
+      "basis_pct": -0.353,
+      "iv_hi5": 20.8,
+      "iv_drop_hi5": -11.68,
+      "basis_lo5": -0.442,
+      "basis_chg1": 0.045,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -11253,6 +12177,20 @@
       "dealer_sc_amt": 402752,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.31,
+      "back_iv": 19.04,
+      "term_ratio": 0.962,
+      "skew": 8.79,
+      "basis_pct": -0.125,
+      "iv_hi5": 20.71,
+      "iv_drop_hi5": -11.59,
+      "basis_lo5": -0.442,
+      "basis_chg1": 0.228,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -11421,6 +12359,20 @@
       "dealer_sc_amt": 695948,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.16,
+      "back_iv": 18.32,
+      "term_ratio": 0.937,
+      "skew": 4.7,
+      "basis_pct": -0.082,
+      "iv_hi5": 20.71,
+      "iv_drop_hi5": -17.14,
+      "basis_lo5": -0.398,
+      "basis_chg1": 0.043,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -11589,6 +12541,20 @@
       "dealer_sc_amt": 629133,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 16.17,
+      "back_iv": 17.27,
+      "term_ratio": 0.936,
+      "skew": 5.04,
+      "basis_pct": -0.288,
+      "iv_hi5": 19.74,
+      "iv_drop_hi5": -18.09,
+      "basis_lo5": -0.398,
+      "basis_chg1": -0.206,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -11757,6 +12723,20 @@
       "dealer_sc_amt": 737331,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 16.06,
+      "back_iv": 17.4,
+      "term_ratio": 0.923,
+      "skew": 4.99,
+      "basis_pct": 0.002,
+      "iv_hi5": 18.37,
+      "iv_drop_hi5": -12.57,
+      "basis_lo5": -0.353,
+      "basis_chg1": 0.29,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -11925,6 +12905,20 @@
       "dealer_sc_amt": 710499,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 15.56,
+      "back_iv": 17.2,
+      "term_ratio": 0.905,
+      "skew": 5.33,
+      "basis_pct": -0.105,
+      "iv_hi5": 18.31,
+      "iv_drop_hi5": -15.02,
+      "basis_lo5": -0.288,
+      "basis_chg1": -0.107,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -12093,6 +13087,20 @@
       "dealer_sc_amt": 714462,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 13.79,
+      "back_iv": 16.29,
+      "term_ratio": 0.847,
+      "skew": 5.85,
+      "basis_pct": -0.103,
+      "iv_hi5": 17.16,
+      "iv_drop_hi5": -19.64,
+      "basis_lo5": -0.288,
+      "basis_chg1": 0.002,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -12261,6 +13269,20 @@
       "dealer_sc_amt": 683412,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 13.58,
+      "back_iv": 17.47,
+      "term_ratio": 0.777,
+      "skew": null,
+      "basis_pct": 0.057,
+      "iv_hi5": 16.17,
+      "iv_drop_hi5": -16.02,
+      "basis_lo5": -0.288,
+      "basis_chg1": 0.16,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -12429,6 +13451,20 @@
       "dealer_sc_amt": 701049,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 12.11,
+      "back_iv": 17.33,
+      "term_ratio": 0.699,
+      "skew": 4.21,
+      "basis_pct": -0.096,
+      "iv_hi5": 16.06,
+      "iv_drop_hi5": -24.6,
+      "basis_lo5": -0.105,
+      "basis_chg1": -0.153,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -12597,6 +13633,20 @@
       "dealer_sc_amt": 763529,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 16.61,
+      "back_iv": 17.46,
+      "term_ratio": 0.952,
+      "skew": 5.45,
+      "basis_pct": -0.308,
+      "iv_hi5": 16.61,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.308,
+      "basis_chg1": -0.212,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -12765,6 +13815,20 @@
       "dealer_sc_amt": 728913,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.1,
+      "back_iv": 17.87,
+      "term_ratio": 0.957,
+      "skew": 5.7,
+      "basis_pct": -0.22,
+      "iv_hi5": 17.1,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.308,
+      "basis_chg1": 0.088,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -12933,6 +13997,20 @@
       "dealer_sc_amt": 311730,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.56,
+      "back_iv": 19.98,
+      "term_ratio": 1.029,
+      "skew": 6.56,
+      "basis_pct": 0.167,
+      "iv_hi5": 20.56,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.308,
+      "basis_chg1": 0.387,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -13101,6 +14179,20 @@
       "dealer_sc_amt": 368560,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.94,
+      "back_iv": 18.43,
+      "term_ratio": 1.028,
+      "skew": 6.5,
+      "basis_pct": -0.447,
+      "iv_hi5": 20.56,
+      "iv_drop_hi5": -7.88,
+      "basis_lo5": -0.447,
+      "basis_chg1": -0.614,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -13269,6 +14361,20 @@
       "dealer_sc_amt": 328978,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.71,
+      "back_iv": 20.55,
+      "term_ratio": 1.007,
+      "skew": 7.62,
+      "basis_pct": -0.065,
+      "iv_hi5": 20.71,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.447,
+      "basis_chg1": 0.382,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -13437,6 +14543,20 @@
       "dealer_sc_amt": 465077,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.25,
+      "back_iv": 19.2,
+      "term_ratio": 1.003,
+      "skew": 6.24,
+      "basis_pct": -0.142,
+      "iv_hi5": 20.71,
+      "iv_drop_hi5": -7.05,
+      "basis_lo5": -0.447,
+      "basis_chg1": -0.077,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -13605,6 +14725,20 @@
       "dealer_sc_amt": 477655,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.74,
+      "back_iv": 19.25,
+      "term_ratio": 0.974,
+      "skew": 6.68,
+      "basis_pct": -0.206,
+      "iv_hi5": 20.71,
+      "iv_drop_hi5": -9.51,
+      "basis_lo5": -0.447,
+      "basis_chg1": -0.064,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -13773,6 +14907,20 @@
       "dealer_sc_amt": 471082,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.09,
+      "back_iv": 18.58,
+      "term_ratio": 0.973,
+      "skew": 6.95,
+      "basis_pct": -0.228,
+      "iv_hi5": 20.71,
+      "iv_drop_hi5": -12.65,
+      "basis_lo5": -0.447,
+      "basis_chg1": -0.022,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -13941,6 +15089,20 @@
       "dealer_sc_amt": 396410,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.32,
+      "back_iv": 17.55,
+      "term_ratio": 1.044,
+      "skew": 7.03,
+      "basis_pct": 0.002,
+      "iv_hi5": 20.71,
+      "iv_drop_hi5": -11.54,
+      "basis_lo5": -0.228,
+      "basis_chg1": 0.23,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -14109,6 +15271,20 @@
       "dealer_sc_amt": 373901,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 16.75,
+      "back_iv": 18.08,
+      "term_ratio": 0.927,
+      "skew": 6.25,
+      "basis_pct": 0.152,
+      "iv_hi5": 19.25,
+      "iv_drop_hi5": -12.99,
+      "basis_lo5": -0.228,
+      "basis_chg1": 0.15,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -14277,6 +15453,20 @@
       "dealer_sc_amt": 348016,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.35,
+      "back_iv": 19.3,
+      "term_ratio": 0.951,
+      "skew": 7.66,
+      "basis_pct": -0.277,
+      "iv_hi5": 18.74,
+      "iv_drop_hi5": -2.08,
+      "basis_lo5": -0.277,
+      "basis_chg1": -0.429,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -14445,6 +15635,20 @@
       "dealer_sc_amt": 339664,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.4,
+      "back_iv": 18.35,
+      "term_ratio": 1.003,
+      "skew": 7.35,
+      "basis_pct": -0.186,
+      "iv_hi5": 18.4,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.277,
+      "basis_chg1": 0.091,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -14613,6 +15817,20 @@
       "dealer_sc_amt": 350312,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.88,
+      "back_iv": 18.09,
+      "term_ratio": 0.988,
+      "skew": 8.13,
+      "basis_pct": -0.379,
+      "iv_hi5": 18.4,
+      "iv_drop_hi5": -2.83,
+      "basis_lo5": -0.379,
+      "basis_chg1": -0.193,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -14781,6 +15999,20 @@
       "dealer_sc_amt": 384709,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 16.78,
+      "back_iv": 18.09,
+      "term_ratio": 0.927,
+      "skew": 7.58,
+      "basis_pct": -0.202,
+      "iv_hi5": 18.4,
+      "iv_drop_hi5": -8.8,
+      "basis_lo5": -0.379,
+      "basis_chg1": 0.177,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -14949,6 +16181,20 @@
       "dealer_sc_amt": 430234,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 15.22,
+      "back_iv": 16.4,
+      "term_ratio": 0.928,
+      "skew": 7.94,
+      "basis_pct": -0.288,
+      "iv_hi5": 18.4,
+      "iv_drop_hi5": -17.28,
+      "basis_lo5": -0.379,
+      "basis_chg1": -0.086,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -15117,6 +16363,20 @@
       "dealer_sc_amt": 435604,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 15.7,
+      "back_iv": 16.98,
+      "term_ratio": 0.924,
+      "skew": 6.8,
+      "basis_pct": 0.043,
+      "iv_hi5": 18.4,
+      "iv_drop_hi5": -14.67,
+      "basis_lo5": -0.379,
+      "basis_chg1": 0.331,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -15285,6 +16545,20 @@
       "dealer_sc_amt": 511677,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 14.64,
+      "back_iv": 15.59,
+      "term_ratio": 0.939,
+      "skew": 7.37,
+      "basis_pct": -0.21,
+      "iv_hi5": 17.88,
+      "iv_drop_hi5": -18.12,
+      "basis_lo5": -0.379,
+      "basis_chg1": -0.253,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -15453,6 +16727,20 @@
       "dealer_sc_amt": 599617,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 15.55,
+      "back_iv": 16.85,
+      "term_ratio": 0.922,
+      "skew": 6.88,
+      "basis_pct": -0.05,
+      "iv_hi5": 16.78,
+      "iv_drop_hi5": -7.33,
+      "basis_lo5": -0.288,
+      "basis_chg1": 0.16,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -15621,6 +16909,20 @@
       "dealer_sc_amt": 634223,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 15.89,
+      "back_iv": 18.15,
+      "term_ratio": 0.875,
+      "skew": 9.46,
+      "basis_pct": 0.08,
+      "iv_hi5": 15.89,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.288,
+      "basis_chg1": 0.13,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -15789,6 +17091,20 @@
       "dealer_sc_amt": 731966,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 14.22,
+      "back_iv": 16.42,
+      "term_ratio": 0.866,
+      "skew": 5.66,
+      "basis_pct": -0.057,
+      "iv_hi5": 15.89,
+      "iv_drop_hi5": -10.51,
+      "basis_lo5": -0.21,
+      "basis_chg1": -0.137,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -15957,6 +17273,20 @@
       "dealer_sc_amt": 677586,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.39,
+      "back_iv": 18.55,
+      "term_ratio": 0.938,
+      "skew": 6.21,
+      "basis_pct": 0.051,
+      "iv_hi5": 17.39,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.21,
+      "basis_chg1": 0.108,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -16125,6 +17455,20 @@
       "dealer_sc_amt": 866325,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.47,
+      "back_iv": 18.53,
+      "term_ratio": 0.943,
+      "skew": 5.64,
+      "basis_pct": 0.013,
+      "iv_hi5": 17.47,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.057,
+      "basis_chg1": -0.038,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -16293,6 +17637,20 @@
       "dealer_sc_amt": 274009,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.77,
+      "back_iv": 19.13,
+      "term_ratio": 0.929,
+      "skew": 7.58,
+      "basis_pct": 0.16,
+      "iv_hi5": 17.77,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.057,
+      "basis_chg1": 0.147,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -16461,6 +17819,20 @@
       "dealer_sc_amt": 374020,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 15.91,
+      "back_iv": 17.34,
+      "term_ratio": 0.918,
+      "skew": 6.67,
+      "basis_pct": -0.219,
+      "iv_hi5": 17.77,
+      "iv_drop_hi5": -10.47,
+      "basis_lo5": -0.219,
+      "basis_chg1": -0.379,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -16629,6 +18001,20 @@
       "dealer_sc_amt": 362530,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.04,
+      "back_iv": 18.81,
+      "term_ratio": 0.906,
+      "skew": 7.24,
+      "basis_pct": 0.425,
+      "iv_hi5": 17.77,
+      "iv_drop_hi5": -4.11,
+      "basis_lo5": -0.219,
+      "basis_chg1": 0.644,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -16797,6 +18183,20 @@
       "dealer_sc_amt": 456918,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 16.77,
+      "back_iv": 18.1,
+      "term_ratio": 0.927,
+      "skew": 6.52,
+      "basis_pct": 0.044,
+      "iv_hi5": 17.77,
+      "iv_drop_hi5": -5.63,
+      "basis_lo5": -0.219,
+      "basis_chg1": -0.381,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -16965,6 +18365,20 @@
       "dealer_sc_amt": 667339,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.1,
+      "back_iv": 18.64,
+      "term_ratio": 0.918,
+      "skew": 6.51,
+      "basis_pct": 0.052,
+      "iv_hi5": 17.77,
+      "iv_drop_hi5": -3.77,
+      "basis_lo5": -0.219,
+      "basis_chg1": 0.008,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -17133,6 +18547,20 @@
       "dealer_sc_amt": 639427,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.47,
+      "back_iv": 18.56,
+      "term_ratio": 0.941,
+      "skew": 7.06,
+      "basis_pct": 0.146,
+      "iv_hi5": 17.47,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.219,
+      "basis_chg1": 0.094,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -17301,6 +18729,20 @@
       "dealer_sc_amt": 569656,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.19,
+      "back_iv": 18.71,
+      "term_ratio": 0.919,
+      "skew": 6.87,
+      "basis_pct": 0.293,
+      "iv_hi5": 17.47,
+      "iv_drop_hi5": -1.6,
+      "basis_lo5": 0.044,
+      "basis_chg1": 0.147,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -17469,6 +18911,20 @@
       "dealer_sc_amt": 435983,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.24,
+      "back_iv": 20.1,
+      "term_ratio": 0.957,
+      "skew": 6.96,
+      "basis_pct": 0.308,
+      "iv_hi5": 19.24,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.044,
+      "basis_chg1": 0.015,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -17637,6 +19093,20 @@
       "dealer_sc_amt": 515407,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.1,
+      "back_iv": 20.2,
+      "term_ratio": 0.946,
+      "skew": 6.89,
+      "basis_pct": 0.498,
+      "iv_hi5": 19.24,
+      "iv_drop_hi5": -0.73,
+      "basis_lo5": 0.052,
+      "basis_chg1": 0.19,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -17805,6 +19275,20 @@
       "dealer_sc_amt": 567373,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.81,
+      "back_iv": 20.27,
+      "term_ratio": 0.928,
+      "skew": 7.67,
+      "basis_pct": 0.258,
+      "iv_hi5": 19.24,
+      "iv_drop_hi5": -2.23,
+      "basis_lo5": 0.146,
+      "basis_chg1": -0.24,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -17973,6 +19457,20 @@
       "dealer_sc_amt": 774710,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.7,
+      "back_iv": 20.64,
+      "term_ratio": 0.906,
+      "skew": 7.05,
+      "basis_pct": 0.173,
+      "iv_hi5": 19.24,
+      "iv_drop_hi5": -2.81,
+      "basis_lo5": 0.173,
+      "basis_chg1": -0.085,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -18141,6 +19639,20 @@
       "dealer_sc_amt": 895550,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.17,
+      "back_iv": 21.2,
+      "term_ratio": 0.857,
+      "skew": 7.44,
+      "basis_pct": -0.09,
+      "iv_hi5": 19.24,
+      "iv_drop_hi5": -5.56,
+      "basis_lo5": -0.09,
+      "basis_chg1": -0.263,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -18309,6 +19821,20 @@
       "dealer_sc_amt": 1350846,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.24,
+      "back_iv": 21.45,
+      "term_ratio": 0.897,
+      "skew": 4.91,
+      "basis_pct": 0.375,
+      "iv_hi5": 19.24,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.09,
+      "basis_chg1": 0.465,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -18477,6 +20003,20 @@
       "dealer_sc_amt": 1121518,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.49,
+      "back_iv": 21.73,
+      "term_ratio": 0.851,
+      "skew": 6.2,
+      "basis_pct": 0.108,
+      "iv_hi5": 19.24,
+      "iv_drop_hi5": -3.9,
+      "basis_lo5": -0.09,
+      "basis_chg1": -0.267,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -18645,6 +20185,20 @@
       "dealer_sc_amt": 1303495,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 16.86,
+      "back_iv": 21.18,
+      "term_ratio": 0.796,
+      "skew": 6.86,
+      "basis_pct": 0.125,
+      "iv_hi5": 19.24,
+      "iv_drop_hi5": -12.37,
+      "basis_lo5": -0.09,
+      "basis_chg1": 0.017,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -18813,6 +20367,20 @@
       "dealer_sc_amt": 1006191,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.3,
+      "back_iv": 22.87,
+      "term_ratio": 1.019,
+      "skew": 4.93,
+      "basis_pct": 0.192,
+      "iv_hi5": 23.3,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.09,
+      "basis_chg1": 0.067,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -18981,6 +20549,20 @@
       "dealer_sc_amt": 870967,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.99,
+      "back_iv": 24.53,
+      "term_ratio": 0.978,
+      "skew": 5.63,
+      "basis_pct": -0.049,
+      "iv_hi5": 23.99,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.049,
+      "basis_chg1": -0.241,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -19149,6 +20731,20 @@
       "dealer_sc_amt": 589809,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.84,
+      "back_iv": 21.74,
+      "term_ratio": 1.051,
+      "skew": 6.13,
+      "basis_pct": 0.034,
+      "iv_hi5": 23.99,
+      "iv_drop_hi5": -4.79,
+      "basis_lo5": -0.049,
+      "basis_chg1": 0.083,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -19317,6 +20913,20 @@
       "dealer_sc_amt": 949184,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.14,
+      "back_iv": 22.06,
+      "term_ratio": 1.049,
+      "skew": 7.6,
+      "basis_pct": 0.586,
+      "iv_hi5": 23.99,
+      "iv_drop_hi5": -3.54,
+      "basis_lo5": -0.049,
+      "basis_chg1": 0.552,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -19485,6 +21095,20 @@
       "dealer_sc_amt": 780074,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 26.98,
+      "back_iv": 23.86,
+      "term_ratio": 1.131,
+      "skew": 8.75,
+      "basis_pct": 0.248,
+      "iv_hi5": 26.98,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.049,
+      "basis_chg1": -0.338,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -19653,6 +21277,20 @@
       "dealer_sc_amt": 951383,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 24.02,
+      "back_iv": 23.52,
+      "term_ratio": 1.022,
+      "skew": 6.03,
+      "basis_pct": 0.312,
+      "iv_hi5": 26.98,
+      "iv_drop_hi5": -10.97,
+      "basis_lo5": -0.049,
+      "basis_chg1": 0.064,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -19821,6 +21459,20 @@
       "dealer_sc_amt": 894904,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.86,
+      "back_iv": 21.36,
+      "term_ratio": 1.07,
+      "skew": 6.78,
+      "basis_pct": 0.28,
+      "iv_hi5": 26.98,
+      "iv_drop_hi5": -15.27,
+      "basis_lo5": 0.034,
+      "basis_chg1": -0.032,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -19989,6 +21641,20 @@
       "dealer_sc_amt": 793019,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.27,
+      "back_iv": 22.42,
+      "term_ratio": 0.993,
+      "skew": 6.35,
+      "basis_pct": 0.275,
+      "iv_hi5": 26.98,
+      "iv_drop_hi5": -17.46,
+      "basis_lo5": 0.248,
+      "basis_chg1": -0.005,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -20157,6 +21823,20 @@
       "dealer_sc_amt": 773632,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.91,
+      "back_iv": 22.7,
+      "term_ratio": 1.009,
+      "skew": 6.65,
+      "basis_pct": 0.137,
+      "iv_hi5": 26.98,
+      "iv_drop_hi5": -15.09,
+      "basis_lo5": 0.137,
+      "basis_chg1": -0.138,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -20325,6 +22005,20 @@
       "dealer_sc_amt": 1038690,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.39,
+      "back_iv": 21.43,
+      "term_ratio": 1.045,
+      "skew": 5.94,
+      "basis_pct": 0.737,
+      "iv_hi5": 24.02,
+      "iv_drop_hi5": -6.79,
+      "basis_lo5": 0.137,
+      "basis_chg1": 0.6,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -20493,6 +22187,20 @@
       "dealer_sc_amt": 936206,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.32,
+      "back_iv": 22.13,
+      "term_ratio": 1.054,
+      "skew": 5.71,
+      "basis_pct": 0.236,
+      "iv_hi5": 23.32,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.137,
+      "basis_chg1": -0.501,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -20661,6 +22369,20 @@
       "dealer_sc_amt": 1090935,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.06,
+      "back_iv": 22.24,
+      "term_ratio": 0.992,
+      "skew": 4.93,
+      "basis_pct": 0.407,
+      "iv_hi5": 23.32,
+      "iv_drop_hi5": -5.4,
+      "basis_lo5": 0.137,
+      "basis_chg1": 0.171,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -20829,6 +22551,20 @@
       "dealer_sc_amt": 1104657,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.62,
+      "back_iv": 22.46,
+      "term_ratio": 1.007,
+      "skew": 6.11,
+      "basis_pct": 0.38,
+      "iv_hi5": 23.32,
+      "iv_drop_hi5": -3.0,
+      "basis_lo5": 0.137,
+      "basis_chg1": -0.027,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -20997,6 +22733,20 @@
       "dealer_sc_amt": 1056831,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.22,
+      "back_iv": 21.81,
+      "term_ratio": 0.973,
+      "skew": 6.96,
+      "basis_pct": 0.721,
+      "iv_hi5": 23.32,
+      "iv_drop_hi5": -9.01,
+      "basis_lo5": 0.236,
+      "basis_chg1": 0.341,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -21165,6 +22915,20 @@
       "dealer_sc_amt": 1022684,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.97,
+      "back_iv": 22.12,
+      "term_ratio": 0.948,
+      "skew": 7.59,
+      "basis_pct": 0.044,
+      "iv_hi5": 23.32,
+      "iv_drop_hi5": -10.08,
+      "basis_lo5": 0.044,
+      "basis_chg1": -0.677,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -21333,6 +23097,20 @@
       "dealer_sc_amt": 891583,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.37,
+      "back_iv": 23.19,
+      "term_ratio": 0.921,
+      "skew": 9.3,
+      "basis_pct": 0.041,
+      "iv_hi5": 22.62,
+      "iv_drop_hi5": -5.53,
+      "basis_lo5": 0.041,
+      "basis_chg1": -0.003,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -21501,6 +23279,20 @@
       "dealer_sc_amt": 839854,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.57,
+      "back_iv": 24.44,
+      "term_ratio": 0.964,
+      "skew": 9.02,
+      "basis_pct": 0.343,
+      "iv_hi5": 23.57,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.041,
+      "basis_chg1": 0.302,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -21669,6 +23461,20 @@
       "dealer_sc_amt": 906407,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.21,
+      "back_iv": 22.78,
+      "term_ratio": 0.931,
+      "skew": 10.27,
+      "basis_pct": 0.497,
+      "iv_hi5": 23.57,
+      "iv_drop_hi5": -10.01,
+      "basis_lo5": 0.041,
+      "basis_chg1": 0.154,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -21837,6 +23643,20 @@
       "dealer_sc_amt": 780778,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.42,
+      "back_iv": 23.83,
+      "term_ratio": 0.941,
+      "skew": 11.17,
+      "basis_pct": 0.273,
+      "iv_hi5": 23.57,
+      "iv_drop_hi5": -4.88,
+      "basis_lo5": 0.041,
+      "basis_chg1": -0.224,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -22005,6 +23825,20 @@
       "dealer_sc_amt": 879043,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.91,
+      "back_iv": 21.7,
+      "term_ratio": 0.964,
+      "skew": 10.03,
+      "basis_pct": 0.511,
+      "iv_hi5": 23.57,
+      "iv_drop_hi5": -11.29,
+      "basis_lo5": 0.041,
+      "basis_chg1": 0.238,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -22173,6 +24007,20 @@
       "dealer_sc_amt": 735614,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.74,
+      "back_iv": 21.22,
+      "term_ratio": 0.978,
+      "skew": 11.37,
+      "basis_pct": 0.0,
+      "iv_hi5": 23.57,
+      "iv_drop_hi5": -12.01,
+      "basis_lo5": 0.0,
+      "basis_chg1": -0.511,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -22341,6 +24189,20 @@
       "dealer_sc_amt": 826799,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.7,
+      "back_iv": 21.78,
+      "term_ratio": 0.859,
+      "skew": 8.97,
+      "basis_pct": 0.393,
+      "iv_hi5": 22.42,
+      "iv_drop_hi5": -16.59,
+      "basis_lo5": 0.0,
+      "basis_chg1": 0.393,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -22509,6 +24371,20 @@
       "dealer_sc_amt": 805895,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.89,
+      "back_iv": 21.8,
+      "term_ratio": 0.821,
+      "skew": 9.0,
+      "basis_pct": 0.263,
+      "iv_hi5": 22.42,
+      "iv_drop_hi5": -20.21,
+      "basis_lo5": 0.0,
+      "basis_chg1": -0.13,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -22677,6 +24553,20 @@
       "dealer_sc_amt": 581592,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.61,
+      "back_iv": 22.66,
+      "term_ratio": 0.953,
+      "skew": 14.63,
+      "basis_pct": 0.031,
+      "iv_hi5": 21.61,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.0,
+      "basis_chg1": -0.232,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -22845,6 +24735,20 @@
       "dealer_sc_amt": 572662,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.99,
+      "back_iv": 23.19,
+      "term_ratio": 0.949,
+      "skew": 7.76,
+      "basis_pct": 0.01,
+      "iv_hi5": 21.99,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.0,
+      "basis_chg1": -0.021,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -23013,6 +24917,20 @@
       "dealer_sc_amt": 417479,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 25.05,
+      "back_iv": 24.99,
+      "term_ratio": 1.002,
+      "skew": 7.7,
+      "basis_pct": 0.22,
+      "iv_hi5": 25.05,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.01,
+      "basis_chg1": 0.21,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -23181,6 +25099,20 @@
       "dealer_sc_amt": 278839,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 24.82,
+      "back_iv": 25.45,
+      "term_ratio": 0.975,
+      "skew": 8.25,
+      "basis_pct": 0.188,
+      "iv_hi5": 25.05,
+      "iv_drop_hi5": -0.92,
+      "basis_lo5": 0.01,
+      "basis_chg1": -0.032,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -23349,6 +25281,20 @@
       "dealer_sc_amt": 459448,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.9,
+      "back_iv": 22.78,
+      "term_ratio": 0.961,
+      "skew": 7.14,
+      "basis_pct": 0.177,
+      "iv_hi5": 25.05,
+      "iv_drop_hi5": -12.57,
+      "basis_lo5": 0.01,
+      "basis_chg1": -0.011,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -23517,6 +25463,20 @@
       "dealer_sc_amt": 329522,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 27.95,
+      "back_iv": 25.83,
+      "term_ratio": 1.082,
+      "skew": 6.4,
+      "basis_pct": 0.189,
+      "iv_hi5": 27.95,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.01,
+      "basis_chg1": 0.012,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -23685,6 +25645,20 @@
       "dealer_sc_amt": 344075,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 26.03,
+      "back_iv": 25.43,
+      "term_ratio": 1.024,
+      "skew": 6.82,
+      "basis_pct": 0.305,
+      "iv_hi5": 27.95,
+      "iv_drop_hi5": -6.87,
+      "basis_lo5": 0.177,
+      "basis_chg1": 0.116,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -23853,6 +25827,20 @@
       "dealer_sc_amt": 403236,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 24.38,
+      "back_iv": 24.06,
+      "term_ratio": 1.013,
+      "skew": 8.21,
+      "basis_pct": 0.048,
+      "iv_hi5": 27.95,
+      "iv_drop_hi5": -12.77,
+      "basis_lo5": 0.048,
+      "basis_chg1": -0.257,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -24021,6 +26009,20 @@
       "dealer_sc_amt": 476060,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.46,
+      "back_iv": 22.73,
+      "term_ratio": 0.944,
+      "skew": 7.4,
+      "basis_pct": -0.217,
+      "iv_hi5": 27.95,
+      "iv_drop_hi5": -23.22,
+      "basis_lo5": -0.217,
+      "basis_chg1": -0.265,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -24189,6 +26191,20 @@
       "dealer_sc_amt": 538035,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.38,
+      "back_iv": 22.0,
+      "term_ratio": 0.926,
+      "skew": 7.77,
+      "basis_pct": 0.082,
+      "iv_hi5": 27.95,
+      "iv_drop_hi5": -27.08,
+      "basis_lo5": -0.217,
+      "basis_chg1": 0.299,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -24357,6 +26373,20 @@
       "dealer_sc_amt": 563826,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.6,
+      "back_iv": 22.17,
+      "term_ratio": 0.929,
+      "skew": 7.41,
+      "basis_pct": 0.4,
+      "iv_hi5": 26.03,
+      "iv_drop_hi5": -20.86,
+      "basis_lo5": -0.217,
+      "basis_chg1": 0.318,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -24525,6 +26555,20 @@
       "dealer_sc_amt": 451359,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.44,
+      "back_iv": 23.0,
+      "term_ratio": 0.975,
+      "skew": 8.9,
+      "basis_pct": 0.25,
+      "iv_hi5": 24.38,
+      "iv_drop_hi5": -7.96,
+      "basis_lo5": -0.217,
+      "basis_chg1": -0.15,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -24693,6 +26737,20 @@
       "dealer_sc_amt": 496269,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.82,
+      "back_iv": 23.63,
+      "term_ratio": 0.881,
+      "skew": 7.09,
+      "basis_pct": 0.003,
+      "iv_hi5": 22.44,
+      "iv_drop_hi5": -7.22,
+      "basis_lo5": -0.217,
+      "basis_chg1": -0.247,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -24861,6 +26919,20 @@
       "dealer_sc_amt": 535719,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.35,
+      "back_iv": 22.34,
+      "term_ratio": 0.911,
+      "skew": 6.82,
+      "basis_pct": -0.14,
+      "iv_hi5": 22.44,
+      "iv_drop_hi5": -9.31,
+      "basis_lo5": -0.14,
+      "basis_chg1": -0.143,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -25029,6 +27101,20 @@
       "dealer_sc_amt": 537123,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.49,
+      "back_iv": 21.57,
+      "term_ratio": 0.857,
+      "skew": 6.92,
+      "basis_pct": 0.005,
+      "iv_hi5": 22.44,
+      "iv_drop_hi5": -17.6,
+      "basis_lo5": -0.14,
+      "basis_chg1": 0.145,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -25197,6 +27283,20 @@
       "dealer_sc_amt": 589311,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 16.54,
+      "back_iv": 20.33,
+      "term_ratio": 0.814,
+      "skew": 6.93,
+      "basis_pct": 0.104,
+      "iv_hi5": 22.44,
+      "iv_drop_hi5": -26.29,
+      "basis_lo5": -0.14,
+      "basis_chg1": 0.099,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -25365,6 +27465,20 @@
       "dealer_sc_amt": 699780,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.76,
+      "back_iv": 19.39,
+      "term_ratio": 0.916,
+      "skew": 5.52,
+      "basis_pct": -0.123,
+      "iv_hi5": 20.82,
+      "iv_drop_hi5": -14.7,
+      "basis_lo5": -0.14,
+      "basis_chg1": -0.227,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -25533,6 +27647,20 @@
       "dealer_sc_amt": 690629,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.58,
+      "back_iv": 19.4,
+      "term_ratio": 0.906,
+      "skew": 6.21,
+      "basis_pct": 0.129,
+      "iv_hi5": 20.35,
+      "iv_drop_hi5": -13.61,
+      "basis_lo5": -0.14,
+      "basis_chg1": 0.252,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -25701,6 +27829,20 @@
       "dealer_sc_amt": 700825,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 16.82,
+      "back_iv": 18.86,
+      "term_ratio": 0.892,
+      "skew": 8.39,
+      "basis_pct": 0.012,
+      "iv_hi5": 18.49,
+      "iv_drop_hi5": -9.03,
+      "basis_lo5": -0.123,
+      "basis_chg1": -0.117,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -25869,6 +28011,20 @@
       "dealer_sc_amt": 589581,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.24,
+      "back_iv": 19.99,
+      "term_ratio": 0.863,
+      "skew": 8.11,
+      "basis_pct": 0.29,
+      "iv_hi5": 17.76,
+      "iv_drop_hi5": -2.93,
+      "basis_lo5": -0.123,
+      "basis_chg1": 0.278,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -26037,6 +28193,20 @@
       "dealer_sc_amt": 622879,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 13.9,
+      "back_iv": 18.7,
+      "term_ratio": 0.743,
+      "skew": 5.93,
+      "basis_pct": 0.333,
+      "iv_hi5": 17.76,
+      "iv_drop_hi5": -21.73,
+      "basis_lo5": -0.123,
+      "basis_chg1": 0.043,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -26205,6 +28375,20 @@
       "dealer_sc_amt": 527586,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.03,
+      "back_iv": 21.77,
+      "term_ratio": 0.92,
+      "skew": 5.34,
+      "basis_pct": 0.531,
+      "iv_hi5": 20.03,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.012,
+      "basis_chg1": 0.198,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -26373,6 +28557,20 @@
       "dealer_sc_amt": 543107,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.31,
+      "back_iv": 22.51,
+      "term_ratio": 0.902,
+      "skew": 5.24,
+      "basis_pct": 0.648,
+      "iv_hi5": 20.31,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.012,
+      "basis_chg1": 0.117,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -26541,6 +28739,20 @@
       "dealer_sc_amt": 275400,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.14,
+      "back_iv": 22.08,
+      "term_ratio": 0.912,
+      "skew": 6.24,
+      "basis_pct": 0.563,
+      "iv_hi5": 20.31,
+      "iv_drop_hi5": -0.84,
+      "basis_lo5": 0.29,
+      "basis_chg1": -0.085,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -26709,6 +28921,20 @@
       "dealer_sc_amt": 279274,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.52,
+      "back_iv": 22.01,
+      "term_ratio": 0.932,
+      "skew": 6.26,
+      "basis_pct": 0.533,
+      "iv_hi5": 20.52,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.333,
+      "basis_chg1": -0.03,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -26877,6 +29103,20 @@
       "dealer_sc_amt": 300161,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.18,
+      "back_iv": 21.07,
+      "term_ratio": 0.91,
+      "skew": 6.21,
+      "basis_pct": 0.771,
+      "iv_hi5": 20.52,
+      "iv_drop_hi5": -6.53,
+      "basis_lo5": 0.531,
+      "basis_chg1": 0.238,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -27045,6 +29285,20 @@
       "dealer_sc_amt": 394027,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.62,
+      "back_iv": 19.44,
+      "term_ratio": 0.906,
+      "skew": 4.69,
+      "basis_pct": 0.669,
+      "iv_hi5": 20.52,
+      "iv_drop_hi5": -14.13,
+      "basis_lo5": 0.533,
+      "basis_chg1": -0.102,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -27213,6 +29467,20 @@
       "dealer_sc_amt": 396790,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 16.2,
+      "back_iv": 18.92,
+      "term_ratio": 0.856,
+      "skew": 4.43,
+      "basis_pct": 0.352,
+      "iv_hi5": 20.52,
+      "iv_drop_hi5": -21.05,
+      "basis_lo5": 0.352,
+      "basis_chg1": -0.317,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -27381,6 +29649,20 @@
       "dealer_sc_amt": 349135,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 15.58,
+      "back_iv": 18.17,
+      "term_ratio": 0.858,
+      "skew": 4.09,
+      "basis_pct": 0.36,
+      "iv_hi5": 20.52,
+      "iv_drop_hi5": -24.07,
+      "basis_lo5": 0.352,
+      "basis_chg1": 0.008,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -27549,6 +29831,20 @@
       "dealer_sc_amt": 360820,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 14.94,
+      "back_iv": 17.59,
+      "term_ratio": 0.85,
+      "skew": 3.69,
+      "basis_pct": 0.452,
+      "iv_hi5": 19.18,
+      "iv_drop_hi5": -22.11,
+      "basis_lo5": 0.352,
+      "basis_chg1": 0.092,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -27717,6 +30013,20 @@
       "dealer_sc_amt": 436961,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 15.85,
+      "back_iv": 18.19,
+      "term_ratio": 0.871,
+      "skew": 4.6,
+      "basis_pct": 0.469,
+      "iv_hi5": 17.62,
+      "iv_drop_hi5": -10.05,
+      "basis_lo5": 0.352,
+      "basis_chg1": 0.017,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -27885,6 +30195,20 @@
       "dealer_sc_amt": 433424,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 16.65,
+      "back_iv": 18.03,
+      "term_ratio": 0.924,
+      "skew": 4.45,
+      "basis_pct": 0.602,
+      "iv_hi5": 16.65,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.352,
+      "basis_chg1": 0.133,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -28053,6 +30377,20 @@
       "dealer_sc_amt": 438655,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 16.54,
+      "back_iv": 18.25,
+      "term_ratio": 0.906,
+      "skew": 4.77,
+      "basis_pct": 0.16,
+      "iv_hi5": 16.65,
+      "iv_drop_hi5": -0.66,
+      "basis_lo5": 0.16,
+      "basis_chg1": -0.442,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -28221,6 +30559,20 @@
       "dealer_sc_amt": 585646,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.9,
+      "back_iv": 18.88,
+      "term_ratio": 0.948,
+      "skew": 4.22,
+      "basis_pct": 0.437,
+      "iv_hi5": 17.9,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.16,
+      "basis_chg1": 0.277,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -28389,6 +30741,20 @@
       "dealer_sc_amt": 1028158,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.09,
+      "back_iv": 21.05,
+      "term_ratio": 1.002,
+      "skew": 4.51,
+      "basis_pct": 0.631,
+      "iv_hi5": 21.09,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.16,
+      "basis_chg1": 0.194,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -28557,6 +30923,20 @@
       "dealer_sc_amt": 1280464,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.67,
+      "back_iv": 21.62,
+      "term_ratio": 0.956,
+      "skew": 3.45,
+      "basis_pct": 0.195,
+      "iv_hi5": 21.09,
+      "iv_drop_hi5": -1.99,
+      "basis_lo5": 0.16,
+      "basis_chg1": -0.436,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -28725,6 +31105,20 @@
       "dealer_sc_amt": 1064741,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.62,
+      "back_iv": 21.77,
+      "term_ratio": 0.947,
+      "skew": 4.13,
+      "basis_pct": 0.297,
+      "iv_hi5": 21.09,
+      "iv_drop_hi5": -2.23,
+      "basis_lo5": 0.16,
+      "basis_chg1": 0.102,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -28893,6 +31287,20 @@
       "dealer_sc_amt": 1000300,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.06,
+      "back_iv": 21.24,
+      "term_ratio": 0.944,
+      "skew": 5.77,
+      "basis_pct": 0.351,
+      "iv_hi5": 21.09,
+      "iv_drop_hi5": -4.88,
+      "basis_lo5": 0.195,
+      "basis_chg1": 0.054,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -29061,6 +31469,20 @@
       "dealer_sc_amt": 984057,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.4,
+      "back_iv": 21.4,
+      "term_ratio": 0.953,
+      "skew": 5.32,
+      "basis_pct": 0.548,
+      "iv_hi5": 21.09,
+      "iv_drop_hi5": -3.27,
+      "basis_lo5": 0.195,
+      "basis_chg1": 0.197,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -29229,6 +31651,20 @@
       "dealer_sc_amt": 1132425,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.02,
+      "back_iv": 22.42,
+      "term_ratio": 0.982,
+      "skew": 4.8,
+      "basis_pct": 0.428,
+      "iv_hi5": 22.02,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.195,
+      "basis_chg1": -0.12,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -29397,6 +31833,20 @@
       "dealer_sc_amt": 1278748,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.29,
+      "back_iv": 23.21,
+      "term_ratio": 0.961,
+      "skew": 4.92,
+      "basis_pct": 0.53,
+      "iv_hi5": 22.29,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.297,
+      "basis_chg1": 0.102,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -29565,6 +32015,20 @@
       "dealer_sc_amt": 1265609,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.93,
+      "back_iv": 22.99,
+      "term_ratio": 0.954,
+      "skew": 3.66,
+      "basis_pct": 0.149,
+      "iv_hi5": 22.29,
+      "iv_drop_hi5": -1.62,
+      "basis_lo5": 0.149,
+      "basis_chg1": -0.381,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -29733,6 +32197,20 @@
       "dealer_sc_amt": 1326052,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.38,
+      "back_iv": 23.83,
+      "term_ratio": 0.939,
+      "skew": 6.45,
+      "basis_pct": 0.777,
+      "iv_hi5": 22.38,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.149,
+      "basis_chg1": 0.628,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -29901,6 +32379,20 @@
       "dealer_sc_amt": 1603492,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 17.07,
+      "back_iv": 22.38,
+      "term_ratio": 0.763,
+      "skew": 5.51,
+      "basis_pct": 0.221,
+      "iv_hi5": 22.38,
+      "iv_drop_hi5": -23.73,
+      "basis_lo5": 0.149,
+      "basis_chg1": -0.556,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -30069,6 +32561,20 @@
       "dealer_sc_amt": 1768851,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.07,
+      "back_iv": 21.33,
+      "term_ratio": 1.082,
+      "skew": 3.36,
+      "basis_pct": 0.492,
+      "iv_hi5": 23.07,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.149,
+      "basis_chg1": 0.271,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -30237,6 +32743,20 @@
       "dealer_sc_amt": 1763375,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.57,
+      "back_iv": 21.64,
+      "term_ratio": 1.043,
+      "skew": 4.27,
+      "basis_pct": 0.22,
+      "iv_hi5": 23.07,
+      "iv_drop_hi5": -2.17,
+      "basis_lo5": 0.149,
+      "basis_chg1": -0.272,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -30405,6 +32925,20 @@
       "dealer_sc_amt": 771009,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 24.1,
+      "back_iv": 21.16,
+      "term_ratio": 1.139,
+      "skew": 6.78,
+      "basis_pct": 0.78,
+      "iv_hi5": 24.1,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.22,
+      "basis_chg1": 0.56,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -30573,6 +33107,20 @@
       "dealer_sc_amt": 923096,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.08,
+      "back_iv": 21.55,
+      "term_ratio": 1.025,
+      "skew": 6.16,
+      "basis_pct": 0.422,
+      "iv_hi5": 24.1,
+      "iv_drop_hi5": -8.38,
+      "basis_lo5": 0.22,
+      "basis_chg1": -0.358,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -30741,6 +33289,20 @@
       "dealer_sc_amt": 970744,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.44,
+      "back_iv": 21.38,
+      "term_ratio": 1.003,
+      "skew": 6.09,
+      "basis_pct": 0.621,
+      "iv_hi5": 24.1,
+      "iv_drop_hi5": -11.04,
+      "basis_lo5": 0.22,
+      "basis_chg1": 0.199,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -30909,6 +33471,20 @@
       "dealer_sc_amt": 972647,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.6,
+      "back_iv": 21.08,
+      "term_ratio": 1.025,
+      "skew": 6.25,
+      "basis_pct": 0.235,
+      "iv_hi5": 24.1,
+      "iv_drop_hi5": -10.37,
+      "basis_lo5": 0.22,
+      "basis_chg1": -0.386,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -31077,6 +33653,20 @@
       "dealer_sc_amt": 1161727,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.16,
+      "back_iv": 22.62,
+      "term_ratio": 0.98,
+      "skew": 6.37,
+      "basis_pct": 0.563,
+      "iv_hi5": 24.1,
+      "iv_drop_hi5": -8.05,
+      "basis_lo5": 0.235,
+      "basis_chg1": 0.328,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -31245,6 +33835,20 @@
       "dealer_sc_amt": 1255715,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.56,
+      "back_iv": 22.7,
+      "term_ratio": 1.038,
+      "skew": 6.99,
+      "basis_pct": 0.369,
+      "iv_hi5": 23.56,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.235,
+      "basis_chg1": -0.194,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -31413,6 +34017,20 @@
       "dealer_sc_amt": 1212583,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 24.25,
+      "back_iv": 22.6,
+      "term_ratio": 1.073,
+      "skew": 6.35,
+      "basis_pct": 0.749,
+      "iv_hi5": 24.25,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.235,
+      "basis_chg1": 0.38,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -31581,6 +34199,20 @@
       "dealer_sc_amt": 997187,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 27.17,
+      "back_iv": 23.67,
+      "term_ratio": 1.148,
+      "skew": 7.78,
+      "basis_pct": 0.565,
+      "iv_hi5": 27.17,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.235,
+      "basis_chg1": -0.184,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -31749,6 +34381,20 @@
       "dealer_sc_amt": 825675,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 29.35,
+      "back_iv": 25.54,
+      "term_ratio": 1.149,
+      "skew": 7.65,
+      "basis_pct": 0.019,
+      "iv_hi5": 29.35,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.019,
+      "basis_chg1": -0.546,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -31917,6 +34563,20 @@
       "dealer_sc_amt": 1023252,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 26.34,
+      "back_iv": 22.8,
+      "term_ratio": 1.155,
+      "skew": 9.05,
+      "basis_pct": 0.278,
+      "iv_hi5": 29.35,
+      "iv_drop_hi5": -10.26,
+      "basis_lo5": 0.019,
+      "basis_chg1": 0.259,
+      "sig_term": true,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -32085,6 +34745,20 @@
       "dealer_sc_amt": 1065179,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 27.53,
+      "back_iv": 24.72,
+      "term_ratio": 1.114,
+      "skew": 9.74,
+      "basis_pct": 0.388,
+      "iv_hi5": 29.35,
+      "iv_drop_hi5": -6.2,
+      "basis_lo5": 0.019,
+      "basis_chg1": 0.11,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -32253,6 +34927,20 @@
       "dealer_sc_amt": 899563,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 30.61,
+      "back_iv": 26.17,
+      "term_ratio": 1.17,
+      "skew": 10.62,
+      "basis_pct": 0.31,
+      "iv_hi5": 30.61,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.019,
+      "basis_chg1": -0.078,
+      "sig_term": true,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -32421,6 +35109,20 @@
       "dealer_sc_amt": 856866,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 30.98,
+      "back_iv": 27.28,
+      "term_ratio": 1.136,
+      "skew": 10.51,
+      "basis_pct": -0.245,
+      "iv_hi5": 30.98,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.245,
+      "basis_chg1": -0.555,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -32589,6 +35291,20 @@
       "dealer_sc_amt": 1159753,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 28.94,
+      "back_iv": 25.91,
+      "term_ratio": 1.117,
+      "skew": 14.01,
+      "basis_pct": 0.714,
+      "iv_hi5": 30.98,
+      "iv_drop_hi5": -6.58,
+      "basis_lo5": -0.245,
+      "basis_chg1": 0.959,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -32757,6 +35473,20 @@
       "dealer_sc_amt": 1465504,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 27.33,
+      "back_iv": 25.5,
+      "term_ratio": 1.071,
+      "skew": 14.68,
+      "basis_pct": 0.662,
+      "iv_hi5": 30.98,
+      "iv_drop_hi5": -11.78,
+      "basis_lo5": -0.245,
+      "basis_chg1": -0.052,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -32925,6 +35655,20 @@
       "dealer_sc_amt": 1507405,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 29.4,
+      "back_iv": 25.0,
+      "term_ratio": 1.176,
+      "skew": 16.0,
+      "basis_pct": 0.236,
+      "iv_hi5": 30.98,
+      "iv_drop_hi5": -5.1,
+      "basis_lo5": -0.245,
+      "basis_chg1": -0.426,
+      "sig_term": true,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -33093,6 +35837,20 @@
       "dealer_sc_amt": 1063412,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 24.02,
+      "back_iv": 26.0,
+      "term_ratio": 0.924,
+      "skew": 7.33,
+      "basis_pct": 0.568,
+      "iv_hi5": 30.98,
+      "iv_drop_hi5": -22.47,
+      "basis_lo5": -0.245,
+      "basis_chg1": 0.332,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -33261,6 +36019,20 @@
       "dealer_sc_amt": 1604821,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 24.71,
+      "back_iv": 25.05,
+      "term_ratio": 0.986,
+      "skew": 4.93,
+      "basis_pct": 0.358,
+      "iv_hi5": 29.4,
+      "iv_drop_hi5": -15.95,
+      "basis_lo5": 0.236,
+      "basis_chg1": -0.21,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -33429,6 +36201,20 @@
       "dealer_sc_amt": 1844372,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 28.13,
+      "back_iv": 27.11,
+      "term_ratio": 1.038,
+      "skew": 3.36,
+      "basis_pct": 0.245,
+      "iv_hi5": 29.4,
+      "iv_drop_hi5": -4.32,
+      "basis_lo5": 0.236,
+      "basis_chg1": -0.113,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -33597,6 +36383,20 @@
       "dealer_sc_amt": 1878950,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 24.13,
+      "back_iv": 26.73,
+      "term_ratio": 0.903,
+      "skew": 3.05,
+      "basis_pct": 0.58,
+      "iv_hi5": 29.4,
+      "iv_drop_hi5": -17.93,
+      "basis_lo5": 0.236,
+      "basis_chg1": 0.335,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -33765,6 +36565,20 @@
       "dealer_sc_amt": 1754887,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 28.49,
+      "back_iv": 27.12,
+      "term_ratio": 1.051,
+      "skew": 6.02,
+      "basis_pct": 0.327,
+      "iv_hi5": 28.49,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.245,
+      "basis_chg1": -0.253,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -33933,6 +36747,20 @@
       "dealer_sc_amt": 1352564,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 30.42,
+      "back_iv": 29.07,
+      "term_ratio": 1.047,
+      "skew": 8.34,
+      "basis_pct": 0.12,
+      "iv_hi5": 30.42,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.12,
+      "basis_chg1": -0.207,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -34101,6 +36929,20 @@
       "dealer_sc_amt": 991977,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 39.48,
+      "back_iv": 35.22,
+      "term_ratio": 1.121,
+      "skew": 10.8,
+      "basis_pct": 0.08,
+      "iv_hi5": 39.48,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.08,
+      "basis_chg1": -0.04,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -34269,6 +37111,20 @@
       "dealer_sc_amt": 1166832,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 27.51,
+      "back_iv": 30.69,
+      "term_ratio": 0.896,
+      "skew": 10.83,
+      "basis_pct": 0.066,
+      "iv_hi5": 39.48,
+      "iv_drop_hi5": -30.32,
+      "basis_lo5": 0.066,
+      "basis_chg1": -0.014,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -34437,6 +37293,20 @@
       "dealer_sc_amt": 1122805,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 32.13,
+      "back_iv": 31.01,
+      "term_ratio": 1.036,
+      "skew": 11.05,
+      "basis_pct": 0.254,
+      "iv_hi5": 39.48,
+      "iv_drop_hi5": -18.62,
+      "basis_lo5": 0.066,
+      "basis_chg1": 0.188,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -34605,6 +37475,20 @@
       "dealer_sc_amt": 803099,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 50.24,
+      "back_iv": 41.54,
+      "term_ratio": 1.209,
+      "skew": 10.31,
+      "basis_pct": -0.655,
+      "iv_hi5": 50.24,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.655,
+      "basis_chg1": -0.909,
+      "sig_term": true,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -34773,6 +37657,20 @@
       "dealer_sc_amt": 1020355,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 38.92,
+      "back_iv": 35.55,
+      "term_ratio": 1.095,
+      "skew": 12.87,
+      "basis_pct": -0.128,
+      "iv_hi5": 50.24,
+      "iv_drop_hi5": -22.53,
+      "basis_lo5": -0.655,
+      "basis_chg1": 0.527,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -34941,6 +37839,20 @@
       "dealer_sc_amt": 1409775,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 32.5,
+      "back_iv": 30.92,
+      "term_ratio": 1.051,
+      "skew": 12.06,
+      "basis_pct": -0.32,
+      "iv_hi5": 50.24,
+      "iv_drop_hi5": -35.31,
+      "basis_lo5": -0.655,
+      "basis_chg1": -0.192,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -35109,6 +38021,20 @@
       "dealer_sc_amt": 1216194,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 34.45,
+      "back_iv": 33.26,
+      "term_ratio": 1.036,
+      "skew": 12.98,
+      "basis_pct": -0.259,
+      "iv_hi5": 50.24,
+      "iv_drop_hi5": -31.43,
+      "basis_lo5": -0.655,
+      "basis_chg1": 0.061,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -35277,6 +38203,20 @@
       "dealer_sc_amt": 1190458,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 34.86,
+      "back_iv": 35.47,
+      "term_ratio": 0.983,
+      "skew": 12.55,
+      "basis_pct": -0.27,
+      "iv_hi5": 50.24,
+      "iv_drop_hi5": -30.61,
+      "basis_lo5": -0.655,
+      "basis_chg1": -0.011,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -35445,6 +38385,20 @@
       "dealer_sc_amt": 1164608,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 32.73,
+      "back_iv": 32.67,
+      "term_ratio": 1.002,
+      "skew": 7.31,
+      "basis_pct": 0.292,
+      "iv_hi5": 38.92,
+      "iv_drop_hi5": -15.9,
+      "basis_lo5": -0.32,
+      "basis_chg1": 0.562,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -35613,6 +38567,20 @@
       "dealer_sc_amt": 1347854,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 32.13,
+      "back_iv": 30.72,
+      "term_ratio": 1.046,
+      "skew": 8.39,
+      "basis_pct": 0.335,
+      "iv_hi5": 34.86,
+      "iv_drop_hi5": -7.83,
+      "basis_lo5": -0.32,
+      "basis_chg1": 0.043,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -35781,6 +38749,20 @@
       "dealer_sc_amt": 794146,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 29.2,
+      "back_iv": 28.84,
+      "term_ratio": 1.013,
+      "skew": 10.28,
+      "basis_pct": 0.586,
+      "iv_hi5": 34.86,
+      "iv_drop_hi5": -16.24,
+      "basis_lo5": -0.27,
+      "basis_chg1": 0.251,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -35949,6 +38931,20 @@
       "dealer_sc_amt": 670349,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 32.3,
+      "back_iv": 31.35,
+      "term_ratio": 1.03,
+      "skew": 11.03,
+      "basis_pct": -0.118,
+      "iv_hi5": 34.86,
+      "iv_drop_hi5": -7.34,
+      "basis_lo5": -0.27,
+      "basis_chg1": -0.704,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -36117,6 +39113,20 @@
       "dealer_sc_amt": 612711,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 32.76,
+      "back_iv": 31.22,
+      "term_ratio": 1.049,
+      "skew": 9.94,
+      "basis_pct": 0.108,
+      "iv_hi5": 32.76,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.118,
+      "basis_chg1": 0.226,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -36285,6 +39295,20 @@
       "dealer_sc_amt": 505416,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 39.15,
+      "back_iv": 34.67,
+      "term_ratio": 1.129,
+      "skew": 8.73,
+      "basis_pct": -0.466,
+      "iv_hi5": 39.15,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.466,
+      "basis_chg1": -0.574,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -36453,6 +39477,20 @@
       "dealer_sc_amt": 540290,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 39.34,
+      "back_iv": 36.64,
+      "term_ratio": 1.074,
+      "skew": 5.19,
+      "basis_pct": 0.422,
+      "iv_hi5": 39.34,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.466,
+      "basis_chg1": 0.888,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -36621,6 +39659,20 @@
       "dealer_sc_amt": 635416,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 36.4,
+      "back_iv": 33.02,
+      "term_ratio": 1.102,
+      "skew": 10.02,
+      "basis_pct": 0.541,
+      "iv_hi5": 39.34,
+      "iv_drop_hi5": -7.47,
+      "basis_lo5": -0.466,
+      "basis_chg1": 0.119,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -36789,6 +39841,20 @@
       "dealer_sc_amt": 585776,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 36.6,
+      "back_iv": 33.79,
+      "term_ratio": 1.083,
+      "skew": 11.96,
+      "basis_pct": 0.157,
+      "iv_hi5": 39.34,
+      "iv_drop_hi5": -6.96,
+      "basis_lo5": -0.466,
+      "basis_chg1": -0.384,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -36957,6 +40023,20 @@
       "dealer_sc_amt": 535741,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 35.48,
+      "back_iv": 33.83,
+      "term_ratio": 1.049,
+      "skew": 11.25,
+      "basis_pct": 0.143,
+      "iv_hi5": 39.34,
+      "iv_drop_hi5": -9.81,
+      "basis_lo5": -0.466,
+      "basis_chg1": -0.014,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -37125,6 +40205,20 @@
       "dealer_sc_amt": 465671,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 38.31,
+      "back_iv": 35.55,
+      "term_ratio": 1.078,
+      "skew": 9.36,
+      "basis_pct": 0.006,
+      "iv_hi5": 39.34,
+      "iv_drop_hi5": -2.62,
+      "basis_lo5": 0.006,
+      "basis_chg1": -0.137,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -37293,6 +40387,20 @@
       "dealer_sc_amt": 405271,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 42.34,
+      "back_iv": 35.62,
+      "term_ratio": 1.189,
+      "skew": 10.19,
+      "basis_pct": 0.621,
+      "iv_hi5": 42.34,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.006,
+      "basis_chg1": 0.615,
+      "sig_term": true,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -37461,6 +40569,20 @@
       "dealer_sc_amt": 604981,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 34.99,
+      "back_iv": 33.3,
+      "term_ratio": 1.051,
+      "skew": 12.13,
+      "basis_pct": 0.603,
+      "iv_hi5": 42.34,
+      "iv_drop_hi5": -17.36,
+      "basis_lo5": 0.006,
+      "basis_chg1": -0.018,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -37629,6 +40751,20 @@
       "dealer_sc_amt": 469946,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 37.24,
+      "back_iv": 35.84,
+      "term_ratio": 1.039,
+      "skew": 11.73,
+      "basis_pct": -0.038,
+      "iv_hi5": 42.34,
+      "iv_drop_hi5": -12.05,
+      "basis_lo5": -0.038,
+      "basis_chg1": -0.641,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -37797,6 +40933,20 @@
       "dealer_sc_amt": 553425,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 34.26,
+      "back_iv": 30.77,
+      "term_ratio": 1.113,
+      "skew": 13.54,
+      "basis_pct": -0.135,
+      "iv_hi5": 42.34,
+      "iv_drop_hi5": -19.08,
+      "basis_lo5": -0.135,
+      "basis_chg1": -0.097,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -37965,6 +41115,20 @@
       "dealer_sc_amt": 997153,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 31.76,
+      "back_iv": 28.74,
+      "term_ratio": 1.105,
+      "skew": 11.01,
+      "basis_pct": 0.686,
+      "iv_hi5": 42.34,
+      "iv_drop_hi5": -24.99,
+      "basis_lo5": -0.135,
+      "basis_chg1": 0.821,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -38133,6 +41297,20 @@
       "dealer_sc_amt": 1009041,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 28.07,
+      "back_iv": 27.47,
+      "term_ratio": 1.022,
+      "skew": 14.27,
+      "basis_pct": 0.24,
+      "iv_hi5": 37.24,
+      "iv_drop_hi5": -24.62,
+      "basis_lo5": -0.135,
+      "basis_chg1": -0.446,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -38301,6 +41479,20 @@
       "dealer_sc_amt": 1132858,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.9,
+      "back_iv": 27.01,
+      "term_ratio": 0.885,
+      "skew": 9.1,
+      "basis_pct": 0.421,
+      "iv_hi5": 37.24,
+      "iv_drop_hi5": -35.82,
+      "basis_lo5": -0.135,
+      "basis_chg1": 0.181,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -38469,6 +41661,20 @@
       "dealer_sc_amt": 1114739,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 27.51,
+      "back_iv": 27.02,
+      "term_ratio": 1.018,
+      "skew": 4.86,
+      "basis_pct": 0.6,
+      "iv_hi5": 34.26,
+      "iv_drop_hi5": -19.7,
+      "basis_lo5": -0.135,
+      "basis_chg1": 0.179,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -38637,6 +41843,20 @@
       "dealer_sc_amt": 1525783,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 25.93,
+      "back_iv": 26.23,
+      "term_ratio": 0.989,
+      "skew": 5.24,
+      "basis_pct": 0.837,
+      "iv_hi5": 31.76,
+      "iv_drop_hi5": -18.36,
+      "basis_lo5": 0.24,
+      "basis_chg1": 0.237,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -38805,6 +42025,20 @@
       "dealer_sc_amt": 1138962,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 25.87,
+      "back_iv": 26.01,
+      "term_ratio": 0.994,
+      "skew": 6.84,
+      "basis_pct": 0.838,
+      "iv_hi5": 28.07,
+      "iv_drop_hi5": -7.84,
+      "basis_lo5": 0.24,
+      "basis_chg1": 0.001,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -38973,6 +42207,20 @@
       "dealer_sc_amt": 1556625,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 27.83,
+      "back_iv": 28.15,
+      "term_ratio": 0.989,
+      "skew": 6.84,
+      "basis_pct": 1.395,
+      "iv_hi5": 27.83,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.421,
+      "basis_chg1": 0.557,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -39141,6 +42389,20 @@
       "dealer_sc_amt": 1174788,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 25.46,
+      "back_iv": 26.65,
+      "term_ratio": 0.955,
+      "skew": 6.79,
+      "basis_pct": 0.831,
+      "iv_hi5": 27.83,
+      "iv_drop_hi5": -8.52,
+      "basis_lo5": 0.6,
+      "basis_chg1": -0.564,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -39309,6 +42571,20 @@
       "dealer_sc_amt": 1209797,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 27.46,
+      "back_iv": 27.42,
+      "term_ratio": 1.002,
+      "skew": 5.27,
+      "basis_pct": 1.031,
+      "iv_hi5": 27.83,
+      "iv_drop_hi5": -1.33,
+      "basis_lo5": 0.831,
+      "basis_chg1": 0.2,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -39477,6 +42753,20 @@
       "dealer_sc_amt": 1531006,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 27.85,
+      "back_iv": 27.91,
+      "term_ratio": 0.998,
+      "skew": 4.82,
+      "basis_pct": 1.17,
+      "iv_hi5": 27.85,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.831,
+      "basis_chg1": 0.139,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -39645,6 +42935,20 @@
       "dealer_sc_amt": 1474135,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 27.36,
+      "back_iv": 27.48,
+      "term_ratio": 0.995,
+      "skew": 4.39,
+      "basis_pct": 0.796,
+      "iv_hi5": 27.85,
+      "iv_drop_hi5": -1.76,
+      "basis_lo5": 0.796,
+      "basis_chg1": -0.374,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -39813,6 +43117,20 @@
       "dealer_sc_amt": 1513825,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 29.82,
+      "back_iv": 29.27,
+      "term_ratio": 1.019,
+      "skew": 4.65,
+      "basis_pct": 0.466,
+      "iv_hi5": 29.82,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.466,
+      "basis_chg1": -0.33,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -39981,6 +43299,20 @@
       "dealer_sc_amt": 2120089,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 31.07,
+      "back_iv": 27.91,
+      "term_ratio": 1.114,
+      "skew": 4.74,
+      "basis_pct": 0.816,
+      "iv_hi5": 31.07,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.466,
+      "basis_chg1": 0.35,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -40149,6 +43481,20 @@
       "dealer_sc_amt": 2573720,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 37.27,
+      "back_iv": 33.67,
+      "term_ratio": 1.107,
+      "skew": 4.05,
+      "basis_pct": 0.816,
+      "iv_hi5": 37.27,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.466,
+      "basis_chg1": 0.0,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -40317,6 +43663,20 @@
       "dealer_sc_amt": 2352328,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 32.14,
+      "back_iv": 34.56,
+      "term_ratio": 0.93,
+      "skew": 3.74,
+      "basis_pct": 0.527,
+      "iv_hi5": 37.27,
+      "iv_drop_hi5": -13.76,
+      "basis_lo5": 0.466,
+      "basis_chg1": -0.289,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -40485,6 +43845,20 @@
       "dealer_sc_amt": 2190201,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 32.84,
+      "back_iv": 33.59,
+      "term_ratio": 0.978,
+      "skew": 3.45,
+      "basis_pct": 0.475,
+      "iv_hi5": 37.27,
+      "iv_drop_hi5": -11.89,
+      "basis_lo5": 0.466,
+      "basis_chg1": -0.052,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -40653,6 +44027,20 @@
       "dealer_sc_amt": 2022322,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 31.12,
+      "back_iv": 32.12,
+      "term_ratio": 0.969,
+      "skew": 4.34,
+      "basis_pct": 1.062,
+      "iv_hi5": 37.27,
+      "iv_drop_hi5": -16.5,
+      "basis_lo5": 0.475,
+      "basis_chg1": 0.587,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -40821,6 +44209,20 @@
       "dealer_sc_amt": 2762831,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 32.51,
+      "back_iv": 32.87,
+      "term_ratio": 0.989,
+      "skew": 0.37,
+      "basis_pct": 0.7,
+      "iv_hi5": 37.27,
+      "iv_drop_hi5": -12.77,
+      "basis_lo5": 0.475,
+      "basis_chg1": -0.362,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -40989,6 +44391,20 @@
       "dealer_sc_amt": 2802982,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 33.15,
+      "back_iv": 33.48,
+      "term_ratio": 0.99,
+      "skew": 3.82,
+      "basis_pct": 0.615,
+      "iv_hi5": 33.15,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.475,
+      "basis_chg1": -0.085,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -41157,6 +44573,20 @@
       "dealer_sc_amt": 2968303,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 33.8,
+      "back_iv": 35.07,
+      "term_ratio": 0.964,
+      "skew": 2.21,
+      "basis_pct": 0.878,
+      "iv_hi5": 33.8,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.475,
+      "basis_chg1": 0.263,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -41325,6 +44755,20 @@
       "dealer_sc_amt": 3384342,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 33.98,
+      "back_iv": 35.7,
+      "term_ratio": 0.952,
+      "skew": 4.84,
+      "basis_pct": 0.993,
+      "iv_hi5": 33.98,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.615,
+      "basis_chg1": 0.115,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -41493,6 +44937,20 @@
       "dealer_sc_amt": 3104051,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 31.55,
+      "back_iv": 34.88,
+      "term_ratio": 0.905,
+      "skew": 4.05,
+      "basis_pct": 0.796,
+      "iv_hi5": 33.98,
+      "iv_drop_hi5": -7.15,
+      "basis_lo5": 0.615,
+      "basis_chg1": -0.197,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -41661,6 +45119,20 @@
       "dealer_sc_amt": 3051702,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 28.08,
+      "back_iv": 31.95,
+      "term_ratio": 0.879,
+      "skew": 5.66,
+      "basis_pct": 0.813,
+      "iv_hi5": 33.98,
+      "iv_drop_hi5": -17.36,
+      "basis_lo5": 0.615,
+      "basis_chg1": 0.017,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -41829,6 +45301,20 @@
       "dealer_sc_amt": 2926254,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 30.3,
+      "back_iv": 33.05,
+      "term_ratio": 0.917,
+      "skew": 8.44,
+      "basis_pct": -0.259,
+      "iv_hi5": 33.98,
+      "iv_drop_hi5": -10.83,
+      "basis_lo5": -0.259,
+      "basis_chg1": -1.072,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -41997,6 +45483,20 @@
       "dealer_sc_amt": 2773741,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 30.39,
+      "back_iv": 33.28,
+      "term_ratio": 0.913,
+      "skew": 6.27,
+      "basis_pct": 0.267,
+      "iv_hi5": 33.98,
+      "iv_drop_hi5": -10.57,
+      "basis_lo5": -0.259,
+      "basis_chg1": 0.526,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -42165,6 +45665,20 @@
       "dealer_sc_amt": 2868688,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 27.51,
+      "back_iv": 32.63,
+      "term_ratio": 0.843,
+      "skew": 9.45,
+      "basis_pct": -0.16,
+      "iv_hi5": 31.55,
+      "iv_drop_hi5": -12.81,
+      "basis_lo5": -0.259,
+      "basis_chg1": -0.427,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -42333,6 +45847,20 @@
       "dealer_sc_amt": 2546555,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 30.34,
+      "back_iv": 33.99,
+      "term_ratio": 0.893,
+      "skew": 15.9,
+      "basis_pct": -0.419,
+      "iv_hi5": 30.39,
+      "iv_drop_hi5": -0.16,
+      "basis_lo5": -0.419,
+      "basis_chg1": -0.259,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -42501,6 +46029,20 @@
       "dealer_sc_amt": 2473237,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 34.58,
+      "back_iv": 35.05,
+      "term_ratio": 0.986,
+      "skew": 5.65,
+      "basis_pct": 0.313,
+      "iv_hi5": 34.58,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.419,
+      "basis_chg1": 0.732,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -42669,6 +46211,20 @@
       "dealer_sc_amt": 2222017,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 34.82,
+      "back_iv": 35.12,
+      "term_ratio": 0.991,
+      "skew": 5.18,
+      "basis_pct": 0.608,
+      "iv_hi5": 34.82,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.419,
+      "basis_chg1": 0.295,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -42837,6 +46393,20 @@
       "dealer_sc_amt": 1410966,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 32.94,
+      "back_iv": 36.33,
+      "term_ratio": 0.907,
+      "skew": 7.34,
+      "basis_pct": 0.373,
+      "iv_hi5": 34.82,
+      "iv_drop_hi5": -5.4,
+      "basis_lo5": -0.419,
+      "basis_chg1": -0.235,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -43005,6 +46575,20 @@
       "dealer_sc_amt": 1872255,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 30.88,
+      "back_iv": 32.59,
+      "term_ratio": 0.948,
+      "skew": 5.86,
+      "basis_pct": 0.391,
+      "iv_hi5": 34.82,
+      "iv_drop_hi5": -11.32,
+      "basis_lo5": -0.419,
+      "basis_chg1": 0.018,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -43173,6 +46757,20 @@
       "dealer_sc_amt": 2158127,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 29.68,
+      "back_iv": 31.69,
+      "term_ratio": 0.936,
+      "skew": 5.53,
+      "basis_pct": 0.431,
+      "iv_hi5": 34.82,
+      "iv_drop_hi5": -14.76,
+      "basis_lo5": 0.313,
+      "basis_chg1": 0.04,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -43341,6 +46939,20 @@
       "dealer_sc_amt": 2876558,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 31.61,
+      "back_iv": 32.4,
+      "term_ratio": 0.976,
+      "skew": 1.48,
+      "basis_pct": 0.334,
+      "iv_hi5": 34.82,
+      "iv_drop_hi5": -9.22,
+      "basis_lo5": 0.334,
+      "basis_chg1": -0.097,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -43509,6 +47121,20 @@
       "dealer_sc_amt": 2880859,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 31.78,
+      "back_iv": 32.71,
+      "term_ratio": 0.971,
+      "skew": 1.31,
+      "basis_pct": 0.7,
+      "iv_hi5": 32.94,
+      "iv_drop_hi5": -3.52,
+      "basis_lo5": 0.334,
+      "basis_chg1": 0.366,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -43677,6 +47303,20 @@
       "dealer_sc_amt": 2959052,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 33.69,
+      "back_iv": 33.91,
+      "term_ratio": 0.994,
+      "skew": 2.1,
+      "basis_pct": 1.069,
+      "iv_hi5": 33.69,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.334,
+      "basis_chg1": 0.369,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -43845,6 +47485,20 @@
       "dealer_sc_amt": 2705488,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 35.09,
+      "back_iv": 34.36,
+      "term_ratio": 1.021,
+      "skew": 1.66,
+      "basis_pct": 0.444,
+      "iv_hi5": 35.09,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.334,
+      "basis_chg1": -0.625,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -44013,6 +47667,20 @@
       "dealer_sc_amt": 3298108,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 32.96,
+      "back_iv": 35.47,
+      "term_ratio": 0.929,
+      "skew": 1.63,
+      "basis_pct": 1.245,
+      "iv_hi5": 35.09,
+      "iv_drop_hi5": -6.07,
+      "basis_lo5": 0.334,
+      "basis_chg1": 0.801,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -44181,6 +47849,20 @@
       "dealer_sc_amt": 3628862,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 35.07,
+      "back_iv": 35.98,
+      "term_ratio": 0.975,
+      "skew": 3.03,
+      "basis_pct": 1.549,
+      "iv_hi5": 35.09,
+      "iv_drop_hi5": -0.06,
+      "basis_lo5": 0.444,
+      "basis_chg1": 0.304,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -44349,6 +48031,20 @@
       "dealer_sc_amt": 3705956,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 34.77,
+      "back_iv": 34.49,
+      "term_ratio": 1.008,
+      "skew": 0.13,
+      "basis_pct": 1.06,
+      "iv_hi5": 35.09,
+      "iv_drop_hi5": -0.91,
+      "basis_lo5": 0.444,
+      "basis_chg1": -0.489,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -44517,6 +48213,20 @@
       "dealer_sc_amt": 3914337,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 32.97,
+      "back_iv": 33.87,
+      "term_ratio": 0.973,
+      "skew": 2.27,
+      "basis_pct": 0.777,
+      "iv_hi5": 35.09,
+      "iv_drop_hi5": -6.04,
+      "basis_lo5": 0.444,
+      "basis_chg1": -0.283,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -44685,6 +48395,20 @@
       "dealer_sc_amt": 3748304,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 31.2,
+      "back_iv": 34.1,
+      "term_ratio": 0.915,
+      "skew": 1.52,
+      "basis_pct": 1.429,
+      "iv_hi5": 35.07,
+      "iv_drop_hi5": -11.04,
+      "basis_lo5": 0.777,
+      "basis_chg1": 0.652,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -44853,6 +48577,20 @@
       "dealer_sc_amt": 3086133,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 32.4,
+      "back_iv": 35.17,
+      "term_ratio": 0.921,
+      "skew": 1.8,
+      "basis_pct": 0.331,
+      "iv_hi5": 35.07,
+      "iv_drop_hi5": -7.61,
+      "basis_lo5": 0.331,
+      "basis_chg1": -1.098,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -45021,6 +48759,20 @@
       "dealer_sc_amt": 2355939,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 41.14,
+      "back_iv": 37.37,
+      "term_ratio": 1.101,
+      "skew": 11.88,
+      "basis_pct": -0.811,
+      "iv_hi5": 41.14,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.811,
+      "basis_chg1": -1.142,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -45189,6 +48941,20 @@
       "dealer_sc_amt": 3013802,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 35.81,
+      "back_iv": 35.63,
+      "term_ratio": 1.005,
+      "skew": 6.75,
+      "basis_pct": -0.144,
+      "iv_hi5": 41.14,
+      "iv_drop_hi5": -12.96,
+      "basis_lo5": -0.811,
+      "basis_chg1": 0.667,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": true
     }
   },
   {
@@ -45357,6 +49123,20 @@
       "dealer_sc_amt": 2442487,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 45.76,
+      "back_iv": 41.92,
+      "term_ratio": 1.092,
+      "skew": 13.63,
+      "basis_pct": 0.265,
+      "iv_hi5": 45.76,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.811,
+      "basis_chg1": 0.409,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": true
     }
   },
   {
@@ -45525,6 +49305,20 @@
       "dealer_sc_amt": 2435718,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 42.03,
+      "back_iv": 36.75,
+      "term_ratio": 1.144,
+      "skew": 5.84,
+      "basis_pct": 0.013,
+      "iv_hi5": 45.76,
+      "iv_drop_hi5": -8.15,
+      "basis_lo5": -0.811,
+      "basis_chg1": -0.252,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -45693,6 +49487,20 @@
       "dealer_sc_amt": 2705170,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 38.17,
+      "back_iv": 39.35,
+      "term_ratio": 0.97,
+      "skew": 10.65,
+      "basis_pct": 0.059,
+      "iv_hi5": 45.76,
+      "iv_drop_hi5": -16.59,
+      "basis_lo5": -0.811,
+      "basis_chg1": 0.046,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -45861,6 +49669,20 @@
       "dealer_sc_amt": 3358314,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 38.16,
+      "back_iv": 38.16,
+      "term_ratio": 1.0,
+      "skew": 4.21,
+      "basis_pct": 0.866,
+      "iv_hi5": 45.76,
+      "iv_drop_hi5": -16.61,
+      "basis_lo5": -0.144,
+      "basis_chg1": 0.807,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -46029,6 +49851,20 @@
       "dealer_sc_amt": 3457651,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 36.68,
+      "back_iv": 38.36,
+      "term_ratio": 0.956,
+      "skew": 3.94,
+      "basis_pct": 0.133,
+      "iv_hi5": 45.76,
+      "iv_drop_hi5": -19.84,
+      "basis_lo5": 0.013,
+      "basis_chg1": -0.733,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -46197,6 +50033,20 @@
       "dealer_sc_amt": 879468,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 35.64,
+      "back_iv": 37.76,
+      "term_ratio": 0.944,
+      "skew": 8.46,
+      "basis_pct": 0.311,
+      "iv_hi5": 42.03,
+      "iv_drop_hi5": -15.2,
+      "basis_lo5": 0.013,
+      "basis_chg1": 0.178,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -46365,6 +50215,20 @@
       "dealer_sc_amt": 1352807,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 34.66,
+      "back_iv": 37.17,
+      "term_ratio": 0.932,
+      "skew": 12.22,
+      "basis_pct": 0.591,
+      "iv_hi5": 38.17,
+      "iv_drop_hi5": -9.2,
+      "basis_lo5": 0.059,
+      "basis_chg1": 0.28,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -46533,6 +50397,20 @@
       "dealer_sc_amt": 1731813,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 36.01,
+      "back_iv": 39.21,
+      "term_ratio": 0.918,
+      "skew": 6.78,
+      "basis_pct": 1.254,
+      "iv_hi5": 38.16,
+      "iv_drop_hi5": -5.63,
+      "basis_lo5": 0.133,
+      "basis_chg1": 0.663,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -46701,6 +50579,20 @@
       "dealer_sc_amt": 1610404,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 36.91,
+      "back_iv": 38.29,
+      "term_ratio": 0.964,
+      "skew": 4.9,
+      "basis_pct": 0.784,
+      "iv_hi5": 36.91,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.133,
+      "basis_chg1": -0.47,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -46869,6 +50761,20 @@
       "dealer_sc_amt": 1400944,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 38.88,
+      "back_iv": 39.04,
+      "term_ratio": 0.996,
+      "skew": 6.57,
+      "basis_pct": 0.752,
+      "iv_hi5": 38.88,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.311,
+      "basis_chg1": -0.032,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -47037,6 +50943,20 @@
       "dealer_sc_amt": 1456582,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 38.37,
+      "back_iv": 38.44,
+      "term_ratio": 0.998,
+      "skew": 3.1,
+      "basis_pct": 0.594,
+      "iv_hi5": 38.88,
+      "iv_drop_hi5": -1.31,
+      "basis_lo5": 0.591,
+      "basis_chg1": -0.158,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -47205,6 +51125,20 @@
       "dealer_sc_amt": 989570,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 42.78,
+      "back_iv": 41.74,
+      "term_ratio": 1.025,
+      "skew": -0.23,
+      "basis_pct": -0.049,
+      "iv_hi5": 42.78,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.049,
+      "basis_chg1": -0.643,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -47373,6 +51307,20 @@
       "dealer_sc_amt": 1164771,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 38.3,
+      "back_iv": 39.06,
+      "term_ratio": 0.98,
+      "skew": 2.31,
+      "basis_pct": 0.911,
+      "iv_hi5": 42.78,
+      "iv_drop_hi5": -10.47,
+      "basis_lo5": -0.049,
+      "basis_chg1": 0.96,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -47541,6 +51489,20 @@
       "dealer_sc_amt": 1554267,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 36.11,
+      "back_iv": 38.25,
+      "term_ratio": 0.944,
+      "skew": 4.65,
+      "basis_pct": 1.223,
+      "iv_hi5": 42.78,
+      "iv_drop_hi5": -15.59,
+      "basis_lo5": -0.049,
+      "basis_chg1": 0.312,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -47709,6 +51671,20 @@
       "dealer_sc_amt": 1548933,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 35.27,
+      "back_iv": 36.89,
+      "term_ratio": 0.956,
+      "skew": 6.1,
+      "basis_pct": 0.619,
+      "iv_hi5": 42.78,
+      "iv_drop_hi5": -17.55,
+      "basis_lo5": -0.049,
+      "basis_chg1": -0.604,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -47877,6 +51853,20 @@
       "dealer_sc_amt": 1421600,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 36.76,
+      "back_iv": 37.57,
+      "term_ratio": 0.978,
+      "skew": 4.38,
+      "basis_pct": 0.184,
+      "iv_hi5": 42.78,
+      "iv_drop_hi5": -14.07,
+      "basis_lo5": -0.049,
+      "basis_chg1": -0.435,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -48045,6 +52035,20 @@
       "dealer_sc_amt": 1478984,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 33.25,
+      "back_iv": 35.7,
+      "term_ratio": 0.932,
+      "skew": 4.14,
+      "basis_pct": 0.426,
+      "iv_hi5": 38.3,
+      "iv_drop_hi5": -13.19,
+      "basis_lo5": 0.184,
+      "basis_chg1": 0.242,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -48213,6 +52217,20 @@
       "dealer_sc_amt": 1383401,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 35.36,
+      "back_iv": 36.29,
+      "term_ratio": 0.974,
+      "skew": 6.0,
+      "basis_pct": 0.674,
+      "iv_hi5": 36.76,
+      "iv_drop_hi5": -3.81,
+      "basis_lo5": 0.184,
+      "basis_chg1": 0.248,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -48381,6 +52399,20 @@
       "dealer_sc_amt": 1038750,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 36.03,
+      "back_iv": 36.49,
+      "term_ratio": 0.987,
+      "skew": 8.9,
+      "basis_pct": 0.75,
+      "iv_hi5": 36.76,
+      "iv_drop_hi5": -1.99,
+      "basis_lo5": 0.184,
+      "basis_chg1": 0.076,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -48549,6 +52581,20 @@
       "dealer_sc_amt": 967929,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 35.4,
+      "back_iv": 36.85,
+      "term_ratio": 0.961,
+      "skew": 9.97,
+      "basis_pct": -0.25,
+      "iv_hi5": 36.76,
+      "iv_drop_hi5": -3.7,
+      "basis_lo5": -0.25,
+      "basis_chg1": -1.0,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -48717,6 +52763,20 @@
       "dealer_sc_amt": 956699,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 34.34,
+      "back_iv": 35.9,
+      "term_ratio": 0.957,
+      "skew": 15.06,
+      "basis_pct": 0.541,
+      "iv_hi5": 36.03,
+      "iv_drop_hi5": -4.69,
+      "basis_lo5": -0.25,
+      "basis_chg1": 0.791,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -48885,6 +52945,20 @@
       "dealer_sc_amt": 876253,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 35.48,
+      "back_iv": 34.77,
+      "term_ratio": 1.02,
+      "skew": 3.74,
+      "basis_pct": 1.123,
+      "iv_hi5": 36.03,
+      "iv_drop_hi5": -1.53,
+      "basis_lo5": -0.25,
+      "basis_chg1": 0.582,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -49053,6 +53127,20 @@
       "dealer_sc_amt": 771200,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 34.94,
+      "back_iv": 35.16,
+      "term_ratio": 0.994,
+      "skew": 3.66,
+      "basis_pct": -0.174,
+      "iv_hi5": 36.03,
+      "iv_drop_hi5": -3.03,
+      "basis_lo5": -0.25,
+      "basis_chg1": -1.297,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -49221,6 +53309,20 @@
       "dealer_sc_amt": 517237,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 33.33,
+      "back_iv": 33.01,
+      "term_ratio": 1.01,
+      "skew": 5.51,
+      "basis_pct": 0.939,
+      "iv_hi5": 35.48,
+      "iv_drop_hi5": -6.06,
+      "basis_lo5": -0.25,
+      "basis_chg1": 1.113,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -49389,6 +53491,20 @@
       "dealer_sc_amt": 920043,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 33.54,
+      "back_iv": 33.91,
+      "term_ratio": 0.989,
+      "skew": 4.48,
+      "basis_pct": 0.23,
+      "iv_hi5": 35.48,
+      "iv_drop_hi5": -5.47,
+      "basis_lo5": -0.174,
+      "basis_chg1": -0.709,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -49557,6 +53673,20 @@
       "dealer_sc_amt": 605532,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 35.63,
+      "back_iv": 36.57,
+      "term_ratio": 0.974,
+      "skew": 6.85,
+      "basis_pct": 0.536,
+      "iv_hi5": 35.63,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.174,
+      "basis_chg1": 0.306,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -49725,6 +53855,20 @@
       "dealer_sc_amt": 678445,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 39.23,
+      "back_iv": 37.96,
+      "term_ratio": 1.033,
+      "skew": 6.41,
+      "basis_pct": 0.495,
+      "iv_hi5": 39.23,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.174,
+      "basis_chg1": -0.041,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -49893,6 +54037,20 @@
       "dealer_sc_amt": 908822,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 34.47,
+      "back_iv": 32.31,
+      "term_ratio": 1.067,
+      "skew": 7.12,
+      "basis_pct": 0.152,
+      "iv_hi5": 39.23,
+      "iv_drop_hi5": -12.13,
+      "basis_lo5": 0.152,
+      "basis_chg1": -0.343,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -50061,6 +54219,20 @@
       "dealer_sc_amt": 812023,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 32.94,
+      "back_iv": 35.59,
+      "term_ratio": 0.926,
+      "skew": 7.57,
+      "basis_pct": -0.08,
+      "iv_hi5": 39.23,
+      "iv_drop_hi5": -16.03,
+      "basis_lo5": -0.08,
+      "basis_chg1": -0.232,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -50229,6 +54401,20 @@
       "dealer_sc_amt": 873551,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 34.92,
+      "back_iv": 33.58,
+      "term_ratio": 1.04,
+      "skew": 6.75,
+      "basis_pct": 0.043,
+      "iv_hi5": 39.23,
+      "iv_drop_hi5": -10.99,
+      "basis_lo5": -0.08,
+      "basis_chg1": 0.123,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -50397,6 +54583,20 @@
       "dealer_sc_amt": 668968,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 36.24,
+      "back_iv": 35.88,
+      "term_ratio": 1.01,
+      "skew": 4.6,
+      "basis_pct": 0.035,
+      "iv_hi5": 39.23,
+      "iv_drop_hi5": -7.62,
+      "basis_lo5": -0.08,
+      "basis_chg1": -0.008,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -50565,6 +54765,20 @@
       "dealer_sc_amt": 755525,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 36.47,
+      "back_iv": 35.69,
+      "term_ratio": 1.022,
+      "skew": 9.24,
+      "basis_pct": 0.518,
+      "iv_hi5": 36.47,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.08,
+      "basis_chg1": 0.483,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -50733,6 +54947,20 @@
       "dealer_sc_amt": 474648,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 39.72,
+      "back_iv": 37.87,
+      "term_ratio": 1.049,
+      "skew": 3.17,
+      "basis_pct": 0.232,
+      "iv_hi5": 39.72,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.08,
+      "basis_chg1": -0.286,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -50901,6 +55129,20 @@
       "dealer_sc_amt": 477400,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 43.22,
+      "back_iv": 41.35,
+      "term_ratio": 1.045,
+      "skew": 1.5,
+      "basis_pct": 0.701,
+      "iv_hi5": 43.22,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.035,
+      "basis_chg1": 0.469,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -51069,6 +55311,20 @@
       "dealer_sc_amt": 454493,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 42.53,
+      "back_iv": 41.94,
+      "term_ratio": 1.014,
+      "skew": 8.34,
+      "basis_pct": 0.918,
+      "iv_hi5": 43.22,
+      "iv_drop_hi5": -1.6,
+      "basis_lo5": 0.035,
+      "basis_chg1": 0.217,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -51237,6 +55493,20 @@
       "dealer_sc_amt": 876496,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 41.05,
+      "back_iv": 37.83,
+      "term_ratio": 1.085,
+      "skew": 5.49,
+      "basis_pct": 1.531,
+      "iv_hi5": 43.22,
+      "iv_drop_hi5": -5.02,
+      "basis_lo5": 0.232,
+      "basis_chg1": 0.613,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -51405,6 +55675,20 @@
       "dealer_sc_amt": 801299,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 39.08,
+      "back_iv": 36.88,
+      "term_ratio": 1.06,
+      "skew": 3.98,
+      "basis_pct": -0.291,
+      "iv_hi5": 43.22,
+      "iv_drop_hi5": -9.58,
+      "basis_lo5": -0.291,
+      "basis_chg1": -1.822,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -51573,6 +55857,20 @@
       "dealer_sc_amt": 854740,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 37.21,
+      "back_iv": 34.7,
+      "term_ratio": 1.072,
+      "skew": 6.62,
+      "basis_pct": -0.255,
+      "iv_hi5": 43.22,
+      "iv_drop_hi5": -13.91,
+      "basis_lo5": -0.291,
+      "basis_chg1": 0.036,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -51741,6 +56039,20 @@
       "dealer_sc_amt": 834007,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 33.88,
+      "back_iv": 33.77,
+      "term_ratio": 1.003,
+      "skew": 5.76,
+      "basis_pct": -0.116,
+      "iv_hi5": 42.53,
+      "iv_drop_hi5": -20.34,
+      "basis_lo5": -0.291,
+      "basis_chg1": 0.139,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -51909,6 +56221,20 @@
       "dealer_sc_amt": 828929,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 33.23,
+      "back_iv": 33.55,
+      "term_ratio": 0.99,
+      "skew": 4.41,
+      "basis_pct": -0.218,
+      "iv_hi5": 41.05,
+      "iv_drop_hi5": -19.05,
+      "basis_lo5": -0.291,
+      "basis_chg1": -0.102,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -52077,6 +56403,20 @@
       "dealer_sc_amt": 755588,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 32.8,
+      "back_iv": 33.67,
+      "term_ratio": 0.974,
+      "skew": 3.36,
+      "basis_pct": 0.1,
+      "iv_hi5": 39.08,
+      "iv_drop_hi5": -16.07,
+      "basis_lo5": -0.291,
+      "basis_chg1": 0.318,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -52245,6 +56585,20 @@
       "dealer_sc_amt": 918656,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 34.81,
+      "back_iv": 32.61,
+      "term_ratio": 1.068,
+      "skew": 5.39,
+      "basis_pct": 0.025,
+      "iv_hi5": 37.21,
+      "iv_drop_hi5": -6.45,
+      "basis_lo5": -0.255,
+      "basis_chg1": -0.075,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -52413,6 +56767,20 @@
       "dealer_sc_amt": 931307,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 30.7,
+      "back_iv": 31.55,
+      "term_ratio": 0.973,
+      "skew": 6.75,
+      "basis_pct": -0.101,
+      "iv_hi5": 34.81,
+      "iv_drop_hi5": -11.81,
+      "basis_lo5": -0.218,
+      "basis_chg1": -0.126,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -52581,6 +56949,20 @@
       "dealer_sc_amt": 926772,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 28.25,
+      "back_iv": 31.54,
+      "term_ratio": 0.896,
+      "skew": 3.42,
+      "basis_pct": -0.117,
+      "iv_hi5": 34.81,
+      "iv_drop_hi5": -18.85,
+      "basis_lo5": -0.218,
+      "basis_chg1": -0.016,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -52749,6 +57131,20 @@
       "dealer_sc_amt": 1080339,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 26.23,
+      "back_iv": 30.07,
+      "term_ratio": 0.872,
+      "skew": 5.37,
+      "basis_pct": 0.029,
+      "iv_hi5": 34.81,
+      "iv_drop_hi5": -24.65,
+      "basis_lo5": -0.117,
+      "basis_chg1": 0.146,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -52917,6 +57313,20 @@
       "dealer_sc_amt": 947315,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.56,
+      "back_iv": 27.87,
+      "term_ratio": 0.81,
+      "skew": 6.55,
+      "basis_pct": -0.094,
+      "iv_hi5": 34.81,
+      "iv_drop_hi5": -35.19,
+      "basis_lo5": -0.117,
+      "basis_chg1": -0.123,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -53085,6 +57495,20 @@
       "dealer_sc_amt": 942659,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 27.41,
+      "back_iv": 28.38,
+      "term_ratio": 0.966,
+      "skew": 2.93,
+      "basis_pct": 0.595,
+      "iv_hi5": 30.7,
+      "iv_drop_hi5": -10.72,
+      "basis_lo5": -0.117,
+      "basis_chg1": 0.689,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -53253,6 +57677,20 @@
       "dealer_sc_amt": 751218,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 27.49,
+      "back_iv": 29.15,
+      "term_ratio": 0.943,
+      "skew": 3.87,
+      "basis_pct": 0.003,
+      "iv_hi5": 28.25,
+      "iv_drop_hi5": -2.69,
+      "basis_lo5": -0.117,
+      "basis_chg1": -0.592,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -53421,6 +57859,20 @@
       "dealer_sc_amt": 405107,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 27.66,
+      "back_iv": 29.11,
+      "term_ratio": 0.95,
+      "skew": 5.49,
+      "basis_pct": -0.289,
+      "iv_hi5": 27.66,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.289,
+      "basis_chg1": -0.292,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -53589,6 +58041,20 @@
       "dealer_sc_amt": 696591,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 26.19,
+      "back_iv": 28.28,
+      "term_ratio": 0.926,
+      "skew": 7.72,
+      "basis_pct": -0.186,
+      "iv_hi5": 27.66,
+      "iv_drop_hi5": -5.31,
+      "basis_lo5": -0.289,
+      "basis_chg1": 0.103,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -53757,6 +58223,20 @@
       "dealer_sc_amt": 685835,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 26.1,
+      "back_iv": 27.32,
+      "term_ratio": 0.955,
+      "skew": 6.79,
+      "basis_pct": -0.275,
+      "iv_hi5": 27.66,
+      "iv_drop_hi5": -5.64,
+      "basis_lo5": -0.289,
+      "basis_chg1": -0.089,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -53925,6 +58405,20 @@
       "dealer_sc_amt": 623737,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 27.77,
+      "back_iv": 27.86,
+      "term_ratio": 0.997,
+      "skew": 6.68,
+      "basis_pct": -0.072,
+      "iv_hi5": 27.77,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.289,
+      "basis_chg1": 0.203,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -54093,6 +58587,20 @@
       "dealer_sc_amt": 707615,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 26.89,
+      "back_iv": 30.38,
+      "term_ratio": 0.885,
+      "skew": 9.5,
+      "basis_pct": -0.287,
+      "iv_hi5": 27.77,
+      "iv_drop_hi5": -3.17,
+      "basis_lo5": -0.289,
+      "basis_chg1": -0.215,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -54261,6 +58769,20 @@
       "dealer_sc_amt": 854836,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 26.05,
+      "back_iv": 26.53,
+      "term_ratio": 0.982,
+      "skew": 7.51,
+      "basis_pct": 0.256,
+      "iv_hi5": 27.77,
+      "iv_drop_hi5": -6.19,
+      "basis_lo5": -0.287,
+      "basis_chg1": 0.543,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -54429,6 +58951,20 @@
       "dealer_sc_amt": 878897,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 24.55,
+      "back_iv": 25.8,
+      "term_ratio": 0.952,
+      "skew": 5.68,
+      "basis_pct": 0.119,
+      "iv_hi5": 27.77,
+      "iv_drop_hi5": -11.6,
+      "basis_lo5": -0.287,
+      "basis_chg1": -0.137,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -54597,6 +59133,20 @@
       "dealer_sc_amt": 858110,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.58,
+      "back_iv": 24.7,
+      "term_ratio": 0.874,
+      "skew": 5.31,
+      "basis_pct": 0.04,
+      "iv_hi5": 27.77,
+      "iv_drop_hi5": -22.29,
+      "basis_lo5": -0.287,
+      "basis_chg1": -0.079,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -54765,6 +59315,20 @@
       "dealer_sc_amt": 782243,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.54,
+      "back_iv": 23.08,
+      "term_ratio": 0.933,
+      "skew": 5.21,
+      "basis_pct": -0.376,
+      "iv_hi5": 26.89,
+      "iv_drop_hi5": -19.9,
+      "basis_lo5": -0.376,
+      "basis_chg1": -0.416,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -54933,6 +59497,20 @@
       "dealer_sc_amt": 1166077,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.89,
+      "back_iv": 22.77,
+      "term_ratio": 0.961,
+      "skew": 4.64,
+      "basis_pct": 0.482,
+      "iv_hi5": 26.05,
+      "iv_drop_hi5": -15.97,
+      "basis_lo5": -0.376,
+      "basis_chg1": 0.858,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -55101,6 +59679,20 @@
       "dealer_sc_amt": 811268,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.58,
+      "back_iv": 24.64,
+      "term_ratio": 0.957,
+      "skew": 2.91,
+      "basis_pct": -0.032,
+      "iv_hi5": 24.55,
+      "iv_drop_hi5": -3.95,
+      "basis_lo5": -0.376,
+      "basis_chg1": -0.514,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -55269,6 +59861,20 @@
       "dealer_sc_amt": 724818,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.18,
+      "back_iv": 22.77,
+      "term_ratio": 1.018,
+      "skew": 4.94,
+      "basis_pct": -0.104,
+      "iv_hi5": 23.58,
+      "iv_drop_hi5": -1.7,
+      "basis_lo5": -0.376,
+      "basis_chg1": -0.072,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -55437,6 +60043,20 @@
       "dealer_sc_amt": 895665,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.15,
+      "back_iv": 21.59,
+      "term_ratio": 1.073,
+      "skew": 3.14,
+      "basis_pct": 0.288,
+      "iv_hi5": 23.58,
+      "iv_drop_hi5": -1.82,
+      "basis_lo5": -0.376,
+      "basis_chg1": 0.392,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -55605,6 +60225,20 @@
       "dealer_sc_amt": 1102914,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.61,
+      "back_iv": 24.17,
+      "term_ratio": 0.936,
+      "skew": 4.03,
+      "basis_pct": 0.251,
+      "iv_hi5": 23.58,
+      "iv_drop_hi5": -4.11,
+      "basis_lo5": -0.104,
+      "basis_chg1": -0.037,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -55773,6 +60407,20 @@
       "dealer_sc_amt": 979544,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.09,
+      "back_iv": 23.76,
+      "term_ratio": 0.93,
+      "skew": 4.01,
+      "basis_pct": -0.203,
+      "iv_hi5": 23.58,
+      "iv_drop_hi5": -6.32,
+      "basis_lo5": -0.203,
+      "basis_chg1": -0.454,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -55941,6 +60589,20 @@
       "dealer_sc_amt": 967707,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.49,
+      "back_iv": 25.43,
+      "term_ratio": 0.924,
+      "skew": 5.14,
+      "basis_pct": -0.018,
+      "iv_hi5": 23.49,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.203,
+      "basis_chg1": 0.185,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -56109,6 +60771,20 @@
       "dealer_sc_amt": 932283,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.47,
+      "back_iv": 25.6,
+      "term_ratio": 0.878,
+      "skew": 5.82,
+      "basis_pct": -0.15,
+      "iv_hi5": 23.49,
+      "iv_drop_hi5": -4.34,
+      "basis_lo5": -0.203,
+      "basis_chg1": -0.132,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -56277,6 +60953,20 @@
       "dealer_sc_amt": 792629,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.35,
+      "back_iv": 26.55,
+      "term_ratio": 0.842,
+      "skew": 7.07,
+      "basis_pct": -0.002,
+      "iv_hi5": 23.49,
+      "iv_drop_hi5": -4.85,
+      "basis_lo5": -0.203,
+      "basis_chg1": 0.148,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -56445,6 +61135,20 @@
       "dealer_sc_amt": 758939,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 26.58,
+      "back_iv": 27.27,
+      "term_ratio": 0.975,
+      "skew": 3.44,
+      "basis_pct": 0.169,
+      "iv_hi5": 26.58,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.203,
+      "basis_chg1": 0.171,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -56613,6 +61317,20 @@
       "dealer_sc_amt": 729622,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 26.12,
+      "back_iv": 27.06,
+      "term_ratio": 0.965,
+      "skew": 3.75,
+      "basis_pct": 0.458,
+      "iv_hi5": 26.58,
+      "iv_drop_hi5": -1.73,
+      "basis_lo5": -0.15,
+      "basis_chg1": 0.289,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -56781,6 +61499,20 @@
       "dealer_sc_amt": 269653,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.42,
+      "back_iv": 25.09,
+      "term_ratio": 0.933,
+      "skew": 4.51,
+      "basis_pct": 0.33,
+      "iv_hi5": 26.58,
+      "iv_drop_hi5": -11.89,
+      "basis_lo5": -0.15,
+      "basis_chg1": -0.128,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -56949,6 +61681,20 @@
       "dealer_sc_amt": 544269,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 23.92,
+      "back_iv": 23.58,
+      "term_ratio": 1.014,
+      "skew": 5.54,
+      "basis_pct": 0.76,
+      "iv_hi5": 26.58,
+      "iv_drop_hi5": -10.01,
+      "basis_lo5": -0.002,
+      "basis_chg1": 0.43,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -57117,6 +61863,20 @@
       "dealer_sc_amt": 680209,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.62,
+      "back_iv": 21.97,
+      "term_ratio": 0.893,
+      "skew": 4.22,
+      "basis_pct": 0.401,
+      "iv_hi5": 26.58,
+      "iv_drop_hi5": -26.19,
+      "basis_lo5": 0.169,
+      "basis_chg1": -0.359,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -57285,6 +62045,20 @@
       "dealer_sc_amt": 872823,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.82,
+      "back_iv": 22.89,
+      "term_ratio": 0.91,
+      "skew": 3.93,
+      "basis_pct": 0.579,
+      "iv_hi5": 26.12,
+      "iv_drop_hi5": -20.29,
+      "basis_lo5": 0.33,
+      "basis_chg1": 0.178,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -57453,6 +62227,20 @@
       "dealer_sc_amt": 937662,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.14,
+      "back_iv": 25.01,
+      "term_ratio": 0.845,
+      "skew": 1.93,
+      "basis_pct": 0.68,
+      "iv_hi5": 23.92,
+      "iv_drop_hi5": -11.62,
+      "basis_lo5": 0.33,
+      "basis_chg1": 0.101,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -57621,6 +62409,20 @@
       "dealer_sc_amt": 847314,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.34,
+      "back_iv": 22.88,
+      "term_ratio": 0.889,
+      "skew": 3.43,
+      "basis_pct": 0.296,
+      "iv_hi5": 23.92,
+      "iv_drop_hi5": -14.97,
+      "basis_lo5": 0.296,
+      "basis_chg1": -0.384,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -57789,6 +62591,20 @@
       "dealer_sc_amt": 858221,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.26,
+      "back_iv": 23.29,
+      "term_ratio": 0.913,
+      "skew": 3.64,
+      "basis_pct": 0.24,
+      "iv_hi5": 21.26,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.24,
+      "basis_chg1": -0.056,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -57957,6 +62773,20 @@
       "dealer_sc_amt": 724890,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.81,
+      "back_iv": 24.62,
+      "term_ratio": 0.927,
+      "skew": 2.48,
+      "basis_pct": 0.122,
+      "iv_hi5": 22.81,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.122,
+      "basis_chg1": -0.118,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -58125,6 +62955,20 @@
       "dealer_sc_amt": 842633,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 22.11,
+      "back_iv": 22.74,
+      "term_ratio": 0.972,
+      "skew": 2.01,
+      "basis_pct": 0.824,
+      "iv_hi5": 22.81,
+      "iv_drop_hi5": -3.07,
+      "basis_lo5": 0.122,
+      "basis_chg1": 0.702,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -58293,6 +63137,20 @@
       "dealer_sc_amt": 1006432,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.48,
+      "back_iv": 22.86,
+      "term_ratio": 0.852,
+      "skew": 4.48,
+      "basis_pct": 0.675,
+      "iv_hi5": 22.81,
+      "iv_drop_hi5": -14.6,
+      "basis_lo5": 0.122,
+      "basis_chg1": -0.149,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -58461,6 +63319,20 @@
       "dealer_sc_amt": 917499,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 18.81,
+      "back_iv": 22.09,
+      "term_ratio": 0.852,
+      "skew": 1.27,
+      "basis_pct": 0.421,
+      "iv_hi5": 22.81,
+      "iv_drop_hi5": -17.54,
+      "basis_lo5": 0.122,
+      "basis_chg1": -0.254,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -58629,6 +63501,20 @@
       "dealer_sc_amt": 1362861,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.99,
+      "back_iv": 22.84,
+      "term_ratio": 0.919,
+      "skew": 2.03,
+      "basis_pct": 0.418,
+      "iv_hi5": 22.81,
+      "iv_drop_hi5": -7.98,
+      "basis_lo5": 0.122,
+      "basis_chg1": -0.003,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -58797,6 +63683,20 @@
       "dealer_sc_amt": 1455201,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.75,
+      "back_iv": 22.86,
+      "term_ratio": 0.908,
+      "skew": 1.01,
+      "basis_pct": 0.497,
+      "iv_hi5": 22.11,
+      "iv_drop_hi5": -6.15,
+      "basis_lo5": 0.418,
+      "basis_chg1": 0.079,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -58965,6 +63865,20 @@
       "dealer_sc_amt": 1268796,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.0,
+      "back_iv": 22.59,
+      "term_ratio": 0.93,
+      "skew": 2.18,
+      "basis_pct": 0.479,
+      "iv_hi5": 21.0,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.418,
+      "basis_chg1": -0.018,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -59133,6 +64047,20 @@
       "dealer_sc_amt": 1106947,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 20.26,
+      "back_iv": 22.71,
+      "term_ratio": 0.892,
+      "skew": 1.24,
+      "basis_pct": 0.064,
+      "iv_hi5": 21.0,
+      "iv_drop_hi5": -3.52,
+      "basis_lo5": 0.064,
+      "basis_chg1": -0.415,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -59301,6 +64229,20 @@
       "dealer_sc_amt": 1108999,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 19.38,
+      "back_iv": 24.75,
+      "term_ratio": 0.783,
+      "skew": 1.89,
+      "basis_pct": 0.3,
+      "iv_hi5": 21.0,
+      "iv_drop_hi5": -7.71,
+      "basis_lo5": 0.064,
+      "basis_chg1": 0.236,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -59469,6 +64411,20 @@
       "dealer_sc_amt": 885858,
       "pc_oi_ratio": null,
       "pc_vol_ratio": null
+    },
+    "options_micro": {
+      "atm_iv": 21.31,
+      "back_iv": 25.41,
+      "term_ratio": 0.839,
+      "skew": 4.02,
+      "basis_pct": 0.328,
+      "iv_hi5": 21.31,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.064,
+      "basis_chg1": 0.028,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -59637,6 +64593,20 @@
       "dealer_sc_amt": 929293,
       "pc_oi_ratio": 74.44,
       "pc_vol_ratio": 103.47
+    },
+    "options_micro": {
+      "atm_iv": 20.33,
+      "back_iv": 24.25,
+      "term_ratio": 0.839,
+      "skew": -1.49,
+      "basis_pct": 0.356,
+      "iv_hi5": 21.31,
+      "iv_drop_hi5": -4.6,
+      "basis_lo5": 0.064,
+      "basis_chg1": 0.028,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -59805,6 +64775,20 @@
       "dealer_sc_amt": 674547,
       "pc_oi_ratio": 60.84,
       "pc_vol_ratio": 74.99
+    },
+    "options_micro": {
+      "atm_iv": 30.39,
+      "back_iv": 29.36,
+      "term_ratio": 1.035,
+      "skew": 3.14,
+      "basis_pct": 0.0,
+      "iv_hi5": 30.39,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.0,
+      "basis_chg1": -0.356,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -59973,6 +64957,20 @@
       "dealer_sc_amt": 624657,
       "pc_oi_ratio": 67.6,
       "pc_vol_ratio": 88.75
+    },
+    "options_micro": {
+      "atm_iv": 19.48,
+      "back_iv": 25.45,
+      "term_ratio": 0.765,
+      "skew": 5.65,
+      "basis_pct": 0.369,
+      "iv_hi5": 30.39,
+      "iv_drop_hi5": -35.9,
+      "basis_lo5": 0.0,
+      "basis_chg1": 0.369,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -60141,6 +65139,20 @@
       "dealer_sc_amt": 559733,
       "pc_oi_ratio": 61.6,
       "pc_vol_ratio": 94.54
+    },
+    "options_micro": {
+      "atm_iv": 28.04,
+      "back_iv": 26.3,
+      "term_ratio": 1.066,
+      "skew": 4.48,
+      "basis_pct": 0.316,
+      "iv_hi5": 30.39,
+      "iv_drop_hi5": -7.73,
+      "basis_lo5": 0.0,
+      "basis_chg1": -0.053,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -60309,6 +65321,20 @@
       "dealer_sc_amt": 411986,
       "pc_oi_ratio": 66.17,
       "pc_vol_ratio": 129.06
+    },
+    "options_micro": {
+      "atm_iv": 27.75,
+      "back_iv": 28.18,
+      "term_ratio": 0.985,
+      "skew": 2.67,
+      "basis_pct": 0.447,
+      "iv_hi5": 30.39,
+      "iv_drop_hi5": -8.69,
+      "basis_lo5": 0.0,
+      "basis_chg1": 0.131,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -60477,6 +65503,20 @@
       "dealer_sc_amt": 378157,
       "pc_oi_ratio": 62.86,
       "pc_vol_ratio": 111.88
+    },
+    "options_micro": {
+      "atm_iv": 25.79,
+      "back_iv": 26.72,
+      "term_ratio": 0.965,
+      "skew": 4.6,
+      "basis_pct": 0.367,
+      "iv_hi5": 30.39,
+      "iv_drop_hi5": -15.14,
+      "basis_lo5": 0.0,
+      "basis_chg1": -0.08,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -60645,6 +65685,20 @@
       "dealer_sc_amt": 423151,
       "pc_oi_ratio": 66.18,
       "pc_vol_ratio": 86.21
+    },
+    "options_micro": {
+      "atm_iv": 28.51,
+      "back_iv": 27.69,
+      "term_ratio": 1.029,
+      "skew": 7.81,
+      "basis_pct": 0.866,
+      "iv_hi5": 28.51,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.316,
+      "basis_chg1": 0.499,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -60813,6 +65867,20 @@
       "dealer_sc_amt": 335593,
       "pc_oi_ratio": 61.96,
       "pc_vol_ratio": 89.89
+    },
+    "options_micro": {
+      "atm_iv": 26.69,
+      "back_iv": 28.76,
+      "term_ratio": 0.928,
+      "skew": 4.94,
+      "basis_pct": 0.03,
+      "iv_hi5": 28.51,
+      "iv_drop_hi5": -6.38,
+      "basis_lo5": 0.03,
+      "basis_chg1": -0.836,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -60981,6 +66049,20 @@
       "dealer_sc_amt": 568685,
       "pc_oi_ratio": 69.38,
       "pc_vol_ratio": 92.29
+    },
+    "options_micro": {
+      "atm_iv": 25.41,
+      "back_iv": 25.66,
+      "term_ratio": 0.991,
+      "skew": 5.23,
+      "basis_pct": 0.445,
+      "iv_hi5": 28.51,
+      "iv_drop_hi5": -10.87,
+      "basis_lo5": 0.03,
+      "basis_chg1": 0.415,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -61149,6 +66231,20 @@
       "dealer_sc_amt": 432520,
       "pc_oi_ratio": 64.46,
       "pc_vol_ratio": 80.96
+    },
+    "options_micro": {
+      "atm_iv": 25.9,
+      "back_iv": 25.95,
+      "term_ratio": 0.998,
+      "skew": 4.2,
+      "basis_pct": 0.37,
+      "iv_hi5": 28.51,
+      "iv_drop_hi5": -9.15,
+      "basis_lo5": 0.03,
+      "basis_chg1": -0.075,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -61317,6 +66413,20 @@
       "dealer_sc_amt": 408433,
       "pc_oi_ratio": 62.59,
       "pc_vol_ratio": 90.91
+    },
+    "options_micro": {
+      "atm_iv": 28.14,
+      "back_iv": 27.22,
+      "term_ratio": 1.034,
+      "skew": 6.53,
+      "basis_pct": 0.527,
+      "iv_hi5": 28.51,
+      "iv_drop_hi5": -1.3,
+      "basis_lo5": 0.03,
+      "basis_chg1": 0.157,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -61485,6 +66595,20 @@
       "dealer_sc_amt": 433270,
       "pc_oi_ratio": 61.58,
       "pc_vol_ratio": 93.75
+    },
+    "options_micro": {
+      "atm_iv": 28.51,
+      "back_iv": 27.71,
+      "term_ratio": 1.029,
+      "skew": 5.41,
+      "basis_pct": 0.645,
+      "iv_hi5": 28.51,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.03,
+      "basis_chg1": 0.118,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -61653,6 +66777,20 @@
       "dealer_sc_amt": 229567,
       "pc_oi_ratio": 47.77,
       "pc_vol_ratio": 79.99
+    },
+    "options_micro": {
+      "atm_iv": 35.52,
+      "back_iv": 32.52,
+      "term_ratio": 1.092,
+      "skew": 4.21,
+      "basis_pct": 0.144,
+      "iv_hi5": 35.52,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.144,
+      "basis_chg1": -0.501,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -61821,6 +66959,20 @@
       "dealer_sc_amt": 333285,
       "pc_oi_ratio": 49.37,
       "pc_vol_ratio": 85.0
+    },
+    "options_micro": {
+      "atm_iv": 35.15,
+      "back_iv": 32.5,
+      "term_ratio": 1.082,
+      "skew": 3.94,
+      "basis_pct": 0.491,
+      "iv_hi5": 35.52,
+      "iv_drop_hi5": -1.04,
+      "basis_lo5": 0.144,
+      "basis_chg1": 0.347,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -61989,6 +67141,20 @@
       "dealer_sc_amt": 247104,
       "pc_oi_ratio": 44.09,
       "pc_vol_ratio": 72.63
+    },
+    "options_micro": {
+      "atm_iv": 39.54,
+      "back_iv": 33.46,
+      "term_ratio": 1.182,
+      "skew": 6.31,
+      "basis_pct": 0.855,
+      "iv_hi5": 39.54,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.144,
+      "basis_chg1": 0.364,
+      "sig_term": true,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -62157,6 +67323,20 @@
       "dealer_sc_amt": 247938,
       "pc_oi_ratio": 39.73,
       "pc_vol_ratio": 75.85
+    },
+    "options_micro": {
+      "atm_iv": 56.56,
+      "back_iv": 42.01,
+      "term_ratio": 1.346,
+      "skew": 18.58,
+      "basis_pct": 0.802,
+      "iv_hi5": 56.56,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": 0.144,
+      "basis_chg1": -0.053,
+      "sig_term": true,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -62325,6 +67505,20 @@
       "dealer_sc_amt": 491268,
       "pc_oi_ratio": 51.19,
       "pc_vol_ratio": 79.81
+    },
+    "options_micro": {
+      "atm_iv": 40.65,
+      "back_iv": 38.38,
+      "term_ratio": 1.059,
+      "skew": 12.63,
+      "basis_pct": -0.244,
+      "iv_hi5": 56.56,
+      "iv_drop_hi5": -28.13,
+      "basis_lo5": -0.244,
+      "basis_chg1": -1.046,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -62493,6 +67687,20 @@
       "dealer_sc_amt": 778748,
       "pc_oi_ratio": 66.54,
       "pc_vol_ratio": 118.36
+    },
+    "options_micro": {
+      "atm_iv": 38.78,
+      "back_iv": 34.46,
+      "term_ratio": 1.126,
+      "skew": 14.45,
+      "basis_pct": -0.157,
+      "iv_hi5": 56.56,
+      "iv_drop_hi5": -31.44,
+      "basis_lo5": -0.244,
+      "basis_chg1": 0.087,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -62661,6 +67869,20 @@
       "dealer_sc_amt": 901041,
       "pc_oi_ratio": 65.17,
       "pc_vol_ratio": 107.08
+    },
+    "options_micro": {
+      "atm_iv": 37.44,
+      "back_iv": 30.53,
+      "term_ratio": 1.226,
+      "skew": 18.49,
+      "basis_pct": -0.242,
+      "iv_hi5": 56.56,
+      "iv_drop_hi5": -33.8,
+      "basis_lo5": -0.244,
+      "basis_chg1": -0.085,
+      "sig_term": true,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -62829,6 +68051,20 @@
       "dealer_sc_amt": 642022,
       "pc_oi_ratio": 66.69,
       "pc_vol_ratio": 98.17
+    },
+    "options_micro": {
+      "atm_iv": 41.39,
+      "back_iv": 31.33,
+      "term_ratio": 1.321,
+      "skew": 7.95,
+      "basis_pct": 0.065,
+      "iv_hi5": 56.56,
+      "iv_drop_hi5": -26.82,
+      "basis_lo5": -0.244,
+      "basis_chg1": 0.307,
+      "sig_term": true,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -62997,6 +68233,20 @@
       "dealer_sc_amt": 675903,
       "pc_oi_ratio": 57.75,
       "pc_vol_ratio": 98.66
+    },
+    "options_micro": {
+      "atm_iv": 34.39,
+      "back_iv": 32.36,
+      "term_ratio": 1.063,
+      "skew": 8.03,
+      "basis_pct": 0.378,
+      "iv_hi5": 41.39,
+      "iv_drop_hi5": -16.91,
+      "basis_lo5": -0.244,
+      "basis_chg1": 0.313,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -63165,6 +68415,20 @@
       "dealer_sc_amt": 335262,
       "pc_oi_ratio": 53.79,
       "pc_vol_ratio": 81.01
+    },
+    "options_micro": {
+      "atm_iv": 42.09,
+      "back_iv": 37.6,
+      "term_ratio": 1.12,
+      "skew": -12.76,
+      "basis_pct": -0.414,
+      "iv_hi5": 42.09,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.414,
+      "basis_chg1": -0.792,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -63333,6 +68597,20 @@
       "dealer_sc_amt": 374845,
       "pc_oi_ratio": 54.08,
       "pc_vol_ratio": 78.95
+    },
+    "options_micro": {
+      "atm_iv": 45.12,
+      "back_iv": 40.18,
+      "term_ratio": 1.123,
+      "skew": 8.65,
+      "basis_pct": 1.242,
+      "iv_hi5": 45.12,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.414,
+      "basis_chg1": 1.656,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -63501,6 +68779,20 @@
       "dealer_sc_amt": 498221,
       "pc_oi_ratio": 39.8,
       "pc_vol_ratio": 91.97
+    },
+    "options_micro": {
+      "atm_iv": 41.48,
+      "back_iv": 38.07,
+      "term_ratio": 1.089,
+      "skew": 10.9,
+      "basis_pct": 0.336,
+      "iv_hi5": 45.12,
+      "iv_drop_hi5": -8.07,
+      "basis_lo5": -0.414,
+      "basis_chg1": -0.906,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -63669,6 +68961,20 @@
       "dealer_sc_amt": 335522,
       "pc_oi_ratio": 41.0,
       "pc_vol_ratio": 73.38
+    },
+    "options_micro": {
+      "atm_iv": 45.53,
+      "back_iv": 41.99,
+      "term_ratio": 1.084,
+      "skew": -0.67,
+      "basis_pct": 0.607,
+      "iv_hi5": 45.53,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.414,
+      "basis_chg1": 0.271,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -63837,6 +69143,20 @@
       "dealer_sc_amt": 348052,
       "pc_oi_ratio": 30.05,
       "pc_vol_ratio": 78.96
+    },
+    "options_micro": {
+      "atm_iv": 51.02,
+      "back_iv": 44.98,
+      "term_ratio": 1.134,
+      "skew": 1.56,
+      "basis_pct": -0.814,
+      "iv_hi5": 51.02,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.814,
+      "basis_chg1": -1.421,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -64005,6 +69325,20 @@
       "dealer_sc_amt": 599541,
       "pc_oi_ratio": 30.9,
       "pc_vol_ratio": 54.21
+    },
+    "options_micro": {
+      "atm_iv": 53.3,
+      "back_iv": 47.51,
+      "term_ratio": 1.122,
+      "skew": 4.11,
+      "basis_pct": -0.385,
+      "iv_hi5": 53.3,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.814,
+      "basis_chg1": 0.429,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": true
     }
   },
   {
@@ -64173,6 +69507,20 @@
       "dealer_sc_amt": 2745341,
       "pc_oi_ratio": 45.96,
       "pc_vol_ratio": 65.3
+    },
+    "options_micro": {
+      "atm_iv": 45.39,
+      "back_iv": 44.38,
+      "term_ratio": 1.023,
+      "skew": 4.25,
+      "basis_pct": 1.041,
+      "iv_hi5": 53.3,
+      "iv_drop_hi5": -14.84,
+      "basis_lo5": -0.814,
+      "basis_chg1": 1.426,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": true
     }
   },
   {
@@ -64341,6 +69689,20 @@
       "dealer_sc_amt": 995819,
       "pc_oi_ratio": 39.84,
       "pc_vol_ratio": 84.13
+    },
+    "options_micro": {
+      "atm_iv": 61.3,
+      "back_iv": 47.62,
+      "term_ratio": 1.287,
+      "skew": 0.69,
+      "basis_pct": -0.381,
+      "iv_hi5": 61.3,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.814,
+      "basis_chg1": -1.422,
+      "sig_term": true,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -64509,6 +69871,20 @@
       "dealer_sc_amt": 1464721,
       "pc_oi_ratio": 52.53,
       "pc_vol_ratio": 85.91
+    },
+    "options_micro": {
+      "atm_iv": 57.51,
+      "back_iv": 48.17,
+      "term_ratio": 1.194,
+      "skew": 3.43,
+      "basis_pct": 0.251,
+      "iv_hi5": 61.3,
+      "iv_drop_hi5": -6.18,
+      "basis_lo5": -0.814,
+      "basis_chg1": 0.632,
+      "sig_term": true,
+      "sig_iv_crush": false,
+      "sig_basis_rev": true
     }
   },
   {
@@ -64677,6 +70053,20 @@
       "dealer_sc_amt": 686671,
       "pc_oi_ratio": 46.67,
       "pc_vol_ratio": 82.07
+    },
+    "options_micro": {
+      "atm_iv": 53.65,
+      "back_iv": 45.8,
+      "term_ratio": 1.172,
+      "skew": 6.75,
+      "basis_pct": 0.158,
+      "iv_hi5": 61.3,
+      "iv_drop_hi5": -12.48,
+      "basis_lo5": -0.385,
+      "basis_chg1": -0.093,
+      "sig_term": true,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -64845,6 +70235,20 @@
       "dealer_sc_amt": 1049872,
       "pc_oi_ratio": 60.44,
       "pc_vol_ratio": 97.56
+    },
+    "options_micro": {
+      "atm_iv": 44.72,
+      "back_iv": 39.74,
+      "term_ratio": 1.126,
+      "skew": 12.14,
+      "basis_pct": -0.023,
+      "iv_hi5": 61.3,
+      "iv_drop_hi5": -27.05,
+      "basis_lo5": -0.381,
+      "basis_chg1": -0.181,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -65013,6 +70417,20 @@
       "dealer_sc_amt": 1203968,
       "pc_oi_ratio": 72.42,
       "pc_vol_ratio": 115.84
+    },
+    "options_micro": {
+      "atm_iv": 38.91,
+      "back_iv": 37.31,
+      "term_ratio": 1.043,
+      "skew": 6.49,
+      "basis_pct": 0.313,
+      "iv_hi5": 61.3,
+      "iv_drop_hi5": -36.53,
+      "basis_lo5": -0.381,
+      "basis_chg1": 0.336,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -65181,6 +70599,20 @@
       "dealer_sc_amt": 763075,
       "pc_oi_ratio": 57.11,
       "pc_vol_ratio": 97.32
+    },
+    "options_micro": {
+      "atm_iv": 37.23,
+      "back_iv": 38.16,
+      "term_ratio": 0.976,
+      "skew": 7.21,
+      "basis_pct": 0.068,
+      "iv_hi5": 57.51,
+      "iv_drop_hi5": -35.26,
+      "basis_lo5": -0.023,
+      "basis_chg1": -0.245,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -65349,6 +70781,20 @@
       "dealer_sc_amt": 1018417,
       "pc_oi_ratio": 71.83,
       "pc_vol_ratio": 120.91
+    },
+    "options_micro": {
+      "atm_iv": 37.61,
+      "back_iv": 36.86,
+      "term_ratio": 1.021,
+      "skew": 5.42,
+      "basis_pct": -0.102,
+      "iv_hi5": 53.65,
+      "iv_drop_hi5": -29.9,
+      "basis_lo5": -0.102,
+      "basis_chg1": -0.17,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -65517,6 +70963,20 @@
       "dealer_sc_amt": 583692,
       "pc_oi_ratio": 57.9,
       "pc_vol_ratio": 99.04
+    },
+    "options_micro": {
+      "atm_iv": 41.04,
+      "back_iv": 38.62,
+      "term_ratio": 1.063,
+      "skew": 11.73,
+      "basis_pct": -0.497,
+      "iv_hi5": 44.72,
+      "iv_drop_hi5": -8.23,
+      "basis_lo5": -0.497,
+      "basis_chg1": -0.395,
+      "sig_term": false,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -65685,6 +71145,20 @@
       "dealer_sc_amt": 370952,
       "pc_oi_ratio": 54.86,
       "pc_vol_ratio": 79.43
+    },
+    "options_micro": {
+      "atm_iv": 53.96,
+      "back_iv": 42.78,
+      "term_ratio": 1.261,
+      "skew": 14.77,
+      "basis_pct": 0.112,
+      "iv_hi5": 53.96,
+      "iv_drop_hi5": 0.0,
+      "basis_lo5": -0.497,
+      "basis_chg1": 0.609,
+      "sig_term": true,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -65853,6 +71327,20 @@
       "dealer_sc_amt": 397683,
       "pc_oi_ratio": 50.57,
       "pc_vol_ratio": 95.05
+    },
+    "options_micro": {
+      "atm_iv": 49.02,
+      "back_iv": 39.76,
+      "term_ratio": 1.233,
+      "skew": 13.4,
+      "basis_pct": 0.213,
+      "iv_hi5": 53.96,
+      "iv_drop_hi5": -9.15,
+      "basis_lo5": -0.497,
+      "basis_chg1": 0.101,
+      "sig_term": true,
+      "sig_iv_crush": false,
+      "sig_basis_rev": false
     }
   },
   {
@@ -66021,6 +71509,20 @@
       "dealer_sc_amt": 304453,
       "pc_oi_ratio": 52.61,
       "pc_vol_ratio": 90.92
+    },
+    "options_micro": {
+      "atm_iv": 45.09,
+      "back_iv": 40.17,
+      "term_ratio": 1.122,
+      "skew": 11.21,
+      "basis_pct": -0.009,
+      "iv_hi5": 53.96,
+      "iv_drop_hi5": -16.44,
+      "basis_lo5": -0.497,
+      "basis_chg1": -0.222,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -66189,6 +71691,20 @@
       "dealer_sc_amt": 357962,
       "pc_oi_ratio": 54.83,
       "pc_vol_ratio": 87.72
+    },
+    "options_micro": {
+      "atm_iv": 47.3,
+      "back_iv": 37.9,
+      "term_ratio": 1.248,
+      "skew": 14.42,
+      "basis_pct": 0.463,
+      "iv_hi5": 53.96,
+      "iv_drop_hi5": -12.34,
+      "basis_lo5": -0.497,
+      "basis_chg1": 0.472,
+      "sig_term": true,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
     }
   },
   {
@@ -66362,6 +71878,20 @@
     "tx_contract": "202612",
     "tx_after_market": 37301.0,
     "tx_after_date": "2026-12-11",
-    "tx_after_spread": 779.0
+    "tx_after_spread": 779.0,
+    "options_micro": {
+      "atm_iv": 44.22,
+      "back_iv": 41.53,
+      "term_ratio": 1.065,
+      "skew": 11.7,
+      "basis_pct": -0.8,
+      "iv_hi5": 53.96,
+      "iv_drop_hi5": -18.05,
+      "basis_lo5": -0.8,
+      "basis_chg1": -1.263,
+      "sig_term": false,
+      "sig_iv_crush": true,
+      "sig_basis_rev": false
+    }
   }
 ]

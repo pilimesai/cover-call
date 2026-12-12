@@ -49,6 +49,16 @@
       </div>
     </div>
 
+    <!-- Simplest Plain-Chinese Right-Now Action Box -->
+    <div id="simple-action-bc" class="rounded-xl border border-sky-500/45 bg-sky-950/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+      <div class="space-y-0.5">
+        <div class="text-[11px] font-bold tracking-wide text-sky-300">⚡ 當下最簡單操作建議（看這行就好）</div>
+        <div id="simple-action-main-bc" class="text-sm md:text-base font-extrabold text-white">計算最新建議中...</div>
+        <div id="simple-action-sub-bc" class="text-[11px] text-slate-300">整合維持率、法人籌碼與 14 年選擇權反彈微結構</div>
+      </div>
+      <span id="simple-action-size-bc" class="shrink-0 self-start sm:self-center px-3 py-1 rounded-lg font-mono font-extrabold text-xs bg-slate-800 border border-slate-600 text-slate-200">建議倉位：--</span>
+    </div>
+
     <!-- Institutional Dual-Filter Strip (8.5Y Backtested Win-Rate Boosters) -->
     <div id="chip-filter-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5 text-xs">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -77,6 +87,46 @@
             <div id="chip-d-sub" class="text-[11px] text-[var(--muted-foreground)]">僅在外資偏空時抓雷區：撐盤 87.5% vs 雙空僅 38%～44%</div>
           </div>
           <span id="chip-d-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 14Y Verified TXO Microstructure Rebound 3-Light Strip -->
+    <div id="micro-rebound-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="font-bold text-slate-200 flex items-center gap-1.5 flex-wrap">
+          <span>🔬 選擇權反彈微結構三燈（期交所官方每日報價）</span>
+          <span class="text-[11px] font-normal text-[var(--muted-foreground)]">（14年實測：任一亮燈次月 Bull Call 均 +49.3% 翻倍、Bull Put 勝率 88%）</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="micro-date-bc" class="text-[11px] font-mono text-[var(--muted-foreground)]">微結構日：--</span>
+          <span id="micro-summary-pill" class="px-2 py-0.5 rounded font-bold text-[11px] bg-slate-800 border border-slate-600 text-slate-300">載入中...</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <div id="micro-term-card" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="font-semibold text-slate-200">① 近遠月 IV 倒掛 <span class="text-[10px] font-mono text-slate-400">≥ 1.15</span></div>
+            <div id="micro-term-val" class="text-sm font-mono font-bold text-slate-300">--</div>
+            <div id="micro-term-sub" class="text-[11px] text-[var(--muted-foreground)]">恐慌極點（≥1.25 往後20日勝率 94.1%）</div>
+          </div>
+          <span id="micro-term-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
+        </div>
+        <div id="micro-crush-card" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="font-semibold text-slate-200">② 高檔 IV Crush <span class="text-[10px] font-mono text-slate-400">回落 ≥ 10%</span></div>
+            <div id="micro-crush-val" class="text-sm font-mono font-bold text-slate-300">--</div>
+            <div id="micro-crush-sub" class="text-[11px] text-[var(--muted-foreground)]">搶Put熄火起漲確認（20日勝率 75.7%）</div>
+          </div>
+          <span id="micro-crush-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
+        </div>
+        <div id="micro-basis-card" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="font-semibold text-slate-200">③ 合成期貨逆價差急斂 <span class="text-[10px] font-mono text-slate-400">≤-0.8%→+0.3%</span></div>
+            <div id="micro-basis-val" class="text-sm font-mono font-bold text-slate-300">--</div>
+            <div id="micro-basis-sub" class="text-[11px] text-[var(--muted-foreground)]">5日短彈最強（Bull Put 92% / Call +64.7%）</div>
+          </div>
+          <span id="micro-basis-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
         </div>
       </div>
     </div>
@@ -744,6 +794,7 @@
     let latestMarginLatBC = null;
     let latestRet5PctBC = 0;
     let latestInstChipBC = null; // { date, fNetAmt, fNetCnt, fSpAmt, fBpAmt, fBcAmt, fScAmt, dSpAmt, dBpAmt, dSpCnt, dBpCnt, source }
+    let latestOptMicroBC = null; // { date, atm_iv, back_iv, term_ratio, skew, basis_pct, iv_hi5, iv_drop_hi5, basis_lo5, basis_chg1, sig_term, sig_iv_crush, sig_basis_rev, term_hi5 }
 
     function parseInstChipFromObjBC(inst, dateStr, sourceTag) {
       if (!inst) return null;
@@ -938,6 +989,91 @@
         }
       }
 
+      // 1.5 Render 14Y TXO Microstructure Rebound 3-Light Strip
+      const m = latestOptMicroBC;
+      let microHitCount = 0;
+      let microRecentTerm = false;
+      let microBasisArmed = false;
+      if (m) {
+        microRecentTerm = Boolean(m.sig_term || (m.term_hi5 != null && m.term_hi5 >= 1.15));
+        microBasisArmed = Boolean(!m.sig_basis_rev && m.basis_lo5 != null && m.basis_lo5 <= -0.8);
+        microHitCount = (m.sig_term ? 1 : 0) + (m.sig_iv_crush ? 1 : 0) + (m.sig_basis_rev ? 1 : 0);
+        const mDateEl = document.getElementById('micro-date-bc');
+        const mSumEl = document.getElementById('micro-summary-pill');
+        if (mDateEl) mDateEl.textContent = `微結構日：${m.date}`;
+        if (mSumEl) {
+          if (microHitCount >= 1) {
+            mSumEl.textContent = `✅ 反彈結構點亮 ${microHitCount}/3 燈（加分確認！）`;
+            mSumEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-500/20 border border-emerald-400/50 text-emerald-200';
+          } else if (microRecentTerm || microBasisArmed) {
+            mSumEl.textContent = '🟡 底部條件蓄勢中（盯下個交易日確認）';
+            mSumEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-amber-500/20 border border-amber-400/50 text-amber-200';
+          } else {
+            mSumEl.textContent = '⚪ 常態區 0/3 燈';
+            mSumEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-slate-800 border border-slate-600 text-slate-300';
+          }
+        }
+        // Light 1: Term Structure Inversion
+        const tVal = document.getElementById('micro-term-val');
+        const tSub = document.getElementById('micro-term-sub');
+        const tBdg = document.getElementById('micro-term-badge');
+        const tCard = document.getElementById('micro-term-card');
+        if (tVal) tVal.textContent = m.term_ratio != null ? `${m.term_ratio.toFixed(2)}x（近 ${m.atm_iv}% / 次 ${m.back_iv}%）` : '--';
+        if (tSub) tSub.textContent = `近5日高 ${m.term_hi5 != null ? m.term_hi5.toFixed(2) + 'x' : '--'}｜≥1.25 往後20日勝率 94.1%`;
+        if (tBdg) {
+          if (m.sig_term) {
+            tBdg.textContent = '🟢 倒掛亮燈';
+            tBdg.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-200';
+          } else if (microRecentTerm) {
+            tBdg.textContent = '🟡 5日內曾倒掛';
+            tBdg.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 border border-amber-400/45 text-amber-200';
+          } else {
+            tBdg.textContent = '⚪ 未倒掛';
+            tBdg.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 border border-slate-600 text-slate-400';
+          }
+        }
+        if (tCard) tCard.className = `rounded-lg bg-[var(--background)] border p-2.5 flex items-start justify-between gap-2 ${m.sig_term ? 'border-emerald-500/60' : (microRecentTerm ? 'border-amber-500/45' : 'border-[var(--border)]')}`;
+
+        // Light 2: High-IV Crush
+        const cVal = document.getElementById('micro-crush-val');
+        const cSub = document.getElementById('micro-crush-sub');
+        const cBdg = document.getElementById('micro-crush-badge');
+        const cCard = document.getElementById('micro-crush-card');
+        if (cVal) cVal.textContent = (m.atm_iv != null && m.iv_drop_hi5 != null) ? `IV ${m.atm_iv}%（自5日高 ${m.iv_drop_hi5.toFixed(1)}%）` : '--';
+        if (cSub) cSub.textContent = `5日高 IV ${m.iv_hi5 != null ? m.iv_hi5 + '%' : '--'}｜高檔急墜≥10% 20日均 +4.92%`;
+        if (cBdg) {
+          if (m.sig_iv_crush) {
+            cBdg.textContent = '🟢 恐慌熄火';
+            cBdg.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-200';
+          } else {
+            cBdg.textContent = '⚪ 未熄火';
+            cBdg.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 border border-slate-600 text-slate-400';
+          }
+        }
+        if (cCard) cCard.className = `rounded-lg bg-[var(--background)] border p-2.5 flex items-start justify-between gap-2 ${m.sig_iv_crush ? 'border-emerald-500/60' : 'border-[var(--border)]'}`;
+
+        // Light 3: Deep Negative Synthetic Basis Convergence
+        const bVal = document.getElementById('micro-basis-val');
+        const bSub = document.getElementById('micro-basis-sub');
+        const bBdg = document.getElementById('micro-basis-badge');
+        const bCard = document.getElementById('micro-basis-card');
+        if (bVal) bVal.textContent = m.basis_pct != null ? `${m.basis_pct >= 0 ? '+' : ''}${m.basis_pct.toFixed(2)}%（Δ ${m.basis_chg1 >= 0 ? '+' : ''}${(m.basis_chg1 || 0).toFixed(2)}%）` : '--';
+        if (bSub) bSub.textContent = `5日最低 ${m.basis_lo5 != null ? m.basis_lo5.toFixed(2) + '%' : '--'}｜深負(≤-0.8%)急斂 5日勝率 77%`;
+        if (bBdg) {
+          if (m.sig_basis_rev) {
+            bBdg.textContent = '🔥 短彈亮燈';
+            bBdg.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-200';
+          } else if (microBasisArmed) {
+            bBdg.textContent = '🟡 已打深負待收斂';
+            bBdg.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/25 border border-amber-400/50 text-amber-200';
+          } else {
+            bBdg.textContent = '⚪ 未觸發';
+            bBdg.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 border border-slate-600 text-slate-400';
+          }
+        }
+        if (bCard) bCard.className = `rounded-lg bg-[var(--background)] border p-2.5 flex items-start justify-between gap-2 ${m.sig_basis_rev ? 'border-emerald-500/60' : (microBasisArmed ? 'border-amber-500/55' : 'border-[var(--border)]')}`;
+      }
+
       if (!lat) return;
       const maint = lat.ex_etf_maint_ratio;
       const chg = lat.ex_etf_lots_chg;
@@ -1018,6 +1154,87 @@
         title.textContent = `常態區觀望：維持率高於 142%，尚未見極端斷頭潮${idleNote}`;
         desc.textContent = `最新 (${lat.date}) 扣除 ETF 維持率為 ${maint ? maint.toFixed(2) + '%' : '--'}${chipInline}。尚未觸及 <130% 黃金抄底門檻，建議耐心等待急殺出量洗盤後再啟動。`;
       }
+
+      // 2. Render Simplest Plain-Chinese Right-Now Action Box
+      const actBox = document.getElementById('simple-action-bc');
+      const actMain = document.getElementById('simple-action-main-bc');
+      const actSub = document.getElementById('simple-action-sub-bc');
+      const actSize = document.getElementById('simple-action-size-bc');
+      if (actBox && actMain && actSub && actSize) {
+        const nextMoTag = '次月 Bull Put（穩健高勝率）或 次月 Bull Call（高賠率）';
+        const microTags = [];
+        if (m && m.sig_term) microTags.push('IV倒掛');
+        if (m && m.sig_iv_crush) microTags.push('IV恐慌熄火');
+        if (m && m.sig_basis_rev) microTags.push('合成期貨逆價差急斂');
+        const microNote = microTags.length > 0
+          ? `選擇權微結構已亮【${microTags.join('＋')}】確認`
+          : (microBasisArmed ? `合成期貨已殺至深負逆價差 (${m.basis_lo5.toFixed(2)}%)，盯下個交易日收斂確認` : '選擇權微結構尚未亮燈');
+
+        let boxTone = 'border-slate-600/60 bg-slate-900/50';
+        let sizeCls = 'bg-slate-800 border-slate-600 text-slate-200';
+        let mainTxt = '', subTxt = '', sizeTxt = '';
+
+        if (isBelow130) {
+          if (!hasChip || (chip.fPass && !chip.fCallHedged)) {
+            boxTone = 'border-emerald-500/70 bg-emerald-950/35';
+            sizeCls = 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200';
+            mainTxt = `🟢 可以進場！分 2 批買進 ${nextMoTag}`;
+            subTxt = `維持率已破 130% (${maint.toFixed(1)}%) ＋ 外資偏多；${microNote}。第 1 批今天進、第 2 批留防回測再補。`;
+            sizeTxt = '建議倉位：2/3 ~ 全倉';
+          } else if (chip.fCallHedged || chip.dPass) {
+            boxTone = 'border-emerald-500/55 bg-emerald-950/25';
+            sizeCls = 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200';
+            mainTxt = `🟢 分批進場 1/2 倉位：優先選「次月 Bull Put」`;
+            subTxt = `維持率已破 130% (${maint.toFixed(1)}%)，但外資 BP 仍高／未真多；${microNote}。先打半倉，等 Put 端轉 SP>BP 或逆價差收斂補滿。`;
+            sizeTxt = '建議倉位：1/2 倉';
+          } else {
+            boxTone = 'border-amber-500/65 bg-amber-950/30';
+            sizeCls = 'bg-amber-500/25 border-amber-400/60 text-amber-200';
+            mainTxt = `🟡 先忍住別重倉！最多試單 1/3「次月 Bull Put」`;
+            subTxt = `維持率雖破 130%，但外資＋自營雙空避險；${microNote}。等任一法人翻多或合成期貨逆價差急斂再加碼。`;
+            sizeTxt = '建議倉位：最多 1/3';
+          }
+        } else if (isPanicZone) {
+          if (hasChip && chip.fPass && !chip.fCallHedged) {
+            boxTone = 'border-emerald-500/60 bg-emerald-950/30';
+            sizeCls = 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200';
+            mainTxt = `🟢 先打 1/2 試單：進場 ${nextMoTag}`;
+            subTxt = `維持率 ${maint.toFixed(1)}% 接近斷頭區且外資真多無高 BP 風險；${microNote}。留 1/2 資金防破 130% 加碼。`;
+            sizeTxt = '建議倉位：1/2 倉';
+          } else if (hasChip && chip.fCallHedged) {
+            boxTone = 'border-amber-500/65 bg-amber-950/30';
+            sizeCls = 'bg-amber-500/25 border-amber-400/60 text-amber-200';
+            mainTxt = microHitCount >= 1
+              ? `🟡 輕倉小試 1/3「次月 Bull Put」（別一次打滿！）`
+              : `🟡 空手觀望或極輕倉 1/3 試探「次月 Bull Put」`;
+            subTxt = `維持率 ${maint.toFixed(1)}% 尚未破 130%，且外資 BP 高達 ${toYi(chip.fBpAmt)}億防短殺；${microNote}。等「維持率破 130%」或「${microBasisArmed ? '下個交易日逆價差由 ' + m.basis_lo5.toFixed(2) + '% 收斂回升' : '外資轉 SP>BP'}」再補後面 2/3！`;
+            sizeTxt = '建議倉位：0 ~ 1/3 倉';
+          } else if (!hasChip || chip.dPass) {
+            boxTone = 'border-amber-500/60 bg-amber-950/25';
+            sizeCls = 'bg-amber-500/20 border-amber-400/50 text-amber-200';
+            mainTxt = `🟡 最多 1/3 輕倉試探「次月 Bull Put」，其餘等破 130%`;
+            subTxt = `外資未翻多但自營撐盤；${microNote}。`;
+            sizeTxt = '建議倉位：1/3 倉';
+          } else {
+            boxTone = 'border-rose-500/65 bg-rose-950/35';
+            sizeCls = 'bg-rose-500/25 border-rose-400/60 text-rose-200';
+            mainTxt = `🔴 今天不要接刀！維持空手觀望`;
+            subTxt = `維持率尚未破 130% 且觸發雙空雷區；${microNote}。等外資翻多或維持率破 130% 再出手。`;
+            sizeTxt = '建議倉位：0（空手）';
+          }
+        } else {
+          boxTone = 'border-slate-600/60 bg-slate-900/50';
+          sizeCls = 'bg-slate-800 border-slate-600 text-slate-300';
+          mainTxt = `⚪ 今天不用做斷頭搶反彈（繼續等大跌洗盤）`;
+          subTxt = `維持率 ${maint ? maint.toFixed(1) + '%' : '--'} 尚在常態區，資金先留著做 Covered Call 收租即可。`;
+          sizeTxt = '建議倉位：0（待機）';
+        }
+        actBox.className = `rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${boxTone}`;
+        actMain.textContent = mainTxt;
+        actSub.textContent = subTxt;
+        actSize.textContent = sizeTxt;
+        actSize.className = `shrink-0 self-start sm:self-center px-3 py-1 rounded-lg font-mono font-extrabold text-xs border ${sizeCls}`;
+      }
     }
 
     async function loadMarketDataBC() {
@@ -1044,6 +1261,13 @@
           const latestInstRec = [...arr].reverse().find(r => r && r.institutional_options) || null;
           if (latestInstRec) {
             latestInstChipBC = parseInstChipFromObjBC(latestInstRec.institutional_options, latestInstRec.date, 'data.json');
+          }
+          const microRecs = arr.filter(r => r && r.options_micro && r.options_micro.atm_iv != null);
+          if (microRecs.length) {
+            const lastMRec = microRecs[microRecs.length - 1];
+            const recent5Terms = microRecs.slice(-5).map(r => r.options_micro.term_ratio).filter(v => v != null);
+            const termHi5 = recent5Terms.length ? Math.max(...recent5Terms) : null;
+            latestOptMicroBC = { date: lastMRec.date, ...lastMRec.options_micro, term_hi5: termHi5 };
           }
         }
         if (rMargin.ok) {

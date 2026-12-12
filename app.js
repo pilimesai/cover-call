@@ -2834,12 +2834,15 @@ function renderInstitutionalOptionsTable() {
             }
         }
 
-        // 2. 外資多空淨部位結構 (主指標：(SP - BP) + (BC - SC)，金額與口數)
+        // 2. 外資多空淨部位結構 (主指標：(SP - BP) + (BC - SC)，並區分真多 vs 買Call但高BP避險)
         const fSpAmt = lInst.foreign_sp_amt || 0;
         const fBpAmt = lInst.foreign_bp_amt || 0;
         const fBcAmt = lInst.foreign_bc_amt || 0;
         const fScAmt = lInst.foreign_sc_amt || 0;
-        const netForeignOptBias = (fSpAmt - fBpAmt) + (fBcAmt - fScAmt); // 正值=偏多部位大於避險/壓盤
+        const fPutNet = fSpAmt - fBpAmt;
+        const netForeignOptBias = fPutNet + (fBcAmt - fScAmt);
+        const isCallHedgedBull = netForeignOptBias > 0 && fPutNet <= 0 && fBpAmt >= 2500000;
+        const isTrueForeignBull = netForeignOptBias > 0 && fPutNet > 0;
         const hasFNetCnt = lInst.foreign_bp_cnt != null && lInst.foreign_sp_cnt != null && lInst.foreign_bc_cnt != null && lInst.foreign_sc_cnt != null;
         const netForeignOptCnt = hasFNetCnt
             ? ((lInst.foreign_sp_cnt - lInst.foreign_bp_cnt) + (lInst.foreign_bc_cnt - lInst.foreign_sc_cnt))
@@ -2848,9 +2851,14 @@ function renderInstitutionalOptionsTable() {
         if (fBpAmt >= 2000000 && fBpAmt > fSpAmt * 1.2) {
             score -= 2;
             signals.push(`<span style="color:var(--danger);">🔴 外資買進 Put 避險高達 <strong>${(fBpAmt / 100000).toFixed(1)} 億</strong>（明顯大於 SP，避險警戒）</span>`);
+        } else if (isTrueForeignBull) {
+            score += 1;
+            signals.push(`<span style="color:var(--success);">👑 外資真多（連 Put 都敢賣）：<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（SP ${(fSpAmt / 100000).toFixed(1)}億 &gt; BP ${(fBpAmt / 100000).toFixed(1)}億）</span>`);
+        } else if (isCallHedgedBull) {
+            signals.push(`<span style="color:var(--warning);">🟡 外資買Call偏多但 BP 高掛（<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>｜靠 BC ${(fBcAmt / 100000).toFixed(1)}億撐正，但 Put 端仍 BP ${(fBpAmt / 100000).toFixed(1)}億 &gt; SP，防短線急殺！）</span>`);
         } else if (netForeignOptBias > 0) {
             score += 1;
-            signals.push(`<span style="color:var(--success);">👑 外資總淨多偏多：<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（SP ${(fSpAmt / 100000).toFixed(1)}億−BP ${(fBpAmt / 100000).toFixed(1)}億 ＋ BC ${(fBcAmt / 100000).toFixed(1)}億−SC ${(fScAmt / 100000).toFixed(1)}億）</span>`);
+            signals.push(`<span style="color:var(--success);">🟢 外資總淨多偏多：<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（SP ${(fSpAmt / 100000).toFixed(1)}億−BP ${(fBpAmt / 100000).toFixed(1)}億 ＋ BC ${(fBcAmt / 100000).toFixed(1)}億−SC ${(fScAmt / 100000).toFixed(1)}億）</span>`);
         } else {
             score -= 1;
             signals.push(`<span style="color:var(--danger);">🔴 外資總淨多偏空：<strong>${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（BP ${(fBpAmt / 100000).toFixed(1)}億 ＋ SC ${(fScAmt / 100000).toFixed(1)}億 佔優勢）</span>`);
@@ -2914,7 +2922,11 @@ function renderInstitutionalOptionsTable() {
     }
 
     // Latest Foreign Net Total & Dealer SP-BP KPI cards
-    const lFNetAmt = ((lInst.foreign_sp_amt || 0) - (lInst.foreign_bp_amt || 0)) + ((lInst.foreign_bc_amt || 0) - (lInst.foreign_sc_amt || 0));
+    const lFPutNet = (lInst.foreign_sp_amt || 0) - (lInst.foreign_bp_amt || 0);
+    const lFBpAmt = lInst.foreign_bp_amt || 0;
+    const lFNetAmt = lFPutNet + ((lInst.foreign_bc_amt || 0) - (lInst.foreign_sc_amt || 0));
+    const lFCallHedged = lFNetAmt > 0 && lFPutNet <= 0 && lFBpAmt >= 2500000;
+    const lFTrueBull = lFNetAmt > 0 && lFPutNet > 0;
     const lHasFCnt = lInst.foreign_bp_cnt != null && lInst.foreign_sp_cnt != null && lInst.foreign_bc_cnt != null && lInst.foreign_sc_cnt != null;
     const lFNetCnt = lHasFCnt
         ? ((lInst.foreign_sp_cnt - lInst.foreign_bp_cnt) + (lInst.foreign_bc_cnt - lInst.foreign_sc_cnt))
@@ -2928,11 +2940,15 @@ function renderInstitutionalOptionsTable() {
         const sign = lFNetAmt > 0 ? '+' : '';
         const cntPart = lFNetCnt !== null ? ` / ${lFNetCnt >= 0 ? '+' : ''}${lFNetCnt.toLocaleString()} 口` : '';
         kpiFNetTotal.textContent = `${sign}${netYi} 億${cntPart}`;
-        kpiFNetTotal.style.color = lFNetAmt > 0 ? 'var(--success)' : 'var(--danger)';
+        kpiFNetTotal.style.color = lFCallHedged ? 'var(--warning)' : (lFNetAmt > 0 ? 'var(--success)' : 'var(--danger)');
         if (kpiFNetSub) {
-            kpiFNetSub.textContent = lFNetAmt > 0
-                ? '👑 外資偏多主訊通過（(SP−BP)+(BC−SC) > 0）'
-                : '❌ 外資淨空（需看自營 SP−BP 防雙空雷區）';
+            kpiFNetSub.textContent = lFTrueBull
+                ? '👑 外資真多（Put 端 SP > BP，連跌都不怕）'
+                : (lFCallHedged
+                    ? `🟡 買Call撐正但 BP 高達 ${(lFBpAmt / 100000).toFixed(1)}億（防短線急殺）`
+                    : (lFNetAmt > 0
+                        ? '🟢 外資溫和偏多（BP 避險正常）'
+                        : '❌ 外資淨空（需看自營 SP−BP 防雙空雷區）'));
         }
     }
     const kpiDPutNet = document.getElementById('kpi-dealer-put-net');
@@ -3015,28 +3031,38 @@ function renderInstitutionalOptionsTable() {
             changeText = diffSign;
         }
 
-        // Core Backtested Signals: Foreign Net Total & Dealer SP-BP
-        const fNetAmt = ((inst.foreign_sp_amt || 0) - (inst.foreign_bp_amt || 0)) + ((inst.foreign_bc_amt || 0) - (inst.foreign_sc_amt || 0));
+        // Core Backtested Signals: Foreign Net Total (True Bull vs Call-Hedged High BP) & Dealer SP-BP
+        const rowBpAmt = inst.foreign_bp_amt || 0;
+        const rowFPutNet = (inst.foreign_sp_amt || 0) - rowBpAmt;
+        const fNetAmt = rowFPutNet + ((inst.foreign_bc_amt || 0) - (inst.foreign_sc_amt || 0));
         const hasRowFCnt = inst.foreign_bp_cnt != null && inst.foreign_sp_cnt != null && inst.foreign_bc_cnt != null && inst.foreign_sc_cnt != null;
         const fNetCnt = hasRowFCnt
             ? ((inst.foreign_sp_cnt - inst.foreign_bp_cnt) + (inst.foreign_bc_cnt - inst.foreign_sc_cnt))
             : null;
         const fPass = fNetAmt > 0;
+        const fTrueBull = fPass && rowFPutNet > 0;
+        const fCallHedged = fPass && rowFPutNet <= 0 && rowBpAmt >= 2500000;
         const dPutNet = (inst.dealer_sp_amt || 0) - (inst.dealer_bp_amt || 0);
         const dPass = dPutNet > 0;
 
         const fNetAmtStr = toSignedYi(fNetAmt);
         const fNetCntStr = fNetCnt !== null ? fmtCntShort(fNetCnt) + '口' : '';
-        const fNetBg = fPass ? 'rgba(16, 185, 129, 0.16)' : 'rgba(239, 68, 68, 0.12)';
-        const fNetColor = fPass ? '#6ee7b7' : '#fca5a5';
+        const fNetBg = fCallHedged ? 'rgba(245, 158, 11, 0.14)' : (fPass ? 'rgba(16, 185, 129, 0.16)' : 'rgba(239, 68, 68, 0.12)');
+        const fNetColor = fCallHedged ? '#fcd34d' : (fPass ? '#6ee7b7' : '#fca5a5');
 
         let verdictTag, verdictStyle;
-        if (fPass && dPass) {
-            verdictTag = '👑 雙共振';
-            verdictStyle = 'background:rgba(16,185,129,0.22); color:#6ee7b7; border:1px solid rgba(16,185,129,0.5);';
+        if (fTrueBull && dPass) {
+            verdictTag = '👑 真多共振';
+            verdictStyle = 'background:rgba(16,185,129,0.24); color:#6ee7b7; border:1px solid rgba(16,185,129,0.55);';
+        } else if (fTrueBull) {
+            verdictTag = '👑 外資真多';
+            verdictStyle = 'background:rgba(16,185,129,0.18); color:#6ee7b7; border:1px solid rgba(16,185,129,0.45);';
+        } else if (fCallHedged) {
+            verdictTag = '🟡 買Call(BP高)';
+            verdictStyle = 'background:rgba(245,158,11,0.18); color:#fcd34d; border:1px solid rgba(245,158,11,0.45);';
         } else if (fPass) {
-            verdictTag = '👑 外資多';
-            verdictStyle = 'background:rgba(16,185,129,0.16); color:#6ee7b7; border:1px solid rgba(16,185,129,0.4);';
+            verdictTag = dPass ? '🟢 偏多共振' : '🟢 外資偏多';
+            verdictStyle = 'background:rgba(16,185,129,0.14); color:#6ee7b7; border:1px solid rgba(16,185,129,0.35);';
         } else if (dPass) {
             verdictTag = '🛡️ 自營撐';
             verdictStyle = 'background:rgba(245,158,11,0.16); color:#fcd34d; border:1px solid rgba(245,158,11,0.4);';
@@ -3952,12 +3978,16 @@ window.switchMainTab = function (tab) {
         const instRec = [...srcArr].reverse().find(r => r && r.institutional_options) || null;
         const inst = instRec ? instRec.institutional_options : null;
 
-        let hasChip = false, fPass = false, dPass = false;
+        let hasChip = false, fPass = false, fTrueBull = false, fCallHedged = false, dPass = false;
         if (inst) {
             hasChip = true;
-            const fNetAmt = ((inst.foreign_sp_amt || 0) - (inst.foreign_bp_amt || 0)) + ((inst.foreign_bc_amt || 0) - (inst.foreign_sc_amt || 0));
+            const fBpA = inst.foreign_bp_amt || 0;
+            const fPutNet = (inst.foreign_sp_amt || 0) - fBpA;
+            const fNetAmt = fPutNet + ((inst.foreign_bc_amt || 0) - (inst.foreign_sc_amt || 0));
             const dPutNet = (inst.dealer_sp_amt || 0) - (inst.dealer_bp_amt || 0);
             fPass = fNetAmt > 0;
+            fTrueBull = fPass && fPutNet > 0;
+            fCallHedged = fPass && fPutNet <= 0 && fBpA >= 2500000;
             dPass = dPutNet > 0;
         }
 
@@ -3965,7 +3995,7 @@ window.switchMainTab = function (tab) {
 
         if (maint < 130) {
             if (!hasChip || fPass) {
-                const tag = hasChip ? (dPass ? ' 雙共振' : ' 外資多') : '';
+                const tag = hasChip ? (fTrueBull ? ' 外資真多' : (fCallHedged ? ' 買Call/BP高' : ' 外資多')) : '';
                 return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 強力買訊 ${maint.toFixed(1)}%${tag}`, detail: '破130%＋外資主指標偏多！分2批啟動次月價差' };
             }
             if (dPass) {
@@ -3974,16 +4004,19 @@ window.switchMainTab = function (tab) {
             return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 斷頭防續殺 ${maint.toFixed(1)}% 雙空`, detail: '破130%但雙法人皆避險，最多1/3輕倉試單' };
         }
         if (isPanicZone) {
-            if (hasChip && fPass) {
-                const tag = dPass ? '雙共振' : '外資多';
-                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 外資領先 ${maint.toFixed(1)}% (${tag})`, detail: '洗盤中＋外資已偏多，先試1/2次月價差（留1/2防破130%）' };
+            if (hasChip && fPass && !fCallHedged) {
+                const tag = fTrueBull ? '外資真多' : (dPass ? '雙共振' : '外資偏多');
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 外資領先 ${maint.toFixed(1)}% (${tag})`, detail: '洗盤中＋外資真多(無重度BP避險)，先試1/2次月價差' };
+            }
+            if (hasChip && fCallHedged) {
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 警戒試單 ${maint.toFixed(1)}% (買Call/BP高)`, detail: '靠買Call撐正但BP仍重度避險，最多試1/3防續殺' };
             }
             if (!hasChip || dPass) {
                 return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 警戒試單 ${maint.toFixed(1)}%${hasChip ? ' 自營撐' : ''}`, detail: '外資未翻多但自營撐盤，先試1/3輕倉' };
             }
             return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'red', badge: `🔴 暫別接刀 ${maint.toFixed(1)}% 雙空`, detail: '洗盤中且外資＋自營雙空避險，先觀望' };
         }
-        const idleTag = hasChip ? (fPass ? ' 外資多' : (dPass ? ' 自營撐' : ' 雙空')) : '';
+        const idleTag = hasChip ? (fTrueBull ? ' 外資真多' : (fCallHedged ? ' 買Call/BP高' : (fPass ? ' 外資偏多' : (dPass ? ' 自營撐' : ' 雙空')))) : '';
         return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'idle', badge: `⚪ ${maint.toFixed(1)}%${idleTag}`, detail: '常態區 (>142%)' };
     }
 

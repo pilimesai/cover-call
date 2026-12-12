@@ -701,9 +701,9 @@
                 <!-- 📖 籌碼多空判定公式與實戰解讀 -->
                 <div id="inst-rules-legend"
                     style="margin-bottom:0.9rem; background:rgba(15,23,42,0.62); border:1px solid rgba(148,163,184,0.22); border-radius:8px; padding:0.75rem 0.95rem; font-size:0.76rem; line-height:1.55; color:var(--text-muted);">
-                    <div style="font-weight:700; color:var(--text-main); margin-bottom:4px;">📖 怎麼判斷「外資偏多」與「籌碼判定」欄位？（8.5 年官方未平倉 2×2 回測規則）</div>
-                    <div>• <strong style="color:#6ee7b7;">👑 主指標 ① 外資總淨多 ＝ (外資 SP − 外資 BP) ＋ (外資 BC − 外資 SC)</strong>（同時列<strong>金額</strong>與<strong>口數</strong>）：只要 <strong>&gt; 0</strong> 即判 <strong style="color:#6ee7b7;">👑 外資多</strong>（全行情最準 <code>t=+9.7</code>；恐慌日次月 Bull Put 勝率 <strong>91%～100%</strong>，無需苦等自營翻正）。大跌日 BP 金額常因漲價暴衝，看「總淨多＋口數」才不會被單一欄位誤導。</div>
-                    <div>• <strong style="color:#7dd3fc;">🛡️ 輔助避雷 ② 自營商 SP − BP</strong>（賣 Put 金額減買 Put 金額）：平常多為造市對沖單不必單獨看；<strong>僅在「外資偏空（≤ 0）」時用來抓雷區</strong>——自營 <code>SP &gt; BP</code> 判 <strong style="color:#fbbf24;">🛡️ 自營撐</strong>（恐慌日勝率 <strong>87.5%</strong>）；若連自營也 <code>BP ≥ SP</code> 則判 <strong style="color:#fca5a5;">🔴 雙空雷</strong>（Bull Call 勝率掉到 <strong>38%～44%</strong>，嚴禁重倉接刀）。</div>
+                    <div style="font-weight:700; color:var(--text-main); margin-bottom:4px;">📖 怎麼判斷「外資真多 / 買Call(BP高)」與「籌碼判定」？（屬 1～4 週波段機率，非明天必漲！）</div>
+                    <div>• <strong style="color:#6ee7b7;">👑 主指標 ① 外資總淨多 ＝ (SP − BP) ＋ (BC − SC)</strong>（2025–2026 判多未來 20 日均 <strong>+5.61%</strong> vs 判空 <strong>-0.31%</strong>）：再細分為 <strong style="color:#6ee7b7;">👑 外資真多</strong>（總淨多 &gt; 0 且 Put 端 <code>SP &gt; BP</code>，連 Put 都敢賣、最穩）、<strong style="color:#fcd34d;">🟡 買Call(BP高)</strong>（總淨多 &gt; 0 但 Put 端仍 <code>BP ≥ SP</code> 且 <code>BP ≥ 25億</code>，多為防軋空買 Call，<strong>下檔仍有重度避險防急殺</strong>）、<strong style="color:#6ee7b7;">🟢 外資偏多</strong>（溫和偏多、BP &lt; 25億）。</div>
+                    <div>• <strong style="color:#7dd3fc;">🛡️ 輔助避雷 ② 自營商 SP − BP</strong>：僅在「外資總淨多 ≤ 0」時用來抓雷區——自營 <code>SP &gt; BP</code> 判 <strong style="color:#fbbf24;">🛡️ 自營撐</strong>（恐慌日勝率 <strong>87.5%</strong>）；若連自營也 <code>BP ≥ SP</code> 則判 <strong style="color:#fca5a5;">🔴 雙空雷</strong>（Bull Call 勝率掉到 <strong>38%～44%</strong>，勿重倉接刀）。</div>
                 </div>
 
                 <!-- Sheet Table Container (Desktop: compact 9-col single-screen fit; Mobile: card list) -->
@@ -744,7 +744,7 @@
         <div class="arb-toolbar">
             <span class="arb-toolbar-title">🔥 斷頭搶反彈：大盤扣除 ETF 融資維持率 (&lt;130% 警戒) × Bull Call 價差試算</span>
         </div>
-        <iframe id="bullcall-frame" data-src="./bull-call/index.html?v=126" title="斷頭搶反彈 Bull Call / Bull Put 價差計算機" class="arb-iframe"></iframe>
+        <iframe id="bullcall-frame" data-src="./bull-call/index.html?v=133" title="斷頭搶反彈 Bull Call / Bull Put 價差計算機" class="arb-iframe"></iframe>
     </div>
 
     <div id="tab-pane-ioc3a" class="arb-tab-pane hidden">
@@ -794,7 +794,7 @@
         <img src="assets/app-banner.jpg?v=58" alt="槓桿收租術：融資 × Covered Call 雙重奏">
     </div>
     <script src="calendar-spread/engine.js?v=88"></script>
-    <script src="app.js?v=131"></script>
+    <script src="app.js?v=133"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

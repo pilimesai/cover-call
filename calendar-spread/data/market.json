@@ -1,6 +1,8 @@
 {
- "generated_at": "2026-12-11T21:15:46+08:00",
- "errors": [],
+ "generated_at": "2026-12-12T09:43:43+08:00",
+ "errors": [
+  "trust_trend: 期交所投信歷史資料回傳非 CSV 格式"
+ ],
  "tx": {
   "date": "20261211",
   "near_month": "202612",
@@ -105,9 +107,9 @@
  },
  "exdiv_meta": {
   "taiex_close": 36814.39,
-  "total_market_cap_t": 127.58,
-  "divisor_b": 3.4655,
-  "constituent_count": 1090
+  "total_market_cap_t": 120.662,
+  "divisor_b": 3.2776,
+  "constituent_count": 1094
  },
  "exdiv": [
   {
@@ -126,7 +128,7 @@
    "type": "息",
    "cash_dividend": 7.000001,
    "is_constituent": true,
-   "impact_points": 52.381
+   "impact_points": 55.384
   },
   {
    "date": "2026-12-10",
@@ -135,7 +137,7 @@
    "type": "息",
    "cash_dividend": 3.0,
    "is_constituent": true,
-   "impact_points": 0.071
+   "impact_points": 0.075
   },
   {
    "date": "2026-12-10",
@@ -162,7 +164,7 @@
    "type": "息",
    "cash_dividend": 0.6067,
    "is_constituent": true,
-   "impact_points": 0.013
+   "impact_points": 0.014
   },
   {
    "date": "2026-12-14",
@@ -495,7 +497,7 @@
    "type": "息",
    "cash_dividend": 3.5,
    "is_constituent": true,
-   "impact_points": 0.067
+   "impact_points": 0.071
   },
   {
    "date": "2026-12-17",
@@ -504,7 +506,7 @@
    "type": "息",
    "cash_dividend": 0.8,
    "is_constituent": true,
-   "impact_points": 0.168
+   "impact_points": 0.177
   },
   {
    "date": "2026-12-18",
@@ -540,7 +542,7 @@
    "type": "息",
    "cash_dividend": 1.8,
    "is_constituent": true,
-   "impact_points": 0.038
+   "impact_points": 0.04
   },
   {
    "date": "2026-12-21",
@@ -549,7 +551,7 @@
    "type": "息",
    "cash_dividend": 1.247762,
    "is_constituent": true,
-   "impact_points": 0.045
+   "impact_points": 0.048
   },
   {
    "date": "2026-12-22",
@@ -594,7 +596,7 @@
    "type": "息",
    "cash_dividend": 3.321435,
    "is_constituent": true,
-   "impact_points": 0.486
+   "impact_points": 0.513
   },
   {
    "date": "2026-12-23",
@@ -603,7 +605,7 @@
    "type": "息",
    "cash_dividend": 4.95238,
    "is_constituent": true,
-   "impact_points": 0.1
+   "impact_points": 0.106
   },
   {
    "date": "2026-12-23",
@@ -621,7 +623,7 @@
    "type": "息",
    "cash_dividend": 1.9,
    "is_constituent": true,
-   "impact_points": 0.081
+   "impact_points": 0.086
   },
   {
    "date": "2026-12-30",

@@ -138,7 +138,7 @@
           <div id="dt-vwap" class="text-sm font-extrabold text-sky-300 mt-0.5">--</div>
         </div>
         <div class="rounded-lg bg-[var(--background)] border border-slate-700/80 p-2">
-          <div class="text-[10px] font-sans text-slate-400">🎯 參考停損 / 停利</div>
+          <div class="text-[10px] font-sans text-slate-400">🎯 停損 / 移動停利</div>
           <div id="dt-plan" class="text-[11px] font-bold text-amber-300 mt-1">尚無進場訊號</div>
         </div>
       </div>
@@ -607,7 +607,9 @@
         const pl = document.getElementById('dt-plan');
         if (pl) {
           pl.textContent = dt.plan
-            ? (dt.plan.be ? `損 ${dt.plan.sl}｜保 ${dt.plan.be}｜利 ${dt.plan.tp}` : `損 ${dt.plan.sl}｜利 ${dt.plan.tp}`)
+            ? (dt.plan.trail_act != null
+                ? `損 ${dt.plan.sl}｜移利 ${dt.plan.trail_act}啟動(回吐${dt.plan.trail_dist || 50})`
+                : (dt.plan.be ? `損 ${dt.plan.sl}｜保 ${dt.plan.be}｜利 ${dt.plan.tp}` : `損 ${dt.plan.sl}｜利 ${dt.plan.tp}`))
             : '尚無進場訊號';
         }
       }
@@ -621,7 +623,10 @@
             const op = pp.open_pos;
             const u = op.unrl_pts || 0;
             const sTag = op.session === '夜盤' ? '🌙夜盤' : '☀️日盤';
-            posPill.textContent = `🧪 ${sTag}持倉：${op.side_txt} @ ${op.entry}｜浮盈 ${u >= 0 ? '+' : ''}${f1(u)}點｜損 ${op.sl}${op.moved_be ? '(已保本)' : ''} / 利 ${op.tp}`;
+            const stopTxt = op.trail_on
+              ? `🎯移利鎖 ${op.sl}(極值 ${op.best_px ?? op.entry})`
+              : (op.tp != null ? `損 ${op.sl}${op.moved_be ? '(已保本)' : ''} / 利 ${op.tp}` : `損 ${op.sl}｜+80啟動移利`);
+            posPill.textContent = `🧪 ${sTag}持倉：${op.side_txt} @ ${op.entry}｜浮盈 ${u >= 0 ? '+' : ''}${f1(u)}點｜${stopTxt}`;
             posPill.className = `px-2 py-0.5 rounded-full text-[11px] font-bold border ${u >= 0 ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/60' : 'bg-rose-500/20 text-rose-200 border-rose-400/60'}`;
           } else {
             posPill.textContent = `⚪ 模擬空手（本場 ${pp.session_count || 0}/2 筆）`;

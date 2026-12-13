@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>⚖️ 大小微台收斂 (程式交易)｜TXF / MXF / TMF 即時價差監控 × 30日逐筆實測</title>
+  <title>⚖️ 大小微台收斂 (程式交易)｜只做 08:45 / 15:00 開盤集合競價收斂</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -44,40 +44,41 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 md:p-5 m-0 min-h-screen">
   <div class="max-w-6xl mx-auto space-y-4">
 
-    <!-- 0. Topmost 1-Line Live Signal & Action Banner -->
+    <!-- 0. Topmost 1-Line Opening-Auction Signal & Countdown Banner -->
     <section id="ts-banner" class="rounded-xl border border-sky-500/45 bg-sky-950/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
       <div class="space-y-0.5 min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-[11px] font-bold tracking-wide text-sky-300">⚖️ 大小微台收斂 (程式交易) — 當下訊號與操作建議</span>
+          <span class="text-[11px] font-bold tracking-wide text-sky-300">⚖️ 大小微台收斂 (程式交易) — 專做 08:45 日盤 ＆ 15:00 夜盤開盤集合競價</span>
           <span id="relay-pill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 border border-slate-600 text-slate-300">
             <span id="relay-dot" class="pulse-dot bg-slate-400"></span>
             <span id="relay-txt">連線兆豐雲端中繼...</span>
           </span>
         </div>
-        <div id="ts-action-main" class="text-sm md:text-base font-extrabold text-white">⏳ 正在讀取大台 / 小台 / 微台即時價差...</div>
-        <div id="ts-action-sub" class="text-[11px] text-slate-300">雙主戰場：① 開盤集合競價收斂（08:45 / 15:00，30日實測勝率 97%~100%）｜ ② 盤中極端閃離（限毫秒 API IOC，≥15~20點）</div>
+        <div id="ts-action-main" class="text-sm md:text-base font-extrabold text-white">⏳ 正在計算下一場開盤試撮倒數...</div>
+        <div id="ts-action-sub" class="text-[11px] text-slate-300">盤中不做（避開 1 秒延遲與造市商搶單）｜只盯每日 08:44:30 與 14:59:30 開盤前 30 秒試撮 → 開盤 3～10 秒收斂平倉</div>
       </div>
       <div class="flex items-center gap-2 shrink-0 self-start sm:self-center">
-        <span id="ts-mode-badge" class="px-2.5 py-1 rounded-lg font-mono font-bold text-[11px] bg-slate-800 border border-slate-600 text-slate-200">🔒 純行情監控</span>
+        <span id="ts-countdown" class="px-2.5 py-1 rounded-lg font-mono font-bold text-[11px] bg-slate-900 border border-sky-500/40 text-sky-300">倒數 --:--:--</span>
         <span id="ts-clock" class="px-2 py-1 rounded-lg font-mono text-[11px] bg-slate-900 border border-slate-700 text-slate-400">--:--:--</span>
       </div>
     </section>
 
-    <!-- 1. Live TXF / MXF / TMF Quotes & Spread Gauges -->
+    <!-- 1. Opening Auction 3-Contract Trial-Match & Quote Monitor -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="font-bold text-slate-100">📡 即時大 / 小 / 微台三合約監控（兆豐 Speedy API 同步）</span>
-          <span id="preopen-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 border border-amber-400/60 text-amber-300">🔔 開盤前試撮監控中</span>
+          <span class="font-bold text-slate-100">📡 開盤試撮三合約監控（大台 TXF / 小台 MXF / 微台 TMF）</span>
+          <span id="preopen-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 border border-amber-400/60 text-amber-300">🔔 開盤前 30 秒試撮啟動中</span>
+          <span id="postopen-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 border border-emerald-400/60 text-emerald-300">⚡ 開盤 15 秒平倉視窗</span>
         </div>
-        <span id="fs-meta" class="text-[11px] font-mono text-slate-400">合約：TXF / MXF / TMF 近月同到期</span>
+        <span id="fs-meta" class="text-[11px] font-mono text-slate-400">合約：TXF / MXF / TMF 近月同到期（開盤前後 90 秒鎖定不斷線）</span>
       </div>
 
       <!-- 3 Futures Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
         <div class="rounded-lg bg-[var(--background)] border border-slate-700/80 p-3 space-y-1">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-sky-300">🏦 大台 TXF（200元/點）</span>
+            <span class="font-bold text-sky-300">🏦 大台 TXF（定價錨・200元/點）</span>
             <span id="q-txf-sym" class="font-mono text-[11px] text-slate-400">--</span>
           </div>
           <div class="flex items-baseline justify-between gap-2">
@@ -85,7 +86,7 @@
             <span id="q-txf-chg" class="text-xs font-mono text-slate-400">--</span>
           </div>
           <div id="q-txf-ba" class="text-[11px] font-mono text-slate-400">買1 -- (--) ｜ 賣1 -- (--)</div>
-          <div id="q-txf-test" class="text-[10px] font-mono text-amber-300/90 hidden">試撮：--</div>
+          <div id="q-txf-test" class="text-[11px] font-mono text-amber-300/95 bg-amber-950/30 border border-amber-500/30 rounded px-2 py-1 hidden">試撮：--</div>
         </div>
 
         <div class="rounded-lg bg-[var(--background)] border border-slate-700/80 p-3 space-y-1">
@@ -98,7 +99,7 @@
             <span id="q-mxf-chg" class="text-xs font-mono text-slate-400">--</span>
           </div>
           <div id="q-mxf-ba" class="text-[11px] font-mono text-slate-400">買1 -- (--) ｜ 賣1 -- (--)</div>
-          <div id="q-mxf-test" class="text-[10px] font-mono text-amber-300/90 hidden">試撮：--</div>
+          <div id="q-mxf-test" class="text-[11px] font-mono text-amber-300/95 bg-amber-950/30 border border-amber-500/30 rounded px-2 py-1 hidden">試撮：--</div>
         </div>
 
         <div class="rounded-lg bg-[var(--background)] border border-slate-700/80 p-3 space-y-1">
@@ -111,63 +112,90 @@
             <span id="q-tmf-chg" class="text-xs font-mono text-slate-400">--</span>
           </div>
           <div id="q-tmf-ba" class="text-[11px] font-mono text-slate-400">買1 -- (--) ｜ 賣1 -- (--)</div>
-          <div id="q-tmf-test" class="text-[10px] font-mono text-amber-300/90 hidden">試撮：--</div>
+          <div id="q-tmf-test" class="text-[11px] font-mono text-amber-300/95 bg-amber-950/30 border border-amber-500/30 rounded px-2 py-1 hidden">試撮：--</div>
         </div>
       </div>
 
-      <!-- 3 Live Spread Gauges -->
+      <!-- 3 Spread Gauges -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
         <div id="sp-card-tx-mtx" class="rounded-lg bg-slate-900/80 border border-slate-700 p-3 space-y-1">
           <div class="flex items-center justify-between">
             <span class="text-slate-300 font-semibold">大台 − 小台（1大 ↔ 4小）</span>
-            <span id="sp-tag-tx-mtx" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400">待命</span>
+            <span id="sp-tag-tx-mtx" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400">等待開盤</span>
           </div>
           <div id="sp-val-tx-mtx" class="text-lg font-mono font-extrabold text-slate-200">-- 點</div>
-          <div id="sp-sub-tx-mtx" class="text-[11px] text-slate-400">對鎖保本門檻約 6.2 點｜開盤建議 ≥ 15 點</div>
+          <div id="sp-sub-tx-mtx" class="text-[11px] text-slate-400">保本門檻約 6.2 點｜建議門檻 ≥ 15 點</div>
         </div>
 
         <div id="sp-card-tx-tmf" class="rounded-lg bg-slate-900/80 border border-slate-700 p-3 space-y-1">
           <div class="flex items-center justify-between">
             <span class="text-slate-300 font-semibold">大台 − 微台（1大 ↔ 20微）</span>
-            <span id="sp-tag-tx-tmf" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400">待命</span>
+            <span id="sp-tag-tx-tmf" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400">等待開盤</span>
           </div>
           <div id="sp-val-tx-tmf" class="text-lg font-mono font-extrabold text-slate-200">-- 點</div>
-          <div id="sp-sub-tx-tmf" class="text-[11px] text-slate-400">對鎖保本門檻約 7.1 點｜開盤建議 ≥ 15 點</div>
+          <div id="sp-sub-tx-tmf" class="text-[11px] text-slate-400">保本門檻約 7.1 點｜建議門檻 ≥ 15 點</div>
         </div>
 
         <div id="sp-card-mtx-tmf" class="rounded-lg bg-slate-900/80 border border-slate-700 p-3 space-y-1">
           <div class="flex items-center justify-between">
             <span class="text-slate-300 font-semibold">小台 − 微台（1小 ↔ 5微）</span>
-            <span id="sp-tag-mtx-tmf" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400">待命</span>
+            <span id="sp-tag-mtx-tmf" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400">等待開盤</span>
           </div>
           <div id="sp-val-mtx-tmf" class="text-lg font-mono font-extrabold text-slate-200">-- 點</div>
-          <div id="sp-sub-mtx-tmf" class="text-[11px] text-slate-400">對鎖保本門檻約 7.4 點｜小資首選 ≥ 15 點</div>
+          <div id="sp-sub-mtx-tmf" class="text-[11px] text-slate-400">保本門檻約 7.4 點｜小資首選 ≥ 15 點</div>
         </div>
-      </div>
-
-      <!-- Intraday >=10pt live alert log (shows if any today) -->
-      <div id="live-alerts-wrap" class="hidden rounded-lg bg-slate-950/70 border border-amber-500/35 p-2.5 text-[11px]">
-        <div class="font-bold text-amber-300 mb-1">🚨 今日盤中偵測到 ≥ 10 點瞬時乖離紀錄</div>
-        <div id="live-alerts-list" class="font-mono text-slate-300 space-y-0.5 max-h-24 overflow-y-auto tbl-scroll"></div>
       </div>
     </section>
 
-    <!-- 2. Interactive Ratio & Net-Profit Calculator -->
+    <!-- 2. Stage-1 Auto Paper Verification Ledger (44:58 Trial vs 45:00 Open vs 45:10 Exit) -->
+    <section class="bg-[var(--card)] border border-emerald-500/35 rounded-xl p-4 space-y-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <div>
+          <h2 class="text-sm font-bold text-emerald-300">🧪 階段一：開盤試撮實盤對照帳本（純模擬・零下單）</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">每場日/夜盤自動紀錄「44:58 試撮看到的價差 → 45:00 真實集合競價開盤 → 45:10 收斂平倉淨利」，實測驗證試撮命中率</p>
+        </div>
+        <div class="flex flex-wrap gap-2 font-mono text-[11px]">
+          <span id="oa-stat-cnt" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">已錄 0 場（觸發 0 筆）</span>
+          <span id="oa-stat-wr" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-emerald-300">勝率 --</span>
+          <span id="oa-stat-pts" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-sky-300">累計 -- 點</span>
+        </div>
+      </div>
+      <div id="oa-empty" class="rounded-lg bg-[var(--background)] border border-slate-700/70 p-3 text-[11px] text-slate-300">
+        📌 本機兆豐監控已啟動全自動開盤錄影（含開盤前後 90 秒不斷線保護）。從下一場 <strong>08:45 / 15:00</strong> 開盤開始，會自動記錄每場「試撮價差 vs 真實開盤價差 vs 10 秒對鎖淨利」於此表。
+      </div>
+      <div id="oa-table-wrap" class="hidden overflow-x-auto max-h-56 overflow-y-auto tbl-scroll">
+        <table class="w-full text-[11px] font-mono border-collapse">
+          <thead class="sticky top-0 bg-slate-900">
+            <tr class="text-slate-400 border-b border-slate-700 text-right">
+              <th class="py-1.5 px-2 text-left font-sans">日期 / 盤別</th>
+              <th class="py-1.5 px-1.5 font-sans">44:58 試撮(大-微)</th>
+              <th class="py-1.5 px-1.5 font-sans">45:00 開盤(大-微)</th>
+              <th class="py-1.5 px-1.5 font-sans">觸發配對(≥15)</th>
+              <th class="py-1.5 px-1.5 font-sans">毛收斂</th>
+              <th class="py-1.5 px-2 font-sans">扣稅費淨利</th>
+            </tr>
+          </thead>
+          <tbody id="oa-tbody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Opening Auction Ratio & Net-Profit Calculator -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
         <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
-          <h2 class="text-sm font-bold">🧮 大小微台收斂配比＆成本試算</h2>
-          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">含真實期交稅 0.002%×2</span>
+          <h2 class="text-sm font-bold">🧮 開盤收斂配比＆真實成本試算</h2>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">含期交稅 0.002%×2</span>
         </div>
 
         <div>
-          <label class="block text-[var(--muted-foreground)] mb-1">套利組合模式</label>
+          <label class="block text-[var(--muted-foreground)] mb-1">開盤執行組合模式</label>
           <select id="in-mode" onchange="recalc()" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] font-medium text-slate-100">
-            <option value="mtx_tmf" selected>🎯 小台 ↔ 微台雙邊對鎖（1 小配 5 微｜小資最推）</option>
-            <option value="tx_mtx">🏦 大台 ↔ 小台雙邊對鎖（1 大配 4 小｜30日勝率 98%~100%）</option>
-            <option value="tx_tmf">⚡ 大台 ↔ 微台雙邊對鎖（1 大配 20 微｜價差最大）</option>
-            <option value="single_tmf">🏃 單邊追向大台：只打微台 3 秒平倉（柴柴 SOP）</option>
-            <option value="single_mtx">🏃 單邊追向大台：只打小台 3 秒平倉（柴柴 SOP）</option>
+            <option value="mtx_tmf" selected>🎯 小台 ↔ 微台雙邊對鎖（1 小配 5 微｜小資最推・勝率 97%）</option>
+            <option value="tx_mtx">🏦 大台 ↔ 小台雙邊對鎖（1 大配 4 小｜勝率 100%）</option>
+            <option value="tx_tmf">⚡ 大台 ↔ 微台雙邊對鎖（1 大配 20 微｜價差最肥・勝率 98%）</option>
+            <option value="single_tmf">🏃 單邊追向大台：只打微台 3 秒平倉（柴柴便當錢 SOP）</option>
+            <option value="single_mtx">🏃 單邊追向大台：只打小台 3 秒平倉（柴柴便當錢 SOP）</option>
           </select>
         </div>
 
@@ -177,22 +205,22 @@
             <input id="in-sets" type="number" value="1" min="1" max="50" step="1" oninput="recalc()" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono font-bold text-white" />
           </div>
           <div>
-            <label class="block text-[var(--muted-foreground)] mb-1">進場價差門檻（點）</label>
+            <label class="block text-[var(--muted-foreground)] mb-1">開盤進場價差門檻（點）</label>
             <input id="in-spread" type="number" value="15" min="1" max="200" step="1" oninput="recalc()" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--primary)] font-mono font-bold text-sky-300" />
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] text-[var(--muted-foreground)]">快速價差：</span>
+          <span class="text-[11px] text-[var(--muted-foreground)]">開盤門檻速選：</span>
           <button type="button" onclick="setSpreadPreset(10)" class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-sky-400 font-mono">10點</button>
-          <button type="button" onclick="setSpreadPreset(15)" class="px-2 py-0.5 rounded bg-[var(--background)] border border-sky-500/60 text-sky-300 hover:border-sky-400 font-mono">15點(推薦)</button>
-          <button type="button" onclick="setSpreadPreset(20)" class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-sky-400 font-mono">20點(滿勝率)</button>
+          <button type="button" onclick="setSpreadPreset(15)" class="px-2 py-0.5 rounded bg-[var(--background)] border border-sky-500/60 text-sky-300 hover:border-sky-400 font-mono">15點(黃金門檻)</button>
+          <button type="button" onclick="setSpreadPreset(20)" class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-sky-400 font-mono">20點(100%勝率)</button>
           <button type="button" onclick="setSpreadPreset(35)" class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-sky-400 font-mono">35點(日盤中位)</button>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[var(--muted-foreground)] mb-1">收斂殘差＋預估滑價（點）</label>
+            <label class="block text-[var(--muted-foreground)] mb-1">收斂殘差＋滑價（點）</label>
             <input id="in-slip" type="number" value="2" min="0" max="20" step="0.5" oninput="recalc()" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono" />
           </div>
           <div>
@@ -228,7 +256,7 @@
             <div id="out-be-sub" class="text-[11px] text-[var(--muted-foreground)] mt-0.5">--</div>
           </div>
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
-            <div class="text-[var(--muted-foreground)]">💰 單次收斂預估實拿淨利</div>
+            <div class="text-[var(--muted-foreground)]">💰 單次開盤收斂預估實拿淨利</div>
             <div id="out-net-twd" class="text-xl font-mono font-extrabold text-emerald-400 mt-1">--</div>
             <div id="out-net-sub" class="text-[11px] text-[var(--muted-foreground)] mt-0.5">--</div>
           </div>
@@ -246,40 +274,37 @@
 
         <!-- Auto Execution Spec Card -->
         <div id="out-order-spec" class="bg-[var(--card)] border border-sky-500/40 rounded-xl p-3.5 space-y-1.5 leading-relaxed">
-          <div class="font-bold text-sky-300">🤖 程式交易執行規格摘要</div>
+          <div class="font-bold text-sky-300">🤖 開盤集合競價程式執行規格</div>
           <div id="out-order-body" class="font-mono text-[11px] text-slate-200">--</div>
         </div>
       </div>
     </section>
 
-    <!-- 3. 30-Day Official TAIFEX Tick Backtest Evidence -->
+    <!-- 4. 30-Day Official TAIFEX Opening Auction Backtest (60 Sessions) -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4 text-xs">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
         <div>
-          <h2 class="text-sm font-bold">📊 30 日期交所官方逐筆實證回測（2,000 萬+ 筆真實成交檔）</h2>
+          <h2 class="text-sm font-bold">📊 近 30 日期交所官方「開盤集合競價」實證回測（60 場日夜盤）</h2>
           <p id="bt-meta" class="text-[11px] text-[var(--muted-foreground)] mt-0.5">載入期交所官方 Daily_YYYY_MM_DD.zip 統計中...</p>
         </div>
-        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold text-[11px]">✅ 已扣除真實期交稅＋手續費＋滑價</span>
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold text-[11px]">✅ 已扣真實期交稅＋手續費＋2點滑價</span>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- Left: Opening Auction Convergence -->
+        <!-- Left: 10s Pairs Hedge Performance -->
         <div class="rounded-xl bg-[var(--background)] border border-emerald-500/35 p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="font-bold text-emerald-300 text-xs">🏆 主戰場 ①：開盤集合競價收斂（08:45 日盤 ＋ 15:00 夜盤）</h3>
-            <span class="text-[10px] font-mono text-emerald-200 bg-emerald-950 px-2 py-0.5 rounded">60 場實測</span>
+            <h3 class="font-bold text-emerald-300 text-xs">🏆 雙邊對鎖：開盤成交 → 10 秒收斂平倉（勝率 97%～100%）</h3>
+            <span class="text-[10px] font-mono text-emerald-200 bg-emerald-950 px-2 py-0.5 rounded">無方向風險</span>
           </div>
-          <p class="text-[11px] text-slate-300 leading-relaxed">
-            開盤前 30 秒試撮揭露價差，程式於 <strong class="text-white">08:44:58 / 14:59:58</strong> 同步掛進集合競價，<strong class="text-emerald-300">免搶毫秒延遲</strong>，開盤後 <strong class="text-white">3～10 秒</strong> 收斂平倉。近 30 日大−微開盤價差中位數高達 <strong id="stat-open-med" class="text-amber-300">--</strong> 點！
-          </p>
           <div class="overflow-x-auto tbl-scroll">
             <table class="w-full text-[11px] font-mono border-collapse">
               <thead>
                 <tr class="text-slate-400 border-b border-slate-700 text-right">
                   <th class="py-1.5 pr-2 text-left font-sans">組合 / 門檻</th>
                   <th class="py-1.5 px-1.5 font-sans">次數</th>
-                  <th class="py-1.5 px-1.5 font-sans">10s對鎖淨均</th>
-                  <th class="py-1.5 px-1.5 font-sans">對鎖勝率</th>
+                  <th class="py-1.5 px-1.5 font-sans">10s淨均</th>
+                  <th class="py-1.5 px-1.5 font-sans">勝率</th>
                   <th class="py-1.5 pl-1.5 font-sans">30日總淨點</th>
                 </tr>
               </thead>
@@ -290,29 +315,31 @@
           </div>
         </div>
 
-        <!-- Right: Intraday 0s vs 1s Latency Reality Check -->
-        <div class="rounded-xl bg-[var(--background)] border border-amber-500/35 p-3.5 space-y-2.5">
+        <!-- Right: Day vs Night & Pairs vs Single-Leg Comparison -->
+        <div class="rounded-xl bg-[var(--background)] border border-sky-500/35 p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="font-bold text-amber-300 text-xs">⚠️ 主戰場 ②：盤中連續撮合「毫秒 vs 慢 1 秒」殘酷實測</h3>
-            <span class="text-[10px] font-mono text-amber-200 bg-amber-950 px-2 py-0.5 rounded">同秒成交驗證</span>
+            <h3 class="font-bold text-sky-300 text-xs">☀️ 日盤 08:45 vs 🌙 夜盤 15:00 ＆ 雙邊 vs 單邊比較</h3>
+            <span class="text-[10px] font-mono text-sky-200 bg-sky-950 px-2 py-0.5 rounded">分布與穩定度</span>
           </div>
-          <p class="text-[11px] text-slate-300 leading-relaxed">
-            盤中乖離平均 <strong class="text-white">2.3～4.9 秒</strong> 就被造市商吃光：<strong class="text-emerald-300">毫秒級 API 事件觸發（≈0s）勝率 99%</strong>；但只要<strong class="text-rose-300">慢 1 秒（手點或 1 秒輪詢）</strong>，10～15 點以下幾乎全部倒賠，盤中非低延遲程式必須拉高到 <strong class="text-amber-300">≥ 20 點</strong> 極端閃崩才出手！
-          </p>
           <div class="overflow-x-auto tbl-scroll">
             <table class="w-full text-[11px] font-mono border-collapse">
               <thead>
                 <tr class="text-slate-400 border-b border-slate-700 text-right">
-                  <th class="py-1.5 pr-2 text-left font-sans">組合 / 門檻</th>
-                  <th class="py-1.5 px-1.5 font-sans">毫秒(0s)淨均/WR</th>
-                  <th class="py-1.5 pl-1.5 font-sans">慢1秒(1s)淨均/WR</th>
+                  <th class="py-1.5 pr-2 text-left font-sans">商品組合</th>
+                  <th class="py-1.5 px-1.5 font-sans">日盤中位</th>
+                  <th class="py-1.5 px-1.5 font-sans">夜盤中位</th>
+                  <th class="py-1.5 px-1.5 font-sans">最大價差</th>
+                  <th class="py-1.5 pl-1.5 font-sans">單邊3s勝率(≥15)</th>
                 </tr>
               </thead>
-              <tbody id="tbl-intra-bt" class="divide-y divide-slate-800/80">
-                <tr><td colspan="3" class="py-3 text-center text-slate-400">載入中...</td></tr>
+              <tbody id="tbl-open-cmp" class="divide-y divide-slate-800/80">
+                <tr><td colspan="5" class="py-3 text-center text-slate-400">載入中...</td></tr>
               </tbody>
             </table>
           </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed pt-1">
+            💡 <strong>實證重點</strong>：① <strong>日盤 08:45 肉比夜盤多約 1 倍</strong>（大−微中位 35 點 vs 夜盤 17.5 點）；② 單邊打微/小台 3 秒雖省一半成本，但遇大盤瞬間同向甩尾勝率降至 57%~78%，<strong>程式自動化一律優先選「雙邊對鎖 10 秒平倉（97%~100% 勝率）」</strong>！
+          </p>
         </div>
       </div>
 
@@ -341,7 +368,7 @@
                   <th class="py-1.5 px-1.5 font-sans">大−小</th>
                   <th class="py-1.5 px-1.5 font-sans">大−微</th>
                   <th class="py-1.5 px-1.5 font-sans">小−微</th>
-                  <th class="py-1.5 px-2 font-sans">10s收斂(大-微)</th>
+                  <th class="py-1.5 px-2 font-sans">10s對鎖(大-微)</th>
                 </tr>
               </thead>
               <tbody id="tbl-open-events" class="divide-y divide-slate-800/70"></tbody>
@@ -351,37 +378,34 @@
       </details>
     </section>
 
-    <!-- 4. Algo Trading Execution SOP & Risk Guards -->
+    <!-- 5. Opening-Only Algo SOP & Safety Guards -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
-      <h2 class="text-sm font-bold border-b border-[var(--border)] pb-2">🤖 程式交易實戰 SOP ＆ 風控熔斷架構（對接兆豐 Speedy API 藍圖）</h2>
+      <h2 class="text-sm font-bold border-b border-[var(--border)] pb-2">🤖 開盤集合競價程式交易 SOP（只做每日 08:45 ＆ 15:00）</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 leading-relaxed">
         <div class="rounded-lg bg-[var(--background)] border border-emerald-500/30 p-3 space-y-1.5">
-          <div class="font-bold text-emerald-300">① 開盤試撮引擎（首推・高勝率）</div>
+          <div class="font-bold text-emerald-300">① 開盤前 30 秒試撮判定</div>
           <ul class="list-disc pl-4 text-slate-300 space-y-1 text-[11px]">
-            <li><strong>08:44:30 / 14:59:30</strong> 起監聽 <code>IsTestMatch</code> 最後 5 筆試撮價（35/40/45/50/55 秒）。</li>
-            <li>以 <strong>大台 TXF 為定價錨</strong>，確認小/微台反向五檔堆單量大、且 <code>|試撮價差| ≥ 15 點</code>。</li>
-            <li><strong>08:44:58</strong> 同步送出雙腿限價（讓 2~3 點確保集合競價成交）或單邊打微/小台。</li>
-            <li><strong>08:45:03～10</strong> 價差收斂至 ≤ 2 點立即平倉；<strong>最遲 15 秒強制市價結清，絕不留倉</strong>。</li>
+            <li><strong>08:44:30 / 14:59:30</strong> 起只看最後 5 筆試撮（35/40/45/50/55 秒），前面雜訊全略過。</li>
+            <li>以<strong>大台 TXF</strong> 為主力定價基準，確認最後一跳（55 秒）方向與小/微台落後價差 <strong>≥ 15 點</strong>。</li>
+            <li>檢查便宜／貴方五檔委買委賣量是否充足（確保開盤不會抽單變臉）。</li>
           </ul>
         </div>
 
         <div class="rounded-lg bg-[var(--background)] border border-sky-500/30 p-3 space-y-1.5">
-          <div class="font-bold text-sky-300">② 盤中極端閃離引擎（進階毫秒 API）</div>
+          <div class="font-bold text-sky-300">② 58 秒雙腿進場 → 10 秒結清</div>
           <ul class="list-disc pl-4 text-slate-300 space-y-1 text-[11px]">
-            <li>必須由券商原生 API <strong><code>OnOrderBook</code> 事件直接觸發</strong>（延遲 &lt; 50ms），嚴禁 1 秒輪詢。</li>
-            <li>不看成交價，改看<strong>真實可執行五檔價差</strong>：<code>Bid_貴 − Ask_便宜 ≥ 門檻</code>（雙邊五檔量 ≥ 欲下口數 3 倍）。</li>
-            <li><strong>先打流動性較弱的腿（微台 / 小台 IOC）</strong>，收到 <code>OnOrderReport</code> 成交回報後毫秒級對沖大台/小台。</li>
-            <li>若價差收斂 ≤ 1 點即反手平倉；超時 30 秒未收斂直接平倉退場。</li>
+            <li><strong>08:44:58 / 14:59:58</strong> 同步掛出雙腿「限價讓 3～5 點」（確保開盤第一價同時撮合、又防極端穿價）。</li>
+            <li><strong>08:45:00</strong> 開盤成交後，只要價差收斂至 <strong>≤ 2 點</strong> 立即雙腿市價／範圍市價平倉。</li>
+            <li><strong>硬時間停損</strong>：不管賺賠，開盤滿 <strong>10～15 秒</strong> 強制全數結清，絕不把套利單抱成方向單。</li>
           </ul>
         </div>
 
         <div class="rounded-lg bg-[var(--background)] border border-rose-500/30 p-3 space-y-1.5">
-          <div class="font-bold text-rose-300">③ 瘸腿風控與安全鐵律（Leg Risk Guard）</div>
+          <div class="font-bold text-rose-300">③ 瘸腿保護與階段一驗證</div>
           <ul class="list-disc pl-4 text-slate-300 space-y-1 text-[11px]">
-            <li><strong>單邊瘸腿熔斷</strong>：若第一腿成交、第二腿 <code>IOC</code> 超過 1.5 秒未成交，程式立刻以市價補沖或反手平掉第一腿，禁曝險。</li>
-            <li><strong>單日虧損熔斷</strong>：單日淨損達 <code>-30 點</code> 或連續 2 筆失敗自動停機鎖死。</li>
-            <li><strong>結算日＆換倉避雷</strong>：確保三商品鎖定<strong>同到期月（<code>MaturityDate</code> 相同）</strong>，每月第三個週三 13:00 後禁開新倉。</li>
-            <li><strong>目前階段一狀態</strong>：本系統仍嚴守<strong>純行情唯讀（<code>spdQuoteAPI</code>）</strong>，絕無自動下單風險。</li>
+            <li><strong>單邊瘸腿熔斷</strong>：若開盤 08:45:01 回報只有一腿成交、另一腿未成，立刻市價補齊或直接平掉已成腿。</li>
+            <li><strong>不斷線鎖定</strong>：本機監控已於 <code>08:43:50~08:45:30</code> 與 <code>14:58:50~15:00:30</code> 暫停 CC 巡航，確保三合約零斷線。</li>
+            <li><strong>目前階段一（純模擬）</strong>：先連續驗證 1～2 週上方「44:58 試撮 vs 45:00 真實成交」吻合度，達標再進入下單串接。</li>
           </ul>
         </div>
       </div>
@@ -399,6 +423,40 @@
     const fmtSign = (v, d = 1) => (v === null || v === undefined || Number.isNaN(v)) ? '--' : (v > 0 ? '+' : '') + Number(v).toFixed(d);
     const fmtTwd = (v) => (v >= 0 ? '+NT$' : '-NT$') + Math.abs(Math.round(v)).toLocaleString('zh-TW');
 
+    function getNextOpenWindow() {
+      const now = new Date();
+      // Check candidate weekday openings (08:44:30 and 14:59:30) over next 5 days
+      for (let d = 0; d <= 5; d++) {
+        const base = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d);
+        const dow = base.getDay();
+        if (dow === 0 || dow === 6) continue;
+        const cands = [
+          { dt: new Date(base.getFullYear(), base.getMonth(), base.getDate(), 8, 44, 30), label: '日盤 08:44:30 試撮', sess: 'day' },
+          { dt: new Date(base.getFullYear(), base.getMonth(), base.getDate(), 14, 59, 30), label: '夜盤 14:59:30 試撮', sess: 'night' },
+        ];
+        for (const c of cands) {
+          if (c.dt.getTime() > now.getTime()) {
+            const wNames = ['日', '一', '二', '三', '四', '五', '六'];
+            const dayTag = d === 0 ? '今日' : (d === 1 ? '明日' : `週${wNames[dow]}`);
+            return { ...c, fullLabel: `${dayTag} ${c.label}`, diffSec: Math.max(0, Math.floor((c.dt.getTime() - now.getTime()) / 1000)) };
+          }
+        }
+      }
+      return null;
+    }
+
+    function updateCountdown() {
+      const nxt = getNextOpenWindow();
+      const el = document.getElementById('ts-countdown');
+      if (!nxt || !el) return null;
+      const h = Math.floor(nxt.diffSec / 3600);
+      const m = Math.floor((nxt.diffSec % 3600) / 60);
+      const s = nxt.diffSec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      el.textContent = `距試撮 ${pad(h)}:${pad(m)}:${pad(s)}`;
+      return nxt;
+    }
+
     function setSpreadPreset(pts) {
       document.getElementById('in-spread').value = pts;
       recalc();
@@ -414,60 +472,51 @@
       const feeMtx = Math.max(0, parseFloat(document.getElementById('in-fee-mtx').value) || 18);
       const feeTmf = Math.max(0, parseFloat(document.getElementById('in-fee-tmf').value) || 8);
 
-      // TAIFEX futures transaction tax: 0.002% per side => 0.004% round trip
       const taxRateRT = 0.00004;
       const taxTxRT = idx * 200 * taxRateRT;
       const taxMtxRT = idx * 50 * taxRateRT;
       const taxTmfRT = idx * 10 * taxRateRT;
 
-      let multTwd = 50; // NT$ per 1 spread point per 1 set
-      let rtCostTwdPerSet = 0;
-      let marginEstPerSet = 0;
-      let pairKey = 'MTX-TMF';
-      let isPair = true;
-      let legDesc = '';
-      let marginNote = '';
-
-      // Approximate TAIFEX initial margins (at ~37,000 index, ~7-9% margin ratio)
+      let multTwd = 50, rtCostTwdPerSet = 0, marginEstPerSet = 0, pairKey = 'MTX-TMF', isPair = true, legDesc = '', marginNote = '';
       const mTx = 360000, mMtx = 90000, mTmf = 18000;
 
       if (mode === 'mtx_tmf') {
         multTwd = 50;
         rtCostTwdPerSet = (feeMtx * 2 + taxMtxRT) + 5 * (feeTmf * 2 + taxTmfRT);
-        marginEstPerSet = mMtx + 5 * mTmf; // ~18萬開倉緩衝（互抵後可大幅釋放）
+        marginEstPerSet = mMtx + 5 * mTmf;
         pairKey = 'MTX-TMF';
-        legDesc = `${sets} 口小台 MXF ↔ ${sets * 5} 口微台 TMF（等值 1:5 雙邊對鎖）`;
+        legDesc = `${sets} 口小台 MXF ↔ ${sets * 5} 口微台 TMF（1:5 雙邊對鎖）`;
         marginNote = `開倉預留雙邊約 NT$${(marginEstPerSet * sets / 10000).toFixed(1)} 萬（期交所多空互抵後保證金大幅減收）`;
       } else if (mode === 'tx_mtx') {
         multTwd = 200;
         rtCostTwdPerSet = (feeTx * 2 + taxTxRT) + 4 * (feeMtx * 2 + taxMtxRT);
         marginEstPerSet = mTx + 4 * mMtx;
         pairKey = 'TX-MTX';
-        legDesc = `${sets} 口大台 TXF ↔ ${sets * 4} 口小台 MXF（等值 1:4 雙邊對鎖）`;
+        legDesc = `${sets} 口大台 TXF ↔ ${sets * 4} 口小台 MXF（1:4 雙邊對鎖）`;
         marginNote = `開倉預留雙邊約 NT$${(marginEstPerSet * sets / 10000).toFixed(1)} 萬（1大4小可申請多空部位互抵）`;
       } else if (mode === 'tx_tmf') {
         multTwd = 200;
         rtCostTwdPerSet = (feeTx * 2 + taxTxRT) + 20 * (feeTmf * 2 + taxTmfRT);
         marginEstPerSet = mTx + 20 * mTmf;
         pairKey = 'TX-TMF';
-        legDesc = `${sets} 口大台 TXF ↔ ${sets * 20} 口微台 TMF（等值 1:20 雙邊對鎖）`;
-        marginNote = `開倉預留雙邊約 NT$${(marginEstPerSet * sets / 10000).toFixed(1)} 萬（注意微台五檔深度，建議小組數）`;
+        legDesc = `${sets} 口大台 TXF ↔ ${sets * 20} 口微台 TMF（1:20 雙邊對鎖）`;
+        marginNote = `開倉預留雙邊約 NT$${(marginEstPerSet * sets / 10000).toFixed(1)} 萬（注意微台五檔量，建議小組數）`;
       } else if (mode === 'single_tmf') {
         multTwd = 10;
         isPair = false;
         rtCostTwdPerSet = feeTmf * 2 + taxTmfRT;
         marginEstPerSet = mTmf * 1.5;
         pairKey = 'TX-TMF';
-        legDesc = `單邊 ${sets} 口微台 TMF（盯大台試撮價，開盤 3 秒內強制平倉）`;
-        marginNote = `單邊僅需約 NT$${(marginEstPerSet * sets / 10000).toFixed(1)} 萬（無對鎖，需嚴格 3 秒平倉控風險）`;
+        legDesc = `單邊 ${sets} 口微台 TMF（盯大台試撮價，開盤 3 秒強制平倉）`;
+        marginNote = `單邊僅需約 NT$${(marginEstPerSet * sets / 10000).toFixed(1)} 萬（無對鎖，嚴守 3 秒停利/停損）`;
       } else {
         multTwd = 50;
         isPair = false;
         rtCostTwdPerSet = feeMtx * 2 + taxMtxRT;
         marginEstPerSet = mMtx * 1.5;
         pairKey = 'TX-MTX';
-        legDesc = `單邊 ${sets} 口小台 MXF（盯大台試撮價，開盤 3 秒內強制平倉）`;
-        marginNote = `單邊僅需約 NT$${(marginEstPerSet * sets / 10000).toFixed(1)} 萬（無對鎖，需嚴格 3 秒平倉控風險）`;
+        legDesc = `單邊 ${sets} 口小台 MXF（盯大台試撮價，開盤 3 秒強制平倉）`;
+        marginNote = `單邊僅需約 NT$${(marginEstPerSet * sets / 10000).toFixed(1)} 萬（無對鎖，嚴守 3 秒停利/停損）`;
       }
 
       const costPts = rtCostTwdPerSet / multTwd;
@@ -482,37 +531,34 @@
       const netEl = document.getElementById('out-net-twd');
       netEl.textContent = fmtTwd(netTwd);
       netEl.className = `text-xl font-mono font-extrabold mt-1 ${netTwd > 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-      document.getElementById('out-net-sub').textContent = `單組淨賺 ${fmtSign(netPts, 1)} 點 × NT$${multTwd} × ${sets} 組（毛利 ${spreadPts} 點 − 總成本 NT$${Math.round(totalCostTwd).toLocaleString()}）`;
+      document.getElementById('out-net-sub').textContent = `單組淨賺 ${fmtSign(netPts, 1)} 點 × NT$${multTwd} × ${sets} 組（毛利 ${spreadPts} 點 − 成本 NT$${Math.round(totalCostTwd).toLocaleString()}）`;
 
       document.getElementById('out-margin').textContent = `約 NT$${((marginEstPerSet * sets) / 10000).toFixed(1)} 萬`;
       document.getElementById('out-margin-sub').textContent = marginNote;
 
-      // Estimate monthly PnL from real 30d opening backtest matching threshold
-      let monTxt = '待載入實測...', monSub = '依近 30 日官方逐筆開盤統計';
+      let monTxt = '待載入實測...', monSub = '依近 30 日官方開盤逐筆統計';
       if (BT_DATA && BT_DATA.open_summary && BT_DATA.open_summary[pairKey]) {
         const tiers = BT_DATA.open_summary[pairKey].tiers || [];
-        // Pick closest tier <= spreadPts, else lowest tier
         const matched = [...tiers].reverse().find(t => t.thresh <= spreadPts) || tiers[0];
         if (matched) {
           const avgPts = isPair ? matched.pair_net_avg : matched.single_net_avg;
           const wr = isPair ? matched.pair_wr : matched.single_wr;
           const sumPts = isPair ? matched.pair_net_sum : matched.single_net_sum;
-          const monTwd = sumPts * multTwd * sets;
-          monTxt = fmtTwd(monTwd);
-          monSub = `近 30 日 ${pairKey} 開盤 ≥${matched.thresh} 點共 ${matched.n} 次｜實測勝率 ${wr}%｜均淨 ${fmtSign(avgPts, 1)} 點`;
+          monTxt = fmtTwd(sumPts * multTwd * sets);
+          monSub = `近 30 日 ${pairKey} 開盤 ≥${matched.thresh} 點共 ${matched.n} 次｜勝率 ${wr}%｜均淨 ${fmtSign(avgPts, 1)} 點`;
         }
       }
       document.getElementById('out-monthly-twd').textContent = monTxt;
       document.getElementById('out-monthly-sub').textContent = monSub;
 
       const warnLow = netPts <= 2
-        ? `<span class="text-rose-400 font-bold">⚠️ 目前設定價差 ${spreadPts} 點扣完稅費滑價 (${bePts.toFixed(1)} 點) 利潤過薄，建議門檻至少設 ≥ ${Math.ceil(bePts + 6)} 點！</span><br>`
+        ? `<span class="text-rose-400 font-bold">⚠️ 目前門檻 ${spreadPts} 點扣完成本 (${bePts.toFixed(1)} 點) 緩衝過薄，建議門檻至少設 ≥ 15 點！</span><br>`
         : '';
       document.getElementById('out-order-body').innerHTML =
         warnLow +
         `• 配比規模：${legDesc}<br>` +
-        `• 開盤觸發（推薦）：08:44:55 / 14:59:55 若 <strong>|試撮價差| ≥ ${spreadPts} 點</strong> → 58 秒同步送進集合競價（空貴・買便宜）→ 開盤後 <strong>3～10 秒收斂至 ≤ ${slipPts} 點平倉</strong>。<br>` +
-        `• 盤中觸發（限低延遲 API）：須由 <code>OnOrderBook</code> 確認 <strong>Bid_貴 − Ask_便宜 ≥ ${Math.max(15, Math.ceil(bePts + 8))} 點</strong> 且五檔量充足再雙腿 IOC，逾 30 秒強制退場。`;
+        `• 進場時機：每日 <strong>08:44:55 / 14:59:55</strong> 若 <strong>|試撮價差| ≥ ${spreadPts} 點</strong> → <strong>58 秒</strong> 同步送進集合競價（空貴・買便宜，限價讓 3~5 點保成交）。<br>` +
+        `• 出場紀律：08:45:00 / 15:00:00 成交後，價差收斂至 <strong>≤ ${slipPts} 點</strong> 立即平倉；<strong>最遲滿 ${isPair ? '10～15' : '3'} 秒強制市價結清</strong>，其餘盤中時間完全空手！`;
     }
 
     function renderBacktest(data) {
@@ -521,18 +567,12 @@
       document.getElementById('bt-meta').textContent =
         `樣本：${m.date_from} ～ ${m.date_to}（共 ${m.days} 個交易日、${m.sessions} 場日夜開盤）｜來源：${m.source}`;
 
-      const txTmfOpen = data.open_summary['TX-TMF'];
-      if (txTmfOpen) {
-        document.getElementById('stat-open-med').textContent = `${txTmfOpen.median} 點（日盤 ${txTmfOpen.day_median} 點 / 最大 ${txTmfOpen.max} 點）`;
-      }
-
-      // Opening backtest summary rows
-      const openRows = [];
       const orderPairs = [
         { k: 'TX-MTX', lbl: '大−小 (1:4)' },
         { k: 'TX-TMF', lbl: '大−微 (1:20)' },
         { k: 'MTX-TMF', lbl: '小−微 (1:5)' },
       ];
+      const openRows = [];
       orderPairs.forEach(p => {
         const s = data.open_summary[p.k];
         if (!s) return;
@@ -551,26 +591,22 @@
       });
       document.getElementById('tbl-open-bt').innerHTML = openRows.join('');
 
-      // Intraday 0s vs 1s comparison rows
-      const intraRows = [];
+      const cmpRows = [];
       orderPairs.forEach(p => {
-        const s = data.intraday_summary[p.k];
+        const s = data.open_summary[p.k];
         if (!s) return;
-        [10, 15, 20].forEach(th => {
-          const r0 = (s.backtest || []).find(x => x.thresh === th && x.delay === 0);
-          const r1 = (s.backtest || []).find(x => x.thresh === th && x.delay === 1);
-          if (!r0 || !r1) return;
-          const c1 = r1.net_avg > 0 ? 'text-emerald-400' : 'text-rose-400';
-          intraRows.push(`
-            <tr>
-              <td class="py-1.5 pr-2 text-left text-slate-200 font-sans">${p.lbl} <span class="font-mono text-amber-300">≥${th}點</span> <span class="text-[10px] text-slate-500">(${r0.n}次)</span></td>
-              <td class="py-1.5 px-1.5 text-right text-emerald-400 font-bold">${fmtSign(r0.net_avg, 1)}點 / ${r0.wr.toFixed(0)}%</td>
-              <td class="py-1.5 pl-1.5 text-right ${c1} font-bold">${fmtSign(r1.net_avg, 1)}點 / ${r1.wr.toFixed(0)}%</td>
-            </tr>
-          `);
-        });
+        const t15 = (s.tiers || []).find(t => t.thresh === 15) || {};
+        cmpRows.push(`
+          <tr>
+            <td class="py-1.5 pr-2 text-left text-slate-200 font-sans font-semibold">${p.lbl}</td>
+            <td class="py-1.5 px-1.5 text-right font-bold text-amber-300">${s.day_median}點</td>
+            <td class="py-1.5 px-1.5 text-right text-indigo-300">${s.night_median}點</td>
+            <td class="py-1.5 px-1.5 text-right text-rose-300 font-bold">${s.max}點</td>
+            <td class="py-1.5 pl-1.5 text-right text-slate-300">${t15.single_wr != null ? t15.single_wr.toFixed(0) + '%' : '--'}</td>
+          </tr>
+        `);
       });
-      document.getElementById('tbl-intra-bt').innerHTML = intraRows.join('');
+      document.getElementById('tbl-open-cmp').innerHTML = cmpRows.join('');
 
       renderOpenEventsTable();
       recalc();
@@ -581,11 +617,9 @@
       ['all', 'ge15', 'day', 'night'].forEach(k => {
         const btn = document.getElementById('flt-' + k);
         if (!btn) return;
-        if (k === flt) {
-          btn.className = 'px-2.5 py-1 rounded bg-sky-600 text-white font-bold';
-        } else {
-          btn.className = 'px-2.5 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700';
-        }
+        btn.className = k === flt
+          ? 'px-2.5 py-1 rounded bg-sky-600 text-white font-bold'
+          : 'px-2.5 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700';
       });
       renderOpenEventsTable();
     }
@@ -618,6 +652,31 @@
       }).join('');
     }
 
+    function renderOpenPaper(op) {
+      if (!op) return;
+      document.getElementById('oa-stat-cnt').textContent = `已錄 ${op.total_sessions || 0} 場（達標 ${op.triggered_count || 0} 筆）`;
+      document.getElementById('oa-stat-wr').textContent = `勝率 ${op.win_rate != null ? op.win_rate + '%' : '--'}`;
+      document.getElementById('oa-stat-pts').textContent = `累計 ${op.triggered_count ? fmtSign(op.cum_net_pts, 1) : '--'} 點`;
+      const rec = op.recent || [];
+      document.getElementById('oa-empty').classList.toggle('hidden', rec.length > 0);
+      document.getElementById('oa-table-wrap').classList.toggle('hidden', rec.length === 0);
+      if (rec.length > 0) {
+        document.getElementById('oa-tbody').innerHTML = rec.map(r => {
+          const nCls = r.net_pts > 0 ? 'text-emerald-400 font-bold' : (r.net_pts < 0 ? 'text-rose-400 font-bold' : 'text-slate-300');
+          return `
+            <tr class="hover:bg-slate-800/40">
+              <td class="py-1 px-2 text-left text-slate-200">${r.date} ${r.sess === 'day' ? '<span class="text-amber-300">日</span>' : '<span class="text-indigo-300">夜</span>'}</td>
+              <td class="py-1 px-1.5 text-right text-amber-300">${fmtSign(r.test_tx_tmf, 1)}點</td>
+              <td class="py-1 px-1.5 text-right text-sky-300">${fmtSign(r.open_tx_tmf, 1)}點</td>
+              <td class="py-1 px-1.5 text-right">${r.triggered ? `<span class="text-emerald-300 font-bold">✅ ${r.pair}</span>` : '<span class="text-slate-500">未達標</span>'}</td>
+              <td class="py-1 px-1.5 text-right text-slate-300">${fmtSign(r.gross_pts, 1)}點</td>
+              <td class="py-1 px-2 text-right ${nCls}">${fmtSign(r.net_pts, 1)}點</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
     function updateFutCard(prefix, obj, isPreopen) {
       const symEl = document.getElementById(`q-${prefix}-sym`);
       const pxEl = document.getElementById(`q-${prefix}-px`);
@@ -625,7 +684,7 @@
       const baEl = document.getElementById(`q-${prefix}-ba`);
       const testEl = document.getElementById(`q-${prefix}-test`);
       if (!obj) {
-        symEl.textContent = '待重啟同步';
+        symEl.textContent = '待連線';
         pxEl.textContent = '--';
         chgEl.textContent = '--';
         baEl.textContent = '買1 -- (--) ｜ 賣1 -- (--)';
@@ -636,7 +695,7 @@
       const showPx = obj.px != null ? obj.px : obj.ref;
       pxEl.textContent = showPx != null ? fmtNum(showPx) : '--';
       if (obj.px == null && obj.ref != null) {
-        chgEl.textContent = '參考價(休市)';
+        chgEl.textContent = '昨收參考價';
         chgEl.className = 'text-[11px] font-mono text-slate-400';
       } else if (obj.chg != null) {
         const up = obj.chg > 0, dn = obj.chg < 0;
@@ -649,14 +708,14 @@
 
       if (obj.test_px != null || isPreopen) {
         testEl.classList.remove('hidden');
-        const histTxt = (obj.test_hist || []).slice(-4).map(h => fmtNum(h.px)).join('→');
-        testEl.textContent = `試撮：${obj.test_px != null ? fmtNum(obj.test_px) : '--'} (${obj.test_time || '--'})${histTxt ? ' ｜ ' + histTxt : ''}`;
+        const histTxt = (obj.test_hist || []).slice(-5).map(h => fmtNum(h.px)).join(' → ');
+        testEl.textContent = `試撮 ${obj.test_px != null ? fmtNum(obj.test_px) : '--'} (${obj.test_time || '--'})${histTxt ? ' ｜ ' + histTxt : ''}`;
       } else {
         testEl.classList.add('hidden');
       }
     }
 
-    function updateSpreadCard(idSuffix, val, execObj, nameA, nameB, thresh) {
+    function updateSpreadCard(idSuffix, val, nameA, nameB, thresh, inOpenWindow) {
       const card = document.getElementById(`sp-card-${idSuffix}`);
       const valEl = document.getElementById(`sp-val-${idSuffix}`);
       const tagEl = document.getElementById(`sp-tag-${idSuffix}`);
@@ -665,42 +724,39 @@
       if (val === null || val === undefined) {
         valEl.textContent = '-- 點';
         valEl.className = 'text-lg font-mono font-extrabold text-slate-400';
-        tagEl.textContent = '休市/待命';
+        tagEl.textContent = '等待開盤試撮';
         tagEl.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400';
         card.className = 'rounded-lg bg-slate-900/80 border border-slate-700 p-3 space-y-1';
         return;
       }
 
       const absV = Math.abs(val);
-      const dirTxt = val > 0 ? `空${nameA} ＋ 買${nameB}` : (val < 0 ? `買${nameA} ＋ 空${nameB}` : '價差貼合');
+      const dirTxt = val > 0 ? `空${nameA} ＋ 買${nameB}` : (val < 0 ? `買${nameA} ＋ 空${nameB}` : '貼合');
       valEl.textContent = `${fmtSign(val, 1)} 點`;
 
-      let execTxt = '';
-      if (execObj) {
-        const bestExec = val >= 0 ? execObj.short_a_long_b : execObj.long_a_short_b;
-        execTxt = `｜五檔實鎖 ${fmtSign(bestExec, 1)} 點`;
-      }
-
-      if (absV >= thresh) {
-        card.className = 'rounded-lg bg-emerald-950/45 border border-emerald-400/70 p-3 space-y-1';
+      if (inOpenWindow && absV >= thresh) {
+        card.className = 'rounded-lg bg-emerald-950/45 border border-emerald-400/75 p-3 space-y-1';
         valEl.className = 'text-lg font-mono font-extrabold text-emerald-300';
-        tagEl.textContent = `🟢 達標 (${dirTxt})`;
+        tagEl.textContent = `🟢 開盤達標 (${dirTxt})`;
         tagEl.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-400/50';
-      } else if (absV >= 8) {
+        subEl.textContent = `集合競價指令：${dirTxt}（10秒收斂平倉）`;
+      } else if (inOpenWindow && absV >= 8) {
         card.className = 'rounded-lg bg-amber-950/35 border border-amber-400/55 p-3 space-y-1';
         valEl.className = 'text-lg font-mono font-extrabold text-amber-300';
-        tagEl.textContent = `🟡 警戒 (${dirTxt})`;
+        tagEl.textContent = `🟡 接近門檻 (${dirTxt})`;
         tagEl.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300';
+        subEl.textContent = `距門檻 ${thresh} 點還差 ${(thresh - absV).toFixed(1)} 點`;
       } else {
         card.className = 'rounded-lg bg-slate-900/80 border border-slate-700 p-3 space-y-1';
         valEl.className = 'text-lg font-mono font-extrabold text-slate-200';
-        tagEl.textContent = '⚪ 收斂正常';
+        tagEl.textContent = inOpenWindow ? '⚪ 未達門檻' : '⏸️ 盤中僅供對照';
         tagEl.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400';
+        subEl.textContent = inOpenWindow ? `方向：${dirTxt}（須 ≥ ${thresh} 點才出手）` : '盤中不做｜專等 08:44:30 / 14:59:30 開盤試撮';
       }
-      subEl.textContent = `方向：${dirTxt}${execTxt}`;
     }
 
     async function pollRelay() {
+      const nxt = updateCountdown();
       try {
         const res = await fetch(RELAY_URL + '?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -725,38 +781,32 @@
         const actMain = document.getElementById('ts-action-main');
         const actSub = document.getElementById('ts-action-sub');
         const thresh = Math.max(8, parseFloat(document.getElementById('in-spread').value) || 15);
+        if (!fs) return;
 
-        if (!fs) {
-          actMain.textContent = '⏳ 等待本機兆豐監控推送 TXF / MXF / TMF 三合約快照...';
-          return;
-        }
-
-        // Sync index price into calculator if user didn't manually edit
         const refPx = (fs.txf && (fs.txf.px || fs.txf.ref));
         if (refPx && !userEditedIdx) {
           document.getElementById('in-idx').value = Math.round(refPx);
           recalc();
         }
 
-        document.getElementById('preopen-badge').classList.toggle('hidden', !fs.is_preopen);
+        const inPre = !!fs.is_preopen;
+        const inPost = !!fs.is_postopen_15s;
+        document.getElementById('preopen-badge').classList.toggle('hidden', !inPre);
+        document.getElementById('postopen-badge').classList.toggle('hidden', !inPost);
         document.getElementById('fs-meta').textContent =
-          `合約：${fs.txf?.symbol || '--'} / ${fs.mxf?.symbol || '--'} / ${fs.tmf?.symbol || '--'}｜訂閱 ${snap.sub_count || '--'}/20`;
+          `合約：${fs.txf?.symbol || '--'} / ${fs.mxf?.symbol || '--'} / ${fs.tmf?.symbol || '--'}｜訂閱 ${snap.sub_count || '--'}/20（開盤前後 90 秒鎖定）`;
 
-        updateFutCard('txf', fs.txf, fs.is_preopen);
-        updateFutCard('mxf', fs.mxf, fs.is_preopen);
-        updateFutCard('tmf', fs.tmf, fs.is_preopen);
+        updateFutCard('txf', fs.txf, inPre);
+        updateFutCard('mxf', fs.mxf, inPre);
+        updateFutCard('tmf', fs.tmf, inPre);
 
-        const useTest = fs.is_preopen && fs.test && (fs.test.tx_mtx != null || fs.test.tx_tmf != null || fs.test.mtx_tmf != null);
+        const useTest = inPre && fs.test && (fs.test.tx_mtx != null || fs.test.tx_tmf != null || fs.test.mtx_tmf != null);
         const spSrc = useTest ? fs.test : (fs.live || {});
-        updateSpreadCard('tx-mtx', spSrc.tx_mtx, useTest ? null : fs.live?.exec_tx_mtx, '大台', '小台', thresh);
-        updateSpreadCard('tx-tmf', spSrc.tx_tmf, useTest ? null : fs.live?.exec_tx_tmf, '大台', '微台', thresh);
-        updateSpreadCard('mtx-tmf', spSrc.mtx_tmf, useTest ? null : fs.live?.exec_mtx_tmf, '小台', '微台', thresh);
-
-        // Compute top action banner
-        const now = new Date();
-        const dow = now.getDay();
-        const hm = now.getHours() * 100 + now.getMinutes();
-        const isMarketClosed = (dow === 0) || (dow === 6 && hm >= 505) || (dow === 1 && hm < 830) || (hm >= 505 && hm < 830) || (hm >= 1346 && hm < 1450);
+        const inOpenWin = inPre || inPost;
+        updateSpreadCard('tx-mtx', spSrc.tx_mtx, '大台', '小台', thresh, inOpenWin);
+        updateSpreadCard('tx-tmf', spSrc.tx_tmf, '大台', '微台', thresh, inOpenWin);
+        updateSpreadCard('mtx-tmf', spSrc.mtx_tmf, '小台', '微台', thresh, inOpenWin);
+        renderOpenPaper(fs.open_paper);
 
         const cands = [
           { name: '大台−小台 (1大↔4小)', a: '大台', b: '小台', v: spSrc.tx_mtx },
@@ -764,51 +814,34 @@
           { name: '小台−微台 (1小↔5微)', a: '小台', b: '微台', v: spSrc.mtx_tmf },
         ].filter(x => x.v !== null && x.v !== undefined);
 
-        if (isMarketClosed || cands.length === 0) {
-          banner.className = 'rounded-xl border border-slate-600/60 bg-slate-900/70 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
-          actMain.textContent = '⏸️ 目前休市待命中 — 等待下一場開盤前 30 秒試撮（日盤 08:44:30 / 夜盤 14:59:30）';
-          actSub.textContent = '開盤集合競價套利不需共置機房，30日官方逐筆實測 ≥15 點 10 秒對鎖勝率達 97%～100%';
-        } else {
+        if (inPre && cands.length > 0) {
           const best = cands.reduce((p, c) => Math.abs(c.v) > Math.abs(p.v) ? c : p, cands[0]);
-          const absBest = Math.abs(best.v);
           const dir = best.v > 0 ? `空${best.a} ＋ 買${best.b}` : `買${best.a} ＋ 空${best.b}`;
-          if (useTest && absBest >= thresh) {
+          if (Math.abs(best.v) >= thresh) {
             banner.className = 'rounded-xl border border-emerald-400/80 bg-emerald-950/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
-            actMain.textContent = `🟢 開盤試撮達標！【${best.name}】試撮乖離 ${fmtSign(best.v, 1)} 點 → 建議 ${dir}（開盤 3~10 秒收斂平倉）`;
-            actSub.textContent = fs.is_last30s ? '⚡ 已進入最後 30 秒試撮倒數！確認五檔量充足後於 58 秒同步送進集合競價' : '持續盯緊 44:55 / 59:55 最後一跳試撮價是否維持偏離';
-          } else if (!useTest && absBest >= Math.max(15, thresh)) {
-            banner.className = 'rounded-xl border border-emerald-400/70 bg-emerald-950/35 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
-            actMain.textContent = `🟢 盤中極端閃離！【${best.name}】瞬時乖離 ${fmtSign(best.v, 1)} 點 → 程式 IOC ${dir}`;
-            actSub.textContent = '⚠️ 盤中收斂均僅 2~5 秒，僅限低延遲 API 事件觸發雙腿 IOC，勿手動追價';
-          } else if (absBest >= 8) {
-            banner.className = 'rounded-xl border border-amber-400/60 bg-amber-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
-            actMain.textContent = `🟡 價差擴張觀察：【${best.name}】目前 ${fmtSign(best.v, 1)} 點（未達設定門檻 ${thresh} 點，暫不出手）`;
-            actSub.textContent = '盤中小乖離扣完雙邊稅費與滑價期望值偏低，保持耐心等 ≥15 點大錯價或開盤試撮';
+            actMain.textContent = `🟢 開盤試撮達標！【${best.name}】乖離 ${fmtSign(best.v, 1)} 點 → 58 秒同步 ${dir}`;
+            actSub.textContent = fs.is_last30s ? '⚡ 最後 30 秒倒數中！確認五檔掛單量充足，開盤成交後 3～10 秒收斂平倉' : '持續觀察 44:55 / 59:55 最後一跳試撮是否維持 ≥ ' + thresh + ' 點';
           } else {
-            banner.className = 'rounded-xl border border-sky-500/45 bg-sky-950/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
-            actMain.textContent = `⚪ 三合約緊密貼合（最大價差 ${best.name} ${fmtSign(best.v, 1)} 點）— 空手待命`;
-            actSub.textContent = '正常盤中大/小/微台多維持 1~4 點內；等待開盤集合競價或突發急殺急拉閃離訊號';
+            banner.className = 'rounded-xl border border-amber-400/60 bg-amber-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
+            actMain.textContent = `🟡 開盤試撮監控中：【${best.name}】目前 ${fmtSign(best.v, 1)} 點（門檻 ≥ ${thresh} 點）`;
+            actSub.textContent = '靜待最後 30 秒試撮是否拉開至 ≥ ' + thresh + ' 點，未達標則放棄本場不出手';
           }
-        }
-
-        // Recent alerts
-        const alerts = fs.recent_alerts || [];
-        const wrapAl = document.getElementById('live-alerts-wrap');
-        if (alerts.length > 0) {
-          wrapAl.classList.remove('hidden');
-          document.getElementById('live-alerts-list').innerHTML = alerts.slice(0, 12).map(a =>
-            `<div>[${a.time}] <span class="text-amber-300 font-bold">${a.pair} ${fmtSign(a.spread, 1)}點</span> ｜ 大 ${fmtNum(a.tx)} / 小 ${fmtNum(a.mtx)} / 微 ${fmtNum(a.tmf)}</div>`
-          ).join('');
+        } else if (inPost) {
+          const best = cands.length ? cands.reduce((p, c) => Math.abs(c.v) > Math.abs(p.v) ? c : p, cands[0]) : null;
+          banner.className = 'rounded-xl border border-emerald-400/75 bg-emerald-950/35 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
+          actMain.textContent = `⚡ 開盤後收斂平倉視窗！目前最大價差 ${best ? `${best.name} ${fmtSign(best.v, 1)} 點` : '--'} → ≤ 2 點立刻平倉`;
+          actSub.textContent = '硬紀律：開盤滿 10～15 秒無論賺賠一律結清，絕不抱成方向單';
         } else {
-          wrapAl.classList.add('hidden');
+          banner.className = 'rounded-xl border border-slate-600/60 bg-slate-900/70 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
+          actMain.textContent = `⏸️ 非開盤時段（盤中不做）— 等待【${nxt ? nxt.fullLabel : '下一場 08:44:30 / 14:59:30'}】`;
+          actSub.textContent = '只做每日兩場開盤集合競價（08:45 / 15:00），近 30 日官方逐筆實測 ≥15 點 10 秒對鎖勝率 97%～100%';
         }
       } catch (e) {
         document.getElementById('relay-txt').textContent = '連線重試中...';
       }
     }
 
-    // Load 30-day official TAIFEX backtest JSON
-    fetch('./data_30d.json?v=136', { cache: 'no-store' })
+    fetch('./data_30d.json?v=137', { cache: 'no-store' })
       .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
       .then(renderBacktest)
       .catch(err => {
@@ -816,7 +849,9 @@
       });
 
     recalc();
+    updateCountdown();
     pollRelay();
+    setInterval(updateCountdown, 1000);
     setInterval(pollRelay, 2000);
   </script>
 </body>

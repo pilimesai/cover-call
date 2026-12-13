@@ -152,8 +152,8 @@
     <section class="bg-[var(--card)] border border-emerald-500/35 rounded-xl p-4 space-y-3 text-xs">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
         <div class="space-y-0.5">
-          <h2 class="text-sm font-bold text-emerald-300">🧪 階段一：雙段開盤純模擬帳本（全自動記帳・零下單風險）</h2>
-          <p class="text-[11px] text-[var(--muted-foreground)]">同時實測驗證「① 44:58 試撮命中率」與「② 開盤後黃金 60 秒＆09:00 現貨開盤事件觸發收斂」</p>
+          <h2 class="text-sm font-bold text-emerald-300">🧪 階段一：雙段開盤「嚴格五檔吃單」純模擬帳本（零灌水・零下單風險）</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">進出場嚴格按真實 <code>Bid1 / Ask1</code> 跨價計價＋第一檔掛量檢核（小台≥3/8口、微台≥10/25口），100% 貼近實盤 IOC 吃單</p>
         </div>
         <div class="flex gap-1.5">
           <button type="button" id="btn-pl-post" onclick="switchPaperTab('post')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white">⚡ ② 開盤後 60s ＆ 09:00 帳本</button>
@@ -172,7 +172,7 @@
           </div>
         </div>
         <div id="po-empty" class="rounded-lg bg-[var(--background)] border border-slate-700/70 p-3 text-[11px] text-slate-300">
-          📌 本機監控已開啟事件驅動偵測（要求雙腿 2 秒內皆有最新成交，杜絕假價差）：開盤後 <strong>08:45:01~08:46:00</strong>、<strong>15:00:01~15:01:00</strong>（≥15點）與 <strong>09:00~09:05</strong>（≥20點）一達標即自動進場記帳、收斂 ≤1 點或 30 秒強制平倉。
+          📌 本機監控已開啟 <strong><code>OnOrderBook</code> 毫秒事件嚴格五檔模擬</strong>（賣在 Bid1・買在 Ask1，且雙腿五檔新鮮度 ≤2 秒、掛量達標才計入成交）：開盤後 <strong>08:45:01~08:46:00</strong>、<strong>15:00:01~15:01:00</strong>（實鎖 ≥15點）與 <strong>09:00~09:05</strong>（實鎖 ≥20點）自動記帳，五檔平倉價差 ≤2 點或滿 30 秒強平。
         </div>
         <div id="po-table-wrap" class="hidden overflow-x-auto max-h-56 overflow-y-auto tbl-scroll">
           <table class="w-full text-[11px] font-mono border-collapse">
@@ -199,7 +199,7 @@
           <span id="oa-stat-pts" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-sky-300">累計 -- 點</span>
         </div>
         <div id="oa-empty" class="rounded-lg bg-[var(--background)] border border-slate-700/70 p-3 text-[11px] text-slate-300">
-          📌 每場 <strong>08:45 / 15:00</strong> 自動對照「44:58 試撮價差 vs 45:00 實際開盤價差 vs 45:10 收斂淨利」（嚴格以 44:58 試撮方向計價、零未來視角）。
+          📌 每場 <strong>08:45 / 15:00</strong> 自動對照「44:58 試撮價差 vs 45:00 實際開盤價差 vs 45:10 真實五檔 Bid1/Ask1 平倉淨利」（嚴格以 44:58 試撮方向計價、零未來視角）。
         </div>
         <div id="oa-table-wrap" class="hidden overflow-x-auto max-h-56 overflow-y-auto tbl-scroll">
           <table class="w-full text-[11px] font-mono border-collapse">

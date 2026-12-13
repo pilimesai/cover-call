@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13 15:30:33 +08:00",
+  "updated_at": "2026-12-13 21:15:59 +08:00",
   "version": "zero-noise-v103",
   "leading_1708": {
     "target": "1708.TW",
@@ -98,11 +98,11 @@
   "beverage_summer": {
     "target_summer_year": 2027,
     "days_to_apr1": 109,
-    "winter_peak_oni": 2.73,
-    "winter_peak_label": "2026 SON",
-    "el_nino_tier": "super",
-    "el_nino_badge": "🔥 強／超級聖嬰隔夏 (+2.73°C)",
-    "is_elnino_summer": true,
+    "winter_peak_oni": 0.0,
+    "winter_peak_label": "--",
+    "el_nino_tier": "normal",
+    "el_nino_badge": "🌤️ 常態夏季 (+0.00°C)",
+    "is_elnino_summer": false,
     "window_type": "off_season",
     "window_label": "⚪ 非旺季備戰中（距 2027/4/1 開倉 109 天）",
     "buy_count": 0,
@@ -110,7 +110,7 @@
       "level": "idle",
       "icon": "🥤",
       "title": "酷夏飲料備戰中（距 2027/4/1 黃金開倉還有 109 天）",
-      "desc": "今年冬天已達 2026 SON (+2.73°C) —— 鎖定 2027 年 3月底～7/31「超聖嬰隔夏」大行情！"
+      "desc": "目前為非旺季空窗期，待明年 2027/4/1 前後檢查 1216／2912 是否站上季線即可。"
     },
     "cards": [
       {
@@ -1140,14 +1140,8 @@
     ]
   },
   "enso": {
-    "latest_oni": {
-      "label": "2026 SON",
-      "year": 2026,
-      "season": "SON",
-      "total": 29.44,
-      "anom": 2.73
-    },
-    "oni_delta": 0.22,
+    "latest_oni": null,
+    "oni_delta": 0.0,
     "latest_sst": {
       "label": "2026-11",
       "year": 2026,
@@ -1157,264 +1151,11 @@
     },
     "sst_delta": -0.05,
     "status": {
-      "phase": "超級聖嬰",
-      "level": "extreme",
-      "color": "#ef4444"
+      "phase": "中性氣候",
+      "level": "neutral",
+      "color": "#94a3b8"
     },
-    "oni_history": [
-      {
-        "label": "2023 OND",
-        "year": 2023,
-        "season": "OND",
-        "total": 28.55,
-        "anom": 1.9
-      },
-      {
-        "label": "2023 NDJ",
-        "year": 2023,
-        "season": "NDJ",
-        "total": 28.55,
-        "anom": 1.99
-      },
-      {
-        "label": "2024 DJF",
-        "year": 2024,
-        "season": "DJF",
-        "total": 28.38,
-        "anom": 1.84
-      },
-      {
-        "label": "2024 JFM",
-        "year": 2024,
-        "season": "JFM",
-        "total": 28.3,
-        "anom": 1.53
-      },
-      {
-        "label": "2024 FMA",
-        "year": 2024,
-        "season": "FMA",
-        "total": 28.4,
-        "anom": 1.18
-      },
-      {
-        "label": "2024 MAM",
-        "year": 2024,
-        "season": "MAM",
-        "total": 28.4,
-        "anom": 0.77
-      },
-      {
-        "label": "2024 AMJ",
-        "year": 2024,
-        "season": "AMJ",
-        "total": 28.23,
-        "anom": 0.43
-      },
-      {
-        "label": "2024 MJJ",
-        "year": 2024,
-        "season": "MJJ",
-        "total": 27.8,
-        "anom": 0.18
-      },
-      {
-        "label": "2024 JJA",
-        "year": 2024,
-        "season": "JJA",
-        "total": 27.35,
-        "anom": 0.06
-      },
-      {
-        "label": "2024 JAS",
-        "year": 2024,
-        "season": "JAS",
-        "total": 26.92,
-        "anom": -0.04
-      },
-      {
-        "label": "2024 ASO",
-        "year": 2024,
-        "season": "ASO",
-        "total": 26.64,
-        "anom": -0.12
-      },
-      {
-        "label": "2024 SON",
-        "year": 2024,
-        "season": "SON",
-        "total": 26.52,
-        "anom": -0.19
-      },
-      {
-        "label": "2024 OND",
-        "year": 2024,
-        "season": "OND",
-        "total": 26.35,
-        "anom": -0.29
-      },
-      {
-        "label": "2024 NDJ",
-        "year": 2024,
-        "season": "NDJ",
-        "total": 26.13,
-        "anom": -0.43
-      },
-      {
-        "label": "2025 DJF",
-        "year": 2025,
-        "season": "DJF",
-        "total": 26.09,
-        "anom": -0.46
-      },
-      {
-        "label": "2025 JFM",
-        "year": 2025,
-        "season": "JFM",
-        "total": 26.56,
-        "anom": -0.22
-      },
-      {
-        "label": "2025 FMA",
-        "year": 2025,
-        "season": "FMA",
-        "total": 27.15,
-        "anom": -0.08
-      },
-      {
-        "label": "2025 MAM",
-        "year": 2025,
-        "season": "MAM",
-        "total": 27.65,
-        "anom": 0.02
-      },
-      {
-        "label": "2025 AMJ",
-        "year": 2025,
-        "season": "AMJ",
-        "total": 27.76,
-        "anom": -0.04
-      },
-      {
-        "label": "2025 MJJ",
-        "year": 2025,
-        "season": "MJJ",
-        "total": 27.61,
-        "anom": -0.02
-      },
-      {
-        "label": "2025 JJA",
-        "year": 2025,
-        "season": "JJA",
-        "total": 27.18,
-        "anom": -0.11
-      },
-      {
-        "label": "2025 JAS",
-        "year": 2025,
-        "season": "JAS",
-        "total": 26.7,
-        "anom": -0.26
-      },
-      {
-        "label": "2025 ASO",
-        "year": 2025,
-        "season": "ASO",
-        "total": 26.33,
-        "anom": -0.43
-      },
-      {
-        "label": "2025 SON",
-        "year": 2025,
-        "season": "SON",
-        "total": 26.14,
-        "anom": -0.57
-      },
-      {
-        "label": "2025 OND",
-        "year": 2025,
-        "season": "OND",
-        "total": 26.04,
-        "anom": -0.61
-      },
-      {
-        "label": "2025 NDJ",
-        "year": 2025,
-        "season": "NDJ",
-        "total": 25.96,
-        "anom": -0.6
-      },
-      {
-        "label": "2026 DJF",
-        "year": 2026,
-        "season": "DJF",
-        "total": 26.15,
-        "anom": -0.39
-      },
-      {
-        "label": "2026 JFM",
-        "year": 2026,
-        "season": "JFM",
-        "total": 26.57,
-        "anom": -0.21
-      },
-      {
-        "label": "2026 FMA",
-        "year": 2026,
-        "season": "FMA",
-        "total": 27.34,
-        "anom": 0.11
-      },
-      {
-        "label": "2026 MAM",
-        "year": 2026,
-        "season": "MAM",
-        "total": 28.09,
-        "anom": 0.46
-      },
-      {
-        "label": "2026 AMJ",
-        "year": 2026,
-        "season": "AMJ",
-        "total": 28.74,
-        "anom": 0.95
-      },
-      {
-        "label": "2026 MJJ",
-        "year": 2026,
-        "season": "MJJ",
-        "total": 29.02,
-        "anom": 1.39
-      },
-      {
-        "label": "2026 JJA",
-        "year": 2026,
-        "season": "JJA",
-        "total": 29.09,
-        "anom": 1.8
-      },
-      {
-        "label": "2026 JAS",
-        "year": 2026,
-        "season": "JAS",
-        "total": 29.12,
-        "anom": 2.16
-      },
-      {
-        "label": "2026 ASO",
-        "year": 2026,
-        "season": "ASO",
-        "total": 29.28,
-        "anom": 2.51
-      },
-      {
-        "label": "2026 SON",
-        "year": 2026,
-        "season": "SON",
-        "total": 29.44,
-        "anom": 2.73
-      }
-    ],
+    "oni_history": [],
     "sst_history": [
       {
         "label": "2024-12",

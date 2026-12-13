@@ -55,6 +55,7 @@
         <div class="text-[11px] font-bold tracking-wide text-sky-300">⚡ 當下最簡單操作建議（看這行就好）</div>
         <div id="simple-action-main-bc" class="text-sm md:text-base font-extrabold text-white">計算最新建議中...</div>
         <div id="simple-action-sub-bc" class="text-[11px] text-slate-300">整合維持率、法人籌碼與 14 年選擇權反彈微結構</div>
+        <div id="simple-action-oversold-bc" class="hidden mt-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold leading-relaxed"></div>
       </div>
       <span id="simple-action-size-bc" class="shrink-0 self-start sm:self-center px-3 py-1 rounded-lg font-mono font-extrabold text-xs bg-slate-800 border border-slate-600 text-slate-200">建議倉位：--</span>
     </div>
@@ -137,6 +138,7 @@
           <span id="micro-oversold-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
         </div>
       </div>
+      <div id="micro-oversold-action-bar" class="hidden rounded-lg border px-3 py-2 text-[11px] font-bold leading-relaxed"></div>
     </div>
 
     <!-- 4 Panic KPI Cards -->
@@ -1104,6 +1106,20 @@ let latestRet5PctBC = 0;
       if (oCard) {
         oCard.className = `rounded-lg bg-[var(--background)] border p-2.5 flex items-start justify-between gap-2 ${isOversoldResonance ? 'border-fuchsia-400/75 bg-fuchsia-950/20' : (isOversold10 ? 'border-cyan-400/65 bg-cyan-950/20' : (isOversold7 ? 'border-amber-500/45' : 'border-[var(--border)]'))}`;
       }
+      const oversoldGuideTxt = isOversoldResonance
+        ? `🔥 5日極端超賣（${latestRet5PctBC.toFixed(1)}%）＋ 微結構共振 → 建議操作：① 波段主倉「次月 Bull Put（14年共振勝率 100%）」或「次月 Bull Call」；② 短彈副倉可輕倉加做「周選／月選 ATM Call（或 −2% 價內）」吃 3～5 天短彈快閃（+35%～+40% 停利），切勿死抱 20 天、絕不買 +5% 遠價外！`
+        : (isOversold10
+          ? `⚡ 極端超賣補盲區觸發（5日 ${latestRet5PctBC.toFixed(1)}%）→ 建議操作：適合輕倉買「周選／月選 ATM Call（或 −2% 價內）」吃 3～5 天短彈快閃（20 年 3 日勝率 85.7%・周ATM 3 日 78.6%），達 +35%～+40% 或第 3～5 天落袋，切勿死抱 20 天、絕不買 +5% 遠價外！`
+          : '');
+      const oBar = document.getElementById('micro-oversold-action-bar');
+      if (oBar) {
+        if (oversoldGuideTxt) {
+          oBar.textContent = oversoldGuideTxt;
+          oBar.className = `rounded-lg border px-3 py-2 text-[11px] font-bold leading-relaxed ${isOversoldResonance ? 'border-fuchsia-400/65 bg-fuchsia-950/35 text-fuchsia-100' : 'border-cyan-400/65 bg-cyan-950/35 text-cyan-100'}`;
+        } else {
+          oBar.className = 'hidden rounded-lg border px-3 py-2 text-[11px] font-bold leading-relaxed';
+        }
+      }
 
       const mSumEl = document.getElementById('micro-summary-pill');
       const total4Hits = microHitCount + (isOversold10 ? 1 : 0);
@@ -1283,10 +1299,17 @@ let latestRet5PctBC = 0;
         }
         if (isOversoldResonance) {
           mainTxt += ' ＋ 🔥 5日≤−10%超賣共振！';
-          subTxt += ` ｜ 🔥 觸發【5日 ${latestRet5PctBC.toFixed(1)}%＋微結構共振】（14年次月 Bull Put 勝率 100%）；若加做單邊搶彈，僅限輕倉周/月選 ATM Call 吃 3～5 日快閃（20年3日勝率 78.6%），絕不死抱20日、不買+5%遠價外！`;
         } else if (isOversold10) {
           mainTxt += ' ｜ ⚡ 5日超賣≤−10%短彈補盲區';
-          subTxt += ` ｜ ⚡ 5日累跌 ${latestRet5PctBC.toFixed(1)}% 觸發極端超賣（補高波動微結構盲區）：波段維持原控管，僅限極輕倉買 ATM Call 吃 3～5 日快閃（20年3日反彈 85.7%，+35%~+40% 停利不戀戰）！`;
+        }
+        const actOs = document.getElementById('simple-action-oversold-bc');
+        if (actOs) {
+          if (oversoldGuideTxt) {
+            actOs.textContent = oversoldGuideTxt;
+            actOs.className = `mt-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold leading-relaxed ${isOversoldResonance ? 'border-fuchsia-400/65 bg-fuchsia-950/40 text-fuchsia-100' : 'border-cyan-400/65 bg-cyan-950/40 text-cyan-100'}`;
+          } else {
+            actOs.className = 'hidden mt-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold leading-relaxed';
+          }
         }
         actBox.className = `rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${boxTone}`;
         actMain.textContent = mainTxt;

@@ -76,6 +76,9 @@
             <button type="button" role="tab" aria-selected="false" id="main-tab-btn-ioc" class="main-tab-btn" onclick="switchMainTab('ioc3a')">
                 🎣 連續 IOC 釣魚 (程式交易)
             </button>
+            <button type="button" role="tab" aria-selected="false" id="main-tab-btn-txs" class="main-tab-btn" onclick="switchMainTab('txspread')">
+                ⚖️ 大小微台收斂 (程式交易)
+            </button>
             <button type="button" role="tab" aria-selected="false" id="main-tab-btn-cs" class="main-tab-btn" onclick="switchMainTab('calendar')">
                 📅 近遠月價差
             </button>
@@ -770,6 +773,13 @@
         <iframe id="ioc3a-frame" data-src="./arbitrage/index.html?tab=tab-3a&embed=1&v=72" title="連續 IOC 釣魚策略計算機" class="arb-iframe"></iframe>
     </div>
 
+    <div id="tab-pane-txspread" class="arb-tab-pane hidden">
+        <div class="arb-toolbar">
+            <span class="arb-toolbar-title">⚖️ 大小微台收斂 (程式交易)：TXF / MXF / TMF 開盤試撮＆盤中價差收斂監控 × 30日官方逐筆實測</span>
+        </div>
+        <iframe id="txspread-frame" data-src="./tx-spread/index.html?v=136" title="大小微台收斂 (程式交易)" class="arb-iframe"></iframe>
+    </div>
+
     <div id="tab-pane-calendar" class="arb-tab-pane hidden">
         <iframe id="calendar-frame" data-src="./calendar-spread/index.html?v=88" title="台指期跨月價差進場決策工具" class="arb-iframe"></iframe>
     </div>
@@ -810,7 +820,7 @@
         <img src="assets/app-banner.jpg?v=58" alt="槓桿收租術：融資 × Covered Call 雙重奏">
     </div>
     <script src="calendar-spread/engine.js?v=88"></script>
-    <script src="app.js?v=135"></script>
+    <script src="app.js?v=136"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

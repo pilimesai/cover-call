@@ -152,8 +152,8 @@
     <section class="bg-[var(--card)] border border-emerald-500/35 rounded-xl p-4 space-y-3 text-xs">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
         <div class="space-y-0.5">
-          <h2 class="text-sm font-bold text-emerald-300">🧪 階段一：雙段開盤「嚴格五檔吃單」純模擬帳本（零灌水・零下單風險）</h2>
-          <p class="text-[11px] text-[var(--muted-foreground)]">進出場嚴格按真實 <code>Bid1 / Ask1</code> 跨價計價＋第一檔掛量檢核（小台≥3/8口、微台≥10/25口），100% 貼近實盤 IOC 吃單</p>
+          <h2 class="text-sm font-bold text-emerald-300">🧪 階段一：雙段開盤「250ms 延遲 × 嚴格五檔」純模擬帳本（零灌水）</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">訊號觸發後等 <code>250ms</code> 再核對真實 <code>Bid1 / Ask1</code> 與掛量，同步統計實戰成交率（Fill Rate），100% 模擬真實 API 下單</p>
         </div>
         <div class="flex gap-1.5">
           <button type="button" id="btn-pl-post" onclick="switchPaperTab('post')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white">⚡ ② 開盤後 60s ＆ 09:00 帳本</button>
@@ -166,6 +166,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div id="po-open-pos" class="text-[11px] font-mono text-slate-300">目前模擬倉位：⚪ 空手待命（下場開盤 60s / 09:00 自動偵測）</div>
           <div class="flex flex-wrap gap-2 font-mono text-[11px]">
+            <span id="po-stat-fill" class="px-2 py-0.5 rounded bg-slate-900 border border-amber-500/40 text-amber-300">250ms成交率 -- (0/0)</span>
             <span id="po-stat-cnt" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">成交 0 筆</span>
             <span id="po-stat-wr" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-emerald-300">勝率 --</span>
             <span id="po-stat-pts" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-sky-300">累計 -- 點</span>
@@ -755,7 +756,12 @@
       } else {
         posEl.textContent = '目前模擬倉位：⚪ 空手待命（下場開盤 60s / 09:00 自動偵測）';
       }
-      document.getElementById('po-stat-cnt').textContent = `成交 ${po.total_trades || 0} 筆`;
+      const frEl = document.getElementById('po-stat-fill');
+      if (frEl) {
+        const tr = (po.fills || 0) + (po.misses || 0);
+        frEl.textContent = `250ms成交率 ${po.fill_rate != null ? po.fill_rate + '%' : '--'} (${po.fills || 0}/${tr})`;
+      }
+      document.getElementById('po-stat-cnt').textContent = `平倉 ${po.total_trades || 0} 筆`;
       document.getElementById('po-stat-wr').textContent = `勝率 ${po.win_rate != null ? po.win_rate + '%' : '--'}`;
       document.getElementById('po-stat-pts').textContent = `累計 ${po.total_trades ? fmtSign(po.cum_net_pts, 1) : '--'} 點`;
       const rec = po.recent || [];

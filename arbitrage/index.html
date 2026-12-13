@@ -236,13 +236,14 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
           <div class="space-y-0.5">
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-sm font-bold text-emerald-300">🧪 階段一：連續 IOC 錯價釣魚全自動模擬（嚴格五檔 Ask1−Bid1）</h2>
+              <h2 class="text-sm font-bold text-emerald-300">🧪 階段一：連續 IOC 錯價釣魚全自動模擬（250ms 延遲 × 三大無額度偵測器）</h2>
               <span id="ioc-relay-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 border border-slate-600 text-slate-300">⏳ 連線兆豐中繼...</span>
             </div>
-            <p class="text-[11px] text-[var(--muted-foreground)]">24 小時（含夜盤凌晨）自動掃描價平附近 14 檔 TXO 垂直價差：僅「倒掛 ≤0.5點」或「成本 ≤寬度12% 且 ≤理論價4折、掛量≥2口」才算釣中</p>
+            <p class="text-[11px] text-[var(--muted-foreground)]">23:00～05:00 凌晨全程零中斷鎖定！同時掃描：① 垂直錯價＋50點樂透網 ② 🦋蝶式無風險(≤1點) ③ ⚖️期權平價套利(≥10點)，皆須通過 250ms 延遲五檔二次核對</p>
           </div>
           <div class="flex flex-wrap gap-1.5 font-mono text-[11px] shrink-0">
             <span id="ioc-kpi-series" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">合約 --</span>
+            <span id="ioc-kpi-fill" class="px-2 py-0.5 rounded bg-slate-900 border border-amber-500/40 text-amber-300">250ms成交率 -- (0/0)</span>
             <span id="ioc-kpi-open" class="px-2 py-0.5 rounded bg-slate-900 border border-sky-500/40 text-sky-300">持倉 0 組</span>
             <span id="ioc-kpi-stat" class="px-2 py-0.5 rounded bg-slate-900 border border-emerald-500/40 text-emerald-300">已結 0 筆｜累計 --</span>
           </div>
@@ -295,7 +296,7 @@
           <!-- Right: Live Top 6 Cheapest Vertical Spreads Radar -->
           <div class="lg:col-span-5 rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-sky-300">📡 即時五檔最便宜 6 組價差雷達</span>
+              <span class="font-bold text-sky-300">📡 即時五檔最便宜 8 組錯價雷達（垂直/蝶式/平價）</span>
               <span id="ioc-scan-cnt" class="font-mono text-[10px] text-slate-400">掃描 0 組</span>
             </div>
             <div id="ioc-radar-empty" class="text-[11px] text-[var(--muted-foreground)]">休市中或尚無雙邊新鮮五檔報價，開盤後自動刷新即時折數。</div>
@@ -1305,6 +1306,11 @@
           const ip = snap.ioc_paper;
           if (!ip) return;
           document.getElementById('ioc-kpi-series').textContent = ip.series_label || '--';
+          const fillEl = document.getElementById('ioc-kpi-fill');
+          if (fillEl) {
+            const tot = (ip.fills || 0) + (ip.misses || 0);
+            fillEl.textContent = `250ms成交率 ${ip.fill_rate != null ? ip.fill_rate + '%' : '--'} (${ip.fills || 0}/${tot})`;
+          }
           document.getElementById('ioc-kpi-open').textContent = `持倉 ${ip.open_count || 0} 組`;
           const wrTxt = ip.win_rate != null ? ` 勝率${ip.win_rate}%` : '';
           const twdTxt = ip.total_trades ? `${ip.cum_twd >= 0 ? '+' : '-'}NT$${Math.abs(ip.cum_twd).toLocaleString()}` : '--';
@@ -1349,11 +1355,13 @@
           if (radar.length > 0) {
             document.getElementById('ioc-radar-tbody').innerHTML = radar.map(r => {
               const hi = r.hit ? 'bg-emerald-950/50 text-emerald-300 font-bold' : '';
+              const wTxt = r.width ? `(${r.width})` : '';
+              const dTxt = r.kind === '平價' ? `鎖+${Math.abs(r.net_debit).toFixed(1)}` : `${Math.round(r.disc_ratio * 100)}%`;
               return `<tr class="${hi}">
-                <td class="py-1 pr-1.5 text-left font-sans text-slate-200">${r.desc} <span class="text-[10px] text-slate-400">(${r.width})</span></td>
+                <td class="py-1 pr-1.5 text-left font-sans text-slate-200">${r.desc} <span class="text-[10px] text-slate-400">${wTxt}</span></td>
                 <td class="py-1 px-1 text-right text-sky-300">${Number(r.net_debit).toFixed(1)}</td>
-                <td class="py-1 px-1 text-right text-slate-400">${Number(r.fair_val).toFixed(1)}</td>
-                <td class="py-1 px-1 text-right ${r.disc_ratio <= 0.5 ? 'text-emerald-400 font-bold' : 'text-slate-300'}">${Math.round(r.disc_ratio * 100)}%</td>
+                <td class="py-1 px-1 text-right text-slate-400">${r.kind === '平價' ? '--' : Number(r.fair_val).toFixed(1)}</td>
+                <td class="py-1 px-1 text-right ${r.disc_ratio <= 0.5 ? 'text-emerald-400 font-bold' : 'text-slate-300'}">${dTxt}</td>
                 <td class="py-1 pl-1 text-right text-slate-300">${r.min_qty}</td>
               </tr>`;
             }).join('');

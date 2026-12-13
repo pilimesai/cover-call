@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12 21:15:31 +08:00",
+  "updated_at": "2026-12-13 15:30:33 +08:00",
   "version": "zero-noise-v103",
   "leading_1708": {
     "target": "1708.TW",
@@ -97,19 +97,19 @@
   },
   "beverage_summer": {
     "target_summer_year": 2027,
-    "days_to_apr1": 110,
+    "days_to_apr1": 109,
     "winter_peak_oni": 2.73,
     "winter_peak_label": "2026 SON",
     "el_nino_tier": "super",
     "el_nino_badge": "🔥 強／超級聖嬰隔夏 (+2.73°C)",
     "is_elnino_summer": true,
     "window_type": "off_season",
-    "window_label": "⚪ 非旺季備戰中（距 2027/4/1 開倉 110 天）",
+    "window_label": "⚪ 非旺季備戰中（距 2027/4/1 開倉 109 天）",
     "buy_count": 0,
     "verdict": {
       "level": "idle",
       "icon": "🥤",
-      "title": "酷夏飲料備戰中（距 2027/4/1 黃金開倉還有 110 天）",
+      "title": "酷夏飲料備戰中（距 2027/4/1 黃金開倉還有 109 天）",
       "desc": "今年冬天已達 2026 SON (+2.73°C) —— 鎖定 2027 年 3月底～7/31「超聖嬰隔夏」大行情！"
     },
     "cards": [

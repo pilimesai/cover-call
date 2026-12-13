@@ -91,19 +91,19 @@
       </div>
     </div>
 
-    <!-- 14Y Verified TXO Microstructure Rebound 3-Light Strip -->
+    <!-- 14Y Verified TXO Microstructure + 5D Extreme Oversold 4-Light Strip -->
     <div id="micro-rebound-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5 text-xs">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="font-bold text-slate-200 flex items-center gap-1.5 flex-wrap">
-          <span>🔬 選擇權反彈微結構三燈（期交所官方每日報價）</span>
-          <span class="text-[11px] font-normal text-[var(--muted-foreground)]">（14年實測：任一亮燈次月 Bull Call 均 +49.3% 翻倍、Bull Put 勝率 88%）</span>
+          <span>🔬 選擇權反彈微結構＋極端超賣四燈（期交所官方每日報價）</span>
+          <span class="text-[11px] font-normal text-[var(--muted-foreground)]">（14年實測：微結構任一亮燈次月 Bull Put 88%；疊加 ④ 5日超賣≤−10% 共振 100% ＆ 3日短彈 85.7%）</span>
         </div>
         <div class="flex items-center gap-2">
           <span id="micro-date-bc" class="text-[11px] font-mono text-[var(--muted-foreground)]">微結構日：--</span>
           <span id="micro-summary-pill" class="px-2 py-0.5 rounded font-bold text-[11px] bg-slate-800 border border-slate-600 text-slate-300">載入中...</span>
         </div>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">
         <div id="micro-term-card" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
           <div class="space-y-0.5">
             <div class="font-semibold text-slate-200">① 近遠月 IV 倒掛 <span class="text-[10px] font-mono text-slate-400">≥ 1.15</span></div>
@@ -127,6 +127,14 @@
             <div id="micro-basis-sub" class="text-[11px] text-[var(--muted-foreground)]">5日短彈最強（Bull Put 92% / Call +64.7%）</div>
           </div>
           <span id="micro-basis-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
+        </div>
+        <div id="micro-oversold-card" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="font-semibold text-slate-200">④ ⚡ 5日極端超賣 <span class="text-[10px] font-mono text-slate-400">≤ −10%</span></div>
+            <div id="micro-oversold-val" class="text-sm font-mono font-bold text-slate-300">--</div>
+            <div id="micro-oversold-sub" class="text-[11px] text-[var(--muted-foreground)]">補高波動盲區｜20年3日反彈 85.7%・周ATM 3日 78.6%</div>
+          </div>
+          <span id="micro-oversold-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
         </div>
       </div>
     </div>
@@ -792,7 +800,8 @@
     }
 
     let latestMarginLatBC = null;
-    let latestRet5PctBC = 0;
+    let latestRet1PctBC = 0;
+let latestRet5PctBC = 0;
     let latestInstChipBC = null; // { date, fNetAmt, fNetCnt, fSpAmt, fBpAmt, fBcAmt, fScAmt, dSpAmt, dBpAmt, dSpCnt, dBpCnt, source }
     let latestOptMicroBC = null; // { date, atm_iv, back_iv, term_ratio, skew, basis_pct, iv_hi5, iv_drop_hi5, basis_lo5, basis_chg1, sig_term, sig_iv_crush, sig_basis_rev, term_hi5 }
 
@@ -989,30 +998,19 @@
         }
       }
 
-      // 1.5 Render 14Y TXO Microstructure Rebound 3-Light Strip
+      // 1.5 Render 14Y TXO Microstructure + 5D Extreme Oversold 4-Light Strip
       const m = latestOptMicroBC;
       let microHitCount = 0;
       let microRecentTerm = false;
       let microBasisArmed = false;
+      const isOversold10 = latestRet5PctBC <= -10.0;
+      const isOversold7 = !isOversold10 && latestRet5PctBC <= -7.0;
       if (m) {
         microRecentTerm = Boolean(m.sig_term || (m.term_hi5 != null && m.term_hi5 >= 1.15));
         microBasisArmed = Boolean(!m.sig_basis_rev && m.basis_lo5 != null && m.basis_lo5 <= -0.8);
         microHitCount = (m.sig_term ? 1 : 0) + (m.sig_iv_crush ? 1 : 0) + (m.sig_basis_rev ? 1 : 0);
         const mDateEl = document.getElementById('micro-date-bc');
-        const mSumEl = document.getElementById('micro-summary-pill');
         if (mDateEl) mDateEl.textContent = `微結構日：${m.date}`;
-        if (mSumEl) {
-          if (microHitCount >= 1) {
-            mSumEl.textContent = `✅ 反彈結構點亮 ${microHitCount}/3 燈（加分確認！）`;
-            mSumEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-500/20 border border-emerald-400/50 text-emerald-200';
-          } else if (microRecentTerm || microBasisArmed) {
-            mSumEl.textContent = '🟡 底部條件蓄勢中（盯下個交易日確認）';
-            mSumEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-amber-500/20 border border-amber-400/50 text-amber-200';
-          } else {
-            mSumEl.textContent = '⚪ 常態區 0/3 燈';
-            mSumEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-slate-800 border border-slate-600 text-slate-300';
-          }
-        }
         // Light 1: Term Structure Inversion
         const tVal = document.getElementById('micro-term-val');
         const tSub = document.getElementById('micro-term-sub');
@@ -1072,6 +1070,60 @@
           }
         }
         if (bCard) bCard.className = `rounded-lg bg-[var(--background)] border p-2.5 flex items-start justify-between gap-2 ${m.sig_basis_rev ? 'border-emerald-500/60' : (microBasisArmed ? 'border-amber-500/55' : 'border-[var(--border)]')}`;
+      }
+
+      // Light 4: 5D Extreme Oversold (<= -10%) — Short-rebound & Resonance Booster
+      const isOversoldResonance = isOversold10 && microHitCount >= 1;
+      const oVal = document.getElementById('micro-oversold-val');
+      const oSub = document.getElementById('micro-oversold-sub');
+      const oBdg = document.getElementById('micro-oversold-badge');
+      const oCard = document.getElementById('micro-oversold-card');
+      if (oVal) oVal.textContent = `5日 ${latestRet5PctBC >= 0 ? '+' : ''}${latestRet5PctBC.toFixed(2)}%（單日 ${latestRet1PctBC >= 0 ? '+' : ''}${latestRet1PctBC.toFixed(2)}%）`;
+      if (oSub) {
+        oSub.textContent = isOversoldResonance
+          ? '🔥 疊加微結構共振：14年次月Bull Put 100%・周ATM 3日均+58%'
+          : (isOversold10
+            ? '⚡ 補盲區觸發：僅限 3～5 日 ATM Call 快閃（切勿死抱20日）'
+            : '補高波動盲區｜20年3日反彈 85.7%・周ATM 3日 78.6%（勿死抱20日）');
+      }
+      if (oBdg) {
+        if (isOversoldResonance) {
+          oBdg.textContent = '🔥 超賣共振';
+          oBdg.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-fuchsia-500/30 border border-fuchsia-400/70 text-fuchsia-100';
+        } else if (isOversold10) {
+          oBdg.textContent = '⚡ 極端超賣';
+          oBdg.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-cyan-500/25 border border-cyan-400/60 text-cyan-100';
+        } else if (isOversold7) {
+          oBdg.textContent = '🟡 急殺警戒';
+          oBdg.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 border border-amber-400/45 text-amber-200';
+        } else {
+          oBdg.textContent = '⚪ 常態區';
+          oBdg.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 border border-slate-600 text-slate-400';
+        }
+      }
+      if (oCard) {
+        oCard.className = `rounded-lg bg-[var(--background)] border p-2.5 flex items-start justify-between gap-2 ${isOversoldResonance ? 'border-fuchsia-400/75 bg-fuchsia-950/20' : (isOversold10 ? 'border-cyan-400/65 bg-cyan-950/20' : (isOversold7 ? 'border-amber-500/45' : 'border-[var(--border)]'))}`;
+      }
+
+      const mSumEl = document.getElementById('micro-summary-pill');
+      const total4Hits = microHitCount + (isOversold10 ? 1 : 0);
+      if (mSumEl) {
+        if (isOversoldResonance) {
+          mSumEl.textContent = `🔥 極端超賣＋微結構共振（${total4Hits}/4 燈，次月 Bull Put 14年 100%！）`;
+          mSumEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-fuchsia-500/25 border border-fuchsia-400/65 text-fuchsia-100';
+        } else if (isOversold10) {
+          mSumEl.textContent = '⚡ 5日極端超賣補盲區觸發（1/4 燈，3～5日短彈 85.7%）';
+          mSumEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-cyan-500/20 border border-cyan-400/55 text-cyan-100';
+        } else if (microHitCount >= 1) {
+          mSumEl.textContent = `✅ 反彈結構點亮 ${microHitCount}/4 燈（波段加分確認）`;
+          mSumEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-500/20 border border-emerald-400/50 text-emerald-200';
+        } else if (microRecentTerm || microBasisArmed || isOversold7) {
+          mSumEl.textContent = '🟡 底部條件蓄勢中（盯下個交易日確認）';
+          mSumEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-amber-500/20 border border-amber-400/50 text-amber-200';
+        } else {
+          mSumEl.textContent = '⚪ 常態區 0/4 燈';
+          mSumEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-slate-800 border border-slate-600 text-slate-300';
+        }
       }
 
       if (!lat) return;
@@ -1229,6 +1281,13 @@
           subTxt = `維持率 ${maint ? maint.toFixed(1) + '%' : '--'} 尚在常態區，資金先留著做 Covered Call 收租即可。`;
           sizeTxt = '建議倉位：0（待機）';
         }
+        if (isOversoldResonance) {
+          mainTxt += ' ＋ 🔥 5日≤−10%超賣共振！';
+          subTxt += ` ｜ 🔥 觸發【5日 ${latestRet5PctBC.toFixed(1)}%＋微結構共振】（14年次月 Bull Put 勝率 100%）；若加做單邊搶彈，僅限輕倉周/月選 ATM Call 吃 3～5 日快閃（20年3日勝率 78.6%），絕不死抱20日、不買+5%遠價外！`;
+        } else if (isOversold10) {
+          mainTxt += ' ｜ ⚡ 5日超賣≤−10%短彈補盲區';
+          subTxt += ` ｜ ⚡ 5日累跌 ${latestRet5PctBC.toFixed(1)}% 觸發極端超賣（補高波動微結構盲區）：波段維持原控管，僅限極輕倉買 ATM Call 吃 3～5 日快閃（20年3日反彈 85.7%，+35%~+40% 停利不戀戰）！`;
+        }
         actBox.className = `rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${boxTone}`;
         actMain.textContent = mainTxt;
         actSub.textContent = subTxt;
@@ -1248,10 +1307,12 @@
           const arr = await rData.json();
           if (arr.length > 5) {
             const latest = arr[arr.length - 1];
+            const prev1 = arr[arr.length - 2];
             const prev5 = arr[arr.length - 6];
             latestTaiexBC = Math.round(latest.taiex);
             currentVolBC = latest.taiex_vol || 0.35;
             latestMonthlyExpiryBC = latest.expiry_date_monthly || '';
+            latestRet1PctBC = (prev1 && prev1.taiex) ? ((latest.taiex / prev1.taiex) - 1) * 100 : 0;
             ret5Pct = ((latest.taiex / prev5.taiex) - 1) * 100;
             latestRet5PctBC = ret5Pct;
             document.getElementById('kpi-taiex-bc').textContent = latestTaiexBC.toLocaleString();

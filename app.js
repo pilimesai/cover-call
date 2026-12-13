@@ -4419,6 +4419,29 @@ window.addEventListener('DOMContentLoaded', () => {
         btn.className = `radar-pill is-${stateCls}`;
         btn.title = `🧭 盤中多空即時雷達（${d.now || '--'}）：${ind.action_hint || ind.bias_label} — 點擊前往監控分頁`;
         btn.innerHTML = `<span>🧭 盤中多空</span><span>${badgeTxt}</span>${subTxt ? `<span class="radar-pill-sub">${subTxt}</span>` : ''}<span class="radar-pill-arrow">→</span>`;
+
+        // 🚨 全天候 7/3 異常脫鉤送分題全域頂部警報（僅在五檔實鎖 >= 25 點持續 >= 3 秒時現身，平時隱藏零干擾）
+        const ja = d.futures_spread && d.futures_spread.jackpot_alert;
+        let jpBtn = document.getElementById('radar-pill-jackpot');
+        if (isLive && ja && ja.active) {
+            if (!jpBtn) {
+                jpBtn = document.createElement('button');
+                jpBtn.type = 'button';
+                jpBtn.id = 'radar-pill-jackpot';
+                jpBtn.onclick = () => {
+                    if (typeof window.jumpToStrategyTab === 'function') window.jumpToStrategyTab('txspread');
+                };
+                pillsEl.prepend(jpBtn);
+            }
+            jpBtn.className = 'radar-pill is-green';
+            jpBtn.style.background = 'linear-gradient(90deg, rgba(192,38,211,0.35), rgba(225,29,72,0.35))';
+            jpBtn.style.borderColor = '#e879f9';
+            jpBtn.style.color = '#fae8ff';
+            jpBtn.title = `🚨 7/3 級異常脫鉤送分題！${ja.pair} 五檔實鎖 +${ja.exec_sp}點 持續 ${ja.duration_s}秒 — 點擊前往操作部位互抵`;
+            jpBtn.innerHTML = `<span>🚨 7/3送分題</span><span>${ja.pair} +${Number(ja.exec_sp).toFixed(0)}點(${Math.round(ja.duration_s)}s)</span><span class="radar-pill-arrow">→</span>`;
+        } else if (jpBtn) {
+            jpBtn.remove();
+        }
     };
 
     window.rerenderMegaLiveCC = function () {

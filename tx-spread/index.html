@@ -44,6 +44,18 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 md:p-5 m-0 min-h-screen">
   <div class="max-w-6xl mx-auto space-y-4">
 
+    <!-- -1. All-Day 2026/07/03-Style Jackpot Dislocation Super Alert (hidden unless active!) -->
+    <section id="jackpot-73-banner" class="hidden rounded-xl border-2 border-fuchsia-400 bg-fuchsia-950/75 px-4 py-3.5 shadow-lg shadow-fuchsia-900/40 space-y-1.5 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full bg-fuchsia-500 text-white font-extrabold text-[11px] animate-pulse">🚨 7/3 級超級送分題警報</span>
+          <span id="jp-title" class="text-sm md:text-base font-extrabold text-white">--</span>
+        </div>
+        <span id="jp-dur" class="px-2.5 py-0.5 rounded-lg bg-fuchsia-900/90 border border-fuchsia-400/70 font-mono font-bold text-fuchsia-200">持續 -- 秒</span>
+      </div>
+      <div id="jp-action" class="text-xs md:text-sm font-bold text-amber-200 leading-relaxed">--</div>
+    </section>
+
     <!-- 0. Topmost 1-Line Dual-Window Signal & Countdown Banner -->
     <section id="ts-banner" class="rounded-xl border border-sky-500/45 bg-sky-950/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
       <div class="space-y-0.5 min-w-0">
@@ -921,6 +933,20 @@
         renderOpenPaper(fs.open_paper);
         renderPostOpenPaper(fs.postopen_paper);
 
+        // 🚨 全天候 7/3 異常脫鉤超級警報（五檔實鎖 >= 25 點且持續 >= 3 秒）
+        const ja = fs.jackpot_alert;
+        const jpEl = document.getElementById('jackpot-73-banner');
+        if (jpEl && ja && ja.active) {
+          jpEl.classList.remove('hidden');
+          document.getElementById('jp-title').textContent =
+            `【${ja.pair} (${ja.ratio_txt})】五檔實鎖 +${Number(ja.exec_sp).toFixed(1)} 點（掛量 ${ja.min_qty} 口）`;
+          document.getElementById('jp-dur').textContent = `自 ${ja.since} 持續 ${Number(ja.duration_s).toFixed(0)} 秒`;
+          document.getElementById('jp-action').textContent =
+            `👉 絕不 30 秒平倉！立刻 ${ja.dir_txt} → 進券商軟體按「大小微台部位互抵」免平倉稅費（實鎖淨利約 +${Number(ja.offset_net_pts).toFixed(1)} 點）＋ 釋放保證金循環操作！（保證金上限控在 60%~70%）`;
+        } else if (jpEl) {
+          jpEl.classList.add('hidden');
+        }
+
         const cands = [
           { name: '小台−微台 (1小↔5微)', a: '小台', b: '微台', v: spSrc.mtx_tmf },
           { name: '大台−小台 (1大↔4小)', a: '大台', b: '小台', v: spSrc.tx_mtx },
@@ -954,7 +980,7 @@
         } else {
           banner.className = 'rounded-xl border border-slate-600/60 bg-slate-900/70 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
           actMain.textContent = `⏸️ 非開盤黃金時窗（盤中＆美股開盤不做）— 等待【${nxt ? nxt.fullLabel : '下一場開盤'}】`;
-          actSub.textContent = '雙段開盤 30 日實測：開盤集合競價勝率 97%~100% ｜ 開盤後 1~15 秒小−微 ≥20點 連慢 1 秒勝率仍達 76%~88%';
+          actSub.textContent = '雙段開盤 30 日實測勝率 76%~100% ｜ 🚨 全天候 7/3 送分題雷達常駐中（任意時段五檔實鎖 ≥25點持續 ≥3秒立刻亮紫紅警報）';
         }
       } catch (e) {
         document.getElementById('relay-txt').textContent = '連線重試中...';

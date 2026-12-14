@@ -1591,7 +1591,7 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
         document.getElementById('in-k2-bc').value = String(leg2.strike);
         document.getElementById('in-debit-bc').value = String(credit);
         if (hint) {
-          hint.innerHTML = `<span class="text-sky-300 font-semibold">📡 兆豐真實報價 (${cc.series_label || '--'})</span>：賣 ${leg1.strike}P Bid1=<b>${p1}</b> − 買 ${leg2.strike}P Ask1=<b>${p2}</b> = 真實淨收 <b>${credit} 點</b>`;
+          hint.innerHTML = `<span class="text-sky-300 font-semibold">📡 兆豐真實報價 (${cc.series_label || '--'})</span>：<span class="whitespace-nowrap">賣 ${leg1.strike}P (Bid1 <b>${p1}</b>)</span> − <span class="whitespace-nowrap">買 ${leg2.strike}P (Ask1 <b>${p2}</b>)</span> ＝ <span class="whitespace-nowrap text-emerald-300">淨收 <b>${credit} 點</b></span>`;
         }
         return true;
       }
@@ -1609,7 +1609,7 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
       document.getElementById('in-k2-bc').value = String(leg2.strike);
       document.getElementById('in-debit-bc').value = String(debit);
       if (hint) {
-        hint.innerHTML = `<span class="text-emerald-300 font-semibold">📡 兆豐真實報價 (${cc.series_label || '--'})</span>：買 ${leg1.strike}C Ask1=<b>${p1}</b> − 賣 ${leg2.strike}C Bid1=<b>${p2}</b> = 真實淨付 <b>${debit} 點</b>`;
+        hint.innerHTML = `<span class="text-emerald-300 font-semibold">📡 兆豐真實報價 (${cc.series_label || '--'})</span>：<span class="whitespace-nowrap">買 ${leg1.strike}C (Ask1 <b>${p1}</b>)</span> − <span class="whitespace-nowrap">賣 ${leg2.strike}C (Bid1 <b>${p2}</b>)</span> ＝ <span class="whitespace-nowrap text-amber-300">淨付 <b>${debit} 點</b></span>`;
       }
       return true;
     }

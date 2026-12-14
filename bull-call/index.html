@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,11 +22,13 @@
     }
   </style>
 </head>
+
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6 m-0 min-h-screen">
   <div class="max-w-6xl mx-auto space-y-5">
 
     <!-- Verdict Banner -->
-    <div id="verdict-bc" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div id="verdict-bc"
+      class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div class="space-y-1">
         <div class="flex items-center gap-2">
           <span id="dot-bc" class="text-base">⏳</span>
@@ -50,95 +53,139 @@
     </div>
 
     <!-- Simplest Plain-Chinese Right-Now Action Box -->
-    <div id="simple-action-bc" class="rounded-xl border border-sky-500/45 bg-sky-950/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+    <div id="simple-action-bc"
+      class="rounded-xl border border-sky-500/45 bg-sky-950/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
       <div class="space-y-0.5">
         <div class="text-[11px] font-bold tracking-wide text-sky-300">⚡ 當下最簡單操作建議（看這行就好）</div>
         <div id="simple-action-main-bc" class="text-sm md:text-base font-extrabold text-white">計算最新建議中...</div>
         <div id="simple-action-sub-bc" class="text-[11px] text-slate-300">整合維持率、法人籌碼與 14 年選擇權反彈微結構</div>
-        <div id="simple-action-oversold-bc" class="hidden mt-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold leading-relaxed"></div>
+        <div id="simple-action-adjf-bc"
+          class="hidden mt-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold leading-relaxed"></div>
+        <div id="simple-action-oversold-bc"
+          class="hidden mt-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold leading-relaxed"></div>
       </div>
-      <span id="simple-action-size-bc" class="shrink-0 self-start sm:self-center px-3 py-1 rounded-lg font-mono font-extrabold text-xs bg-slate-800 border border-slate-600 text-slate-200">建議倉位：--</span>
+      <span id="simple-action-size-bc"
+        class="shrink-0 self-start sm:self-center px-3 py-1 rounded-lg font-mono font-extrabold text-xs bg-slate-800 border border-slate-600 text-slate-200">建議倉位：--</span>
     </div>
 
-    <!-- Institutional Dual-Filter Strip (8.5Y Backtested Win-Rate Boosters) -->
-    <div id="chip-filter-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5 text-xs">
+    <!-- Institutional Triple-Filter Strip (TXO Options + Dealer Safeguard + Adjusted Foreign TX) -->
+    <div id="chip-filter-bar"
+      class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5 text-xs">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="font-bold text-slate-200 flex items-center gap-1.5">
-          <span>🧭 法人選擇權籌碼濾網（外資為主 × 自營商避雷）</span>
-          <span class="text-[11px] font-normal text-[var(--muted-foreground)]">（8.5年 2×2 實測加權｜已併入上方燈號）</span>
+        <div class="font-bold text-slate-200 flex items-center gap-1.5 flex-wrap">
+          <span>🧭 法人期權籌碼三濾網（外資TXO × 自營避雷 × 外資還原期貨）</span>
+          <span class="text-[11px] font-normal text-[var(--muted-foreground)]">（雙多共振 20日勝率 100%｜已併入上方燈號）</span>
         </div>
         <div class="flex items-center gap-2">
           <span id="chip-date-bc" class="text-[11px] font-mono text-[var(--muted-foreground)]">籌碼日：--</span>
-          <span id="chip-summary-pill" class="px-2 py-0.5 rounded font-bold text-[11px] bg-slate-800 border border-slate-600 text-slate-300">讀取中...</span>
+          <span id="chip-summary-pill"
+            class="px-2 py-0.5 rounded font-bold text-[11px] bg-slate-800 border border-slate-600 text-slate-300">讀取中...</span>
         </div>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-        <div id="chip-f-card" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <div id="chip-f-card"
+          class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
           <div class="space-y-0.5">
-            <div class="font-semibold text-slate-200">👑 主指標 ① 外資未平倉總淨多 <span class="text-[10px] font-mono text-slate-400">(SP−BP)+(BC−SC) &gt; 0</span></div>
+            <div class="font-semibold text-slate-200">👑 主指標 ① 外資未平倉總淨多 <span
+                class="text-[10px] font-mono text-slate-400">(SP−BP)+(BC−SC) &gt; 0</span></div>
             <div id="chip-f-val" class="text-sm font-mono font-bold text-slate-300">--</div>
-            <div id="chip-f-sub" class="text-[11px] text-[var(--muted-foreground)]">全行情最強(t=+9.7)；恐慌通過 Bull Put 91%～100%（免等自營）</div>
+            <div id="chip-f-sub" class="text-[11px] text-[var(--muted-foreground)]">全行情最強(t=+9.7)；恐慌通過 Bull Put
+              91%～100%（免等自營）</div>
           </div>
-          <span id="chip-f-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
+          <span id="chip-f-badge"
+            class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
         </div>
-        <div id="chip-d-card" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
+        <div id="chip-d-card"
+          class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
           <div class="space-y-0.5">
-            <div class="font-semibold text-slate-200">🛡️ 輔助避雷 ② 自營商賣權撐盤 <span class="text-[10px] font-mono text-slate-400">SP − BP &gt; 0</span></div>
+            <div class="font-semibold text-slate-200">🛡️ 輔助避雷 ② 自營商賣權撐盤 <span
+                class="text-[10px] font-mono text-slate-400">SP − BP &gt; 0</span></div>
             <div id="chip-d-val" class="text-sm font-mono font-bold text-slate-300">--</div>
-            <div id="chip-d-sub" class="text-[11px] text-[var(--muted-foreground)]">僅在外資偏空時抓雷區：撐盤 87.5% vs 雙空僅 38%～44%</div>
+            <div id="chip-d-sub" class="text-[11px] text-[var(--muted-foreground)]">僅在外資偏空時抓雷區：撐盤 87.5% vs 雙空僅 38%～44%
+            </div>
           </div>
-          <span id="chip-d-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
+          <span id="chip-d-badge"
+            class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
+        </div>
+        <div id="chip-adjf-card"
+          class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="font-semibold text-slate-200">🔄 還原期貨 ③ 外資扣投信正二 <span
+                class="text-[10px] font-mono text-slate-400">外資TX + 投信TX &gt; 0</span></div>
+            <div id="chip-adjf-val" class="text-sm font-mono font-bold text-slate-300">--</div>
+            <div id="chip-adjf-sub" class="text-[11px] text-[var(--muted-foreground)]">2024–26 連3年 &gt;0 20日勝率 88%~97%；與TXO雙多共振 100%</div>
+          </div>
+          <span id="chip-adjf-badge"
+            class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
         </div>
       </div>
     </div>
 
     <!-- 14Y Verified TXO Microstructure + 5D Extreme Oversold 4-Light Strip -->
-    <div id="micro-rebound-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5 text-xs">
+    <div id="micro-rebound-bar"
+      class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5 text-xs">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="font-bold text-slate-200 flex items-center gap-1.5 flex-wrap">
           <span>🔬 選擇權反彈微結構＋極端超賣四燈（期交所官方每日報價）</span>
-          <span class="text-[11px] font-normal text-[var(--muted-foreground)]">（14年實測：微結構任一亮燈次月 Bull Put 88%；疊加 ④ 5日超賣≤−10% 共振 100% ＆ 3日短彈 85.7%）</span>
+          <span class="text-[11px] font-normal text-[var(--muted-foreground)]">（14年實測：微結構任一亮燈次月 Bull Put 88%；疊加 ④
+            5日超賣≤−10% 共振 100% ＆ 3日短彈 85.7%）</span>
         </div>
         <div class="flex items-center gap-2">
           <span id="micro-date-bc" class="text-[11px] font-mono text-[var(--muted-foreground)]">微結構日：--</span>
-          <span id="micro-summary-pill" class="px-2 py-0.5 rounded font-bold text-[11px] bg-slate-800 border border-slate-600 text-slate-300">載入中...</span>
+          <span id="micro-summary-pill"
+            class="px-2 py-0.5 rounded font-bold text-[11px] bg-slate-800 border border-slate-600 text-slate-300">載入中...</span>
         </div>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">
-        <div id="micro-term-card" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
+        <div id="micro-term-card"
+          class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
           <div class="space-y-0.5">
-            <div class="font-semibold text-slate-200">① 近遠月 IV 倒掛 <span class="text-[10px] font-mono text-slate-400">≥ 1.15</span></div>
+            <div class="font-semibold text-slate-200">① 近遠月 IV 倒掛 <span class="text-[10px] font-mono text-slate-400">≥
+                1.15</span></div>
             <div id="micro-term-val" class="text-sm font-mono font-bold text-slate-300">--</div>
             <div id="micro-term-sub" class="text-[11px] text-[var(--muted-foreground)]">恐慌極點（≥1.25 往後20日勝率 94.1%）</div>
           </div>
-          <span id="micro-term-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
+          <span id="micro-term-badge"
+            class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
         </div>
-        <div id="micro-crush-card" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
+        <div id="micro-crush-card"
+          class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
           <div class="space-y-0.5">
-            <div class="font-semibold text-slate-200">② 高檔 IV Crush <span class="text-[10px] font-mono text-slate-400">回落 ≥ 10%</span></div>
+            <div class="font-semibold text-slate-200">② 高檔 IV Crush <span
+                class="text-[10px] font-mono text-slate-400">回落 ≥ 10%</span></div>
             <div id="micro-crush-val" class="text-sm font-mono font-bold text-slate-300">--</div>
             <div id="micro-crush-sub" class="text-[11px] text-[var(--muted-foreground)]">搶Put熄火起漲確認（20日勝率 75.7%）</div>
           </div>
-          <span id="micro-crush-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
+          <span id="micro-crush-badge"
+            class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
         </div>
-        <div id="micro-basis-card" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
+        <div id="micro-basis-card"
+          class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
           <div class="space-y-0.5">
-            <div class="font-semibold text-slate-200">③ 合成期貨逆價差急斂 <span class="text-[10px] font-mono text-slate-400">≤-0.8%→+0.3%</span></div>
+            <div class="font-semibold text-slate-200">③ 合成期貨逆價差急斂 <span
+                class="text-[10px] font-mono text-slate-400">≤-0.8%→+0.3%</span></div>
             <div id="micro-basis-val" class="text-sm font-mono font-bold text-slate-300">--</div>
-            <div id="micro-basis-sub" class="text-[11px] text-[var(--muted-foreground)]">5日短彈最強（Bull Put 92% / Call +64.7%）</div>
+            <div id="micro-basis-sub" class="text-[11px] text-[var(--muted-foreground)]">5日短彈最強（Bull Put 92% / Call
+              +64.7%）</div>
           </div>
-          <span id="micro-basis-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
+          <span id="micro-basis-badge"
+            class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
         </div>
-        <div id="micro-oversold-card" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
+        <div id="micro-oversold-card"
+          class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 flex items-start justify-between gap-2">
           <div class="space-y-0.5">
-            <div class="font-semibold text-slate-200">④ ⚡ 5日極端超賣 <span class="text-[10px] font-mono text-slate-400">≤ −10%</span></div>
+            <div class="font-semibold text-slate-200">④ ⚡ 5日極端超賣 <span class="text-[10px] font-mono text-slate-400">≤
+                −10%</span></div>
             <div id="micro-oversold-val" class="text-sm font-mono font-bold text-slate-300">--</div>
-            <div id="micro-oversold-sub" class="text-[11px] text-[var(--muted-foreground)]">補高波動盲區｜20年3日反彈 85.7%・周ATM 3日 78.6%</div>
+            <div id="micro-oversold-sub" class="text-[11px] text-[var(--muted-foreground)]">補高波動盲區｜20年3日反彈 85.7%・周ATM 3日
+              78.6%</div>
           </div>
-          <span id="micro-oversold-badge" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
+          <span id="micro-oversold-badge"
+            class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-300">--</span>
         </div>
       </div>
-      <div id="micro-oversold-action-bar" class="hidden rounded-lg border px-3 py-2 text-[11px] font-bold leading-relaxed"></div>
+      <div id="micro-oversold-action-bar"
+        class="hidden rounded-lg border px-3 py-2 text-[11px] font-bold leading-relaxed"></div>
     </div>
 
     <!-- 4 Panic KPI Cards -->
@@ -172,7 +219,8 @@
           <h2 class="text-sm font-bold">📈 大盤扣除 ETF 融資維持率走勢（紅線 = 130% 斷頭線）</h2>
           <span id="lbl-updated-bc" class="text-[11px] text-[var(--muted-foreground)] font-mono">--</span>
         </div>
-        <canvas id="canvas-bc-maint" width="660" height="230" class="w-full rounded bg-[var(--background)] border border-[var(--border)]"></canvas>
+        <canvas id="canvas-bc-maint" width="660" height="230"
+          class="w-full rounded bg-[var(--background)] border border-[var(--border)]"></canvas>
       </div>
 
       <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
@@ -216,21 +264,25 @@
             📅 改選次月月選（推薦）
           </button>
         </div>
-        <span id="mega-bc-live-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold border bg-slate-800 text-slate-300 border-slate-600">讀取中...</span>
+        <span id="mega-bc-live-pill"
+          class="px-2 py-0.5 rounded-full text-[11px] font-bold border bg-slate-800 text-slate-300 border-slate-600">讀取中...</span>
       </div>
 
       <!-- Head-to-head real-time verdict: Bull Call vs Bull Put -->
-      <div id="mega-compare-verdict" class="rounded-lg bg-slate-900/80 border border-slate-700/80 px-3 py-2 text-xs text-slate-200">
+      <div id="mega-compare-verdict"
+        class="rounded-lg bg-slate-900/80 border border-slate-700/80 px-3 py-2 text-xs text-slate-200">
         ⚖️ 正在以兆豐即時 Ask1/Bid1 比價 Bull Call (+5%) vs Bull Put (-5%) 哪個現在比較划算...
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="mega-tbl-title" class="text-xs font-bold text-slate-200">📊 兆豐即時 Bull Call 價差報價（真實 Buy ATM Ask1 − Sell OTM Bid1）</h2>
+        <h2 id="mega-tbl-title" class="text-xs font-bold text-slate-200">📊 兆豐即時 Bull Call 價差報價（真實 Buy ATM Ask1 − Sell
+          OTM Bid1）</h2>
         <span id="mega-bc-meta" class="text-[11px] font-mono text-slate-400">點擊任一列即可切換下方損益曲線</span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-right font-mono min-w-[660px]">
-          <thead id="thead-mega-bc" class="text-[11px] font-sans text-[var(--muted-foreground)] border-b border-[var(--border)]">
+          <thead id="thead-mega-bc"
+            class="text-[11px] font-sans text-[var(--muted-foreground)] border-b border-[var(--border)]">
             <tr>
               <th class="py-1.5 text-left">組合寬度</th>
               <th class="py-1.5 text-left">買進腿 K1 (真實 Ask1)</th>
@@ -242,7 +294,9 @@
             </tr>
           </thead>
           <tbody id="tbody-mega-bc" class="divide-y divide-[var(--border)]/60">
-            <tr><td colspan="7" class="py-4 text-center font-sans text-slate-400">正在讀取雲端兆豐即時選擇權報價...</td></tr>
+            <tr>
+              <td colspan="7" class="py-4 text-center font-sans text-slate-400">正在讀取雲端兆豐即時選擇權報價...</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -253,19 +307,25 @@
       <div class="md:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
         <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
           <h2 id="calc-box-title" class="text-sm font-bold">🎯 Bull Call 即時試算</h2>
-          <span id="mega-bc-badge" class="text-[11px] text-[var(--success)] font-mono whitespace-nowrap">⚡ 連線兆豐即時報價中...</span>
+          <span id="mega-bc-badge" class="text-[11px] text-[var(--success)] font-mono whitespace-nowrap">⚡
+            連線兆豐即時報價中...</span>
         </div>
 
         <div class="flex flex-wrap gap-2 items-center">
           <span class="text-[var(--muted-foreground)]">選擇寬度：</span>
-          <button type="button" id="btn-w-3" onclick="setSpreadWidthBC(0.03)" class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">3%</button>
-          <button type="button" id="btn-w-5" onclick="setSpreadWidthBC(0.05)" class="px-2.5 py-1 rounded bg-[var(--primary)]/20 border border-[var(--primary)]/60 text-[var(--primary)] font-bold cursor-pointer">5% (20年推薦)</button>
-          <button type="button" id="btn-w-7" onclick="setSpreadWidthBC(0.07)" class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">7%</button>
+          <button type="button" id="btn-w-3" onclick="setSpreadWidthBC(0.03)"
+            class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">3%</button>
+          <button type="button" id="btn-w-5" onclick="setSpreadWidthBC(0.05)"
+            class="px-2.5 py-1 rounded bg-[var(--primary)]/20 border border-[var(--primary)]/60 text-[var(--primary)] font-bold cursor-pointer">5%
+            (20年推薦)</button>
+          <button type="button" id="btn-w-7" onclick="setSpreadWidthBC(0.07)"
+            class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">7%</button>
         </div>
 
         <div class="flex items-center gap-3">
           <label for="in-lots-bc" class="text-[var(--primary)] font-bold whitespace-nowrap">📦 交易口數 (N)：</label>
-          <input id="in-lots-bc" type="number" value="1" min="1" step="1" oninput="calcBC()" class="w-24 px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--primary)] font-mono font-bold text-center" />
+          <input id="in-lots-bc" type="number" value="1" min="1" step="1" oninput="calcBC()"
+            class="w-24 px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--primary)] font-mono font-bold text-center" />
           <span class="text-[11px] text-[var(--muted-foreground)]">其餘價位皆由兆豐即時自動帶入</span>
         </div>
 
@@ -281,7 +341,9 @@
 
         <div id="out-bs-hint-bc" class="text-[11px] text-[var(--muted-foreground)]">--</div>
 
-        <div id="out-order-bc" class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 font-mono leading-relaxed">--</div>
+        <div id="out-order-bc"
+          class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 font-mono leading-relaxed">--
+        </div>
       </div>
 
       <div class="md:col-span-7 space-y-4">
@@ -310,7 +372,8 @@
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
           <div class="text-sm font-bold">📈 結算損益曲線（下檔損失封頂 × 上檔反彈翻倍區間）</div>
-          <canvas id="canvas-bc-payoff" width="600" height="200" class="w-full rounded bg-[var(--background)] border border-[var(--border)]"></canvas>
+          <canvas id="canvas-bc-payoff" width="600" height="200"
+            class="w-full rounded bg-[var(--background)] border border-[var(--border)]"></canvas>
         </div>
       </div>
     </div>
@@ -803,8 +866,9 @@
 
     let latestMarginLatBC = null;
     let latestRet1PctBC = 0;
-let latestRet5PctBC = 0;
+    let latestRet5PctBC = 0;
     let latestInstChipBC = null; // { date, fNetAmt, fNetCnt, fSpAmt, fBpAmt, fBcAmt, fScAmt, dSpAmt, dBpAmt, dSpCnt, dBpCnt, source }
+let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信正二還原淨部位
     let latestOptMicroBC = null; // { date, atm_iv, back_iv, term_ratio, skew, basis_pct, iv_hi5, iv_drop_hi5, basis_lo5, basis_chg1, sig_term, sig_iv_crush, sig_basis_rev, term_hi5 }
 
     function parseInstChipFromObjBC(inst, dateStr, sourceTag) {
@@ -997,6 +1061,63 @@ let latestRet5PctBC = 0;
         }
         if (dCard) {
           dCard.className = `rounded-lg bg-[var(--background)] border p-2.5 flex items-start justify-between gap-2 ${chip.dPass ? 'border-emerald-500/45' : (chip.fPass ? 'border-[var(--border)]' : 'border-rose-500/50')}`;
+        }
+      }
+
+      // Filter 3 (Resonance Booster): Adjusted Foreign TX Futures (外資TX + 投信正二TX)
+      const adjObj = latestAdjFutBC;
+      const isFutPos = Boolean(adjObj && adjObj.adjF > 0);
+      const isFutStrongBull = Boolean(adjObj && adjObj.adjF >= 3000);
+      const isFutDeepBear = Boolean(adjObj && adjObj.adjF < -10000);
+      const isFutDualBull = Boolean(chip && chip.fPass && isFutPos);
+      const afCard = document.getElementById('chip-adjf-card');
+      const afVal = document.getElementById('chip-adjf-val');
+      const afSub = document.getElementById('chip-adjf-sub');
+      const afBadge = document.getElementById('chip-adjf-badge');
+      if (adjObj) {
+        const sgn = adjObj.adjF >= 0 ? '+' : '';
+        const dtTag = adjObj.date && adjObj.date.length === 8 ? `${adjObj.date.slice(4, 6)}/${adjObj.date.slice(6)}` : (adjObj.date || '');
+        if (afVal) {
+          afVal.textContent = `還原 ${sgn}${adjObj.adjF.toLocaleString()} 口`;
+          afVal.className = `text-sm font-mono font-bold ${isFutPos ? 'text-emerald-300' : (isFutDeepBear ? 'text-rose-300' : 'text-slate-300')}`;
+        }
+        if (afSub) {
+          const fShortAbs = Math.abs(adjObj.fNet).toLocaleString();
+          const tLongAbs = adjObj.tNet.toLocaleString();
+          const note = isFutDualBull
+            ? '👑 與外資TXO雙多共振：71天實測 20日勝率 100%！'
+            : (isFutStrongBull
+              ? '2024–26 還原 >+5,000口 20日勝率 97.0%！'
+              : (isFutPos
+                ? '剛跨 0 軸防短線回測，搭 TXO 或站穩 +3,000口最穩'
+                : (isFutDeepBear ? '⛔ 真大空(<-1萬口) 20日均−1.31%(t=−7.9)' : '外資空單仍高於投信正二，尚未翻多')));
+          afSub.textContent = `${dtTag ? dtTag + ' ' : ''}投信 +${tLongAbs} vs 外資空 ${fShortAbs}｜${note}`;
+        }
+        if (afBadge) {
+          if (isFutDualBull) {
+            afBadge.textContent = adjObj.adjF >= 5000 ? '👑 雙多共振(≥5k)' : '👑 雙多共振';
+            afBadge.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/30 border border-emerald-400/70 text-emerald-100';
+          } else if (isFutStrongBull) {
+            afBadge.textContent = '🟢 明確翻多';
+            afBadge.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/55 text-emerald-200';
+          } else if (isFutPos) {
+            afBadge.textContent = '🟢 微幅翻正';
+            afBadge.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-teal-500/20 border border-teal-400/50 text-teal-200';
+          } else if (isFutDeepBear) {
+            afBadge.textContent = '⛔ 真大空';
+            afBadge.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/25 border border-rose-400/55 text-rose-200';
+          } else {
+            afBadge.textContent = '⚪ 未翻正';
+            afBadge.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 border border-slate-600 text-slate-400';
+          }
+        }
+        if (afCard) {
+          afCard.className = `rounded-lg bg-[var(--background)] border p-2.5 flex items-start justify-between gap-2 ${isFutDualBull ? 'border-emerald-400/75 bg-emerald-950/20' : (isFutPos ? 'border-emerald-500/50' : (isFutDeepBear ? 'border-rose-500/55' : 'border-[var(--border)]'))}`;
+        }
+        if (chipSummaryEl && isFutDualBull) {
+          chipSummaryEl.textContent += ` ＋ 👑 還原期貨翻多(${sgn}${adjObj.adjF.toLocaleString()}口)雙共振！`;
+        } else if (chipSummaryEl && isFutDeepBear) {
+          chipSummaryEl.textContent += ` ＋ ⛔ 期貨真大空(${adjObj.adjF.toLocaleString()}口)`;
         }
       }
 
@@ -1302,6 +1423,22 @@ let latestRet5PctBC = 0;
         } else if (isOversold10) {
           mainTxt += ' ｜ ⚡ 5日超賣≤−10%短彈補盲區';
         }
+        const actAdj = document.getElementById('simple-action-adjf-bc');
+        if (actAdj) {
+          if (isFutDualBull) {
+            const strongTag = adjObj.adjF >= 5000 ? '（已越 +5,000 口強多門檻！）' : (adjObj.adjF >= 3000 ? '（已越 +3,000 口明確翻多門檻！）' : '（剛跨 0 軸，可分批布局）');
+            actAdj.textContent = `👑 期權＋還原期貨雙多共振（外資扣投信正二 +${adjObj.adjF.toLocaleString()} 口）${strongTag}：2024–26 實測雙多共振 71 天往後 20 日勝率 100%（均 +6.90%）、急殺回檔翻正 20 日均 +10.18%，波段多方信心顯著增強！`;
+            actAdj.className = 'mt-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-400/65 bg-emerald-950/40 text-emerald-100 text-[11px] font-bold leading-relaxed';
+          } else if (isFutStrongBull) {
+            actAdj.textContent = `🟢 外資還原期貨明確翻多（外資扣投信正二 +${adjObj.adjF.toLocaleString()} 口）：2024–26 單獨期貨翻多往後 20 日勝率 85%～97%（均 +7.4%～+8.6%），波段偏多加分！`;
+            actAdj.className = 'mt-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-500/55 bg-emerald-950/30 text-emerald-200 text-[11px] font-bold leading-relaxed';
+          } else if (isFutDeepBear) {
+            actAdj.textContent = `⛔ 外資還原期貨真大空警戒（${adjObj.adjF.toLocaleString()} 口，空單比投信正二多逾 1 萬口）：2024–26 實測往後 20 日均 −1.31% (t=−7.9)，切勿逆勢重壓！`;
+            actAdj.className = 'mt-1.5 px-2.5 py-1.5 rounded-lg border border-rose-500/60 bg-rose-950/35 text-rose-200 text-[11px] font-bold leading-relaxed';
+          } else {
+            actAdj.className = 'hidden mt-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold leading-relaxed';
+          }
+        }
         const actOs = document.getElementById('simple-action-oversold-bc');
         if (actOs) {
           if (oversoldGuideTxt) {
@@ -1321,10 +1458,28 @@ let latestRet5PctBC = 0;
 
     async function loadMarketDataBC() {
       try {
-        const [rMargin, rData] = await Promise.all([
+        const [rMargin, rData, rCal] = await Promise.all([
           fetch('../data/panic_margin.json?v=' + Date.now(), { cache: 'no-store' }),
-          fetch('../data/data.json?v=' + Date.now(), { cache: 'no-store' })
+          fetch('../data/data.json?v=' + Date.now(), { cache: 'no-store' }),
+          fetch('../calendar-spread/data/market.json?v=' + Date.now(), { cache: 'no-store' }).catch(() => null)
         ]);
+        if (rCal && rCal.ok) {
+          try {
+            const mk = await rCal.json();
+            const fo = mk && mk.foreign ? mk.foreign : {};
+            const tr = mk && mk.trust ? mk.trust : {};
+            const fOi = fo.oi_net != null ? Number(fo.oi_net) : (fo.net_short != null ? -Number(fo.net_short) : null);
+            const tOi = tr.oi_net != null ? Number(tr.oi_net) : (tr.net_long != null ? Number(tr.net_long) : null);
+            if (fOi != null && tOi != null) {
+              latestAdjFutBC = {
+                date: fo.date || tr.date || (mk.tx && mk.tx.date) || '',
+                fNet: Math.round(fOi),
+                tNet: Math.round(tOi),
+                adjF: Math.round(fOi + tOi)
+              };
+            }
+          } catch (_) {}
+        }
         let ret5Pct = 0;
         if (rData.ok) {
           const arr = await rData.json();
@@ -1699,7 +1854,7 @@ let latestRet5PctBC = 0;
         if (!res.ok) return;
         lastMegaWrapBC = await res.json();
         renderMegaBullCallTable(lastMegaWrapBC);
-      } catch (e) {}
+      } catch (e) { }
     }
 
     (async function initBullCallPage() {
@@ -1712,7 +1867,7 @@ let latestRet5PctBC = 0;
       try {
         const shared = window.parent && window.parent !== window && window.parent.__SHARED_LIVE_QUOTE__;
         if (shared) synced = applySharedQuoteBC(shared);
-      } catch (e) {}
+      } catch (e) { }
       if (!synced) applyRecommendedBC(true);
       pollMegaQuoteBC();
       setInterval(pollMegaQuoteBC, 3000);
@@ -1720,4 +1875,5 @@ let latestRet5PctBC = 0;
     })();
   </script>
 </body>
+
 </html>

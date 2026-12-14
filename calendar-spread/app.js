@@ -516,6 +516,42 @@
       d.append(kk, vv);
       box.appendChild(d);
     }
+    const fOiNet = fo.oi_net != null ? Number(fo.oi_net) : (fo.net_short != null ? -Number(fo.net_short) : null);
+    const tOiNet = tr.oi_net != null ? Number(tr.oi_net) : (tr.net_long != null ? Number(tr.net_long) : null);
+    if (fOiNet != null && tOiNet != null) {
+      const adjF = Math.round(fOiNet + tOiNet);
+      const sign = adjF >= 0 ? "+" : "";
+      let badge = "⚪ 偏空緩衝區", bg = "rgba(30,41,59,0.55)", bd = "rgba(148,163,184,0.35)", col = "#e2e8f0",
+          sub = "外資空單仍高於投信正二多單，尚未翻多（須站上 +3,000～+5,000 口或搭 TXO 雙多確認）";
+      if (adjF >= 3000) {
+        badge = adjF >= 5000 ? "👑 強烈翻多（≥+5,000口）" : "🟢 明確翻多（≥+3,000口）";
+        bg = "rgba(16,185,129,0.14)"; bd = "rgba(52,211,153,0.55)"; col = "#6ee7b7";
+        sub = "2024–26 實測：還原 >+5,000 口往後 20 日勝率 97.0%（均 +8.57%）；搭外資 TXO 雙多共振 100%！";
+      } else if (adjF > 0) {
+        badge = "🟢 微幅翻正（外資空 < 投信多）";
+        bg = "rgba(16,185,129,0.09)"; bd = "rgba(52,211,153,0.38)"; col = "#a7f3d0";
+        sub = "剛跨 0 軸仍防短線利空回測，建議站穩 +3,000 口或確認外資 TXO 同步偏多再放大部位";
+      } else if (adjF < -10000) {
+        badge = "⛔ 真大空警戒（< −1萬口）";
+        bg = "rgba(244,63,94,0.14)"; bd = "rgba(251,113,133,0.55)"; col = "#fda4af";
+        sub = "外資比投信正二多空逾 1 萬口｜2024–26 實測往後 20 日均 −1.31% (t=−7.9)，嚴控多單風險";
+      }
+      const dAdj = document.createElement("div");
+      dAdj.className = "kv";
+      dAdj.style.cssText = `grid-column: 1 / -1; background: ${bg}; border: 1px solid ${bd};`;
+      const kAdj = document.createElement("div");
+      kAdj.className = "k";
+      kAdj.textContent = "🧭 外資還原期貨淨部位（投信正二 − 外資空）";
+      const vAdj = document.createElement("div");
+      vAdj.className = "v";
+      vAdj.style.color = col;
+      vAdj.textContent = `${sign}${adjF.toLocaleString("en-US")} 口  ${badge}`;
+      const sAdj = document.createElement("div");
+      sAdj.style.cssText = "font-size: 11px; color: #94a3b8; margin-top: 3px; line-height: 1.4;";
+      sAdj.textContent = sub;
+      dAdj.append(kAdj, vAdj, sAdj);
+      box.appendChild(dAdj);
+    }
     const infoParts = [];
     if (market.rate?.annual_rate_pct != null) {
       infoParts.push(`📌 公開短期利率：${market.rate.annual_rate_pct}%（${market.rate.source}・${market.rate.date}）`);

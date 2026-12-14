@@ -344,6 +344,11 @@
         <div id="out-order-bc"
           class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 font-mono leading-relaxed">--
         </div>
+
+        <div id="out-fill-tip-bc"
+          class="rounded-lg border border-emerald-500/40 bg-emerald-950/25 px-2.5 py-2 text-[11px] text-emerald-100 leading-relaxed">
+          💡 <b>下單點數防呆（Bull Call 買方）</b>：進場點數<b>「越小越划算」</b>（本金越低）；平倉出場才是<b>「越大越好」</b>。
+        </div>
       </div>
 
       <div class="md:col-span-7 space-y-4">
@@ -513,6 +518,16 @@
       }
       const ct = document.getElementById('calc-box-title');
       if (ct) ct.textContent = currentStratTypeBC === 'bull_put' ? '🛡️ Bull Put 即時試算（收租高勝率）' : '🎯 Bull Call 即時試算（拚V轉翻倍）';
+      const ft = document.getElementById('out-fill-tip-bc');
+      if (ft) {
+        if (currentStratTypeBC === 'bull_put') {
+          ft.className = 'rounded-lg border border-sky-400/50 bg-sky-950/35 px-2.5 py-2 text-[11px] text-sky-100 leading-relaxed';
+          ft.innerHTML = '💡 <b>下單點數防呆（Bull Put 賣方收租）</b>：選定同組履約價後，進場成交點數<b>「越大越划算」</b>（收越多租金、保證金越低、損平更安全）；平倉買回才是<b>「越小越好」</b>。<br>⚠️ 券商畫面若顯示「淨收正數」掛越大越好；若顯示「淨付負數（如 -700）」則<b>負越多＝收越多</b>！';
+        } else {
+          ft.className = 'rounded-lg border border-emerald-500/40 bg-emerald-950/25 px-2.5 py-2 text-[11px] text-emerald-100 leading-relaxed';
+          ft.innerHTML = '💡 <b>下單點數防呆（Bull Call 買方）</b>：進場成交點數<b>「越小越划算」</b>（本金越低）；平倉出場才是<b>「越大越好」</b>。';
+        }
+      }
       setSpreadWidthBC(currentWidthPctBC || 0.05);
       if (lastMegaWrapBC) renderMegaBullCallTable(lastMegaWrapBC);
     };

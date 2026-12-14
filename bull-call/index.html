@@ -1591,7 +1591,11 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
         document.getElementById('in-k2-bc').value = String(leg2.strike);
         document.getElementById('in-debit-bc').value = String(credit);
         if (hint) {
-          hint.innerHTML = `<span class="text-sky-300 font-semibold">📡 兆豐真實報價 (${cc.series_label || '--'})</span>：<span class="whitespace-nowrap">賣 ${leg1.strike}P (Bid1 <b>${p1}</b>)</span> − <span class="whitespace-nowrap">買 ${leg2.strike}P (Ask1 <b>${p2}</b>)</span> ＝ <span class="whitespace-nowrap text-emerald-300">淨收 <b>${credit} 點</b></span>`;
+          const hasRef = Boolean(leg1.is_ref || leg2.is_ref);
+          const l1Lbl = leg1.is_ref ? '參考價' : 'Bid1';
+          const l2Lbl = leg2.is_ref ? '參考價' : 'Ask1';
+          const srcLbl = hasRef ? '兆豐報價·含參考價' : '兆豐即時報價';
+          hint.innerHTML = `<span class="text-sky-300 font-semibold">📡 ${srcLbl} (${cc.series_label || '--'})</span>：<span class="whitespace-nowrap">賣 ${leg1.strike}P (${l1Lbl} <b>${p1}</b>)</span> − <span class="whitespace-nowrap">買 ${leg2.strike}P (${l2Lbl} <b>${p2}</b>)</span> ＝ <span class="whitespace-nowrap text-emerald-300">淨收 <b>${credit} 點</b></span>`;
         }
         return true;
       }
@@ -1609,7 +1613,11 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
       document.getElementById('in-k2-bc').value = String(leg2.strike);
       document.getElementById('in-debit-bc').value = String(debit);
       if (hint) {
-        hint.innerHTML = `<span class="text-emerald-300 font-semibold">📡 兆豐真實報價 (${cc.series_label || '--'})</span>：<span class="whitespace-nowrap">買 ${leg1.strike}C (Ask1 <b>${p1}</b>)</span> − <span class="whitespace-nowrap">賣 ${leg2.strike}C (Bid1 <b>${p2}</b>)</span> ＝ <span class="whitespace-nowrap text-amber-300">淨付 <b>${debit} 點</b></span>`;
+        const hasRef = Boolean(leg1.is_ref || leg2.is_ref);
+        const l1Lbl = leg1.is_ref ? '參考價' : 'Ask1';
+        const l2Lbl = leg2.is_ref ? '參考價' : 'Bid1';
+        const srcLbl = hasRef ? '兆豐報價·含參考價' : '兆豐即時報價';
+        hint.innerHTML = `<span class="text-emerald-300 font-semibold">📡 ${srcLbl} (${cc.series_label || '--'})</span>：<span class="whitespace-nowrap">買 ${leg1.strike}C (${l1Lbl} <b>${p1}</b>)</span> − <span class="whitespace-nowrap">賣 ${leg2.strike}C (${l2Lbl} <b>${p2}</b>)</span> ＝ <span class="whitespace-nowrap text-amber-300">淨付 <b>${debit} 點</b></span>`;
       }
       return true;
     }
@@ -1777,10 +1785,12 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
           const riskNT = Math.round((width - credit) * 50 + feePerLot * 2);
           const roiPct = riskNT > 0 ? (profitNT / riskNT * 100) : 0;
           const goodBadge = ratioPct >= 33 ? ' <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 text-[10px] font-sans">🏆划算</span>' : '';
+          const l1Tag = l1.is_ref ? '參考' : 'Bid';
+          const l2Tag = l2.is_ref ? '參考' : 'Ask';
           rowsHtml.push(`<tr onclick="pickMegaSpreadRowBC(${l1.strike}, ${l2.strike}, ${credit}, ${cc.dte_cal || 5})" class="cursor-pointer hover:bg-sky-500/15 transition-colors">
             <td class="py-2 text-left font-sans font-semibold text-slate-200">${pl.label}${goodBadge}</td>
-            <td class="py-2 text-left text-emerald-300">${l1.strike} P <span class="text-slate-400">(Bid ${sPx})</span></td>
-            <td class="py-2 text-left text-rose-300">${l2.strike} P <span class="text-slate-400">(Ask ${bPx})</span></td>
+            <td class="py-2 text-left text-emerald-300">${l1.strike} P <span class="text-slate-400">(${l1Tag} ${sPx})</span></td>
+            <td class="py-2 text-left text-rose-300">${l2.strike} P <span class="text-slate-400">(${l2Tag} ${bPx})</span></td>
             <td class="py-2 text-emerald-300 font-bold">${credit} 點 <span class="text-[10px] text-slate-400">(+$${profitNT.toLocaleString()})</span></td>
             <td class="py-2 text-amber-300">$${riskNT.toLocaleString()}</td>
             <td class="py-2 font-bold ${ratioPct >= 33 ? 'text-emerald-300' : 'text-sky-300'}">${ratioPct.toFixed(1)}%</td>
@@ -1829,10 +1839,12 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
           const roiPct = costNT > 0 ? (maxProfitNT / costNT * 100) : 0;
           const be = Math.round(ac.strike + debit + (feePerLot * 2) / 50);
           const goodBadge = roiPct >= 120 ? ' <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 text-[10px] font-sans">🏆划算</span>' : '';
+          const acTag = ac.is_ref ? '參考' : 'Ask';
+          const l2Tag = leg2.is_ref ? '參考' : 'Bid';
           rowsHtml.push(`<tr onclick="pickMegaSpreadRowBC(${ac.strike}, ${leg2.strike}, ${debit}, ${cc.dte_cal || 5})" class="cursor-pointer hover:bg-sky-500/15 transition-colors">
             <td class="py-2 text-left font-sans font-semibold text-slate-200">${tg.label}${goodBadge}</td>
-            <td class="py-2 text-left text-emerald-300">${ac.strike} C <span class="text-slate-400">(Ask ${buyPx})</span></td>
-            <td class="py-2 text-left text-rose-300">${leg2.strike} C <span class="text-slate-400">(Bid ${sellPx})</span></td>
+            <td class="py-2 text-left text-emerald-300">${ac.strike} C <span class="text-slate-400">(${acTag} ${buyPx})</span></td>
+            <td class="py-2 text-left text-rose-300">${leg2.strike} C <span class="text-slate-400">(${l2Tag} ${sellPx})</span></td>
             <td class="py-2 text-amber-300 font-bold">${debit} 點 <span class="text-[10px] text-slate-400">($${costNT.toLocaleString()})</span></td>
             <td class="py-2 text-emerald-300 font-bold">+$${maxProfitNT.toLocaleString()}</td>
             <td class="py-2 text-sky-300">${be.toLocaleString()}</td>

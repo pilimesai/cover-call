@@ -168,8 +168,8 @@
           <p class="text-[11px] text-[var(--muted-foreground)]">訊號觸發後等 <code>250ms</code> 再核對真實 <code>Bid1 / Ask1</code> 與掛量，同步統計實戰成交率（Fill Rate），100% 模擬真實 API 下單</p>
         </div>
         <div class="flex gap-1.5">
-          <button type="button" id="btn-pl-post" onclick="switchPaperTab('post')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white">⚡ ② 開盤後 60s ＆ 09:00 帳本</button>
-          <button type="button" id="btn-pl-open" onclick="switchPaperTab('open')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">📌 ① 試撮對照帳本</button>
+          <button type="button" id="btn-pl-post" onclick="switchPaperTab('post')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white">⚡ ② 開盤 60s＆09:00 主戰場（5檔VWAP）</button>
+          <button type="button" id="btn-pl-open" onclick="switchPaperTab('open')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">📌 ① 試撮對照（僅預警・禁盲打）</button>
         </div>
       </div>
 
@@ -185,7 +185,7 @@
           </div>
         </div>
         <div id="po-empty" class="rounded-lg bg-[var(--background)] border border-slate-700/70 p-3 text-[11px] text-slate-300">
-          📌 本機監控已開啟 <strong><code>OnOrderBook</code> 毫秒事件嚴格五檔模擬</strong>（賣在 Bid1・買在 Ask1，且雙腿五檔新鮮度 ≤2 秒、掛量達標才計入成交）：開盤後 <strong>08:45:01~08:46:00</strong>、<strong>15:00:01~15:01:00</strong>（實鎖 ≥15點）與 <strong>09:00~09:05</strong>（實鎖 ≥20點）自動記帳，五檔平倉價差 ≤2 點或滿 30 秒強平。
+          📌 本機監控已升級為 <strong><code>OnOrderBook</code> 吃穿 5 檔真實 VWAP 深度＋250ms 延遲驗證</strong>（精算 1小↔5微 / 1大↔4小 / 1大↔20微 完整口數吃穿 5 檔之真實均價，且開盤黑窗絕不重訂斷訊）：開盤首秒 <strong>08:45:00~08:46:00</strong>、<strong>15:00:00~15:01:00</strong>（實鎖 ≥15點）與 <strong>09:00~09:05</strong>（實鎖 ≥20點）自動記帳，五檔收斂 ≤2 點或滿 30 秒平倉。
         </div>
         <div id="po-table-wrap" class="hidden overflow-x-auto max-h-56 overflow-y-auto tbl-scroll">
           <table class="w-full text-[11px] font-mono border-collapse">
@@ -211,8 +211,8 @@
           <span id="oa-stat-wr" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-emerald-300">勝率 --</span>
           <span id="oa-stat-pts" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-sky-300">累計 -- 點</span>
         </div>
-        <div id="oa-empty" class="rounded-lg bg-[var(--background)] border border-slate-700/70 p-3 text-[11px] text-slate-300">
-          📌 每場 <strong>08:45 / 15:00</strong> 自動對照「44:58 試撮價差 vs 45:00 實際開盤價差 vs 45:10 真實五檔 Bid1/Ask1 平倉淨利」（嚴格以 44:58 試撮方向計價、零未來視角）。
+        <div id="oa-empty" class="rounded-lg bg-[var(--background)] border border-amber-500/40 p-3 text-[11px] text-amber-200">
+          ⚠️ <strong>僅作試撮異常對照參考（實戰禁止盲掛市價進集合競價！）</strong>：12/14 早盤實證最後 5 秒主力抽砸單可把試撮 −24 點瞬間倒翻成開盤 +100 點反殺。本頁主戰場一律以「<strong>② 開盤後 60s 確認真實五檔（5檔VWAP）</strong>」為準！
         </div>
         <div id="oa-table-wrap" class="hidden overflow-x-auto max-h-56 overflow-y-auto tbl-scroll">
           <table class="w-full text-[11px] font-mono border-collapse">
@@ -955,15 +955,14 @@
 
         if (inPre && cands.length > 0) {
           const best = cands.reduce((p, c) => Math.abs(c.v) > Math.abs(p.v) ? c : p, cands[0]);
-          const dir = best.v > 0 ? `空${best.a} ＋ 買${best.b}` : `買${best.a} ＋ 空${best.b}`;
           if (Math.abs(best.v) >= effTh) {
-            banner.className = 'rounded-xl border border-emerald-400/80 bg-emerald-950/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
-            actMain.textContent = `🟢 第一段試撮達標！【${best.name}】乖離 ${fmtSign(best.v, 1)} 點 → 58 秒同步 ${dir}`;
-            actSub.textContent = fs.is_last30s ? '⚡ 最後 30 秒倒數！確認五檔掛量後進集合競價，開盤 3~10 秒平倉' : '盯緊 44:55 / 59:55 最後一跳試撮是否維持達標';
+            banner.className = 'rounded-xl border border-amber-400/80 bg-amber-950/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
+            actMain.textContent = `🟡 試撮異常預警：【${best.name}】乖離 ${fmtSign(best.v, 1)} 點（⛔ 禁盲掛市價進集合競價！）`;
+            actSub.textContent = '⚠️ 防最後 5 秒假單反轉（12/14 實證 −24→+100 反殺）：請等 08:45:00 / 15:00:00 真實五檔出現再雙腿 IOC 出手！';
           } else {
             banner.className = 'rounded-xl border border-amber-400/60 bg-amber-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
-            actMain.textContent = `🟡 第一段試撮監控中：【${best.name}】目前 ${fmtSign(best.v, 1)} 點（未達 ≥ ${effTh} 點，等開盤後 60s 機會）`;
-            actSub.textContent = '試撮沒達標不用硬做，開盤後 08:45:01~08:46:00 / 15:00:01~15:01:00 還有第二段黃金 60 秒！';
+            actMain.textContent = `🟡 試撮預警監控中：【${best.name}】目前 ${fmtSign(best.v, 1)} 點 — 等待開盤首秒真實五檔`;
+            actSub.textContent = '試撮僅供熱身觀察，主戰場在 08:45:00~08:46:00 / 15:00:00~15:01:00 真實 5 檔 VWAP 收斂！';
           }
         } else if ((inPost60 || inSpot5m) && cands.length > 0) {
           const best = cands.reduce((p, c) => Math.abs(c.v) > Math.abs(p.v) ? c : p, cands[0]);

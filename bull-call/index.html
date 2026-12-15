@@ -889,8 +889,9 @@
     let latestMarginLatBC = null;
     let latestRet1PctBC = 0;
     let latestRet5PctBC = 0;
-    let latestInstChipBC = null; // { date, fNetAmt, fNetCnt, fSpAmt, fBpAmt, fBcAmt, fScAmt, dSpAmt, dBpAmt, dSpCnt, dBpCnt, source }
-let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信正二還原淨部位
+    let latestDd20PctBC = 0;
+    let latestInstChipBC = null; // { date, fNetAmt, fNetCnt, fSpAmt, fBpAmt, fBcAmt, fScAmt, dSpAmt, dBpAmt, dSpCnt, dBpCnt, fSpUnitWan, fBpUnitWan, fBullPutStruct, source }
+    let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信正二還原淨部位
     let latestOptMicroBC = null; // { date, atm_iv, back_iv, term_ratio, skew, basis_pct, iv_hi5, iv_drop_hi5, basis_lo5, basis_chg1, sig_term, sig_iv_crush, sig_basis_rev, term_hi5 }
 
     function parseInstChipFromObjBC(inst, dateStr, sourceTag) {
@@ -899,10 +900,16 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
       const fBpAmt = Number(inst.foreign_bp_amt || 0);
       const fBcAmt = Number(inst.foreign_bc_amt || 0);
       const fScAmt = Number(inst.foreign_sc_amt || 0);
+      const fSpCnt = inst.foreign_sp_cnt != null ? Number(inst.foreign_sp_cnt) : null;
+      const fBpCnt = inst.foreign_bp_cnt != null ? Number(inst.foreign_bp_cnt) : null;
       const fPutNet = fSpAmt - fBpAmt;
       const fNetAmt = fPutNet + (fBcAmt - fScAmt);
       const fTrueBull = fNetAmt > 0 && fPutNet > 0;
       const fCallHedged = fNetAmt > 0 && fPutNet <= 0 && fBpAmt >= 2500000;
+      const fSpUnitWan = (fSpCnt && fSpCnt > 0) ? (fSpAmt / fSpCnt / 10) : 0;
+      const fBpUnitWan = (fBpCnt && fBpCnt > 0) ? (fBpAmt / fBpCnt / 10) : 0;
+      const fPutCntRatio = (fBpCnt && fBpCnt > 0 && fSpCnt) ? (fSpCnt / fBpCnt) : 0;
+      const fBullPutStruct = fTrueBull && fSpUnitWan > fBpUnitWan && fPutCntRatio >= 0.65 && fPutCntRatio <= 1.5;
       const hasFCnt = inst.foreign_bp_cnt != null && inst.foreign_sp_cnt != null && inst.foreign_bc_cnt != null && inst.foreign_sc_cnt != null;
       const fNetCnt = hasFCnt
         ? ((Number(inst.foreign_sp_cnt) - Number(inst.foreign_bp_cnt)) + (Number(inst.foreign_bc_cnt) - Number(inst.foreign_sc_cnt)))
@@ -915,7 +922,8 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
       return {
         date: dateStr || '--',
         source: sourceTag || 'data.json',
-        fNetAmt, fPutNet, fNetCnt, fSpAmt, fBpAmt, fBcAmt, fScAmt,
+        fNetAmt, fPutNet, fNetCnt, fSpAmt, fBpAmt, fBcAmt, fScAmt, fSpCnt, fBpCnt,
+        fSpUnitWan, fBpUnitWan, fBullPutStruct,
         dSpAmt, dBpAmt, dPutNet, dSpCnt, dBpCnt,
         fPass: fNetAmt > 0,
         fTrueBull,
@@ -988,12 +996,22 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
       const dSub = document.getElementById('chip-d-sub');
       const dBadge = document.getElementById('chip-d-badge');
 
+      const isPullbackBC = latestRet5PctBC <= -3.0 || latestDd20PctBC <= -5.0;
+      const isDeepCrashBC = latestRet5PctBC <= -5.0 || latestDd20PctBC <= -8.0;
+      const isCrashTrueBullBC = Boolean(chip && chip.fTrueBull && isPullbackBC);
+
       if (chip) {
         const fBothPos = chip.fPass && chip.fNetCnt != null && chip.fNetCnt > 0;
         const bpYiTxt = toYi(chip.fBpAmt);
+        const bpStructNote = chip.fBullPutStruct
+          ? `Bull Put 結構（SP均 ${chip.fSpUnitWan.toFixed(1)}萬 > BP均 ${chip.fBpUnitWan.toFixed(1)}萬）`
+          : 'Put 端 SP > BP';
         if (chipDateEl) chipDateEl.textContent = `籌碼日：${chip.date} (${chip.source})`;
         if (badgeChipEl) {
-          if (chip.fTrueBull) {
+          if (isCrashTrueBullBC) {
+            badgeChipEl.textContent = chip.fBullPutStruct ? '🏆 急殺BullPut築底' : '🏆 急殺賣Put築底';
+            badgeChipEl.style.color = 'var(--success)';
+          } else if (chip.fTrueBull) {
             badgeChipEl.textContent = chip.dPass ? '👑 真多共振' : '👑 外資真多';
             badgeChipEl.style.color = 'var(--success)';
           } else if (chip.fCallHedged) {
@@ -1011,10 +1029,15 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
           }
         }
         if (chipSummaryEl) {
-          if (chip.fTrueBull) {
+          if (isCrashTrueBullBC) {
+            chipSummaryEl.textContent = isDeepCrashBC
+              ? `🏆 深殺外資逆勢賣Put（${bpStructNote}｜8.5年深殺 5/20日勝率 100%，隔日易甩尾）`
+              : `🏆 回檔外資逆勢賣Put（${bpStructNote}｜8.5年9波段 20日勝率 100%、5日 83~89%）`;
+            chipSummaryEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-500/25 border border-emerald-400/60 text-emerald-100';
+          } else if (chip.fTrueBull) {
             chipSummaryEl.textContent = chip.dPass
               ? '👑 真多雙共振（Put 端 SP>BP ＋ 自營撐盤）'
-              : '👑 外資真多（連 Put 都敢賣，20日均 +5.76%）';
+              : '👑 外資真多（連 Put 都敢賣，8.5年20日勝率 78.7%）';
             chipSummaryEl.className = 'px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-500/20 border border-emerald-400/50 text-emerald-200';
           } else if (chip.fCallHedged) {
             chipSummaryEl.textContent = `🟡 買Call撐正但 BP 仍高達 ${bpYiTxt}億（波段偏多、防短線續殺！）`;
@@ -1037,11 +1060,16 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
           fVal.className = `text-sm font-mono font-bold ${chip.fCallHedged ? 'text-amber-300' : (chip.fPass ? 'text-emerald-300' : 'text-rose-300')}`;
         }
         if (fSub) {
-          const putWarn = chip.fCallHedged ? `⚠️ Put端仍 BP>SP (${bpYiTxt}億避險，防隔日急殺)` : '2025-26 判多 20日均 +5.61%（波段指標，非隔日必漲）';
+          const putWarn = isCrashTrueBullBC
+            ? `🏆 ${bpStructNote}｜8.5年回檔外資真多 9波段 20日勝率100%（⚠️隔日+1d易甩尾僅20%，限次月價差）`
+            : (chip.fCallHedged ? `⚠️ Put端仍 BP>SP (${bpYiTxt}億避險，防隔日急殺)` : '8.5年判多 20日勝率 78.7%（波段指標，非隔日必漲）');
           fSub.textContent = `BC ${toYi(chip.fBcAmt)}億 / SC ${toYi(chip.fScAmt)}億 ｜ SP ${toYi(chip.fSpAmt)}億 / BP ${bpYiTxt}億｜${putWarn}`;
         }
         if (fBadge) {
-          if (chip.fTrueBull) {
+          if (isCrashTrueBullBC) {
+            fBadge.textContent = chip.fBullPutStruct ? '🏆 急殺BullPut築底' : '🏆 急殺賣Put築底';
+            fBadge.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/30 border border-emerald-400/70 text-emerald-100';
+          } else if (chip.fTrueBull) {
             fBadge.textContent = fBothPos ? '👑 外資真多(雙正)' : '👑 外資真多';
             fBadge.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-200';
           } else if (chip.fCallHedged) {
@@ -1338,10 +1366,20 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
         if (hasChip && chip.fPass && !chip.fCallHedged) {
           setBannerTone('green');
           dot.textContent = '🟢';
-          title.textContent = chip.fTrueBull
-            ? '外資真多領先試單：急殺洗盤中 ＋ 外資連 Put 都敢賣撐盤！'
-            : '外資領先試單買訊：急殺洗盤接近 130% ＋ 外資主指標偏多！';
-          desc.textContent = `最新 (${lat.date}) 維持率 ${maint ? maint.toFixed(2) + '%' : '--'}（${lat.below_130_stocks} 檔破 130%）${chipInline}。雖尚未破 130%，但外資偏多且下檔無重度 BP 避險，建議先打 1/2 倉位次月 Bull Put / Bull Call，留 1/2 防回測破 130%。`;
+          if (isCrashTrueBullBC) {
+            const structTxt = chip.fBullPutStruct
+              ? `外資 Bull Put 價差結構（SP均 ${chip.fSpUnitWan.toFixed(1)}萬 > BP均 ${chip.fBpUnitWan.toFixed(1)}萬，8.5 年 5日勝率 83.3% / 20日 94.4%）`
+              : `外資逆勢 SP > BP（8.5 年獨立 9 波段 5日勝率 88.9% / 20日 100%）`;
+            title.textContent = isDeepCrashBC
+              ? '🏆 深殺外資逆勢賣 Put 築底：8.5 年深殺區 5/20 日勝率 100%！'
+              : '🏆 回檔外資逆勢賣 Put 築底：8.5 年獨立 9 波段 20 日勝率 100%！';
+            desc.textContent = `最新 (${lat.date}) 維持率 ${maint ? maint.toFixed(2) + '%' : '--'}（${lat.below_130_stocks} 檔破 130%，20日回檔 ${latestDd20PctBC.toFixed(1)}%）${chipInline}。已觸發「${structTxt}」（含結算前夕同樣有效）。⚠️ 但隔日 +1d 勝率僅 20%~50% 常再甩尾洗最後一根，切勿賭 1~2 天短單，請以次月價差先打 1/2 倉、留 1/2 防回測破 130%！`;
+          } else {
+            title.textContent = chip.fTrueBull
+              ? '外資真多領先試單：急殺洗盤中 ＋ 外資連 Put 都敢賣撐盤！'
+              : '外資領先試單買訊：急殺洗盤接近 130% ＋ 外資主指標偏多！';
+            desc.textContent = `最新 (${lat.date}) 維持率 ${maint ? maint.toFixed(2) + '%' : '--'}（${lat.below_130_stocks} 檔破 130%）${chipInline}。雖尚未破 130%，但外資偏多且下檔無重度 BP 避險，建議先打 1/2 倉位次月 Bull Put / Bull Call，留 1/2 防回測破 130%。`;
+          }
         } else if (hasChip && chip.fCallHedged) {
           setBannerTone('yellow');
           dot.textContent = '🟡';
@@ -1358,6 +1396,11 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
           title.textContent = '暫停接刀：尚未破 130% 且觸發「雙空雷區」';
           desc.textContent = `最新 (${lat.date}) 維持率 ${maint ? maint.toFixed(2) + '%' : '--'}（${lat.below_130_stocks} 檔破 130%）${chipInline}。外資與自營商全面避險（回測 4% 恐慌日雙空平均虧損），續殺風險高，先空手觀望勿急著接刀。`;
         }
+      } else if (isCrashTrueBullBC) {
+        setBannerTone('green');
+        dot.textContent = '🟢';
+        title.textContent = '🏆 波段回檔＋外資逆勢賣 Put 築底（8.5 年獨立 9 波段 20 日勝率 100%）';
+        desc.textContent = `最新 (${lat.date}) 維持率 ${maint ? maint.toFixed(2) + '%' : '--'}（20日回檔 ${latestDd20PctBC.toFixed(1)}% / 5日 ${latestRet5PctBC.toFixed(1)}%）${chipInline}。雖維持率尚在 142% 以上，但大盤回檔中外資仍敢維持 SP>BP 築底（⚠️ 隔日 +1d 易甩尾僅 20%），可先試 1/3~1/2 次月 Bull Put / Bull Call 吃 5~20 日波段。`;
       } else {
         const idleNote = hasChip ? (chip.fPass ? '（外資偏多）' : (chip.dPass ? '（自營撐盤）' : '（雙空避險）')) : '';
         setBannerTone('idle');
@@ -1409,8 +1452,12 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
           if (hasChip && chip.fPass && !chip.fCallHedged) {
             boxTone = 'border-emerald-500/60 bg-emerald-950/30';
             sizeCls = 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200';
-            mainTxt = `🟢 先打 1/2 試單：進場 ${nextMoTag}`;
-            subTxt = `維持率 ${maint.toFixed(1)}% 接近斷頭區且外資真多無高 BP 風險；${microNote}。留 1/2 資金防破 130% 加碼。`;
+            mainTxt = isCrashTrueBullBC
+              ? `🟢 先打 1/2 試單（次月價差）：外資急殺逆勢賣 Put 築底（8.5年20日勝率 100%）`
+              : `🟢 先打 1/2 試單：進場 ${nextMoTag}`;
+            subTxt = isCrashTrueBullBC
+              ? `維持率 ${maint.toFixed(1)}% ＋ 外資${chip.fBullPutStruct ? ' Bull Put 結構（SP均 ' + chip.fSpUnitWan.toFixed(1) + '萬 > BP均 ' + chip.fBpUnitWan.toFixed(1) + '萬，5日83%）' : '真多 SP>BP'}；${microNote}。⚠️ 隔日易甩尾洗盤（+1d僅20%），限買次月、留 1/2 資金防回測破 130% 加碼！`
+              : `維持率 ${maint.toFixed(1)}% 接近斷頭區且外資真多無高 BP 風險；${microNote}。留 1/2 資金防破 130% 加碼。`;
             sizeTxt = '建議倉位：1/2 倉';
           } else if (hasChip && chip.fCallHedged) {
             boxTone = 'border-amber-500/65 bg-amber-950/30';
@@ -1433,6 +1480,12 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
             subTxt = `維持率尚未破 130% 且觸發雙空雷區；${microNote}。等外資翻多或維持率破 130% 再出手。`;
             sizeTxt = '建議倉位：0（空手）';
           }
+        } else if (isCrashTrueBullBC) {
+          boxTone = 'border-emerald-500/60 bg-emerald-950/30';
+          sizeCls = 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200';
+          mainTxt = `🟢 可試單 1/3~1/2（次月價差）：波段回檔＋外資逆勢賣 Put 築底`;
+          subTxt = `維持率 ${maint ? maint.toFixed(1) + '%' : '--'} 雖尚 >142%，但大盤回檔（20日 ${latestDd20PctBC.toFixed(1)}%）中外資仍維持 SP>BP（8.5年獨立9波段 20日勝率 100%）。⚠️ 隔日易甩尾（+1d僅20%），限用次月價差！`;
+          sizeTxt = '建議倉位：1/3 ~ 1/2 倉';
         } else {
           boxTone = 'border-slate-600/60 bg-slate-900/50';
           sizeCls = 'bg-slate-800 border-slate-600 text-slate-300';
@@ -1515,8 +1568,11 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
             latestRet1PctBC = (prev1 && prev1.taiex) ? ((latest.taiex / prev1.taiex) - 1) * 100 : 0;
             ret5Pct = ((latest.taiex / prev5.taiex) - 1) * 100;
             latestRet5PctBC = ret5Pct;
+            const win20BC = arr.slice(-20);
+            const hi20BC = Math.max(...win20BC.map(r => Number((r && r.taiex) || 0)));
+            latestDd20PctBC = (hi20BC > 0 && latest.taiex > 0) ? ((latest.taiex / hi20BC) - 1) * 100 : 0;
             document.getElementById('kpi-taiex-bc').textContent = latestTaiexBC.toLocaleString();
-            document.getElementById('kpi-taiex-sub').textContent = `5日 ${ret5Pct >= 0 ? '+' : ''}${ret5Pct.toFixed(2)}% ｜ 波動率 ${(currentVolBC * 100).toFixed(1)}%`;
+            document.getElementById('kpi-taiex-sub').textContent = `5日 ${ret5Pct >= 0 ? '+' : ''}${ret5Pct.toFixed(2)}% ｜ 20日回檔 ${latestDd20PctBC.toFixed(1)}% ｜ 波動 ${(currentVolBC * 100).toFixed(1)}%`;
             document.getElementById('in-dte-bc').value = String(Math.max(5, latest.days_to_expiry_monthly || 20));
           }
           const latestInstRec = [...arr].reverse().find(r => r && r.institutional_options) || null;

@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-15 13:26:55 +08:00",
+  "updated_at": "2026-12-15 15:31:10 +08:00",
   "reservoirs": {
     "source": "TaiwanStat / 經濟部水利署公開水情",
-    "source_updated": "2026-12-14(16時)",
+    "source_updated": "2026-12-15(13時)",
     "items": [
       {
         "name": "石門水庫",
         "region": "桃園／新竹",
         "park": "竹科支援・北區樞紐",
         "core": true,
-        "percentage": 96.0,
-        "volume": 19697.4,
+        "percentage": 95.2,
+        "volume": 19537.2,
         "base_available": "20526.00",
-        "daily_netflow": 76.63,
-        "update_at": "2026-12-14(16時)",
+        "daily_netflow": 254.79,
+        "update_at": "2026-12-15(13時)",
         "level": "safe"
       },
       {
@@ -21,11 +21,11 @@
         "region": "新竹",
         "park": "竹科核心（最敏感）",
         "core": true,
-        "percentage": 95.8,
-        "volume": 3243.1,
+        "percentage": 95.7,
+        "volume": 3238.6,
         "base_available": "3383.71",
-        "daily_netflow": 4.18,
-        "update_at": "2026-12-14(16時)",
+        "daily_netflow": 3.87,
+        "update_at": "2026-12-15(13時)",
         "level": "safe"
       },
       {
@@ -33,11 +33,11 @@
         "region": "新竹／苗栗",
         "park": "竹科・竹南園區",
         "core": true,
-        "percentage": 95.8,
-        "volume": 2866.5,
+        "percentage": 95.5,
+        "volume": 2859.6,
         "base_available": "2993.43",
-        "daily_netflow": 5.0,
-        "update_at": "2026-12-14(16時)",
+        "daily_netflow": 6.7,
+        "update_at": "2026-12-15(13時)",
         "level": "safe"
       },
       {
@@ -45,11 +45,11 @@
         "region": "苗栗／台中",
         "park": "中科核心",
         "core": true,
-        "percentage": 93.4,
-        "volume": 10791.4,
+        "percentage": 92.9,
+        "volume": 10725.4,
         "base_available": "11548.60",
-        "daily_netflow": 24.76,
-        "update_at": "2026-12-14(16時)",
+        "daily_netflow": 45.36,
+        "update_at": "2026-12-15(13時)",
         "level": "safe"
       },
       {
@@ -60,8 +60,8 @@
         "percentage": 78.0,
         "volume": 37939.0,
         "base_available": "48654.00",
-        "daily_netflow": 0.0,
-        "update_at": "2026-12-14(16時)",
+        "daily_netflow": 10.0,
+        "update_at": "2026-12-15(13時)",
         "level": "safe"
       },
       {
@@ -69,11 +69,11 @@
         "region": "台中",
         "park": "中科・大甲溪上游",
         "core": true,
-        "percentage": 97.4,
-        "volume": 17679.8,
+        "percentage": 97.0,
+        "volume": 17601.0,
         "base_available": "18154.94",
-        "daily_netflow": -8.29,
-        "update_at": "2026-12-14(16時)",
+        "daily_netflow": -20.73,
+        "update_at": "2026-12-15(13時)",
         "level": "safe"
       },
       {
@@ -81,11 +81,11 @@
         "region": "大台北",
         "park": "北北基參考（極少缺水）",
         "core": false,
-        "percentage": 86.0,
-        "volume": 31830.3,
+        "percentage": 85.9,
+        "volume": 31769.7,
         "base_available": "36997.60",
-        "daily_netflow": -178.45,
-        "update_at": "2026-12-14(16時)",
+        "daily_netflow": 21.44,
+        "update_at": "2026-12-15(14時)",
         "level": "safe"
       }
     ],
@@ -105,15 +105,15 @@
       "sub": "操作主角：海淡廠／輸水管線（早黃燈 4/4 全勝）",
       "role": "target",
       "code": "8936",
-      "price": 34.05,
+      "price": 34.3,
       "date": "2026-12-15",
-      "ret_1d": -0.58,
-      "ret_1w": -1.87,
-      "ret_1m": -11.79,
-      "ret_3m": -28.66,
-      "ret_ytd": -34.12,
-      "ma60": 42.38,
-      "bias_ma60": -19.66,
+      "ret_1d": 0.15,
+      "ret_1w": -1.15,
+      "ret_1m": -11.14,
+      "ret_3m": -28.14,
+      "ret_ytd": -33.63,
+      "ma60": 42.39,
+      "bias_ma60": -19.08,
       "above_ma60": false,
       "spark": [
         100.0,
@@ -175,8 +175,11 @@
         73.87,
         71.22,
         69.7,
-        69.29
-      ]
+        69.8
+      ],
+      "rev_ym": "2026-11",
+      "rev_yoy": 11.81,
+      "rev_cum_yoy": 10.36
     },
     {
       "symbol": "8473.TW",
@@ -184,15 +187,15 @@
       "sub": "水務處理／再生水工程",
       "role": "peer",
       "code": "8473",
-      "price": 31.65,
+      "price": 31.55,
       "date": "2026-12-15",
-      "ret_1d": -0.78,
-      "ret_1w": 1.28,
-      "ret_1m": -4.09,
-      "ret_3m": -17.36,
-      "ret_ytd": -3.43,
-      "ma60": 35.29,
-      "bias_ma60": -10.31,
+      "ret_1d": -1.1,
+      "ret_1w": 0.96,
+      "ret_1m": -4.39,
+      "ret_3m": -17.62,
+      "ret_ytd": -3.74,
+      "ma60": 35.28,
+      "bias_ma60": -10.59,
       "above_ma60": false,
       "spark": [
         100.0,
@@ -254,7 +257,7 @@
         87.02,
         84.8,
         83.62,
-        82.96
+        82.7
       ],
       "rev_ym": "2026-11",
       "rev_yoy": 8.64,
@@ -266,15 +269,15 @@
       "sub": "大型海淡廠／再生水統包工程",
       "role": "peer",
       "code": "9933",
-      "price": 51.4,
+      "price": 51.7,
       "date": "2026-12-15",
-      "ret_1d": -3.93,
-      "ret_1w": -14.33,
-      "ret_1m": -0.19,
-      "ret_3m": 23.26,
-      "ret_ytd": 73.69,
+      "ret_1d": -3.36,
+      "ret_1w": -13.83,
+      "ret_1m": 0.39,
+      "ret_3m": 23.98,
+      "ret_ytd": 74.71,
       "ma60": 48.94,
-      "bias_ma60": 5.03,
+      "bias_ma60": 5.63,
       "above_ma60": true,
       "spark": [
         100.0,
@@ -336,7 +339,7 @@
         147.41,
         135.38,
         126.18,
-        121.23
+        121.93
       ],
       "rev_ym": "2026-11",
       "rev_yoy": 20.77,
@@ -348,15 +351,15 @@
       "sub": "水務／焚化環保防禦股",
       "role": "defense",
       "code": "6803",
-      "price": 245.0,
+      "price": 244.5,
       "date": "2026-12-15",
-      "ret_1d": 0.2,
-      "ret_1w": -0.2,
-      "ret_1m": -2.58,
-      "ret_3m": -9.26,
-      "ret_ytd": -13.51,
-      "ma60": 256.44,
-      "bias_ma60": -4.46,
+      "ret_1d": 0.0,
+      "ret_1w": -0.41,
+      "ret_1m": -2.78,
+      "ret_3m": -9.44,
+      "ret_ytd": -13.68,
+      "ma60": 256.43,
+      "bias_ma60": -4.65,
       "above_ma60": false,
       "spark": [
         100.0,
@@ -418,8 +421,11 @@
         92.34,
         91.78,
         91.4,
-        91.59
-      ]
+        91.4
+      ],
+      "rev_ym": "2026-11",
+      "rev_yoy": 2.72,
+      "rev_cum_yoy": 2.29
     }
   ],
   "strategy": {

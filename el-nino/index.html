@@ -767,12 +767,24 @@
       }
     }
 
+    let lastLoadAt = Date.now();
+    function autoRefresh(force = false) {
+      const now = Date.now();
+      if (!force && now - lastLoadAt < 60000) return;
+      lastLoadAt = now;
+      loadData();
+    }
+
     window.addEventListener('message', (ev) => {
       if (ev && ev.data && ev.data.type === 'SCROLL_TO_BEVERAGE') {
         const el = document.getElementById('beverage-section');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (ev && ev.data && ev.data.type === 'AUTO_REFRESH_DATA') {
+        autoRefresh(!!ev.data.force);
       }
     });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) autoRefresh(false); });
+    setInterval(() => { if (!document.hidden) autoRefresh(false); }, 5 * 60 * 1000);
 
     loadData();
   </script>

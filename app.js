@@ -505,17 +505,9 @@ const refreshIcon = document.getElementById('refresh-icon');
 window.addEventListener('DOMContentLoaded', async () => {
     try {
         console.log("Loading database...");
-        let response;
-        try {
-            response = await fetch('./data/data.json?v=' + Date.now());
-            if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        } catch (localErr) {
-            console.warn("Local fetch failed, trying GitHub raw fallback...", localErr);
-            response = await fetch('https://raw.githubusercontent.com/pilimesai/cover-call/main/data/data.json?v=' + Date.now());
-            if (!response.ok) throw new Error(`遠端數據載入失敗: ${response.statusText}`);
-        }
-        rawData = await response.json();
+        rawData = await fetchLatestDataJsonBest();
         window.rawData = rawData;
+        window.__LAST_DATA_JSON_AT__ = Date.now();
         console.log(`Database loaded successfully. Records: ${rawData.length}`);
         // 自動檢查 FinMind 是否有比靜態 data.json 更新的當日籌碼與行情
         try {
@@ -534,6 +526,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         populateDropdowns();
         setupEventListeners();
         startIntradayAutoPolling();
+        startDailyDataAutoFreshness();
         if (chkAutoWeight) chkAutoWeight.checked = isAutoWeight;
 
         // Load custom slots from localStorage
@@ -3556,6 +3549,7 @@ async function handleRefreshData() {
             candidates.sort((a, b) => (b[b.length - 1].date).localeCompare(a[a.length - 1].date));
             rawData = candidates[0];
             window.rawData = rawData;
+            window.__LAST_DATA_JSON_AT__ = Date.now();
         }
 
         // 2. Real-time browser sync with FinMind API & Live Intraday Quotes
@@ -3799,6 +3793,217 @@ function startIntradayAutoPolling() {
     }, 15000);
 }
 
+// ─────────────────────────────────────────────────────────────
+// 🔄 全自動資料保鮮＆改版偵測引擎 (v152)：免手動 F5 自動同步每日盤後籌碼與新版網頁
+// ─────────────────────────────────────────────────────────────
+let dailyFreshTimer = null;
+let isSilentDataSyncing = false;
+let lastSilentCheckAt = 0;
+let lastVersionCheckAt = 0;
+let lastFinMindSilentAt = 0;
+
+function computeDataFingerprint(arr) {
+    if (!Array.isArray(arr) || arr.length === 0) return '';
+    const last = arr[arr.length - 1];
+    let lastInstDate = '';
+    let instSig = '';
+    for (let i = arr.length - 1; i >= 0; i--) {
+        const io = arr[i] && arr[i].institutional_options;
+        if (io) {
+            lastInstDate = arr[i].date || '';
+            instSig = `${io.foreign_call_b_amt ?? ''}_${io.foreign_put_b_amt ?? ''}_${io.foreign_put_s_amt ?? ''}`;
+            break;
+        }
+    }
+    const microDate = [...arr].reverse().find(r => r && r.options_micro && r.options_micro.atm_iv != null)?.date || '';
+    return `${arr.length}|${last.date}|${Math.round(last.taiex || 0)}|${lastInstDate}|${instSig}|${microDate}`;
+}
+
+function getLatestInstDateFromArr(arr) {
+    if (!Array.isArray(arr)) return '';
+    for (let i = arr.length - 1; i >= 0; i--) {
+        if (arr[i] && arr[i].institutional_options) return arr[i].date || '';
+    }
+    return '';
+}
+
+async function fetchLatestDataJsonBest() {
+    const ts = Date.now();
+    const fetchOne = async (url, timeoutMs) => {
+        const opts = { cache: 'no-store' };
+        if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+            opts.signal = AbortSignal.timeout(timeoutMs);
+        }
+        const r = await fetch(url, opts);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const d = await r.json();
+        if (!Array.isArray(d) || d.length === 0) throw new Error('Empty data.json');
+        return d;
+    };
+    const results = await Promise.allSettled([
+        fetchOne('./data/data.json?v=' + ts, 8000),
+        fetchOne('https://raw.githubusercontent.com/pilimesai/cover-call/main/data/data.json?v=' + ts, 5000),
+    ]);
+    const cands = results.filter(r => r.status === 'fulfilled' && Array.isArray(r.value) && r.value.length > 0).map(r => r.value);
+    if (cands.length === 0) throw new Error('無法載入 data.json');
+    cands.sort((a, b) => {
+        const dCmp = (b[b.length - 1].date || '').localeCompare(a[a.length - 1].date || '');
+        if (dCmp !== 0) return dCmp;
+        const iCmp = getLatestInstDateFromArr(b).localeCompare(getLatestInstDateFromArr(a));
+        if (iCmp !== 0) return iCmp;
+        return b.length - a.length;
+    });
+    return cands[0];
+}
+
+function broadcastSubpageAutoRefresh(force = false) {
+    const frameIds = ['bullcall-frame', 'calendar-frame', 'elnino-frame', 'water-frame', 'powergrid-frame'];
+    for (const id of frameIds) {
+        const fr = document.getElementById(id);
+        if (fr && fr.getAttribute('src') && fr.contentWindow) {
+            try {
+                fr.contentWindow.postMessage({ type: 'AUTO_REFRESH_DATA', force: !!force, ts: Date.now() }, '*');
+            } catch (_) { }
+        }
+    }
+}
+
+window.silentAutoRefreshDailyData = async function (force = false) {
+    if (isSilentDataSyncing || isRefreshing) return false;
+    const now = Date.now();
+    if (!force && (now - lastSilentCheckAt) < 60000) return false;
+    lastSilentCheckAt = now;
+    isSilentDataSyncing = true;
+    try {
+        const prevFp = computeDataFingerprint(rawData);
+        const freshArr = await fetchLatestDataJsonBest();
+        window.__LAST_DATA_JSON_AT__ = Date.now();
+        let nextFp = computeDataFingerprint(freshArr);
+        let changed = (nextFp !== prevFp);
+
+        // 若正值平日 15:25 後且靜態 data.json 尚未有當日外資籌碼，每 15 分鐘補查一次 FinMind
+        const twNow = new Date(Date.now() + 8 * 3600 * 1000);
+        const twDow = twNow.getUTCDay();
+        const twHm = twNow.getUTCHours() * 100 + twNow.getUTCMinutes();
+        const twToday = twNow.toISOString().slice(0, 10);
+        const freshInstDate = getLatestInstDateFromArr(freshArr);
+
+        if (changed) {
+            const prevStartDate = rawData && startSelect ? rawData[parseInt(startSelect.value)]?.date : null;
+            const wasAtEnd = rawData && endSelect ? (parseInt(endSelect.value) >= rawData.length - 1) : true;
+            rawData = freshArr;
+            window.rawData = rawData;
+
+            if (twDow >= 1 && twDow <= 5 && twHm >= 1525 && freshInstDate < twToday && (now - lastFinMindSilentAt) >= 15 * 60000) {
+                lastFinMindSilentAt = now;
+                try { await syncLiveFinMindData(); } catch (_) { }
+            }
+            try { await syncRealtimeIntradayQuotes(); } catch (_) { }
+
+            populateDropdowns();
+            if (prevStartDate) {
+                const foundIdx = rawData.findIndex(r => r.date === prevStartDate);
+                if (foundIdx >= 0 && foundIdx < rawData.length - 1) startSelect.value = foundIdx;
+            }
+            if (wasAtEnd) endSelect.value = rawData.length - 1;
+
+            updateRecommendation();
+            runBacktest();
+            renderInstitutionalOptionsTable();
+            const latestRec = rawData[rawData.length - 1];
+            updateLiveStatusBadge(latestRec);
+            if (window.PositionManager && typeof window.PositionManager.syncMargins === 'function') {
+                window.PositionManager.syncMargins().catch(() => { });
+            }
+            if (typeof window.scanAllStrategyLights === 'function') {
+                window.scanAllStrategyLights(false);
+            }
+            broadcastSubpageAutoRefresh(true);
+
+            const latestInstDate = getLatestInstDateFromArr(rawData) || latestRec.date;
+            if (typeof showFetchStatus === 'function') {
+                showFetchStatus(`✅ 已背景自動同步最新盤後資料（報價 <strong>${latestRec.date}</strong>｜籌碼 <strong>${latestInstDate}</strong>）`, 'success');
+                setTimeout(() => { if (typeof hideFetchStatus === 'function') hideFetchStatus(); }, 4000);
+            }
+            return true;
+        } else if (twDow >= 1 && twDow <= 5 && twHm >= 1525 && freshInstDate < twToday && (now - lastFinMindSilentAt) >= 15 * 60000) {
+            lastFinMindSilentAt = now;
+            try {
+                const fmRes = await syncLiveFinMindData();
+                if (fmRes && (fmRes.addedDays > 0 || fmRes.updatedChips > 0)) {
+                    populateDropdowns();
+                    endSelect.value = rawData.length - 1;
+                    updateRecommendation();
+                    runBacktest();
+                    renderInstitutionalOptionsTable();
+                    updateLiveStatusBadge(rawData[rawData.length - 1]);
+                    if (typeof window.scanAllStrategyLights === 'function') window.scanAllStrategyLights(false);
+                    broadcastSubpageAutoRefresh(true);
+                    return true;
+                }
+            } catch (_) { }
+        }
+        return false;
+    } catch (e) {
+        console.warn('Silent daily data auto-refresh skipped:', e);
+        return false;
+    } finally {
+        isSilentDataSyncing = false;
+    }
+};
+
+async function checkAppVersionUpdate(force = false) {
+    const meta = document.querySelector('meta[name="app-version"]');
+    const localVer = meta ? parseInt(meta.getAttribute('content') || '0', 10) : 0;
+    if (!localVer) return;
+    const now = Date.now();
+    if (!force && (now - lastVersionCheckAt) < 5 * 60000) return;
+    lastVersionCheckAt = now;
+    try {
+        const res = await fetch('./index.html?t=' + now, { cache: 'no-store' });
+        if (!res.ok) return;
+        const html = await res.text();
+        const m = html.match(/<meta\s+name=["']app-version["']\s+content=["'](\d+)["']/i);
+        if (!m) return;
+        const remoteVer = parseInt(m[1], 10);
+        if (remoteVer > localVer) {
+            const reloadedKey = 'cc_auto_reloaded_ver';
+            const prevReloaded = parseInt(sessionStorage.getItem(reloadedKey) || '0', 10);
+            const activeTag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
+            const isEditing = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+            if (!isEditing && prevReloaded < remoteVer) {
+                sessionStorage.setItem(reloadedKey, String(remoteVer));
+                if (typeof showFetchStatus === 'function') {
+                    showFetchStatus(`🚀 偵測到網站新版 (v${remoteVer})，正在自動切換至最新畫面...`, 'success');
+                }
+                setTimeout(() => window.location.reload(), 1200);
+            } else if (typeof showFetchStatus === 'function') {
+                showFetchStatus(`🚀 網站已部署新版 (v${remoteVer}) — <a href="javascript:location.reload()" style="color:#6ee7b7;font-weight:700;text-decoration:underline;">點此立即套用</a>`, 'success');
+            }
+        }
+    } catch (_) { }
+}
+
+function startDailyDataAutoFreshness() {
+    if (dailyFreshTimer) clearInterval(dailyFreshTimer);
+    dailyFreshTimer = setInterval(() => {
+        if (document.hidden) return;
+        window.silentAutoRefreshDailyData(false);
+        checkAppVersionUpdate(false);
+    }, 5 * 60 * 1000);
+
+    const onReturnForeground = () => {
+        if (document.hidden) return;
+        window.silentAutoRefreshDailyData(false);
+        checkAppVersionUpdate(false);
+        broadcastSubpageAutoRefresh(false);
+    };
+    window.addEventListener('focus', onReturnForeground);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) onReturnForeground();
+    });
+}
+
 
 // ─────────────────────────────────────────────────────────────
 // 🗂️ 主分頁切換 (分頁一：Covered Call / 分頁二：結算套利 / 分頁三：套利策略 / 分頁四：近遠月價差)
@@ -3914,6 +4119,9 @@ window.switchMainTab = function (tab) {
                 frame.setAttribute('src', frame.getAttribute('data-src'));
             } else {
                 resizeIframeById(activeCfg.frame);
+                if (frame.contentWindow) {
+                    try { frame.contentWindow.postMessage({ type: 'AUTO_REFRESH_DATA', force: false, ts: Date.now() }, '*'); } catch (_) { }
+                }
             }
             tabIframeResizeTimer = setInterval(() => resizeIframeById(activeCfg.frame), 1000);
         }
@@ -4201,7 +4409,7 @@ window.switchMainTab = function (tab) {
         if (showSpin && rescanBtn) rescanBtn.classList.add('is-spinning');
         const ts = Date.now();
         try {
-            const needDataJson = !(Array.isArray(window.rawData) && window.rawData.length > 0);
+            const needDataJson = !(Array.isArray(window.rawData) && window.rawData.length > 0) || (ts - (window.__LAST_DATA_JSON_AT__ || 0) > 60000);
             const [enRes, pgRes, wtRes, csRes, bcRes, djRes] = await Promise.allSettled([
                 fetchJsonSafe(`./data/elnino_tracker.json?t=${ts}`),
                 fetchJsonSafe(`./data/power_grid.json?t=${ts}`),

@@ -1893,8 +1893,28 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
       } catch (e) { }
     }
 
+    let lastMarketRefreshAtBC = Date.now();
+    let isMarketRefreshingBC = false;
+
+    async function refreshMarketDataBC(force = false) {
+      if (isMarketRefreshingBC) return;
+      const now = Date.now();
+      if (!force && (now - lastMarketRefreshAtBC) < 60000) return;
+      lastMarketRefreshAtBC = now;
+      isMarketRefreshingBC = true;
+      try {
+        await loadMarketDataBC();
+        if (!userEditedInputsBC) applyRecommendedBC(true);
+        else if (typeof calcBullCall === 'function') calcBullCall();
+        if (lastMegaWrapBC) renderMegaBullCallTable(lastMegaWrapBC);
+      } catch (e) { } finally {
+        isMarketRefreshingBC = false;
+      }
+    }
+
     (async function initBullCallPage() {
       await loadMarketDataBC();
+      lastMarketRefreshAtBC = Date.now();
       ['in-idx-bc', 'in-k1-bc', 'in-k2-bc', 'in-debit-bc'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('change', () => { userEditedInputsBC = true; });
@@ -1907,7 +1927,21 @@ let latestAdjFutBC = null;   // { date, fNet, tNet, adjF } — 外資TX扣投信
       if (!synced) applyRecommendedBC(true);
       pollMegaQuoteBC();
       setInterval(pollMegaQuoteBC, 3000);
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) pollMegaQuoteBC(); });
+      setInterval(() => { if (!document.hidden) refreshMarketDataBC(false); }, 5 * 60 * 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          pollMegaQuoteBC();
+          refreshMarketDataBC(false);
+        }
+      });
+      window.addEventListener('focus', () => {
+        if (!document.hidden) refreshMarketDataBC(false);
+      });
+      window.addEventListener('message', (ev) => {
+        if (ev && ev.data && ev.data.type === 'AUTO_REFRESH_DATA') {
+          refreshMarketDataBC(!!ev.data.force);
+        }
+      });
     })();
   </script>
 </body>

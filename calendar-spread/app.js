@@ -787,7 +787,21 @@
     }, POLL_INTERVAL_MS);
   }
 
+  let lastMarketCheckAt = Date.now();
+  async function autoRefreshMarketCS(force = false) {
+    const now = Date.now();
+    if (!force && now - lastMarketCheckAt < 60000) return;
+    lastMarketCheckAt = now;
+    await fetchMarket();
+    if (market) syncMarketDerived();
+    render();
+  }
+
   window.addEventListener("message", (ev) => {
+    if (ev?.data?.type === "AUTO_REFRESH_DATA") {
+      autoRefreshMarketCS(!!ev.data.force);
+      return;
+    }
     if (ev?.data?.type === "SHARED_LIVE_QUOTE" && ev.data.payload && !hasLiveQuote) {
       const shared = ev.data.payload;
       const px = Math.round(shared.txNear || shared.taiex || 0);
@@ -865,16 +879,15 @@
       else render();
     });
 
-    // 切回分頁時自動檢查是否有新交易日盤後資料，有換日就自動套用
-    let lastMarketCheckAt = Date.now();
+    // 切回分頁或每 5 分鐘背景自動檢查是否有新交易日盤後資料，有換日就自動套用
+    lastMarketCheckAt = Date.now();
     document.addEventListener("visibilitychange", async () => {
       if (document.hidden) return;
-      if (Date.now() - lastMarketCheckAt < 60000) return;
-      lastMarketCheckAt = Date.now();
-      await fetchMarket();
-      if (market) syncMarketDerived();
-      render();
+      await autoRefreshMarketCS(false);
     });
+    setInterval(() => {
+      if (!document.hidden) autoRefreshMarketCS(false);
+    }, 5 * 60 * 1000);
 
     render();
     await fetchMarket();

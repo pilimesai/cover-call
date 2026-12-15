@@ -164,8 +164,8 @@
     <section class="bg-[var(--card)] border border-emerald-500/35 rounded-xl p-4 space-y-3 text-xs">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
         <div class="space-y-0.5">
-          <h2 class="text-sm font-bold text-emerald-300">🧪 階段一：雙段開盤「250ms 延遲 × 嚴格五檔」純模擬帳本（零灌水）</h2>
-          <p class="text-[11px] text-[var(--muted-foreground)]">訊號觸發後等 <code>250ms</code> 再核對真實 <code>Bid1 / Ask1</code> 與掛量，同步統計實戰成交率（Fill Rate），100% 模擬真實 API 下單</p>
+          <h2 class="text-sm font-bold text-emerald-300">🧪 階段一：雙段開盤「80ms 最速 × MsgTime 防時差 × 5 檔 VWAP」純模擬帳本</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">雙腿期交所 <code>MsgTime</code> 時差 ≤ <code>80ms</code> 才計入訊號（濾除封包先後抵達假象），觸發後 <code>80ms</code> 核對 5 檔吃穿 VWAP 成交率，並同步測速 <code>80 / 120 / 250ms</code> 衰減</p>
         </div>
         <div class="flex gap-1.5">
           <button type="button" id="btn-pl-post" onclick="switchPaperTab('post')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white">⚡ ② 開盤 60s＆09:00 主戰場（5檔VWAP）</button>
@@ -178,14 +178,16 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div id="po-open-pos" class="text-[11px] font-mono text-slate-300">目前模擬倉位：⚪ 空手待命（下場開盤 60s / 09:00 自動偵測）</div>
           <div class="flex flex-wrap gap-2 font-mono text-[11px]">
-            <span id="po-stat-fill" class="px-2 py-0.5 rounded bg-slate-900 border border-amber-500/40 text-amber-300">250ms成交率 -- (0/0)</span>
-            <span id="po-stat-cnt" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">成交 0 筆</span>
+            <span id="po-stat-fill" class="px-2 py-0.5 rounded bg-slate-900 border border-amber-500/40 text-amber-300">80ms成交率 -- (0/0)</span>
+            <span id="po-stat-skew" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-400" title="雙腿期交所 MsgTime 時差 > 80ms 自動濾除（防封包先後抵達假價差）">時差濾除 0 筆</span>
+            <span id="po-stat-cnt" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">平倉 0 筆</span>
             <span id="po-stat-wr" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-emerald-300">勝率 --</span>
             <span id="po-stat-pts" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-sky-300">累計 -- 點</span>
           </div>
         </div>
+        <div id="po-probe-bar" class="hidden rounded-lg bg-slate-900/75 border border-sky-500/35 px-3 py-1.5 text-[11px] font-mono text-sky-200 flex flex-wrap items-center justify-between gap-2"></div>
         <div id="po-empty" class="rounded-lg bg-[var(--background)] border border-slate-700/70 p-3 text-[11px] text-slate-300">
-          📌 本機監控已升級為 <strong><code>OnOrderBook</code> 吃穿 5 檔真實 VWAP 深度＋250ms 延遲驗證</strong>（精算 1小↔5微 / 1大↔4小 / 1大↔20微 完整口數吃穿 5 檔之真實均價，且開盤黑窗絕不重訂斷訊）：開盤首秒 <strong>08:45:00~08:46:00</strong>、<strong>15:00:00~15:01:00</strong>（實鎖 ≥15點）與 <strong>09:00~09:05</strong>（實鎖 ≥20點）自動記帳，五檔收斂 ≤2 點或滿 30 秒平倉。
+          📌 本機監控已升級為 <strong><code>OnOrderBook</code> 期交所 <code>MsgTime</code> 防時差（≤80ms）＋ 吃穿 5 檔真實 VWAP 深度 ＋ 80ms 最速驗證</strong>（依本機實測往返兆豐中位數 30.8ms 壓至最速，並背景同步測速 <code>80 / 120 / 250ms</code> 殘留衰減；開盤黑窗絕不重訂斷訊）：開盤首秒 <strong>08:45:00~08:46:00</strong>、<strong>15:00:00~15:01:00</strong>（實鎖 ≥15點）與 <strong>09:00~09:05</strong>（實鎖 ≥20點）自動記帳，五檔收斂 ≤2 點或滿 30 秒平倉。
         </div>
         <div id="po-table-wrap" class="hidden overflow-x-auto max-h-56 overflow-y-auto tbl-scroll">
           <table class="w-full text-[11px] font-mono border-collapse">
@@ -768,10 +770,32 @@
       } else {
         posEl.textContent = '目前模擬倉位：⚪ 空手待命（下場開盤 60s / 09:00 自動偵測）';
       }
+      const latMs = po.latency_ms || 80;
       const frEl = document.getElementById('po-stat-fill');
       if (frEl) {
         const tr = (po.fills || 0) + (po.misses || 0);
-        frEl.textContent = `250ms成交率 ${po.fill_rate != null ? po.fill_rate + '%' : '--'} (${po.fills || 0}/${tr})`;
+        frEl.textContent = `${latMs}ms成交率 ${po.fill_rate != null ? po.fill_rate + '%' : '--'} (${po.fills || 0}/${tr})`;
+      }
+      const skEl = document.getElementById('po-stat-skew');
+      if (skEl) {
+        skEl.textContent = `時差濾除 ${po.skew_skips || 0} 筆`;
+      }
+      const prBar = document.getElementById('po-probe-bar');
+      if (prBar) {
+        const pr = po.probe || {};
+        const nPr = pr.n || 0;
+        if (nPr > 0) {
+          const pct = (h) => `${(h / nPr * 100).toFixed(0)}% (${h}/${nPr})`;
+          const latest = (po.recent_probes && po.recent_probes[0]) || null;
+          const fmtSp = (v) => (v == null ? '缺檔' : fmtSign(v, 1));
+          const latestHtml = latest
+            ? `<span class="text-slate-300">最近 ${latest.time} ${latest.pair} 觸發${fmtSign(latest.trigger_sp, 1)}(時差${Math.round(latest.skew_ms || 0)}ms) → 80ms:${fmtSp(latest.sp_80)} / 120ms:${fmtSp(latest.sp_120)} / 250ms:${fmtSp(latest.sp_250)}</span>`
+            : '';
+          prBar.innerHTML = `<span>⏱️ 多段延遲測速 (n=${nPr})：<strong class="text-emerald-300">80ms ${pct(pr.hit_80 || 0)}</strong> ｜ <strong class="text-sky-300">120ms ${pct(pr.hit_120 || 0)}</strong> ｜ <strong class="text-amber-300">250ms ${pct(pr.hit_250 || 0)}</strong></span>${latestHtml}`;
+          prBar.classList.remove('hidden');
+        } else {
+          prBar.classList.add('hidden');
+        }
       }
       document.getElementById('po-stat-cnt').textContent = `平倉 ${po.total_trades || 0} 筆`;
       document.getElementById('po-stat-wr').textContent = `勝率 ${po.win_rate != null ? po.win_rate + '%' : '--'}`;

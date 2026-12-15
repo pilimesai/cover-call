@@ -247,7 +247,7 @@ def main():
     near_cnt = sum(1 for t in triggers if t["status"] == "near")
     pass_cnt = sum(1 for f in filters if f["status"] == "pass")
 
-    # Top Verdict
+    # Top Verdict (11Y & 2020-26 backtest: >=2 US peers共振 WR 70.0% PF 4.82~5.14; single light alone only 46.2% -> downgraded to yellow single_watch!)
     if not mkt_ok:
         verdict = {
             "level": "block",
@@ -262,20 +262,29 @@ def main():
             "title": f"台股重電已短線過熱（四雄近 1 月均漲 {avg_tw_1m:+.1f}%）：暫不追高",
             "desc": "位階濾網未通過，建議等待拉回整理後再承接，避免追在短線高點。",
         }
-    elif etn_st == "triggered":
+    elif active_cnt >= 2 and etn_st == "triggered":
+        names = "、".join([t["symbol"] for t in triggers if t["status"] == "triggered"])
         verdict = {
             "level": "strong_buy",
             "icon": "🚀",
-            "title": f"王牌買訊啟動：ETN 急漲 {etn_1m:+.1f}% ＋ 大盤站上季線（回測勝率 80.6%）",
-            "desc": "優先鎖定台股重電雙龍頭 1519 華城 / 1513 中興電（或四雄分批），紀律持有 1 個月（20 交易日）並守 -10% 硬停損。",
+            "title": f"王牌共振買訊：ETN 領軍 {active_cnt}/4 檔美電網齊漲（{names}）＋ 大盤站上季線",
+            "desc": "11 年與 AI 電網時代實測 ≥2 燈共振 40 日勝率 70.0%（PF 4.82～5.14、均報 +7.7%～+10.8%），優先鎖定雙龍頭 1519 華城 / 1513 中興電，持有 2 個月（40 日）並嚴守 -10% 硬停損。",
         }
-    elif active_cnt >= 1:
+    elif active_cnt >= 2:
         names = "、".join([t["symbol"] for t in triggers if t["status"] == "triggered"])
         verdict = {
             "level": "buy",
             "icon": "🟢",
-            "title": f"美股電網先行亮燈（{names}）＋ 大盤順風：可分批布局重電四雄",
-            "desc": "依亮燈標的對應最佳持有期操作（TT 抱 2 個月、PWR 抱 2～3 個月、VRT 抱 1～2 個月），並嚴守 -10% 硬停損。",
+            "title": f"美股電網雙燈共振（{names}，{active_cnt}/4 檔）＋ 大盤順風：布局重電雙龍頭",
+            "desc": "已達 ≥2 燈共振門檻（勝率由單燈 46% 躍升至 70.0%、PF 4.82～5.14），優先 1519 華城 / 1513 中興電或四雄分批，持有 40 交易日並守 -10% 硬停損。",
+        }
+    elif active_cnt == 1:
+        names = "、".join([t["symbol"] for t in triggers if t["status"] == "triggered"])
+        verdict = {
+            "level": "single_watch",
+            "icon": "🟡",
+            "title": f"單燈觀察（僅 {names} 獨亮 1/4）：已排除假綠燈，等第 2 檔共振",
+            "desc": f"2020–26 回測「僅 1 燈獨亮」勝率僅 46.2%（中位 -4.9%、PF 1.89），升格 ≥2 燈共振後勝率躍升至 70.0%（PF 4.82～5.14）；先列入觀察，等第 2 檔美電網亮燈再轉綠出手。",
         }
     elif near_cnt >= 1:
         names = "、".join([t["symbol"] for t in triggers if t["status"] == "near"])
@@ -283,14 +292,14 @@ def main():
             "level": "watch",
             "icon": "👀",
             "title": f"預備觀察：{names} 接近觸發門檻（大盤與濾網已就位）",
-            "desc": f"濾網通過 {pass_cnt}/{len(filters)} 項，等待 {names} 或 ETN 正式突破 +10% 門檻即亮買進綠燈。",
+            "desc": f"濾網通過 {pass_cnt}/{len(filters)} 項，等待至少 2 檔美股電網股同步突破 +10%（VRT +15%）即亮共振綠燈。",
         }
     else:
         verdict = {
             "level": "idle",
             "icon": "⚪",
             "title": "空手觀望：美股電網先行 4 燈皆未觸發",
-            "desc": f"目前濾網通過 {pass_cnt}/{len(filters)} 項；耐心等待美股 ETN / TT / PWR 率先發動 1M >= +10% 再進場。",
+            "desc": f"目前濾網通過 {pass_cnt}/{len(filters)} 項；耐心等待美股 ETN / TT / PWR / VRT 至少 2 檔共振發動再進場。",
         }
 
     payload = {

@@ -357,28 +357,29 @@ def compute_leading_1708(markets: dict) -> dict:
     pass_cnt = sum(1 for f in filters if f["status"] == "pass")
     fail_cnt = sum(1 for f in filters if f["status"] == "fail")
 
-    # Purely backtest-driven top verdict (NO NOAA noise!)
+    # Purely backtest-driven top verdict (NO NOAA noise! Single-trigger downgraded to watch/yellow: 8Y WR only 50.0%!)
+    below60_note = "（🏆 1708 目前在季線下補漲位階，8年回測 7/7 勝率 100%、均報 +28.1%！）" if (t1708 and not t1708["above_ma60"]) else ""
     if dual_status == "triggered" and pass_cnt >= 3 and fail_cnt == 0:
         verdict = {
             "level": "strong_buy",
             "icon": "🚀",
             "title": "強烈買進訊號：CF ＋ BDRY 王牌雙核心共振，濾網全線順風",
-            "desc": f"回測最佳組合（勝率 76.5%～83.3%，PF 10.8～21.6），建議鎖定 1708 東鹼並依紀律持有 2 個月（40 交易日）。",
+            "desc": f"回測最佳組合（非重疊勝率 75.0%～100%、均報 +18.4%，PF 20.3）{below60_note}，鎖定 1708 東鹼持有 2 個月（40 交易日）。",
         }
     elif dual_status == "triggered":
         verdict = {
             "level": "buy_caution",
             "icon": "🟢",
             "title": "雙核心亮燈：CF ＋ BDRY 同時觸發（留意逆風濾網）",
-            "desc": f"主訊號已亮，目前濾網通過 {pass_cnt}/{len(filters)} 項；若有逆風／淡季濾網未過，建議分批或減碼配置，持有 2 個月。",
+            "desc": f"主訊號已亮，目前濾網通過 {pass_cnt}/{len(filters)} 項{below60_note}；若有逆風濾網未過建議分批配置，持有 2 個月。",
         }
     elif active_cnt >= 1:
         names = "、".join([t["symbol"] for t in triggers if t["status"] == "triggered"])
         verdict = {
             "level": "single_trigger",
             "icon": "🟡",
-            "title": f"單燈亮起（{names}）：可依該燈最佳持有期分批操作",
-            "desc": f"目前亮燈 {active_cnt}/4、濾網通過 {pass_cnt}/{len(filters)}；務必遵守各燈最佳持有天期（MOO 1月／CF 2月／BDRY 3月）。",
+            "title": f"單燈觀察（僅 {names}，尚未雙核共振）：已排除假綠燈",
+            "desc": f"目前亮燈 {active_cnt}/4、濾網通過 {pass_cnt}/{len(filters)}；8 年回測單燈獨亮勝率僅 50.0%（中位 -0.05%、最差 -16.7%），已降格黃燈觀察，建議等 CF＋BDRY 王牌雙核共振（勝率 75%~100%、PF 20.3）再出手。",
         }
     elif near_cnt >= 1:
         names = "、".join([t["symbol"] for t in triggers if t["status"] == "near"])

@@ -2915,29 +2915,13 @@ function renderInstitutionalOptionsTable() {
         }
     }
 
-    // 🧭 法人選擇權多空綜合判斷 (4 大籌碼維度計分)
+    // 🧭 法人選擇權多空綜合判斷 V3（8.5 年實證五維度：拔除反向自營常態分＆單日金額雜訊，改用外資TXO主軸＋口數Δ＋還原期貨＋官方PCR＋極端築底/雙空雷）
     const sentBox = document.getElementById('inst-sentiment-box');
     if (sentBox) {
         let score = 0;
         const signals = [];
 
-        // 1. 全市場未平倉 Put/Call Ratio
-        if (pcOiRatio !== null) {
-            if (pcOiRatio >= 120) {
-                score += 2;
-                signals.push(`<span style="color:var(--success);">🟢 未平倉 P/C Ratio <strong>${pcOiRatio.toFixed(1)}%</strong>（≥120% 莊家賣 Put 強力撐盤）</span>`);
-            } else if (pcOiRatio >= 100) {
-                score += 1;
-                signals.push(`<span style="color:var(--success);">🟢 未平倉 P/C Ratio <strong>${pcOiRatio.toFixed(1)}%</strong>（＞100% 下檔有撐、偏多）</span>`);
-            } else if (pcOiRatio >= 80) {
-                signals.push(`<span style="color:var(--warning);">🟡 未平倉 P/C Ratio <strong>${pcOiRatio.toFixed(1)}%</strong>（80%~100% 中性區間）</span>`);
-            } else {
-                score -= 2;
-                signals.push(`<span style="color:var(--danger);">🔴 未平倉 P/C Ratio <strong>${pcOiRatio.toFixed(1)}%</strong>（＜80% Call 未平倉遠大於 Put，上檔壓力重／偏空）</span>`);
-            }
-        }
-
-        // 2. 外資多空淨部位結構 (主指標：(SP - BP) + (BC - SC)，並區分真多 vs 買Call但高BP避險)
+        // 1. 外資 TXO 主軸（±2 分：真多雙正 +2、偏多無重BP +1、買Call高BP 0、雙空 -2）
         const fSpAmt = lInst.foreign_sp_amt || 0;
         const fBpAmt = lInst.foreign_bp_amt || 0;
         const fBcAmt = lInst.foreign_bc_amt || 0;
@@ -2953,7 +2937,81 @@ function renderInstitutionalOptionsTable() {
         const fPutCntRatio = fBpCnt > 0 ? (fSpCnt / fBpCnt) : 0;
         const isBullPutStruct = isTrueForeignBull && fSpCnt > 0 && fBpCnt > 0 && fSpUnitWan > fBpUnitWan && fPutCntRatio >= 0.65 && fPutCntRatio <= 1.5;
 
-        // 計算最新資料日近 5 日累跌與近 20 日回檔（供第 5 維度：急殺外資逆勢賣 Put 評分）
+        const hasFNetCnt = lInst.foreign_bp_cnt != null && lInst.foreign_sp_cnt != null && lInst.foreign_bc_cnt != null && lInst.foreign_sc_cnt != null;
+        const netForeignOptCnt = hasFNetCnt
+            ? ((lInst.foreign_sp_cnt - lInst.foreign_bp_cnt) + (lInst.foreign_bc_cnt - lInst.foreign_sc_cnt))
+            : null;
+        const netCntTxt = netForeignOptCnt !== null ? ` / 淨多 ${netForeignOptCnt >= 0 ? '+' : ''}${netForeignOptCnt.toLocaleString()} 口` : '';
+
+        if (isTrueForeignBull && (netForeignOptCnt === null || netForeignOptCnt > 0)) {
+            score += 2;
+            const bpStructTag = isBullPutStruct ? `｜Bull Put 結構（SP均 ${fSpUnitWan.toFixed(1)}萬 &gt; BP均 ${fBpUnitWan.toFixed(1)}萬）` : '';
+            signals.push(`<span style="color:var(--success);">👑 外資 TXO 真多雙正 (+2分)：<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（SP ${(fSpAmt / 100000).toFixed(1)}億 &gt; BP ${(fBpAmt / 100000).toFixed(1)}億${bpStructTag}）</span>`);
+        } else if (isCallHedgedBull) {
+            signals.push(`<span style="color:var(--warning);">🟡 外資買Call偏多但 BP 高掛 (0分)：<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（靠 BC ${(fBcAmt / 100000).toFixed(1)}億撐正，但 Put 端仍 BP ${(fBpAmt / 100000).toFixed(1)}億 ≥ SP，防短線急殺）</span>`);
+        } else if (netForeignOptBias > 0) {
+            score += 1;
+            signals.push(`<span style="color:var(--success);">🟢 外資 TXO 偏多 (+1分)：<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（BP 避險水位正常）</span>`);
+        } else if (netForeignOptCnt === null || netForeignOptCnt <= 0) {
+            score -= 2;
+            signals.push(`<span style="color:var(--danger);">🔴 外資 TXO 全面偏空 (-2分)：<strong>${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（金額與口數同步偏空）</span>`);
+        } else {
+            score -= 1;
+            signals.push(`<span style="color:var(--danger);">🔴 外資 TXO 金額偏空 (-1分)：<strong>${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong></span>`);
+        }
+
+        // 2. 外資 TXO 單日淨口數變化（±1 分，取代雜訊單日金額差，8.5Y t=+2.69 驗證）
+        const prevInstObj = prevRec && prevRec.institutional_options ? prevRec.institutional_options : null;
+        const hasPrevFCnt = prevInstObj && prevInstObj.foreign_bp_cnt != null && prevInstObj.foreign_sp_cnt != null && prevInstObj.foreign_bc_cnt != null && prevInstObj.foreign_sc_cnt != null;
+        const prevNetFCnt = hasPrevFCnt
+            ? ((prevInstObj.foreign_sp_cnt - prevInstObj.foreign_bp_cnt) + (prevInstObj.foreign_bc_cnt - prevInstObj.foreign_sc_cnt))
+            : null;
+        const fNetCntChg = (netForeignOptCnt !== null && prevNetFCnt !== null) ? (netForeignOptCnt - prevNetFCnt) : null;
+        if (fNetCntChg !== null) {
+            if (fNetCntChg >= 3000) {
+                score += 1;
+                signals.push(`<span style="color:var(--success);">🟢 外資 TXO 單日淨口數大增 (+1分)：<strong>+${fNetCntChg.toLocaleString()} 口</strong>（8.5年驗證正向動能）</span>`);
+            } else if (fNetCntChg <= -3000) {
+                score -= 1;
+                signals.push(`<span style="color:var(--danger);">🔴 外資 TXO 單日淨口數大減 (-1分)：<strong>${fNetCntChg.toLocaleString()} 口</strong>（短線籌碼鬆動）</span>`);
+            } else {
+                signals.push(`<span style="color:var(--text-muted);">⚪ 外資 TXO 單日口數變化溫和 (0分)：${fNetCntChg >= 0 ? '+' : ''}${fNetCntChg.toLocaleString()} 口</span>`);
+            }
+        }
+
+        // 3. 外資還原大台期貨 adj_f = 外資TX + 投信正二TX（±1 分，2024–2026 正二時代實證）
+        const calMkt = window.__CAL_MARKET_DATA__ || null;
+        if (calMkt && calMkt.foreign && calMkt.trust) {
+            const fOiNet = calMkt.foreign.oi_net != null ? Number(calMkt.foreign.oi_net) : (calMkt.foreign.net_short != null ? -Number(calMkt.foreign.net_short) : null);
+            const tOiNet = calMkt.trust.oi_net != null ? Number(calMkt.trust.oi_net) : (calMkt.trust.net_long != null ? Number(calMkt.trust.net_long) : null);
+            if (fOiNet !== null && tOiNet !== null) {
+                const adjF = Math.round(fOiNet + tOiNet);
+                if (adjF >= 3000) {
+                    score += 1;
+                    signals.push(`<span style="color:var(--success);">🟢 外資還原大台明確翻多 (+1分)：<strong>+${adjF.toLocaleString()} 口</strong>（外資扣投信正二，2024-26 20日勝率 97%）</span>`);
+                } else if (adjF <= -10000) {
+                    score -= 1;
+                    signals.push(`<span style="color:var(--danger);">🔴 外資還原大台真大空 (-1分)：<strong>${adjF.toLocaleString()} 口</strong>（空單超出投信正二逾 1 萬口）</span>`);
+                } else {
+                    signals.push(`<span style="color:var(--text-muted);">⚪ 外資還原大台期貨中性 (0分)：${adjF >= 0 ? '+' : ''}${adjF.toLocaleString()} 口（正二對沖後屬正常區間）</span>`);
+                }
+            }
+        }
+
+        // 4. 全市場官方未平倉 Put/Call Ratio（±1 分，不讓單一 PCR 主導正負 2 分）
+        if (pcOiRatio !== null) {
+            if (pcOiRatio >= 120) {
+                score += 1;
+                signals.push(`<span style="color:var(--success);">🟢 官方 P/C Ratio <strong>${pcOiRatio.toFixed(1)}%</strong> (+1分｜≥120% 莊家賣 Put 撐盤)</span>`);
+            } else if (pcOiRatio < 80) {
+                score -= 1;
+                signals.push(`<span style="color:var(--danger);">🔴 官方 P/C Ratio <strong>${pcOiRatio.toFixed(1)}%</strong> (-1分｜＜80% 市場偏空、上檔 Call 壓頂)</span>`);
+            } else {
+                signals.push(`<span style="color:var(--text-muted);">⚪ 官方 P/C Ratio <strong>${pcOiRatio.toFixed(1)}%</strong> (0分｜80%~120% 中性區間)</span>`);
+            }
+        }
+
+        // 5. 極端築底 / 雙空避雷濾網（+1 / -1 分；拔除常態自營反向加減分，僅於外資偏空時作雙空雷區！）
         const latestIdxInRaw = rawData.findIndex(r => r.date === latestRec.date);
         let ret5PctInst = 0;
         let dd20PctInst = 0;
@@ -2967,29 +3025,10 @@ function renderInstitutionalOptionsTable() {
         }
         const isPullbackInst = (ret5PctInst <= -3.0) || (dd20PctInst <= -5.0);
         const isDeepCrashInst = (ret5PctInst <= -5.0) || (dd20PctInst <= -8.0);
-        const hasFNetCnt = lInst.foreign_bp_cnt != null && lInst.foreign_sp_cnt != null && lInst.foreign_bc_cnt != null && lInst.foreign_sc_cnt != null;
-        const netForeignOptCnt = hasFNetCnt
-            ? ((lInst.foreign_sp_cnt - lInst.foreign_bp_cnt) + (lInst.foreign_bc_cnt - lInst.foreign_sc_cnt))
-            : null;
-        const netCntTxt = netForeignOptCnt !== null ? ` / 淨多 ${netForeignOptCnt >= 0 ? '+' : ''}${netForeignOptCnt.toLocaleString()} 口` : '';
-        if (fBpAmt >= 2000000 && fBpAmt > fSpAmt * 1.2) {
-            score -= 2;
-            signals.push(`<span style="color:var(--danger);">🔴 外資買進 Put 避險高達 <strong>${(fBpAmt / 100000).toFixed(1)} 億</strong>（明顯大於 SP，避險警戒）</span>`);
-        } else if (isTrueForeignBull) {
-            score += 1;
-            const bpStructTag = isBullPutStruct ? `｜Bull Put 結構（SP均 ${fSpUnitWan.toFixed(1)}萬 &gt; BP均 ${fBpUnitWan.toFixed(1)}萬）` : '';
-            signals.push(`<span style="color:var(--success);">👑 外資真多（連 Put 都敢賣）：<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（SP ${(fSpAmt / 100000).toFixed(1)}億 &gt; BP ${(fBpAmt / 100000).toFixed(1)}億${bpStructTag}）</span>`);
-        } else if (isCallHedgedBull) {
-            signals.push(`<span style="color:var(--warning);">🟡 外資買Call偏多但 BP 高掛（<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>｜靠 BC ${(fBcAmt / 100000).toFixed(1)}億撐正，但 Put 端仍 BP ${(fBpAmt / 100000).toFixed(1)}億 &gt; SP，防短線急殺！）</span>`);
-        } else if (netForeignOptBias > 0) {
-            score += 1;
-            signals.push(`<span style="color:var(--success);">🟢 外資總淨多偏多：<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（SP ${(fSpAmt / 100000).toFixed(1)}億−BP ${(fBpAmt / 100000).toFixed(1)}億 ＋ BC ${(fBcAmt / 100000).toFixed(1)}億−SC ${(fScAmt / 100000).toFixed(1)}億）</span>`);
-        } else {
-            score -= 1;
-            signals.push(`<span style="color:var(--danger);">🔴 外資總淨多偏空：<strong>${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（BP ${(fBpAmt / 100000).toFixed(1)}億 ＋ SC ${(fScAmt / 100000).toFixed(1)}億 佔優勢）</span>`);
-        }
+        const dSp = lInst.dealer_sp_amt || 0;
+        const dBp = lInst.dealer_bp_amt || 0;
+        const dPutNetCur = dSp - dBp;
 
-        // 5. 急殺／回檔中「外資逆勢賣 Put 築底」加分項（8.5 年回測：獨立 9 波段 20 日勝率 100%、Bull Put 結構 5 日 83.3%；隔日易甩尾僅 20%~50%）
         if (isPullbackInst && isTrueForeignBull) {
             score += 1;
             const depthLbl = isDeepCrashInst ? '深殺築底' : '回檔築底';
@@ -2998,47 +3037,35 @@ function renderInstitutionalOptionsTable() {
                 : (isBullPutStruct
                     ? '8.5年 Bull Put 結構 5日勝率 83.3% / 20日 94.4%（均 +5.1%）'
                     : '8.5年獨立9波段 5日勝率 88.9% / 20日 100%（均 +4.4%）');
-            signals.push(`<span style="color:#6ee7b7;">🏆 <strong>${depthLbl}逆勢賣 Put (+1分)</strong>：5日 ${ret5PctInst.toFixed(1)}% / 20日回檔 ${dd20PctInst.toFixed(1)}% 仍敢 SP&gt;BP → ${statLbl}；⚠️ 隔日+1d易甩尾洗盤，宜用次月價差分批！</span>`);
-        } else if (isPullbackInst && isCallHedgedBull) {
-            signals.push(`<span style="color:var(--warning);">⚠️ 回檔中 Put 端仍 BP ≥ SP（未觸發逆勢賣 Put 築底加分，8.5年 5日勝率僅 58.2%，防短線續殺）</span>`);
-        }
-
-        // 3. 外資單日增減趨勢 (SP增幅 - BP增幅)
-        const diffDaily = lInst.foreign_sp_bp_diff || 0;
-        if (diffDaily <= -300000) {
+            signals.push(`<span style="color:#6ee7b7;">🏆 <strong>${depthLbl}逆勢賣 Put (+1分)</strong>：5日 ${ret5PctInst.toFixed(1)}% / 20日回檔 ${dd20PctInst.toFixed(1)}% 仍敢 SP&gt;BP → ${statLbl}；⚠️ 隔日+1d易甩尾，限用次月價差分批！</span>`);
+        } else if (netForeignOptBias <= 0 && dPutNetCur <= 0) {
             score -= 1;
-            signals.push(`<span style="color:var(--danger);">🔴 單日籌碼轉空（避險單日淨增 <strong>${Math.abs(Math.round(diffDaily / 10)).toLocaleString()} 萬</strong>）</span>`);
-        } else if (diffDaily >= 200000) {
-            score += 1;
-            signals.push(`<span style="color:var(--success);">🟢 單日籌碼偏多回補（SP−BP 淨增 <strong>+${Math.round(diffDaily / 10).toLocaleString()} 萬</strong>）</span>`);
+            signals.push(`<span style="color:var(--danger);">🔴 雙空雷區 (-1分)：外資偏空且自營同步 BP (${(dBp / 100000).toFixed(1)}億) ≥ SP (${(dSp / 100000).toFixed(1)}億)，防續殺！</span>`);
         } else {
-            signals.push(`<span style="color:var(--text-muted);">⚪ 單日資金流向溫和（${diffDaily >= 0 ? '+' : ''}${Math.round(diffDaily / 10).toLocaleString()} 萬）</span>`);
-        }
-
-        // 4. 自營商 (造市商/大額部位)
-        const dSp = lInst.dealer_sp_amt || 0;
-        const dBp = lInst.dealer_bp_amt || 0;
-        if (dBp > dSp * 1.25 && dBp > 500000) {
-            score -= 1;
-            signals.push(`<span style="color:var(--danger);">🔴 自營商 BP (${(dBp / 100000).toFixed(1)}億) ＞ SP (${(dSp / 100000).toFixed(1)}億)</span>`);
-        } else if (dSp > dBp * 1.15) {
-            score += 1;
-            signals.push(`<span style="color:var(--success);">🟢 自營商偏多撐盤（SP ${(dSp / 100000).toFixed(1)}億 ＞ BP ${(dBp / 100000).toFixed(1)}億）</span>`);
-        } else {
-            signals.push(`<span style="color:var(--text-muted);">⚪ 自營商部位中性（BP ${(dBp / 100000).toFixed(1)}億 / SP ${(dSp / 100000).toFixed(1)}億）</span>`);
+            signals.push(`<span style="color:var(--text-muted);">⚪ 自營避雷針 (0分)：SP ${(dSp / 100000).toFixed(1)}億 / BP ${(dBp / 100000).toFixed(1)}億（8.5年回測常態自營呈反向，僅外資偏空時才啟用雙空避雷）</span>`);
         }
 
         let verdict, verdictColor, verdictBg, adviceTxt;
-        if (score >= 2) {
-            verdict = '🟢 法人籌碼偏多（支撐強勁）';
+        if (score >= 3) {
+            verdict = '👑 法人籌碼強力偏多（2024-26 20日勝率 94.3%）';
+            verdictColor = 'var(--success)';
+            verdictBg = 'rgba(16,185,129,0.14)';
+            adviceTxt = '外資期權與波段結構全面偏多，Covered Call 維持標準 <strong>OTM 5%</strong> 收租並留意強彈防穿價向上轉倉；若在急殺區則適合分批承接次月多頭價差。';
+        } else if (score >= 2) {
+            verdict = '🟢 法人籌碼偏多（V3 20日勝率 72%～91%）';
             verdictColor = 'var(--success)';
             verdictBg = 'rgba(16,185,129,0.10)';
-            adviceTxt = '莊家與外資賣 Put 撐盤意願高，Covered Call 可維持標準 <strong>OTM 5%</strong> 收租；若大盤強漲留意防穿價向上轉倉。';
+            adviceTxt = '外資賣 Put 撐盤意願明確，Covered Call 可維持標準 <strong>OTM 5%</strong> 收租；若大盤強漲留意防穿價向上轉倉。';
+        } else if (score <= -3) {
+            verdict = '⛔ 法人籌碼極度偏空（V3 8.5年負期望警戒區）';
+            verdictColor = 'var(--danger)';
+            verdictBg = 'rgba(239,68,68,0.15)';
+            adviceTxt = '外資期權、還原期貨與雙空雷區同步翻空，風險顯著升高！請嚴格檢查上方 <strong>「🚦 本週訊號燈」B5 避險 Put</strong> 與季線減半紀律，賣 Call 退守 <strong>OTM 6%～7%</strong>。';
         } else if (score <= -2) {
             verdict = '🔴 法人籌碼偏空警戒（避險升溫）';
             verdictColor = 'var(--danger)';
             verdictBg = 'rgba(239,68,68,0.10)';
-            adviceTxt = 'Put/Call Ratio 偏低或外資避險部位高企，短線波動易放大！建議嚴格檢查上方 <strong>「🚦 本週訊號燈」B5 避險 Put</strong> 與季線減半紀律，賣 Call 可退守 <strong>OTM 6%～7%</strong> 防急殺後的死貓跳。';
+            adviceTxt = '外資偏空或雙空避險升溫，短線波動易放大！建議嚴格檢查上方 <strong>「🚦 本週訊號燈」B5 避險 Put</strong> 與季線減半紀律，賣 Call 可退守 <strong>OTM 6%～7%</strong> 防急殺後的死貓跳。';
         } else {
             verdict = '🟡 法人籌碼中性震盪（多空拉鋸）';
             verdictColor = 'var(--warning)';
@@ -4201,10 +4228,11 @@ window.switchMainTab = function (tab) {
             return { key: 'elnino', btnId: 'main-tab-btn-en', name: '🌾 農糧／東鹼', state: 'red', badge: '🔴 禁買避開', detail: '觸發禁買濾網' };
         }
         if (lv === 'strong_buy' || lv === 'buy_caution') {
-            return { key: 'elnino', btnId: 'main-tab-btn-en', name: '🌾 農糧／東鹼', state: 'green', badge: '🟢 雙核買進', detail: actSyms ? `${actSyms} 共振 → 1708 東鹼` : '雙核共振 → 1708 東鹼' };
+            return { key: 'elnino', btnId: 'main-tab-btn-en', name: '🌾 農糧／東鹼', state: 'green', badge: '🟢 雙核買進', detail: actSyms ? `${actSyms} 共振 → 1708 東鹼 (PF 20.3)` : 'CF+BDRY 共振 → 1708 東鹼' };
         }
         if (lv === 'single_trigger') {
-            return { key: 'elnino', btnId: 'main-tab-btn-en', name: '🌾 農糧／東鹼', state: 'green', badge: '🟢 試單買進(1/3)', detail: actSyms ? `${actSyms} 亮燈 → 1708 東鹼` : '單燈亮起 → 1708 東鹼' };
+            // 8年實證單燈勝率僅 50.0% (中位 -0.05%)，降格黃燈觀察，僅雙核共振亮綠燈！
+            return { key: 'elnino', btnId: 'main-tab-btn-en', name: '🌾 農糧／東鹼', state: 'yellow', badge: '🟡 單燈觀察(未共振)', detail: actSyms ? `僅 ${actSyms} 單亮(實測50%)，等 CF+BDRY 雙核共振` : '等 CF+BDRY 雙核共振' };
         }
         if (lv === 'watch') {
             return { key: 'elnino', btnId: 'main-tab-btn-en', name: '🌾 農糧／東鹼', state: 'yellow', badge: '🟡 接近觸發', detail: '接近門檻' };
@@ -4239,14 +4267,17 @@ window.switchMainTab = function (tab) {
         if (!d || !d.verdict) return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'idle', badge: '⚪ 無資料', detail: '' };
         const lv = d.verdict.level;
         const actSyms = (d.triggers || []).filter(t => t.status === 'triggered').map(t => t.symbol).join('+');
+        const actCnt = Number(d.active_count || (d.triggers || []).filter(t => t.status === 'triggered').length || 0);
         if (lv === 'block') {
             return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'red', badge: '🔴 大盤禁買', detail: '^TWII 季線下保護' };
         }
-        if (lv === 'strong_buy') {
-            return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'green', badge: '🟢 王牌買進', detail: `${actSyms || 'ETN'} 觸發 → 重電四雄` };
+        // 11年＆2020+實證：僅1燈獨亮勝率僅 46.2% (中位 -4.9%)；須 ≥2 燈共振才亮綠燈 (WR 70.0%, PF 4.82~5.14)！
+        if ((lv === 'strong_buy' || lv === 'buy') && actCnt >= 2) {
+            const bdg = lv === 'strong_buy' ? `🟢 王牌共振(${actCnt}/4)` : `🟢 雙燈共振(${actCnt}/4)`;
+            return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'green', badge: bdg, detail: `${actSyms || '美電網≥2檔'} 共振 → 1519/1513 抱40日` };
         }
-        if (lv === 'buy') {
-            return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'green', badge: '🟢 買進訊號', detail: `${actSyms || '美電網'} 觸發 → 重電四雄` };
+        if (lv === 'single_watch' || ((lv === 'strong_buy' || lv === 'buy') && actCnt < 2)) {
+            return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'yellow', badge: '🟡 單燈觀察(等共振)', detail: `僅 ${actSyms || '1檔'} 獨亮(實測46%)，等第2檔美電網共振` };
         }
         if (lv === 'watch') {
             return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'yellow', badge: '🟡 預備觀察', detail: '接近門檻' };
@@ -4488,13 +4519,21 @@ window.switchMainTab = function (tab) {
                 needDataJson ? fetchJsonSafe(`./data/data.json?t=${ts}`) : Promise.resolve(window.rawData),
             ]);
             const enVal = enRes.status === 'fulfilled' ? enRes.value : null;
+            const csVal = csRes.status === 'fulfilled' ? csRes.value : null;
             const djVal = djRes.status === 'fulfilled' ? djRes.value : null;
+            if (csVal) {
+                const hadPrevCal = Boolean(window.__CAL_MARKET_DATA__);
+                window.__CAL_MARKET_DATA__ = csVal;
+                if (!hadPrevCal && Array.isArray(window.rawData) && window.rawData.length > 0 && typeof renderInstitutionalOptionsTable === 'function') {
+                    renderInstitutionalOptionsTable();
+                }
+            }
             const results = [
                 evalElNino(enVal),
                 evalBeverage(enVal),
                 evalPowerGrid(pgRes.status === 'fulfilled' ? pgRes.value : null),
                 evalWater(wtRes.status === 'fulfilled' ? wtRes.value : null),
-                evalCalendar(csRes.status === 'fulfilled' ? csRes.value : null),
+                evalCalendar(csVal),
                 evalBullCall(bcRes.status === 'fulfilled' ? bcRes.value : null, djVal),
             ];
             renderStrategyRadar(results);

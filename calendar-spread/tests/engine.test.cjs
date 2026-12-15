@@ -471,7 +471,7 @@ test("投信 20 日趨勢增胖（+4.56%）：標記豆腐變肥且允許超值 
   assert.ok(r.actionSummary.includes("豆腐變肥") === false && r.actionSummary.includes("投信 20 日增胖"));
 });
 
-test("投信 20 日趨勢縮水（-6.5%）：維持綠燈不降級，但暫停超值 2 倍加碼並提示保守停利", () => {
+test("投信 20 日趨勢縮水（-6.5%）：排除假綠燈自動降為黃燈，暫停超值 2 倍加碼並提示保守停利", () => {
   const r = evaluateEntry({
     indexLevel: 44136,
     annualRatePct: 1.75,
@@ -488,7 +488,7 @@ test("投信 20 日趨勢縮水（-6.5%）：維持綠燈不降級，但暫停�
     contracts: 2,
   });
   const byId = Object.fromEntries(r.checks.map((c) => [c.id, c]));
-  assert.equal(r.signal, "GREEN");
+  assert.equal(r.signal, "YELLOW");
   assert.equal(byId.chips.status, "pass");
   assert.equal(r.chips.trustTrend, "shrinking");
   assert.equal(r.chips.trustTrendLabel, "豆腐縮水");
@@ -498,6 +498,36 @@ test("投信 20 日趨勢縮水（-6.5%）：維持綠燈不降級，但暫停�
   assert.ok(byId.chips.metric.includes("20日 -6.5%"));
   assert.ok(r.sizing.scaleUpHint.includes("暫停 2 倍加碼"));
   assert.ok(r.checklist.some((item) => item.includes("維持 2 口不放大加碼")));
+});
+
+test("轉倉尾聲排除假綠燈：T-3 / T-2（3 年實測勝率僅 47%）自動降格黃燈，僅 T-5～T-4 亮黃金綠燈", () => {
+  const base = {
+    indexLevel: 44136,
+    annualRatePct: 1.75,
+    expectedExDivPoints: 0,
+    marketSpread: 24,
+    ma10Spread: 84.8,
+    trustNetLong: 101870,
+    trustChange20dPct: 4.5,
+    foreignNetShort: 104271,
+    taiex5dChangePct: 1.5,
+    bidAskGap: 2,
+  };
+  // 2026-11-18 為第三個週三：11-13 為 T-3，11-16 為 T-2，11-12 為 T-4
+  const rT4 = evaluateEntry({ ...base, evalDatetime: "2026-11-12T10:00" });
+  assert.equal(rT4.calendar.tradingDaysLeft, 4);
+  assert.equal(rT4.calendar.phaseLabel, "黃金卡位期");
+  assert.equal(rT4.signal, "GREEN");
+
+  const rT3 = evaluateEntry({ ...base, evalDatetime: "2026-11-13T10:00" });
+  assert.equal(rT3.calendar.tradingDaysLeft, 3);
+  assert.equal(rT3.calendar.phaseLabel, "轉倉尾聲");
+  assert.equal(rT3.signal, "YELLOW");
+
+  const rT2 = evaluateEntry({ ...base, evalDatetime: "2026-11-16T10:00" });
+  assert.equal(rT2.calendar.tradingDaysLeft, 2);
+  assert.equal(rT2.calendar.phaseLabel, "轉倉尾聲");
+  assert.equal(rT2.signal, "YELLOW");
 });
 
 test("虛擬第六檔階梯預掛停利（+40 / +65）：驗證 2 口、4 口與 1 口分批口數及金額試算", () => {

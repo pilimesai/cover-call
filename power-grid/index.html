@@ -229,9 +229,11 @@
       };
 
       let kind = 'idle', label = '⚪ 空手觀望';
+      const actCnt = Number(data.active_count || 0);
       if (v.level === 'block') { kind = 'sell'; label = '🔴 大盤禁買'; }
-      else if (v.level === 'strong_buy') { kind = 'buy'; label = '🟢 王牌買進'; }
-      else if (v.level === 'buy') { kind = 'buy'; label = '🟢 買進訊號'; }
+      else if (v.level === 'strong_buy' && actCnt >= 2) { kind = 'buy'; label = `🟢 王牌共振 (${actCnt}/4)`; }
+      else if (v.level === 'buy' && actCnt >= 2) { kind = 'buy'; label = `🟢 雙燈共振 (${actCnt}/4)`; }
+      else if (v.level === 'single_watch' || ((v.level === 'strong_buy' || v.level === 'buy') && actCnt < 2)) { kind = 'hold'; label = '🟡 單燈觀察(等共振)'; }
       else if (v.level === 'watch') { kind = 'hold'; label = '🟡 預備觀察'; }
 
       pill.textContent = label;

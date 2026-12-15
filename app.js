@@ -3233,14 +3233,14 @@ function renderInstitutionalOptionsTable() {
         rowsHtml += `
             <tr>
                 <td style="text-align:center; font-family:monospace; font-weight:600;">${dShort}</td>
-                <td><strong>${taiex}</strong><span class="inst-sub" style="${changeStyle}">${changeText}</span></td>
-                <td style="background:${fNetBg}; color:${fNetColor}; font-weight:700;">${fNetAmtStr}${fNetCntStr ? `<span class="inst-sub" style="color:${fNetColor}; opacity:0.88;">${fNetCntStr}</span>` : ''}</td>
-                <td style="text-align:center;"><span style="display:inline-block; padding:2px 6px; border-radius:4px; font-size:0.7rem; font-weight:700; white-space:nowrap; ${verdictStyle}">${verdictTag}</span></td>
-                <td style="font-weight:700; color:${pcrColor};">${pcrText}</td>
+                <td><strong>${taiex}</strong><span class="inst-sub" style="${changeStyle} font-weight:600;">${changeText}</span></td>
+                <td style="background:${fNetBg}; color:${fNetColor}; font-weight:700;">${fNetAmtStr}${fNetCntStr ? `<span class="inst-sub" style="color:${fNetColor}; opacity:0.86;">${fNetCntStr}</span>` : ''}</td>
+                <td style="text-align:center;"><span style="display:inline-block; padding:2px 7px; border-radius:4px; font-size:0.71rem; font-weight:700; white-space:nowrap; ${verdictStyle}">${verdictTag}</span></td>
+                <td style="text-align:center; font-weight:700; color:${pcrColor};">${pcrText}</td>
                 <td style="background:${bpBg}; color:${bpColor}; font-weight:${bpWeight};"><strong>${bpYi}</strong>${bpCntOnly ? `<span class="inst-sub" style="color:${bpColor}; opacity:0.82;">${bpCntOnly}</span>` : ''}</td>
                 <td style="background:${spBg};"><strong>${spYi}</strong><span class="inst-sub">${spCntShort}口</span></td>
-                <td>BC <strong>${bcYi}</strong><span class="inst-sub">SC ${scYi}</span></td>
-                <td style="background:${dPutBg}; color:${dPutColor}; font-weight:700;">${dPutStr}<span class="inst-sub">SP${(Number(inst.dealer_sp_amt || 0) / 100000).toFixed(1)} / BP${(Number(inst.dealer_bp_amt || 0) / 100000).toFixed(1)}</span></td>
+                <td style="text-align:center;">BC <strong>${(Number(inst.foreign_bc_amt || 0) / 100000).toFixed(1)}</strong><span class="inst-sub">/ SC ${scYi}</span></td>
+                <td style="background:${dPutBg}; color:${dPutColor}; font-weight:700;">${dPutStr}<span class="inst-sub">${(Number(inst.dealer_sp_amt || 0) / 100000).toFixed(1)}/${(Number(inst.dealer_bp_amt || 0) / 100000).toFixed(1)}億</span></td>
             </tr>
         `;
 

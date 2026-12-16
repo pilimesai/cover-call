@@ -68,7 +68,7 @@
           <span id="ssf-exp-guard-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 border border-amber-400/70 text-amber-200">🛡️ 結算日 12:30~13:30 已屏蔽近月假價差</span>
         </div>
         <div id="ssf-sub-desc" class="text-[11px] text-slate-300">
-          零兆豐 API 額度（直連期交所 MIS ＋ 證交所/櫃買即時五檔）｜嚴格用 <b>股期買一 (Bid1) − 現股賣一 (Ask1)</b> 算實拿價差，絕不看成交價幻覺
+          零兆豐 API 額度（期交所＋證交所即時五檔）｜嚴格用 <b>股期買一 − 現股賣一</b>，且盤中須 <b>連續 2 次掃描（≥10秒）</b> 達 ≥+1.2% 才亮 🟢 警報，過濾 3～5 秒時差假訊號
         </div>
       </div>
       <div class="flex items-center gap-2 flex-wrap shrink-0">
@@ -387,7 +387,8 @@ function renderAll(ssf, wrapLive) {
     tb.innerHTML = filtered.map(r => {
       const isSel = selRow && r.code === selRow.code;
       let pill = '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 text-[10px]">⚪常態</span>';
-      if (r.sig === 'hot') pill = '<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 border border-emerald-400/70 text-[10px] font-bold">🟢肥肉</span>';
+      if (r.sig === 'hot') pill = `<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 border border-emerald-400/70 text-[10px] font-bold">🟢肥肉${r.confirm_scans >= 2 ? `(${r.confirm_scans}次✅)` : ''}</span>`;
+      else if (r.pending_hot) pill = '<span class="px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-200 border border-amber-400/70 text-[10px] font-bold">⏳待確認(1/2)</span>';
       else if (r.sig === 'watch') pill = '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/60 text-[10px] font-bold">🟡觀察</span>';
       else if (r.sig === 'limit_up') pill = '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/50 text-[10px]">🚫漲停</span>';
       else if (r.sig === 'expiry_guard') pill = '<span class="px-1.5 py-0.5 rounded bg-amber-900/50 text-amber-200 border border-amber-500/50 text-[10px]">🛡️結算</span>';

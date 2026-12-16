@@ -47,6 +47,127 @@
 
     <!-- ==================== TAB 3-B: 結算日漲跌停極限套利 ==================== -->
     <section id="tab-3b" class="space-y-3.5">
+      <!-- 0. 🎯 結算日最後 5 分鐘：300 筆即時結算價計算機 × 大/小/微台折溢價套利雷達 -->
+      <div id="settle-arb-card" class="bg-[var(--card)] border border-sky-500/40 rounded-xl p-4 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm font-extrabold text-sky-200">⏱️ 結算日 13:25 均價鎖定 × 大／小／微台折溢價套利雷達</span>
+            <span id="sa-relay-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 border border-slate-600 text-slate-300">⏳ 連線中...</span>
+            <span id="sa-phase-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 border border-slate-600 text-slate-300">--</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="sa-clock" class="text-[11px] font-mono text-slate-400">--:--:--</span>
+            <button type="button" id="btn-sa-demo" onclick="toggleSettleDemo()" class="px-2.5 py-1 rounded-lg border border-amber-400/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25 font-bold text-[11px] transition cursor-pointer">
+              🧪 預覽 12/16 實戰畫面
+            </button>
+          </div>
+        </div>
+
+        <!-- 模擬演練提示條（僅在手動開啟預覽時顯示） -->
+        <div id="sa-demo-banner" class="hidden rounded-lg px-3 py-2 bg-amber-500/15 border border-amber-400/60 text-amber-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span>🧪 <b>目前為 2026/12/16 13:29 真實歷史演練模式</b>（重現昨日 300 筆均價鎖定 36,833.7、大台被倒貨殺到 36,825 折價肥肉行情），絕非當下即時報價！</span>
+          <button type="button" onclick="toggleSettleDemo()" class="px-2 py-0.5 rounded bg-slate-900 border border-amber-400/60 text-amber-200 font-bold cursor-pointer">↩ 切回即時監控</button>
+        </div>
+
+        <!-- 肥肉即時警報列（13:25~13:30 出現淨利 ≥ +2.0 點時自動亮燈） -->
+        <div id="sa-hot-banner" class="hidden rounded-lg px-3.5 py-2.5 bg-emerald-500/15 border border-emerald-400/70 space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="sa-hot-title" class="text-sm font-extrabold text-emerald-200">--</span>
+            <span id="sa-hot-profit" class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/70 text-emerald-100 font-mono font-extrabold text-xs">--</span>
+          </div>
+          <div id="sa-hot-sub" class="text-[11px] text-emerald-100/90 leading-relaxed">--</div>
+        </div>
+
+        <!-- 四大核心數字：300筆鎖定結算價 / 加權現貨 / 選擇權溫度計 / 下次結算倒數 -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-sky-500/35">
+            <div class="text-[11px] text-[var(--muted-foreground)] flex items-center justify-between">
+              <span>🧮 預估／鎖定結算價</span>
+              <span id="sa-quality-tag" class="text-[10px] text-sky-300 font-mono">0/300筆</span>
+            </div>
+            <div id="sa-est-fsp" class="text-lg font-mono font-extrabold text-sky-300 mt-0.5">--</div>
+            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden mt-1">
+              <div id="sa-progress-bar" class="h-full bg-sky-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="sa-fsp-sub" class="text-[10px] text-[var(--muted-foreground)] mt-1">13:00:05 起每 5 秒自動採樣 300 筆</div>
+          </div>
+
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-[11px] text-[var(--muted-foreground)]">📈 加權現貨即時價</div>
+            <div id="sa-spot-now" class="text-lg font-mono font-bold text-slate-100 mt-0.5">--</div>
+            <div id="sa-spot-sub" class="text-[10px] text-[var(--muted-foreground)] mt-1">證交所每 5 秒即時指數（t00）</div>
+          </div>
+
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-[11px] text-[var(--muted-foreground)]">🌡️ 選擇權盤面隱含結算價</div>
+            <div id="sa-thermo-val" class="text-sm font-mono font-bold text-amber-300 mt-1">--</div>
+            <div id="sa-thermo-sub" class="text-[10px] text-[var(--muted-foreground)] mt-1">結算日即時比對價平 Call／Put 共識</div>
+          </div>
+
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-[11px] text-[var(--muted-foreground)]">📅 下次結算日倒數</div>
+            <div id="sa-next-monthly" class="text-xs font-mono font-bold text-emerald-300 mt-1">月台指：--</div>
+            <div id="sa-next-weekly" class="text-[11px] font-mono text-slate-300 mt-0.5">週選擇權：--</div>
+          </div>
+        </div>
+
+        <!-- 三大台指期貨即時折溢價對照表（點擊任一列即可套用下方口數試算） -->
+        <div class="overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--background)]">
+          <table class="w-full text-right font-mono text-[11px]">
+            <thead class="bg-slate-900/90 text-slate-400 border-b border-[var(--border)] font-sans">
+              <tr>
+                <th class="py-1.5 px-2 text-center">狀態</th>
+                <th class="py-1.5 px-2 text-left">商品（點擊試算）</th>
+                <th class="py-1.5 px-2">賣一價 (買進)</th>
+                <th class="py-1.5 px-2">買一價 (放空)</th>
+                <th class="py-1.5 px-2">對結算價差</th>
+                <th class="py-1.5 px-2">扣稅費淨利</th>
+                <th class="py-1.5 px-2">單口全額保證金</th>
+              </tr>
+            </thead>
+            <tbody id="sa-contracts-tbody" class="divide-y divide-slate-800/80">
+              <tr><td colspan="7" class="py-4 text-center font-sans text-slate-400">等待兆豐即時行情連線...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 白話下單指令 ＋ 多口數保證金／獲利試算列 -->
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-slate-200">🧮 口數與保證金試算：</span>
+              <select id="sa-calc-key" onchange="renderSettleCalc()" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-slate-100 font-bold text-[11px]">
+                <option value="TXF">大台 TXF（200元/點）</option>
+                <option value="MTX">小台 MTX（50元/點）</option>
+                <option value="TMF" selected>微台 TMF（10元/點・小資推薦）</option>
+              </select>
+              <label class="inline-flex items-center gap-1 text-slate-300">
+                <span>口數</span>
+                <input id="sa-calc-lots" type="number" min="1" max="200" value="1" oninput="renderSettleCalc()" class="w-16 px-2 py-1 rounded bg-[var(--card)] border border-sky-500/60 font-mono font-bold text-center text-sky-200" />
+                <span>口</span>
+              </label>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono">
+              <span>全額保證金：<b id="sa-calc-margin" class="text-amber-300">--</b></span>
+              <span>預估結算實淨：<b id="sa-calc-net" class="text-emerald-300">--</b></span>
+              <span id="sa-calc-safe" class="text-slate-400">(扣1點尾盤緩衝 --)</span>
+            </div>
+          </div>
+          <div id="sa-calc-instruction" class="text-[11px] leading-relaxed text-slate-200 bg-slate-900/70 border border-slate-700/70 rounded px-2.5 py-2">
+            等待結算日 13:25 均價鎖定，或點擊右上角「🧪 預覽 12/16 實戰畫面」體驗完整操作指令。
+          </div>
+        </div>
+
+        <details class="pt-0.5">
+          <summary class="cursor-pointer text-[11px] text-slate-400 hover:text-slate-200 select-none">📖 策略原理與 3 條實戰鐵律（為何 13:25 後幾乎零方向風險？）</summary>
+          <div class="mt-2 p-2.5 rounded-lg bg-slate-900/70 border border-slate-700/60 text-[11px] text-slate-300 space-y-1 leading-relaxed">
+            <div>• <b>300 / 301 數學鐵律</b>：期交所最後結算價 ＝ `13:00:05～13:25:00` 每 5 秒加權指數（300 筆）＋ `13:30:00` 收盤價（1 筆）之簡單平均。一過 <b>13:25:00</b>，99.67% 權重已經鎖死，最後 5 分鐘現貨就算暴漲暴跌 ±300 點，對結算價影響仍 <b>≤ ±1 點</b>！</div>
+            <div>• <b>不可用當沖保證金減半</b>：結算日當沖單 <b>13:15</b> 會被強制平倉；13:25 進場抱到 13:30 現金結算必須備足<b>全額原始保證金</b>（大台約 70.1 萬／小台 17.5 萬／微台 3.5 萬）。</div>
+            <div>• <b>成本與出手門檻</b>：來回期交稅（進場＋結算各十萬分之 2）＋雙邊手續費約 大台 2.0 點／小台 2.5 點／微台 3.5 點；雷達設為<b>扣稅費後淨利 ≥ +2.0 點</b>（含 1 點尾盤緩衝後仍賺）才亮肥肉燈！</div>
+          </div>
+        </details>
+      </div>
+
       <!-- 1. 精簡狀態列 -->
       <div id="verdict-3b" class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div class="space-y-0.5 min-w-0">
@@ -1278,21 +1399,293 @@
       }
     })();
 
-    // 🎣 Live IOC Fishing Stage-1 Paper Ledger & Orderbook Radar Polling
+    // 🎯 結算日最後 5 分鐘：300 筆即時結算價計算機 × 大/小/微台折溢價套利 UI 驅動
+    let lastSettleData = null;
+    let settleDemoMode = false;
+
+    const SETTLE_DEMO_DATA = {
+      updated_at: '2026-12-16 13:29:15',
+      phase: 'locked_5m',
+      phase_label: '🔥 13:25～13:30 黃金 5 分鐘！結算均價 99.7% 已鎖定',
+      is_monthly_expiry: true,
+      is_weekly_expiry: true,
+      next_monthly_label: '2026/12/16 (週三・今日結算)',
+      days_to_monthly: 0,
+      next_weekly_label: '2026/12/16 (週三・今日結算)',
+      days_to_weekly: 0,
+      ticks_count: 300,
+      exact_ticks: 300,
+      backfill_ticks: 0,
+      data_quality: 'exact_5s',
+      locked_pct: 99.7,
+      avg_so_far: 36833.61,
+      est_fsp: 36833.72,
+      fsp_int: 36834,
+      uncertainty_pts: 1.0,
+      spot_now: 36866.52,
+      spot_time: '13:29:15',
+      close_px: null,
+      txo_thermo: {
+        series: 'TXO (12/16 月選)',
+        call_strike: 36800, call_mid: 33.5, call_implied: 36833.5,
+        put_strike: 36900, put_mid: 66.5, put_implied: 36833.5,
+      },
+      hot_count: 2,
+      watch_count: 1,
+      top_hot: {
+        key: 'TXF', name: '大台', symbol: 'TXFL6', pt_val: 200, margin: 701000,
+        rt_cost_pts: 1.98, rt_cost_twd: 395,
+        last: 36824, bid1: 36824, bidq1: 8, ask1: 36825, askq1: 14,
+        best_dir: 'long', best_gross: 8.7, best_net: 6.7, safe_net_pts: 5.7, net_twd: 1340,
+        exec_px: 36825, exec_qty: 14, sig: 'hot',
+        action_zh: '🟢 折價肥肉！用賣一價 36,825 買進大台（TXFL6，賣一量 14 口），直接抱到 13:30 現金結算 → 扣稅費預估每口淨賺 +6.7 點（+NT$1,340）',
+      },
+      contracts: [
+        {
+          key: 'TXF', name: '大台', symbol: 'TXFL6', pt_val: 200, margin: 701000,
+          rt_cost_pts: 1.98, rt_cost_twd: 395,
+          last: 36824, bid1: 36824, bidq1: 8, ask1: 36825, askq1: 14,
+          best_dir: 'long', best_gross: 8.7, best_net: 6.7, safe_net_pts: 5.7, net_twd: 1340,
+          exec_px: 36825, exec_qty: 14, sig: 'hot',
+          action_zh: '🟢 折價肥肉！用賣一價 36,825 買進大台（TXFL6，賣一量 14 口），直接抱到 13:30 現金結算 → 扣稅費預估每口淨賺 +6.7 點（+NT$1,340）',
+        },
+        {
+          key: 'MTX', name: '小台', symbol: 'MXFL6', pt_val: 50, margin: 175250,
+          rt_cost_pts: 2.48, rt_cost_twd: 124,
+          last: 36826, bid1: 36826, bidq1: 11, ask1: 36827, askq1: 9,
+          best_dir: 'long', best_gross: 6.7, best_net: 4.2, safe_net_pts: 3.2, net_twd: 210,
+          exec_px: 36827, exec_qty: 9, sig: 'hot',
+          action_zh: '🟢 折價肥肉！用賣一價 36,827 買進小台（MXFL6，賣一量 9 口），直接抱到 13:30 現金結算 → 扣稅費預估每口淨賺 +4.2 點（+NT$210）',
+        },
+        {
+          key: 'TMF', name: '微台', symbol: 'TMFL6', pt_val: 10, margin: 35050,
+          rt_cost_pts: 3.5, rt_cost_twd: 35,
+          last: 36828, bid1: 36828, bidq1: 22, ask1: 36829, askq1: 18,
+          best_dir: 'long', best_gross: 4.7, best_net: 1.2, safe_net_pts: 0.2, net_twd: 12,
+          exec_px: 36829, exec_qty: 18, sig: 'watch',
+          action_zh: '🟡 接近門檻（折價買進 淨利 +1.2 點，建議等淨利 ≥ +2.0 點再出手）',
+        },
+      ],
+    };
+
+    function toggleSettleDemo() {
+      settleDemoMode = !settleDemoMode;
+      const btn = document.getElementById('btn-sa-demo');
+      if (btn) {
+        btn.textContent = settleDemoMode ? '↩ 切回即時監控' : '🧪 預覽 12/16 實戰畫面';
+      }
+      if (settleDemoMode) {
+        const sel = document.getElementById('sa-calc-key');
+        if (sel) sel.value = 'TXF';
+        renderSettleArb(SETTLE_DEMO_DATA, true, true);
+      } else if (lastSettleData) {
+        renderSettleArb(lastSettleData.sa, lastSettleData.isLive, false);
+      }
+    }
+
+    function selectSettleContract(key) {
+      const sel = document.getElementById('sa-calc-key');
+      if (sel) {
+        sel.value = key;
+        renderSettleCalc();
+      }
+    }
+
+    function renderSettleCalc() {
+      const sa = settleDemoMode ? SETTLE_DEMO_DATA : (lastSettleData && lastSettleData.sa);
+      if (!sa || !sa.contracts || !sa.contracts.length) return;
+      const key = (document.getElementById('sa-calc-key') || {}).value || 'TMF';
+      const lots = Math.max(1, Math.min(200, parseInt((document.getElementById('sa-calc-lots') || {}).value || '1', 10) || 1));
+      const c = sa.contracts.find(x => x.key === key) || sa.contracts[0];
+      if (!c) return;
+
+      const totMargin = (c.margin || 0) * lots;
+      const mStr = totMargin >= 10000 ? `${(totMargin / 10000).toFixed(1)} 萬` : `NT$${totMargin.toLocaleString()}`;
+      document.getElementById('sa-calc-margin').textContent = `${mStr}（不可當沖減半）`;
+
+      const netEl = document.getElementById('sa-calc-net');
+      const safeEl = document.getElementById('sa-calc-safe');
+      if (c.best_net != null && c.net_twd != null) {
+        const totNet = Math.round(c.best_net * c.pt_val * lots);
+        const totSafe = Math.round((c.best_net - 1.0) * c.pt_val * lots);
+        netEl.textContent = `${totNet >= 0 ? '+' : '-'}NT$${Math.abs(totNet).toLocaleString()} (${c.best_net >= 0 ? '+' : ''}${c.best_net.toFixed(1)}點)`;
+        netEl.className = totNet > 0 ? 'text-emerald-300' : 'text-rose-300';
+        safeEl.textContent = `(扣1點尾盤緩衝 ${totSafe >= 0 ? '+' : '-'}NT$${Math.abs(totSafe).toLocaleString()})`;
+      } else {
+        netEl.textContent = '--';
+        netEl.className = 'text-slate-400';
+        safeEl.textContent = '(等待結算日 13:00 啟動均價計算)';
+      }
+
+      const instEl = document.getElementById('sa-calc-instruction');
+      if (c.sig === 'hot' && c.exec_px != null) {
+        const qtyWarn = lots > (c.exec_qty || 0)
+          ? ` <span class="text-amber-300 font-bold">⚠️ 注意：第一檔只有 ${c.exec_qty} 口，下 ${lots} 口會掃穿五檔吃滑價！</span>`
+          : ` <span class="text-emerald-300">（第一檔量 ${c.exec_qty} 口足夠直接吃下 ✅）</span>`;
+        const sideVerb = c.best_dir === 'long' ? '用賣一價買進' : '用買一價放空';
+        const pxLabel = c.best_dir === 'long' ? '賣一價' : '買一價';
+        const totNet = Math.round(c.best_net * c.pt_val * lots);
+        instEl.innerHTML = `<b class="${c.best_dir === 'long' ? 'text-emerald-300' : 'text-rose-300'}">${c.best_dir === 'long' ? '🟢 折價做多套利' : '🔴 溢價放空套利'}：</b>在期貨戶<b>${sideVerb} ${lots} 口 ${c.name}（${c.symbol}）</b>（${pxLabel} <b>${Number(c.exec_px).toLocaleString()}</b>，鎖定結算價 <b>${sa.fsp_int != null ? sa.fsp_int.toLocaleString() : sa.est_fsp}</b>），<b>不要平倉、直接抱到 13:30 現金結算</b> → 扣稅費（約 ${c.rt_cost_pts} 點/口）預估淨賺 <b>${totNet >= 0 ? '+' : '-'}NT$${Math.abs(totNet).toLocaleString()}</b>。${qtyWarn}`;
+      } else {
+        instEl.textContent = `${c.name}（${c.symbol}）：${c.action_zh}｜全額原始保證金 ${mStr}（單口來回稅費約 ${c.rt_cost_pts} 點 / NT$${c.rt_cost_twd}）。`;
+      }
+    }
+
+    function renderSettleArb(sa, isLive, isDemo) {
+      if (!sa) return;
+      document.getElementById('sa-demo-banner').classList.toggle('hidden', !isDemo);
+      const rBadge = document.getElementById('sa-relay-badge');
+      if (isDemo) {
+        rBadge.textContent = '🧪 歷史演練模式';
+        rBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 border border-amber-400/70 text-amber-200';
+      } else if (isLive) {
+        rBadge.textContent = '🟢 雲端連線正常';
+        rBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 border border-emerald-400/60 text-emerald-300';
+      } else {
+        rBadge.textContent = '🟠 休市／快取';
+        rBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 border border-amber-400/50 text-amber-300';
+      }
+
+      const pBadge = document.getElementById('sa-phase-badge');
+      pBadge.textContent = sa.phase_label || '--';
+      if (sa.phase === 'locked_5m') {
+        pBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/25 border border-emerald-400/80 text-emerald-200';
+      } else if (sa.phase === 'accumulating') {
+        pBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 border border-sky-400/70 text-sky-200';
+      } else if (sa.phase === 'pre_window') {
+        pBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 border border-amber-400/60 text-amber-200';
+      } else {
+        pBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 border border-slate-600 text-slate-300';
+      }
+
+      document.getElementById('sa-clock').textContent = (sa.updated_at || '--').slice(11);
+
+      // Progress & Locked FSP
+      const ticksN = sa.ticks_count || 0;
+      const pct = Math.min(100, sa.locked_pct || 0);
+      document.getElementById('sa-quality-tag').textContent = `${ticksN}/300筆 (${pct.toFixed(1)}%)${sa.backfill_ticks > 0 ? '·含回補' : ''}`;
+      document.getElementById('sa-progress-bar').style.width = `${pct}%`;
+      document.getElementById('sa-est-fsp').textContent = sa.est_fsp != null
+        ? `${Number(sa.est_fsp).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 })} (整數 ${sa.fsp_int?.toLocaleString() ?? '--'})`
+        : '待 13:00 啟動';
+      document.getElementById('sa-fsp-sub').textContent = sa.phase === 'locked_5m'
+        ? `300 筆均價 ${sa.avg_so_far?.toLocaleString()}｜最後 1 筆波動上限 ±${sa.uncertainty_pts} 點`
+        : (sa.phase === 'settled'
+          ? `13:30 收盤 ${sa.close_px?.toLocaleString() ?? '--'}｜301 筆最終結算價已定案`
+          : (sa.phase === 'accumulating'
+            ? `已採樣均價 ${sa.avg_so_far?.toLocaleString() ?? '--'}（剩餘 ${Math.max(0, 300 - ticksN)} 筆）`
+            : '結算日 13:00:05 起每 5 秒自動累加 300 筆'));
+
+      // Spot now
+      document.getElementById('sa-spot-now').textContent = sa.spot_now != null
+        ? Number(sa.spot_now).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : '--';
+      document.getElementById('sa-spot-sub').textContent = sa.spot_time
+        ? `更新時間 ${sa.spot_time}（證交所 t00）`
+        : '結算日 13:00～13:30 每 2 秒即時抓證交所加權指數';
+
+      // TXO thermometer
+      const thm = sa.txo_thermo;
+      if (thm && (thm.call_implied || thm.put_implied)) {
+        const parts = [];
+        if (thm.call_implied) parts.push(`${thm.call_strike}C→${thm.call_implied}`);
+        if (thm.put_implied) parts.push(`${thm.put_strike}P→${thm.put_implied}`);
+        document.getElementById('sa-thermo-val').textContent = parts.join(' ｜ ');
+        document.getElementById('sa-thermo-sub').textContent = `${thm.series || '當日到期選擇權'} 盤面隱含結算價對照`;
+      } else {
+        document.getElementById('sa-thermo-val').textContent = '非當日到期待命中';
+        document.getElementById('sa-thermo-sub').textContent = '結算日自動以價平 Call／Put 驗證結算共識';
+      }
+
+      // Next countdowns
+      const dm = sa.days_to_monthly != null ? (sa.days_to_monthly === 0 ? '🔥 今日！' : `剩 ${sa.days_to_monthly} 天`) : '';
+      const dw = sa.days_to_weekly != null ? (sa.days_to_weekly === 0 ? '🔥 今日！' : `剩 ${sa.days_to_weekly} 天`) : '';
+      document.getElementById('sa-next-monthly').textContent = `月台指：${sa.next_monthly_label || '--'} ${dm}`;
+      document.getElementById('sa-next-weekly').textContent = `週選擇權：${sa.next_weekly_label || '--'} ${dw}`;
+
+      // Hot banner
+      const hotBan = document.getElementById('sa-hot-banner');
+      if (sa.hot_count > 0 && sa.top_hot) {
+        const th = sa.top_hot;
+        hotBan.classList.remove('hidden');
+        const isLong = th.best_dir === 'long';
+        hotBan.className = isLong
+          ? 'rounded-lg px-3.5 py-2.5 bg-emerald-500/15 border border-emerald-400/70 space-y-1'
+          : 'rounded-lg px-3.5 py-2.5 bg-rose-500/15 border border-rose-400/70 space-y-1';
+        document.getElementById('sa-hot-title').textContent = `🎯 結算最後 5 分鐘肥肉觸發！${th.name}（${th.symbol}）${isLong ? '折價' : '溢價'} ${th.best_gross >= 0 ? '+' : ''}${th.best_gross.toFixed(1)} 點`;
+        document.getElementById('sa-hot-profit').textContent = `扣稅費淨賺 +${th.best_net.toFixed(1)} 點 (+NT$${(th.net_twd || 0).toLocaleString()}/口)`;
+        document.getElementById('sa-hot-sub').textContent = th.action_zh;
+      } else {
+        hotBan.classList.add('hidden');
+      }
+
+      // Contracts table
+      const tb = document.getElementById('sa-contracts-tbody');
+      const rows = sa.contracts || [];
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="7" class="py-4 text-center font-sans text-slate-400">尚無大/小/微台即時五檔資料</td></tr>';
+      } else {
+        tb.innerHTML = rows.map(c => {
+          let pill = '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 text-[10px]">⚪常態</span>';
+          if (c.sig === 'hot') {
+            pill = c.best_dir === 'long'
+              ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 border border-emerald-400/80 text-[10px] font-bold">🟢折價肥肉</span>'
+              : '<span class="px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-400/80 text-[10px] font-bold">🔴溢價肥肉</span>';
+          } else if (c.sig === 'watch') {
+            pill = '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/70 text-[10px] font-bold">🟡接近門檻</span>';
+          }
+          const askStr = c.ask1 != null ? `${Number(c.ask1).toLocaleString()} <span class="text-slate-400">(${c.askq1})</span>` : '--';
+          const bidStr = c.bid1 != null ? `${Number(c.bid1).toLocaleString()} <span class="text-slate-400">(${c.bidq1})</span>` : '--';
+          const grossStr = c.best_gross != null
+            ? `${c.best_dir === 'long' ? '折' : '溢'} ${c.best_gross >= 0 ? '+' : ''}${c.best_gross.toFixed(1)}點`
+            : '--';
+          const netCls = c.best_net >= 2.0 ? 'text-emerald-300 font-extrabold' : (c.best_net >= 0.5 ? 'text-amber-300 font-bold' : 'text-slate-400');
+          const netStr = c.best_net != null
+            ? `${c.best_net >= 0 ? '+' : ''}${c.best_net.toFixed(1)}點 (${c.net_twd >= 0 ? '+' : '-'}NT$${Math.abs(c.net_twd || 0).toLocaleString()})`
+            : '--';
+          const mStr = `${((c.margin || 0) / 10000).toFixed(1)}萬`;
+          return `<tr onclick="selectSettleContract('${c.key}')" class="cursor-pointer hover:bg-sky-500/10 transition ${c.sig === 'hot' ? 'bg-emerald-950/35' : ''}">
+            <td class="py-1.5 px-2 text-center font-sans">${pill}</td>
+            <td class="py-1.5 px-2 text-left font-sans font-bold text-slate-100">${c.name} <span class="font-mono text-[10px] text-slate-400">${c.symbol}</span></td>
+            <td class="py-1.5 px-2 text-sky-300">${askStr}</td>
+            <td class="py-1.5 px-2 text-amber-200">${bidStr}</td>
+            <td class="py-1.5 px-2 text-slate-200">${grossStr}</td>
+            <td class="py-1.5 px-2 ${netCls}">${netStr}</td>
+            <td class="py-1.5 px-2 text-slate-300">${mStr}</td>
+          </tr>`;
+        }).join('');
+      }
+      renderSettleCalc();
+    }
+
+    // 🎣 Live IOC Fishing & 🎯 Live Settlement Arb Relay Bridge
     (function initIocLiveBridge() {
       const RELAY_URL = 'https://mega-quote-relay.pilimesai.workers.dev/api/quote';
       const fmtS = v => (v == null || Number.isNaN(v)) ? '--' : (v > 0 ? '+' : '') + Number(v).toFixed(1);
-      async function pollIoc() {
+      async function pollRelayBridge() {
         const tab3a = document.getElementById('tab-3a');
-        if (!tab3a || tab3a.classList.contains('hidden')) return;
+        const tab3b = document.getElementById('tab-3b');
+        const show3a = Boolean(tab3a && !tab3a.classList.contains('hidden'));
+        const show3b = Boolean(tab3b && !tab3b.classList.contains('hidden'));
+        if (!show3a && !show3b) return;
         try {
           const res = await fetch(RELAY_URL + '?t=' + Date.now(), { cache: 'no-store' });
           if (!res.ok) return;
           const wrap = await res.json();
           const snap = wrap.data || wrap;
+          const isLive = Boolean(wrap.is_live) && (wrap.age_sec ?? 999) <= 45;
+
+          if (show3b && snap.settle_arb) {
+            lastSettleData = { sa: snap.settle_arb, isLive };
+            if (!settleDemoMode) {
+              renderSettleArb(snap.settle_arb, isLive, false);
+            }
+          }
+
+          if (!show3a) return;
           const badge = document.getElementById('ioc-relay-badge');
           if (badge) {
-            if (wrap.is_live && (wrap.age_sec ?? 999) <= 45) {
+            if (isLive) {
               badge.textContent = `🟢 雲端連線正常 (${wrap.age_sec}s)`;
               badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 border border-emerald-400/60 text-emerald-300';
             } else {
@@ -1368,8 +1761,8 @@
           }
         } catch (e) {}
       }
-      pollIoc();
-      setInterval(pollIoc, 3000);
+      pollRelayBridge();
+      setInterval(pollRelayBridge, 2500);
     })();
   </script>
 </body>

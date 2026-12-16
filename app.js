@@ -4780,6 +4780,41 @@ window.addEventListener('DOMContentLoaded', () => {
         } else if (ssfBtn) {
             ssfBtn.remove();
         }
+
+        // 🎯 結算日 13:00～13:30「300 筆即時結算價＋13:25 折溢價肥肉」頂部全域提醒（非結算時段自動隱藏零干擾）
+        const sa = d.settle_arb;
+        let saBtn = document.getElementById('radar-pill-settle');
+        const saActive = isLive && sa && (sa.phase === 'accumulating' || sa.phase === 'locked_5m');
+        if (saActive) {
+            if (!saBtn) {
+                saBtn = document.createElement('button');
+                saBtn.type = 'button';
+                saBtn.id = 'radar-pill-settle';
+                saBtn.onclick = () => {
+                    if (typeof window.jumpToStrategyTab === 'function') window.jumpToStrategyTab('limit3b');
+                };
+                pillsEl.prepend(saBtn);
+            }
+            if (sa.hot_count > 0 && sa.top_hot) {
+                const th = sa.top_hot;
+                saBtn.className = 'radar-pill is-green';
+                saBtn.style.background = 'linear-gradient(90deg, rgba(16,185,129,0.35), rgba(14,165,233,0.35))';
+                saBtn.style.borderColor = '#34d399';
+                saBtn.style.color = '#ecfdf5';
+                saBtn.title = `🎯 結算最後 5 分鐘肥肉！${th.action_zh} — 點擊立刻前往結算套利分頁`;
+                saBtn.innerHTML = `<span>🎯 結算肥肉</span><span>${th.name} ${th.best_dir === 'long' ? '折價' : '溢價'}淨+${Number(th.best_net).toFixed(1)}點</span><span class="radar-pill-arrow">→</span>`;
+            } else {
+                saBtn.className = 'radar-pill is-idle';
+                saBtn.style.background = '';
+                saBtn.style.borderColor = 'rgba(56,189,248,0.65)';
+                saBtn.style.color = '#bae6fd';
+                const fTxt = sa.fsp_int != null ? `${sa.fsp_int}` : '--';
+                saBtn.title = `⏱️ 結算日即時 300 筆均價計算中（${sa.ticks_count || 0}/300 筆，預估結算價 ${sa.est_fsp ?? '--'}）— 點擊前往檢視`;
+                saBtn.innerHTML = `<span>⏱️ 結算均價</span><span>${fTxt} (${sa.ticks_count || 0}/300)</span><span class="radar-pill-arrow">→</span>`;
+            }
+        } else if (saBtn) {
+            saBtn.remove();
+        }
     };
 
     window.rerenderMegaLiveCC = function () {

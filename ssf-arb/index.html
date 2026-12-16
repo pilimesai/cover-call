@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>💎 個股期貨正價差套利雷達｜買現 Ask1 ＋ 空期 Bid1 × 跨月轉倉</title>
+  <title>💎 個股期貨正價差套利雷達｜買現股賣一 ＋ 空股期買一 × 跨月轉倉</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -60,7 +60,7 @@
     <section class="rounded-xl border border-emerald-500/40 bg-emerald-950/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
       <div class="space-y-1 min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-sm md:text-base font-extrabold text-white">💎 個股期貨正價差套利雷達（買現 Ask1 ＋ 空期 Bid1）</span>
+          <span class="text-sm md:text-base font-extrabold text-white">💎 個股期貨正價差套利雷達（買現股賣一價 ＋ 空股期買一價）</span>
           <span id="ssf-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 border border-slate-600 text-slate-300">
             <span id="ssf-dot" class="pulse-dot bg-slate-400"></span>
             <span id="ssf-status-txt">連線雲端中繼...</span>
@@ -68,7 +68,7 @@
           <span id="ssf-exp-guard-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 border border-amber-400/70 text-amber-200">🛡️ 結算日 12:30~13:30 已屏蔽近月假價差</span>
         </div>
         <div id="ssf-sub-desc" class="text-[11px] text-slate-300">
-          零兆豐 API 額度（期交所＋證交所即時五檔）｜嚴格用 <b>股期買一 − 現股賣一</b>，且盤中須 <b>連續 2 次掃描（≥10秒）</b> 達 ≥+1.2% 才亮 🟢 警報，過濾 3～5 秒時差假訊號
+          零兆豐 API 額度（期交所＋證交所即時五檔）｜嚴格用 <b>股期買一價 − 現股賣一價</b>（點下去就成交的真實價），盤中須 <b>連續 2 次掃描（≥10秒）</b> 達 ≥+1.2% 才亮 🟢 警報
         </div>
       </div>
       <div class="flex items-center gap-2 flex-wrap shrink-0">
@@ -143,13 +143,13 @@
           <thead>
             <tr class="bg-slate-900/80 text-[11px] font-sans text-slate-400 border-b border-slate-700 text-right">
               <th class="py-2 px-2 text-center">燈號</th>
-              <th class="py-2 px-2 text-left">標的 / 期貨代碼 / 規格</th>
-              <th class="py-2 px-2">現股 Ask1 (漲跌)</th>
-              <th class="py-2 px-2">股期 Bid1 (買一量/日量)</th>
+              <th class="py-2 px-2 text-left">標的 / 期貨合約 / 規格</th>
+              <th class="py-2 px-2">現股賣一價 (漲跌)</th>
+              <th class="py-2 px-2">股期買一價 (買一量/日量)</th>
               <th class="py-2 px-2 text-emerald-300">實拿正價差</th>
               <th class="py-2 px-2 text-emerald-200">結算實淨 (扣0.40%)</th>
               <th class="py-2 px-2 text-amber-200">當沖實淨 (扣0.45%)</th>
-              <th class="py-2 px-2">單組總資金 (含2.3x保)</th>
+              <th class="py-2 px-2">單組總資金 (含2.3倍期保)</th>
             </tr>
           </thead>
           <tbody id="tbody-ssf" class="divide-y divide-slate-800/80">
@@ -163,8 +163,8 @@
     <section class="bg-[var(--card)] border border-indigo-500/35 rounded-xl overflow-hidden">
       <div class="px-3.5 py-2.5 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2 bg-indigo-950/20">
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs font-bold text-indigo-200">🔄 策略二：個股期貨「跨月轉倉正價差」即時排行（買近月 Ask1 ＋ 空遠月 Bid1）</span>
-          <span class="text-[11px] text-slate-400">手上已有「買現＋空近月」時，跨月價差單一鍵轉倉省 0.3% 證交稅再收一次租金</span>
+          <span class="text-xs font-bold text-indigo-200">🔄 策略二：個股期貨「跨月轉倉正價差」即時排行（買回近月賣一價 ＋ 放空遠月買一價）</span>
+          <span class="text-[11px] text-slate-400">手上已有「買現股＋空近月」時，跨月價差單一鍵轉倉省 0.3% 證交稅再收一次租金</span>
         </div>
         <span id="ssf-roll-meta" class="text-[11px] font-mono text-indigo-300">近月 → 次月</span>
       </div>
@@ -173,8 +173,8 @@
           <thead>
             <tr class="bg-slate-900/80 text-[11px] font-sans text-slate-400 border-b border-slate-700 text-right">
               <th class="py-2 px-2 text-left">標的 / 跨月合約 / 規格</th>
-              <th class="py-2 px-2">近月 Ask1 (量/日量)</th>
-              <th class="py-2 px-2">遠月 Bid1 (量/日量)</th>
+              <th class="py-2 px-2">近月賣一價 (量/日量)</th>
+              <th class="py-2 px-2">遠月買一價 (量/日量)</th>
               <th class="py-2 px-2 text-indigo-300">轉倉實鎖價差</th>
               <th class="py-2 px-2 text-emerald-300">每口轉倉毛利 (免賣股稅)</th>
             </tr>
@@ -270,6 +270,12 @@ function getSelectedRow(rows) {
   return rows[0];
 }
 
+function fmtFutZh(r) {
+  const mm = r.near_mat && r.near_mat.length >= 6 ? `${parseInt(r.near_mat.slice(4, 6), 10)}月` : '';
+  const miniPre = r.is_mini ? '小型' : '';
+  return `${miniPre}${r.name}期 ${mm}（${r.near_sym}）`;
+}
+
 function renderCalc() {
   if (!lastData || !lastData.rows || !lastData.rows.length) return;
   const r = getSelectedRow(lastData.rows);
@@ -278,32 +284,37 @@ function renderCalc() {
   const totShares = r.shares * sets;
   const shareTxt = r.shares >= 1000 ? `${(totShares / 1000).toFixed(totShares % 1000 === 0 ? 0 : 1)} 張（${totShares.toLocaleString()} 股）` : `${totShares.toLocaleString()} 股（盤中零股）`;
   const specTag = r.is_mini ? `小資小型 ${r.shares}股/口` : `標準 ${r.shares / 1000}張/口`;
+  const futZh = fmtFutZh(r);
 
-  document.getElementById('calc-target-badge').textContent = `${r.ticker} ${r.name}｜${r.near_sym} (${specTag})`;
+  document.getElementById('calc-target-badge').textContent = `${r.ticker} ${r.name}｜${futZh}｜${specTag}`;
+
+  const offHoursNote = !lastData.market_open
+    ? '<div class="mt-1 text-[11px] text-amber-300/90">🌙 盤後提醒：現股 13:30 收盤、股期 13:45 收盤，目前顯示為收盤快照（含最後 15 分鐘時間差）；請於 09:00～13:30 兩邊開盤時看「🟢肥肉(2次✅)」操作！</div>'
+    : '';
 
   const box = document.getElementById('calc-order-box');
   if (r.sig === 'expiry_guard') {
-    box.innerHTML = `<span class="text-amber-300 font-bold">🛡️ 結算日最後 60 分鐘（12:30～13:30）屏蔽警告：</span>近月 ${r.near_sym} 已反映最後 60 分鐘算術平均結算價，請勿將當下價差誤判為正價差套利！`;
+    box.innerHTML = `<span class="text-amber-300 font-bold">🛡️ 結算日最後 60 分鐘（12:30～13:30）屏蔽警告：</span>近月 ${futZh} 已反映最後 60 分鐘算術平均結算價，請勿將當下價差誤判為正價差套利！`;
   } else if (r.at_lu) {
     box.innerHTML = `<span class="text-rose-300 font-bold">🚫 現股漲停鎖死（賣一無量）：</span>現股買不到，禁止先空股期變成裸空！`;
   } else if (r.exec_pct == null) {
     box.innerHTML = `<span class="text-slate-400">目前缺少有效五檔買一／賣一報價（可能休盤或無量），暫無法估算實拿價差。</span>`;
   } else {
     const qtyWarn = sets > (r.fut_bidq1 || 0)
-      ? ` <span class="text-amber-300 font-bold">⚠️ 注意：股期買一僅 ${r.fut_bidq1} 口，超過 ${r.fut_bidq1} 組會掃穿五檔增加滑價！</span>`
-      : ` <span class="text-emerald-300">（股期買一量 ${r.fut_bidq1} 口足夠直接吃下 ✅）</span>`;
+      ? ` <span class="text-amber-300 font-bold">⚠️ 注意：股期買一量只有 ${r.fut_bidq1} 口，超過 ${r.fut_bidq1} 組會掃穿五檔增加滑價！</span>`
+      : ` <span class="text-emerald-300">（股期買一量 ${r.fut_bidq1} 口足夠立刻吃下 ✅）</span>`;
     if (r.at_ld) {
-      box.innerHTML = `<span class="text-emerald-300 font-bold">⚡ 跌停零滑價反手指令：</span>現股跌停 ${fmtN(r.spot_ask1)} 委賣厚（${fmtInt(r.spot_askq1)} 張）→ <b>① 先限價 IOC 空 ${sets} 口 ${r.near_sym} @ ${fmtN(r.fut_bid1)}</b> → <b>② 成交瞬間立刻掛跌停買進現股 ${shareTxt} @ ${fmtN(r.spot_ask1)}</b>（實鎖 +${fmtN(r.exec_pts, 2)} 元 / +${r.exec_pct.toFixed(2)}%）。${qtyWarn}`;
+      box.innerHTML = `<span class="text-emerald-300 font-bold">⚡ 跌停零滑價反手指令：</span>現股跌停賣一價 ${fmtN(r.spot_ask1)} 元委賣厚（${fmtInt(r.spot_askq1)} 張）→ <b>① 先掛限價（即時成交否則取消）放空 ${sets} 口 ${futZh}（用買一價 ${fmtN(r.fut_bid1)} 元）</b> → <b>② 成交瞬間立刻掛跌停買進現股 ${shareTxt}（用賣一價 ${fmtN(r.spot_ask1)} 元）</b>，立刻鎖住 +${fmtN(r.exec_pts, 2)} 元（+${r.exec_pct.toFixed(2)}%）。${qtyWarn}${offHoursNote}`;
     } else {
       const worthTxt = r.exec_pct >= 1.2
         ? '<span class="text-emerald-300 font-bold">🟢 達大肥肉標準（≥+1.2%）</span>'
         : (r.exec_pct >= 0.75 ? '<span class="text-amber-300 font-bold">🟡 警戒觀察（0.75%~1.2%，利潤較薄）</span>' : '<span class="text-slate-400">⚪ 價差偏小（建議等 ≥+1.2% 再出手）</span>');
-      box.innerHTML = `${worthTxt}：買現股 <b>${r.ticker} ${r.name} ${shareTxt}</b> @ Ask1 <b>${fmtN(r.spot_ask1)}</b> ＋ 同時空 <b>${sets} 口 ${r.near_sym}</b> @ Bid1 <b>${fmtN(r.fut_bid1)}</b>（實拿價差 ${r.exec_pts >= 0 ? '+' : ''}${fmtN(r.exec_pts, 2)} 元 / ${r.exec_pct >= 0 ? '+' : ''}${r.exec_pct.toFixed(2)}%）。${qtyWarn}`;
+      box.innerHTML = `${worthTxt}：在證券戶<b>買進 ${r.ticker} ${r.name} 現股 ${shareTxt}</b>（用賣一價 <b>${fmtN(r.spot_ask1)} 元</b>立刻成交） ＋ 同時在期貨戶<b>放空 ${sets} 口 ${futZh}</b>（用買一價 <b>${fmtN(r.fut_bid1)} 元</b>立刻成交），實拿價差 <b>${r.exec_pts >= 0 ? '+' : ''}${fmtN(r.exec_pts, 2)} 元（${r.exec_pct >= 0 ? '+' : ''}${r.exec_pct.toFixed(2)}%）</b>。${qtyWarn}${offHoursNote}`;
     }
   }
 
   document.getElementById('calc-tot-cap').textContent = fmtCap((r.tot_cap || 0) * sets);
-  document.getElementById('calc-cap-split').textContent = `現股 ${fmtCap((r.spot_cap || 0) * sets)} ＋ 2.3x期保 ${fmtCap((r.fut_msafe || 0) * sets)}`;
+  document.getElementById('calc-cap-split').textContent = `現股 ${fmtCap((r.spot_cap || 0) * sets)} ＋ 2.3倍期保 ${fmtCap((r.fut_msafe || 0) * sets)}`;
 
   const stTwd = r.net_settle_twd != null ? r.net_settle_twd * sets : null;
   const stEl = document.getElementById('calc-settle-twd');
@@ -363,9 +374,10 @@ function renderAll(ssf, wrapLive) {
   const th = ssf.top_hot;
   if (th && !ssf.expiry_avg_guard) {
     hotBan.classList.remove('hidden');
-    document.getElementById('ssf-hot-title').textContent = `${th.ticker} ${th.name} (${th.near_sym}) 實拿正價差 +${th.exec_pct.toFixed(2)}%（+${fmtN(th.exec_pts, 2)} 元）${th.at_ld ? ' 🚨跌停肥肉!' : ''}`;
+    const offTag = !ssf.market_open ? '（盤後收盤快照・含15分時差）' : '';
+    document.getElementById('ssf-hot-title').textContent = `${th.ticker} ${th.name}｜${fmtFutZh(th)} 實拿正價差 +${th.exec_pct.toFixed(2)}%（+${fmtN(th.exec_pts, 2)} 元）${th.at_ld ? ' 🚨跌停肥肉!' : ''}${offTag}`;
     document.getElementById('ssf-hot-profit').textContent = `結算實淨 ${fmtTwd(th.net_settle_twd)} / 組`;
-    document.getElementById('ssf-hot-sub').textContent = `現股賣一 ${fmtN(th.spot_ask1)} vs 股期買一 ${fmtN(th.fut_bid1)}（買一量 ${th.fut_bidq1} 口｜日量 ${fmtInt(th.fut_vol)} 口）｜單組需備 ${fmtCap(th.tot_cap)}（含 2.3x 期保）`;
+    document.getElementById('ssf-hot-sub').textContent = `現股賣一價 ${fmtN(th.spot_ask1)} 元 vs 股期買一價 ${fmtN(th.fut_bid1)} 元（買一量 ${th.fut_bidq1} 口｜日量 ${fmtInt(th.fut_vol)} 口）｜單組需備 ${fmtCap(th.tot_cap)}（含 2.3 倍期貨安全保證金）`;
   } else {
     hotBan.classList.add('hidden');
   }

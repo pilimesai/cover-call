@@ -4815,6 +4815,27 @@ window.addEventListener('DOMContentLoaded', () => {
         } else if (saBtn) {
             saBtn.remove();
         }
+
+        // 🎯 結算前一日「天花板 Call / 地板 Put」真實報價達標有肉頂部提醒（平時沒肉自動隱藏零干擾）
+        const l3 = d.limit3b_live;
+        let l3Btn = document.getElementById('radar-pill-limit3b');
+        if (isLive && l3 && (l3.is_eve || l3.dte_days <= 1) && l3.hot_count > 0 && l3.top_hot) {
+            const th = l3.top_hot;
+            if (!l3Btn) {
+                l3Btn = document.createElement('button');
+                l3Btn.type = 'button';
+                l3Btn.id = 'radar-pill-limit3b';
+                l3Btn.onclick = () => {
+                    if (typeof window.jumpToStrategyTab === 'function') window.jumpToStrategyTab('limit3b');
+                };
+                pillsEl.prepend(l3Btn);
+            }
+            l3Btn.className = 'radar-pill is-green';
+            l3Btn.title = `🎯 ${l3.exp_code} 天花板/地板達標有肉！賣 ${th.k2}${th.opt_type}＋買 ${th.k1}${th.opt_type} 立成交 +${Number(th.exec_pts).toFixed(1)}點（門檻 ${th.min_pts}點｜單口淨賺 NT$${th.net_twd_1}）— 點擊前往檢視`;
+            l3Btn.innerHTML = `<span>🎯 ${th.dir === 'call' ? '天花板' : '地板'}有肉</span><span>賣${th.k2}${th.opt_type[0]} +${Number(th.exec_pts).toFixed(1)}點</span><span class="radar-pill-arrow">→</span>`;
+        } else if (l3Btn) {
+            l3Btn.remove();
+        }
     };
 
     window.rerenderMegaLiveCC = function () {

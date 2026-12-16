@@ -168,6 +168,79 @@
         </details>
       </div>
 
+      <!-- 0.5 📡 結算前一日「漲跌停天花板／地板」即時真實五檔報價掃描（自動抓期交所實掛履約價，零兆豐額度） -->
+      <div id="limit3b-live-card" class="bg-[var(--card)] border border-indigo-500/40 rounded-xl p-3.5 space-y-2.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm font-extrabold text-indigo-200">📡 天花板 Call ／ 地板 Put 即時真實報價掃描</span>
+            <span id="l3b-exp-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/20 border border-indigo-400/60 text-indigo-200">載入中...</span>
+            <span id="l3b-sess-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 border border-slate-600 text-slate-300">--</span>
+          </div>
+          <span id="l3b-summary-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 border border-slate-600 text-slate-300">⏳ 等待真實報價...</span>
+        </div>
+
+        <div id="l3b-hot-banner" class="hidden rounded-lg px-3 py-2 bg-emerald-500/15 border border-emerald-400/70 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span id="l3b-hot-txt" class="font-bold text-emerald-200">--</span>
+          <button type="button" onclick="applyBestLimit3bLive()" class="px-2.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/70 text-emerald-100 font-bold hover:bg-emerald-500/35 cursor-pointer">⚡ 套用到下方試算</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- CALL 天花板真實五檔 -->
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden">
+            <div class="px-2.5 py-1.5 bg-slate-900/90 border-b border-[var(--border)] flex items-center justify-between text-[11px]">
+              <span class="font-bold text-rose-300">📈 CALL 天花板真實報價（≥+8%）</span>
+              <span id="l3b-call-ref" class="font-mono text-slate-400">--</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right font-mono text-[11px]">
+                <thead class="text-slate-400 border-b border-slate-800 font-sans">
+                  <tr>
+                    <th class="py-1 px-1.5 text-center">判定</th>
+                    <th class="py-1 px-1.5 text-left">賣／買履約價</th>
+                    <th class="py-1 px-1.5">立成交</th>
+                    <th class="py-1 px-1.5">中間價</th>
+                    <th class="py-1 px-1.5">門檻</th>
+                    <th class="py-1 px-1.5">單口保</th>
+                  </tr>
+                </thead>
+                <tbody id="l3b-calls-tbody" class="divide-y divide-slate-800/70">
+                  <tr><td colspan="6" class="py-3 text-center font-sans text-slate-400">等待期交所真實五檔...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PUT 地板真實五檔 -->
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden">
+            <div class="px-2.5 py-1.5 bg-slate-900/90 border-b border-[var(--border)] flex items-center justify-between text-[11px]">
+              <span class="font-bold text-emerald-300">📉 PUT 地板真實報價（≤-9%）</span>
+              <span id="l3b-put-ref" class="font-mono text-slate-400">--</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right font-mono text-[11px]">
+                <thead class="text-slate-400 border-b border-slate-800 font-sans">
+                  <tr>
+                    <th class="py-1 px-1.5 text-center">判定</th>
+                    <th class="py-1 px-1.5 text-left">賣／買履約價</th>
+                    <th class="py-1 px-1.5">立成交</th>
+                    <th class="py-1 px-1.5">中間價</th>
+                    <th class="py-1 px-1.5">門檻</th>
+                    <th class="py-1 px-1.5">單口保</th>
+                  </tr>
+                </thead>
+                <tbody id="l3b-puts-tbody" class="divide-y divide-slate-800/70">
+                  <tr><td colspan="6" class="py-3 text-center font-sans text-slate-400">等待期交所真實五檔...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="text-[10px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+          <span>💡 僅掃描期交所實際掛牌履約價（避免不存在的 50 點檔位）｜點擊任一列即可套用到下方計算機｜「立成交」＝ 賣方買一價 − 買方賣一價。</span>
+          <span id="l3b-updated-at" class="font-mono">--</span>
+        </div>
+      </div>
+
       <!-- 1. 精簡狀態列 -->
       <div id="verdict-3b" class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div class="space-y-0.5 min-w-0">
@@ -277,20 +350,24 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-2 gap-2.5 items-end">
             <div>
               <label class="block text-[var(--primary)] font-medium mb-1">📦 執行組數 (倍數)</label>
               <input id="in-sets-3b" type="number" value="1" min="1" step="1" oninput="calc3B()" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--primary)] font-mono font-bold" />
             </div>
-            <div>
-              <label class="block text-[var(--muted-foreground)] mb-1">單組淨收點數 (點)</label>
-              <input id="in-credit-3b" type="number" value="48" step="1" oninput="calc3B()" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono" />
+            <div class="px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[11px] leading-tight">
+              <div class="text-[var(--muted-foreground)]">目前計價基準</div>
+              <div id="out-price-src-3b" class="font-mono font-bold text-sky-300 mt-0.5">自動門檻試算</div>
             </div>
           </div>
 
           <details class="pt-1 border-t border-[var(--border)]">
-            <summary class="cursor-pointer text-[11px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] select-none">⚙️ 進階設定（漲跌停係數 % / 單口手續費）</summary>
-            <div class="grid grid-cols-3 gap-2 pt-2">
+            <summary class="cursor-pointer text-[11px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] select-none">⚙️ 進階設定（選填自訂點數 / 漲跌停係數 % / 手續費）</summary>
+            <div class="grid grid-cols-2 gap-2 pt-2">
+              <div class="col-span-2">
+                <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">選填：手動自訂單組淨收點數（留空則自動用即時報價或最低划算門檻）</label>
+                <input id="in-credit-3b" type="number" value="" placeholder="留空＝自動套用即時報價或划算門檻（免回填）" step="0.5" oninput="calc3B()" class="w-full px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[11px]" />
+              </div>
               <div>
                 <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">上漲極限 %</label>
                 <input id="in-up-pct" type="number" value="8.0" step="0.1" oninput="calc3B()" class="w-full px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono" />
@@ -299,8 +376,8 @@
                 <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">下跌極限 %</label>
                 <input id="in-dn-pct" type="number" value="9.0" step="0.1" oninput="calc3B()" class="w-full px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono" />
               </div>
-              <div>
-                <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">手續費+稅</label>
+              <div class="col-span-2">
+                <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">單口手續費+稅 (NT$/口)</label>
                 <input id="in-fee-3b" type="number" value="20" step="1" oninput="calc3B()" class="w-full px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono" />
               </div>
             </div>
@@ -939,23 +1016,126 @@
       });
     }
 
+    let lastLimit3bLive = null;
+
+    function snapToRealStrike3B(targetK, dir, preferHigher) {
+      if (!lastLimit3bLive) return targetK;
+      const list = dir === 'call' ? (lastLimit3bLive.listed_calls || []) : (lastLimit3bLive.listed_puts || []);
+      if (!list.length) return targetK;
+      if (list.includes(targetK)) return targetK;
+      const filtered = preferHigher ? list.filter(k => k >= targetK) : list.filter(k => k <= targetK);
+      if (filtered.length) return preferHigher ? filtered[0] : filtered[filtered.length - 1];
+      return list.reduce((a, b) => (Math.abs(b - targetK) < Math.abs(a - targetK) ? b : a), list[0]);
+    }
+
+    function findLiveQuoteMatch3B(dir, k2, k1) {
+      if (!lastLimit3bLive) return null;
+      const arr = dir === 'call' ? (lastLimit3bLive.calls || []) : (lastLimit3bLive.puts || []);
+      return arr.find(x => x.k2 === k2 && x.k1 === k1) || null;
+    }
+
     function applyZeroProbPreset3B(dir, width) {
       const idx = parseFloat(document.getElementById('in-idx-3b').value) || 40000;
       const upPct = parseFloat(document.getElementById('in-up-pct').value) || 8.0;
       const dnPct = parseFloat(document.getElementById('in-dn-pct').value) || 9.0;
       document.getElementById('in-dir-3b').value = dir;
       document.getElementById('in-struct-3b').value = 'vertical_1_1';
-      const k2 = dir === 'call'
+      let k2 = dir === 'call'
         ? Math.ceil((idx * (1 + upPct / 100)) / 50) * 50
         : Math.floor((idx * (1 - dnPct / 100)) / 50) * 50;
-      const k1 = dir === 'call' ? (k2 + width) : (k2 - width);
+      k2 = snapToRealStrike3B(k2, dir, dir === 'call');
+      let k1 = dir === 'call' ? (k2 + width) : (k2 - width);
+      k1 = snapToRealStrike3B(k1, dir, dir === 'call');
+      if (k1 === k2 && lastLimit3bLive) {
+        const list = dir === 'call' ? (lastLimit3bLive.listed_calls || []) : (lastLimit3bLive.listed_puts || []);
+        const idx2 = list.indexOf(k2);
+        if (dir === 'call' && idx2 >= 0 && idx2 + 1 < list.length) k1 = list[idx2 + 1];
+        if (dir === 'put' && idx2 > 0) k1 = list[idx2 - 1];
+      }
       document.getElementById('in-k2-3b').value = String(k2);
       document.getElementById('in-k1-3b').value = String(k1);
       onStructChange3B();
-      // Keep exact chosen width after onStructChange3B
+      // Keep exact chosen real strikes after onStructChange3B
       document.getElementById('in-k2-3b').value = String(k2);
       document.getElementById('in-k1-3b').value = String(k1);
       highlightZeroProbBtn3B(dir, width);
+      calc3B();
+    }
+
+    function pickLimit3bLiveRow(dir, k2, k1) {
+      document.getElementById('in-dir-3b').value = dir;
+      document.getElementById('in-struct-3b').value = 'vertical_1_1';
+      const crEl = document.getElementById('in-credit-3b');
+      if (crEl) crEl.value = '';
+      onStructChange3B();
+      document.getElementById('in-k2-3b').value = String(k2);
+      document.getElementById('in-k1-3b').value = String(k1);
+      highlightZeroProbBtn3B(dir, Math.abs(k1 - k2));
+      calc3B();
+    }
+
+    function applyBestLimit3bLive() {
+      if (!lastLimit3bLive) return;
+      const best = lastLimit3bLive.top_hot || lastLimit3bLive.top_watch;
+      if (best) pickLimit3bLiveRow(best.dir, best.k2, best.k1);
+    }
+
+    function renderLimit3bLive(l3) {
+      if (!l3) return;
+      lastLimit3bLive = l3;
+      const dteTxt = l3.dte_days === 0 ? '🔥 今日結算' : (l3.is_eve ? '🔥 明日結算・今日尾盤建倉' : `剩 ${l3.dte_days} 天結算`);
+      document.getElementById('l3b-exp-badge').textContent = `${l3.exp_code}｜結算 ${l3.exp_date} (${dteTxt})`;
+      document.getElementById('l3b-sess-badge').textContent = l3.session_label || '即時';
+      document.getElementById('l3b-updated-at').textContent = `報價更新 ${(l3.updated_at || '--').slice(11)}`;
+      document.getElementById('l3b-call-ref').textContent = `+8% ≈ ${l3.call_base?.toLocaleString() ?? '--'}`;
+      document.getElementById('l3b-put-ref').textContent = `-9% ≈ ${l3.put_base?.toLocaleString() ?? '--'}`;
+
+      const sumPill = document.getElementById('l3b-summary-pill');
+      const hotBan = document.getElementById('l3b-hot-banner');
+      if (l3.hot_count > 0 && l3.top_hot) {
+        const th = l3.top_hot;
+        sumPill.textContent = `🟢 達標有肉 ${l3.hot_count} 組！`;
+        sumPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/80 text-emerald-200';
+        hotBan.classList.remove('hidden');
+        document.getElementById('l3b-hot-txt').textContent =
+          `🎯 即時達標！${l3.exp_code} 賣 ${th.k2} ${th.opt_type} ＋ 買 ${th.k1} ${th.opt_type}（寬 ${th.width} 點）立成交 +${th.exec_pts.toFixed(1)} 點（≥ 門檻 ${th.min_pts} 點｜單口淨賺 +NT$${(th.net_twd_1 || 0).toLocaleString()}）`;
+      } else if (l3.watch_count > 0 && l3.top_watch) {
+        const tw = l3.top_watch;
+        sumPill.textContent = `🟡 掛單有機會 ${l3.watch_count} 組`;
+        sumPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 border border-amber-400/70 text-amber-200';
+        hotBan.classList.add('hidden');
+      } else {
+        sumPill.textContent = '⚪ 目前暫無肉（皆低於門檻，跳過）';
+        sumPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 border border-slate-600 text-slate-300';
+        hotBan.classList.add('hidden');
+      }
+
+      const renderSideRows = (arr, tbodyId) => {
+        const tb = document.getElementById(tbodyId);
+        if (!tb) return;
+        if (!arr || !arr.length) {
+          tb.innerHTML = '<tr><td colspan="6" class="py-3 text-center font-sans text-slate-400">此方向目前無有效五檔報價</td></tr>';
+          return;
+        }
+        tb.innerHTML = arr.map(r => {
+          let pill = '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 text-[10px]">⚪跳過</span>';
+          if (r.sig === 'hot') pill = '<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 border border-emerald-400/80 text-[10px] font-bold">🟢有肉</span>';
+          else if (r.sig === 'watch') pill = '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/70 text-[10px] font-bold">🟡試掛</span>';
+          const exCls = r.sig === 'hot' ? 'text-emerald-300 font-extrabold' : (r.exec_pts > 0 ? 'text-slate-200' : 'text-slate-500');
+          const exTxt = r.exec_pts != null ? `${r.exec_pts >= 0 ? '+' : ''}${r.exec_pts.toFixed(1)}` : '--';
+          const midTxt = r.mid_pts != null ? `${r.mid_pts >= 0 ? '+' : ''}${r.mid_pts.toFixed(1)}` : '--';
+          return `<tr onclick="pickLimit3bLiveRow('${r.dir}', ${r.k2}, ${r.k1})" class="cursor-pointer hover:bg-indigo-500/15 transition ${r.sig === 'hot' ? 'bg-emerald-950/35' : ''}">
+            <td class="py-1.5 px-1.5 text-center font-sans">${pill}</td>
+            <td class="py-1.5 px-1.5 text-left text-slate-100">賣<b>${r.k2}</b>/買${r.k1} <span class="text-[10px] text-slate-400">(${r.width})</span></td>
+            <td class="py-1.5 px-1.5 ${exCls}">${exTxt}</td>
+            <td class="py-1.5 px-1.5 text-sky-300">${midTxt}</td>
+            <td class="py-1.5 px-1.5 text-amber-200">≥${r.min_pts}</td>
+            <td class="py-1.5 px-1.5 text-slate-300">${(r.margin_1 / 1000).toFixed(1)}k</td>
+          </tr>`;
+        }).join('');
+      };
+      renderSideRows(l3.calls, 'l3b-calls-tbody');
+      renderSideRows(l3.puts, 'l3b-puts-tbody');
       calc3B();
     }
 
@@ -965,7 +1145,7 @@
       const dir = document.getElementById('in-dir-3b').value;
       const structMode = document.getElementById('in-struct-3b') ? document.getElementById('in-struct-3b').value : 'ratio_uncapped';
       const upPct = parseFloat(document.getElementById('in-up-pct').value) || 8.0;
-      const dnPct = parseFloat(document.getElementById('in-dn-pct').value) || 9.7;
+      const dnPct = parseFloat(document.getElementById('in-dn-pct').value) || 9.0;
       const k1 = parseFloat(document.getElementById('in-k1-3b').value) || 43000;
       const baseN1 = parseFloat(document.getElementById('in-n1-3b').value) || 0;
       const k2 = parseFloat(document.getElementById('in-k2-3b').value) || 43100;
@@ -973,44 +1153,106 @@
       const k3 = parseFloat(document.getElementById('in-k3-3b')?.value) || 43500;
       const baseN3 = structMode === 'ratio_capped' ? (parseFloat(document.getElementById('in-n3-3b')?.value) || 0) : 0;
       const sets = Math.max(1, parseInt(document.getElementById('in-sets-3b')?.value, 10) || 1);
-      const baseCreditPts = parseFloat(document.getElementById('in-credit-3b').value) || 0;
       const feePerLot = parseFloat(document.getElementById('in-fee-3b').value) || 20;
 
       const n1 = baseN1 * sets;
       const n2 = baseN2 * sets;
       const n3 = baseN3 * sets;
-      const creditPts = baseCreditPts * sets;
+
+      const spreadW = Math.abs(k1 - k2);
+      const feePairPts = (2 * feePerLot) / 50;
+      let recMinPts = 4.0;
+      if (structMode === 'vertical_1_1') {
+        if (spreadW <= 50) recMinPts = 3.0;
+        else if (spreadW <= 100) recMinPts = 4.0;
+        else if (spreadW <= 200) recMinPts = 5.0;
+        else if (spreadW <= 300) recMinPts = 6.5;
+        else recMinPts = Math.ceil((spreadW * 0.02 + feePairPts) * 2) / 2;
+      } else {
+        recMinPts = 3.5;
+      }
+
+      // 自動決定計價基準：① 若使用者在進階設定手動輸入則用自訂；② 否則優先匹配即時真實報價；③ 否則直接以「最低划算門檻」計算（無假 48 點）
+      const rawCustomStr = (document.getElementById('in-credit-3b')?.value || '').trim();
+      const hasCustom = rawCustomStr !== '' && !Number.isNaN(parseFloat(rawCustomStr));
+      const liveMatch = (structMode === 'vertical_1_1') ? findLiveQuoteMatch3B(dir, k2, k1) : null;
+      let baseCreditPts;
+      let priceSrcMode = 'threshold'; // 'custom' | 'live_hot' | 'live_watch' | 'live_skip' | 'threshold'
+      if (hasCustom) {
+        baseCreditPts = parseFloat(rawCustomStr);
+        priceSrcMode = 'custom';
+      } else if (liveMatch && liveMatch.sig === 'hot' && liveMatch.exec_pts != null) {
+        baseCreditPts = round1Dec(liveMatch.exec_pts * baseN2);
+        priceSrcMode = 'live_hot';
+      } else if (liveMatch && liveMatch.sig === 'watch' && liveMatch.mid_pts != null) {
+        baseCreditPts = round1Dec(recMinPts * baseN2);
+        priceSrcMode = 'live_watch';
+      } else if (liveMatch) {
+        baseCreditPts = round1Dec(recMinPts * baseN2);
+        priceSrcMode = 'live_skip';
+      } else {
+        baseCreditPts = round1Dec(recMinPts * baseN2);
+        priceSrcMode = 'threshold';
+      }
+      function round1Dec(v) { return Math.round(v * 10) / 10; }
+      const creditPts = round1Dec(baseCreditPts * sets);
+
+      const srcBadgeEl = document.getElementById('out-price-src-3b');
+      if (srcBadgeEl) {
+        if (priceSrcMode === 'live_hot') {
+          srcBadgeEl.textContent = `🟢 真實報價 +${liveMatch.exec_pts.toFixed(1)}點/口`;
+          srcBadgeEl.className = 'font-mono font-bold text-emerald-300 mt-0.5';
+        } else if (priceSrcMode === 'live_watch') {
+          srcBadgeEl.textContent = `🟡 中間價 +${liveMatch.mid_pts.toFixed(1)}點（按門檻 ≥${recMinPts} 試算）`;
+          srcBadgeEl.className = 'font-mono font-bold text-amber-300 mt-0.5';
+        } else if (priceSrcMode === 'live_skip') {
+          const curP = liveMatch.exec_pts != null ? liveMatch.exec_pts.toFixed(1) : (liveMatch.mid_pts != null ? liveMatch.mid_pts.toFixed(1) : '--');
+          srcBadgeEl.textContent = `⚪ 實價 ${curP}點 < 門檻 ${recMinPts}（跳過）`;
+          srcBadgeEl.className = 'font-mono font-bold text-slate-400 mt-0.5';
+        } else if (priceSrcMode === 'custom') {
+          srcBadgeEl.textContent = `✏️ 手動自訂 ${baseCreditPts}點/組`;
+          srcBadgeEl.className = 'font-mono font-bold text-indigo-300 mt-0.5';
+        } else {
+          srcBadgeEl.textContent = `🎯 最低划算門檻 ≥${recMinPts}點/口`;
+          srcBadgeEl.className = 'font-mono font-bold text-sky-300 mt-0.5';
+        }
+      }
 
       const setsSumEl = document.getElementById('out-sets-summary-3b');
       if (setsSumEl) {
         const optType = dir === 'call' ? 'Call' : 'Put';
         const nextSettle = getNextSettlementInfo3B();
-        const contractCode = nextSettle.code;
+        const contractCode = (lastLimit3bLive && lastLimit3bLive.exp_code) ? lastLimit3bLive.exp_code : nextSettle.code;
+        const settleDateShow = (lastLimit3bLive && lastLimit3bLive.exp_date) ? lastLimit3bLive.exp_date : nextSettle.dateStr;
         const entryDateTxt = `${nextSettle.entryDateStr} (${nextSettle.entryDow})`;
-        const expTag = `TXO ${contractCode}｜結算 ${nextSettle.dateStr} (${nextSettle.settleDow})`;
+        const expTag = `TXO ${contractCode}｜結算 ${settleDateShow}`;
         const perShortNum = creditPts / Math.max(1, n2);
         const perShortPts = perShortNum.toFixed(2).replace(/\.00$/, '');
-        const spreadW = Math.abs(k1 - k2);
-        const feePairPts = (2 * feePerLot) / 50;
-        let recMinPts = 4.0;
-        if (structMode === 'vertical_1_1') {
-          if (spreadW <= 50) recMinPts = 3.0;
-          else if (spreadW <= 100) recMinPts = 4.0;
-          else if (spreadW <= 200) recMinPts = 5.0;
-          else recMinPts = Math.ceil((spreadW * 0.02 + feePairPts) * 2) / 2;
+
+        let meatLine = '';
+        if (priceSrcMode === 'live_hot') {
+          meatLine = `<div class="text-[11px] text-emerald-300 font-bold">🟢 真實報價達標！目前立成交 +${liveMatch.exec_pts.toFixed(1)} 點/口（≥ 門檻 ${recMinPts} 點｜第一檔量 ${liveMatch.min_qty} 口），划算可直接下單！</div>`;
+        } else if (priceSrcMode === 'live_watch') {
+          meatLine = `<div class="text-[11px] text-amber-300 font-bold">🟡 目前立成交 ${liveMatch.exec_pts != null ? liveMatch.exec_pts.toFixed(1) : '--'} 點（未達 ${recMinPts} 點），但中間價 +${liveMatch.mid_pts.toFixed(1)} 點 → 可在 App 掛限價 ≥ ${recMinPts} 點試單，沒成交就放棄</div>`;
+        } else if (priceSrcMode === 'live_skip') {
+          const curP = liveMatch.exec_pts != null ? `${liveMatch.exec_pts >= 0 ? '+' : ''}${liveMatch.exec_pts.toFixed(1)}` : '--';
+          const midP = liveMatch.mid_pts != null ? `${liveMatch.mid_pts >= 0 ? '+' : ''}${liveMatch.mid_pts.toFixed(1)}` : '--';
+          meatLine = `<div class="text-[11px] text-rose-300 font-bold">⚪ 目前沒肉建議跳過：即時立成交 ${curP} 點／中間價 ${midP} 點，低於划算門檻 ${recMinPts} 點（下方以門檻 ${recMinPts} 點供參考）</div>`;
+        } else if (priceSrcMode === 'custom') {
+          const meatOk = perShortNum >= recMinPts;
+          const meatBadge = meatOk
+            ? `<span class="text-[var(--success)] font-bold">✅ 達標</span>`
+            : `<span class="text-[var(--error)] font-bold">⛔ 低於門檻建議跳過</span>`;
+          meatLine = `<div class="text-[11px] text-[var(--muted-foreground)]">🥩 有肉門檻：${spreadW}點寬度建議單口淨收 <span class="text-[var(--foreground)] font-bold">≥ ${recMinPts} 點</span>（自訂試算 ${perShortPts} 點 ${meatBadge}）</div>`;
         } else {
-          recMinPts = 3.5;
+          meatLine = `<div class="text-[11px] text-sky-300 font-bold">📌 免回填下單標準：打開券商 App 看這組複式單，只要單口報價 ≥ ${recMinPts} 點 就划算可直接下單（低於 ${recMinPts} 點直接跳過）</div>`;
         }
-        const meatOk = perShortNum >= recMinPts;
-        const meatBadge = meatOk
-          ? `<span class="text-[var(--success)] font-bold">✅ 達標推薦建倉</span>`
-          : `<span class="text-[var(--error)] font-bold">⛔ 沒肉，建議跳過</span>`;
-        const meatLine = structMode === 'vertical_1_1'
-          ? `<div class="text-[11px] text-[var(--muted-foreground)]">🥩 有肉門檻：${spreadW}點寬度建議 App 單口淨收 <span class="text-[var(--foreground)] font-bold">≥ ${recMinPts} 點</span>（目前 ${perShortPts} 點 ${meatBadge}）</div>`
-          : `<div class="text-[11px] text-[var(--muted-foreground)]">🥩 有肉門檻：建議平均每賣1口淨收 <span class="text-[var(--foreground)] font-bold">≥ ${recMinPts} 點</span>（單組 ≥ 25 點｜目前 ${perShortPts} 點 ${meatBadge}）</div>`;
+
         const creditSummary = structMode === 'vertical_1_1'
-          ? `App 單口價差 ${perShortPts} 點（${n2}口總淨收 ${creditPts} 點）`
-          : `單組 ${baseCreditPts} 點（${sets}組總淨收 ${creditPts} 點｜每賣1口均收 ${perShortPts} 點）`;
+          ? (priceSrcMode === 'live_hot'
+            ? `即時立成交 ${perShortPts} 點/口（${n2}口共 ${creditPts} 點）`
+            : `門檻 ≥ ${recMinPts} 點/口（${n2}口達標至少收 ${creditPts} 點）`)
+          : `單組 ${baseCreditPts} 點（${sets}組共 ${creditPts} 點｜每賣1口均收 ${perShortPts} 點）`;
         const headerHtml =
           `<div class="text-[var(--foreground)] font-semibold">📌 建倉複式單 (${sets}組｜${expTag})｜${creditSummary}</div>` +
           `<div class="text-[11px] text-[var(--primary)]">⏰ 建議建倉時間：${entryDateTxt} 日盤尾盤 13:30 ~ 13:45（依日盤收盤鎖定隔日漲跌停極限）</div>` +
@@ -1020,7 +1262,10 @@
         if (structMode === 'vertical_1_1') {
           const pairCnt = Math.min(n1, n2);
           const margin1 = pairCnt * Math.abs(k1 - k2) * 50;
-          lines.push(`<div><span class="text-[var(--primary)] font-semibold">建倉（1張送出｜App 單口價填 ${perShortPts} 點，${n2}口共 ${creditPts} 點，保證金 NT$${margin1.toLocaleString()}）：</span>買 ${k1} ${optType} × ${n1}口 ＋ 賣 ${k2} ${optType} × ${n2}口</div>`);
+          const priceHint = priceSrcMode === 'live_hot'
+            ? `立成交 ${perShortPts} 點`
+            : `App 單口價 ≥ ${recMinPts} 點再下單`;
+          lines.push(`<div><span class="text-[var(--primary)] font-semibold">建倉（1張複式單送出｜${priceHint}｜保證金 NT$${margin1.toLocaleString()}）：</span>買 ${k1} ${optType} × ${n1}口 ＋ 賣 ${k2} ${optType} × ${n2}口</div>`);
           closeLines.push(`<div><span class="text-[var(--warning)] font-semibold">提前平倉（反向 1 張）：</span>賣 ${k1} ${optType} × ${n1}口 ＋ 買 ${k2} ${optType} × ${n2}口</div>`);
         } else {
           const pair1 = Math.min(n1, n2);
@@ -1680,6 +1925,9 @@
             if (!settleDemoMode) {
               renderSettleArb(snap.settle_arb, isLive, false);
             }
+          }
+          if (show3b && snap.limit3b_live) {
+            renderLimit3bLive(snap.limit3b_live);
           }
 
           if (!show3a) return;

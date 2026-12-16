@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💎 個股期貨正價差套利雷達｜買現 Ask1 ＋ 空期 Bid1 × 跨月轉倉</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .pulse-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .pulse-dot.live {
+      background: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75);
+      animation: livePulse 1.8s infinite;
+    }
+    @keyframes livePulse {
+      0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+      70%  { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .tbl-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .tbl-scroll::-webkit-scrollbar-track { background: #0f172a; }
+    .tbl-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    tr.row-clickable { cursor: pointer; transition: background 0.12s; }
+    tr.row-clickable:hover { background: rgba(56, 189, 248, 0.10); }
+    tr.row-selected { background: rgba(16, 185, 129, 0.16) !important; outline: 1px solid rgba(52, 211, 153, 0.55); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 md:p-5 m-0 min-h-screen">
+  <div class="max-w-6xl mx-auto space-y-4">
+
+    <!-- -1. Hot Dislocation Super Alert Banner (shown when >= +1.2% exists!) -->
+    <section id="ssf-hot-banner" class="hidden rounded-xl border-2 border-emerald-400 bg-emerald-950/75 px-4 py-3 shadow-lg shadow-emerald-900/30 space-y-1 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-extrabold text-[11px] animate-pulse">💎 正價差大肥肉警報</span>
+          <span id="ssf-hot-title" class="text-sm md:text-base font-extrabold text-white">--</span>
+        </div>
+        <span id="ssf-hot-profit" class="px-2.5 py-0.5 rounded-lg bg-emerald-900/90 border border-emerald-400/70 font-mono font-bold text-emerald-200">--</span>
+      </div>
+      <div id="ssf-hot-sub" class="text-xs text-amber-200 font-semibold">--</div>
+    </section>
+
+    <!-- 0. Topmost Status Header -->
+    <section class="rounded-xl border border-emerald-500/40 bg-emerald-950/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+      <div class="space-y-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-sm md:text-base font-extrabold text-white">💎 個股期貨正價差套利雷達（買現 Ask1 ＋ 空期 Bid1）</span>
+          <span id="ssf-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 border border-slate-600 text-slate-300">
+            <span id="ssf-dot" class="pulse-dot bg-slate-400"></span>
+            <span id="ssf-status-txt">連線雲端中繼...</span>
+          </span>
+          <span id="ssf-exp-guard-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 border border-amber-400/70 text-amber-200">🛡️ 結算日 12:30~13:30 已屏蔽近月假價差</span>
+        </div>
+        <div id="ssf-sub-desc" class="text-[11px] text-slate-300">
+          零兆豐 API 額度（直連期交所 MIS ＋ 證交所/櫃買即時五檔）｜嚴格用 <b>股期買一 (Bid1) − 現股賣一 (Ask1)</b> 算實拿價差，絕不看成交價幻覺
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap shrink-0">
+        <span id="ssf-badge-cnt" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono text-[11px] text-slate-300">掃描 -- 檔</span>
+        <span id="ssf-badge-mat" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono text-[11px] text-sky-300">近月 --</span>
+        <span id="ssf-badge-time" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono text-[11px] text-slate-400">--:--:--</span>
+        <button type="button" onclick="pollOnce(true)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer font-semibold">🔄 刷新</button>
+      </div>
+    </section>
+
+    <!-- 1. Interactive Execution & Capital Calculator Card -->
+    <section id="ssf-calc-card" class="bg-[var(--card)] border border-sky-500/35 rounded-xl p-3.5 space-y-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-bold text-sky-200">🧮 實戰下單指令與資金試算（點擊下方任一列切換標的）</span>
+          <span id="calc-target-badge" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-sky-200 font-mono font-bold">--</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="calc-sets" class="text-slate-400">試算組數：</label>
+          <input id="calc-sets" type="number" min="1" max="50" value="1" oninput="renderCalc()" class="w-16 px-2 py-1 rounded bg-slate-900 border border-slate-600 text-slate-100 font-mono font-bold text-center" />
+          <span class="text-slate-400">組</span>
+        </div>
+      </div>
+
+      <div id="calc-order-box" class="rounded-lg bg-slate-900/80 border border-slate-700/80 px-3 py-2 text-xs text-slate-200 leading-relaxed">
+        ⏳ 等待即時五檔資料載入...
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono">
+        <div class="rounded-lg bg-[var(--background)] border border-slate-700/80 p-2.5">
+          <div class="text-[10px] font-sans text-slate-400">📦 現股交割款 ＋ 期貨安全保 (2.3倍)</div>
+          <div id="calc-tot-cap" class="text-base font-extrabold text-slate-100 mt-0.5">--</div>
+          <div id="calc-cap-split" class="text-[10px] text-slate-400 mt-0.5">現股 -- ＋ 期保 --</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-emerald-500/35 p-2.5">
+          <div class="text-[10px] font-sans text-slate-400">🏆 選項1：留倉放結算實淨 (扣0.40%)</div>
+          <div id="calc-settle-twd" class="text-base font-extrabold text-emerald-300 mt-0.5">--</div>
+          <div id="calc-settle-sub" class="text-[10px] text-slate-400 mt-0.5">淨報酬 --｜結算日 12:30-13:30 分批賣現股</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-amber-500/35 p-2.5">
+          <div class="text-[10px] font-sans text-slate-400">⚡ 選項2：盤中收斂當沖實淨 (扣0.45%)</div>
+          <div id="calc-dt-twd" class="text-base font-extrabold text-amber-300 mt-0.5">--</div>
+          <div id="calc-dt-sub" class="text-[10px] text-slate-400 mt-0.5">含當沖稅減半 0.15%＋出場預留 0.20%</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-indigo-500/35 p-2.5">
+          <div class="text-[10px] font-sans text-slate-400">🔄 選項3：次月轉倉正價差 (買近空遠)</div>
+          <div id="calc-roll-val" class="text-base font-extrabold text-indigo-300 mt-0.5">--</div>
+          <div id="calc-roll-sub" class="text-[10px] text-slate-400 mt-0.5">現股不賣省 0.3% 稅，續吃次月正價差</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Main Real-Time Positive Basis Scanner Table -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+      <div class="px-3.5 py-2.5 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold text-slate-100">📊 策略一：前 65 大高流動性個股期貨「實拿正價差」排行（Top 32）</span>
+          <span id="ssf-hot-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 border border-slate-600 text-slate-300">🟢 肥肉 0 ｜ 🟡 觀察 0</span>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+          <button type="button" data-filter="all" onclick="setFilter('all')" class="flt-btn px-2.5 py-1 rounded-lg border font-bold cursor-pointer bg-sky-500/20 text-sky-200 border-sky-400/70">全部</button>
+          <button type="button" data-filter="hot" onclick="setFilter('hot')" class="flt-btn px-2.5 py-1 rounded-lg border font-bold cursor-pointer bg-slate-800 text-slate-300 border-slate-600">🟢 肥肉 ≥+1.2%</button>
+          <button type="button" data-filter="watch" onclick="setFilter('watch')" class="flt-btn px-2.5 py-1 rounded-lg border font-bold cursor-pointer bg-slate-800 text-slate-300 border-slate-600">🟡 觀察 ≥+0.75%</button>
+          <button type="button" data-filter="panic" onclick="setFilter('panic')" class="flt-btn px-2.5 py-1 rounded-lg border font-bold cursor-pointer bg-slate-800 text-slate-300 border-slate-600">🚨 跌停/急殺 ≤-6%</button>
+          <button type="button" data-filter="mini" onclick="setFilter('mini')" class="flt-btn px-2.5 py-1 rounded-lg border font-bold cursor-pointer bg-slate-800 text-slate-300 border-slate-600">💰 小資100股</button>
+          <button type="button" data-filter="std" onclick="setFilter('std')" class="flt-btn px-2.5 py-1 rounded-lg border font-bold cursor-pointer bg-slate-800 text-slate-300 border-slate-600">🏢 標準2張</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto tbl-scroll">
+        <table class="w-full text-xs font-mono border-collapse min-w-[860px]">
+          <thead>
+            <tr class="bg-slate-900/80 text-[11px] font-sans text-slate-400 border-b border-slate-700 text-right">
+              <th class="py-2 px-2 text-center">燈號</th>
+              <th class="py-2 px-2 text-left">標的 / 期貨代碼 / 規格</th>
+              <th class="py-2 px-2">現股 Ask1 (漲跌)</th>
+              <th class="py-2 px-2">股期 Bid1 (買一量/日量)</th>
+              <th class="py-2 px-2 text-emerald-300">實拿正價差</th>
+              <th class="py-2 px-2 text-emerald-200">結算實淨 (扣0.40%)</th>
+              <th class="py-2 px-2 text-amber-200">當沖實淨 (扣0.45%)</th>
+              <th class="py-2 px-2">單組總資金 (含2.3x保)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-ssf" class="divide-y divide-slate-800/80">
+            <tr><td colspan="8" class="py-8 text-center font-sans text-slate-400">正在讀取全市場個股期貨即時五檔快照...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Strategy 2: Live Cross-Month Rollover Positive Spread Table -->
+    <section class="bg-[var(--card)] border border-indigo-500/35 rounded-xl overflow-hidden">
+      <div class="px-3.5 py-2.5 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2 bg-indigo-950/20">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold text-indigo-200">🔄 策略二：個股期貨「跨月轉倉正價差」即時排行（買近月 Ask1 ＋ 空遠月 Bid1）</span>
+          <span class="text-[11px] text-slate-400">手上已有「買現＋空近月」時，跨月價差單一鍵轉倉省 0.3% 證交稅再收一次租金</span>
+        </div>
+        <span id="ssf-roll-meta" class="text-[11px] font-mono text-indigo-300">近月 → 次月</span>
+      </div>
+      <div class="overflow-x-auto tbl-scroll">
+        <table class="w-full text-xs font-mono border-collapse min-w-[760px]">
+          <thead>
+            <tr class="bg-slate-900/80 text-[11px] font-sans text-slate-400 border-b border-slate-700 text-right">
+              <th class="py-2 px-2 text-left">標的 / 跨月合約 / 規格</th>
+              <th class="py-2 px-2">近月 Ask1 (量/日量)</th>
+              <th class="py-2 px-2">遠月 Bid1 (量/日量)</th>
+              <th class="py-2 px-2 text-indigo-300">轉倉實鎖價差</th>
+              <th class="py-2 px-2 text-emerald-300">每口轉倉毛利 (免賣股稅)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-roll" class="divide-y divide-slate-800/80">
+            <tr><td colspan="5" class="py-5 text-center font-sans text-slate-400">目前無 ≥ +0.25% 之有效跨月轉倉正價差（雙腿皆須有量）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Today's Intraday Hot Alerts Log -->
+    <section id="ssf-alerts-card" class="hidden bg-[var(--card)] border border-emerald-500/35 rounded-xl p-3 space-y-2 text-xs">
+      <div class="font-bold text-emerald-200">🔔 今日盤中觸發之正價差大肥肉紀錄（≥ +1.20%）</div>
+      <div id="ssf-alerts-list" class="space-y-1 font-mono text-[11px] text-slate-200"></div>
+    </section>
+
+    <!-- 5. Empirical Backtest Proof & Live Trading Guardrails (Collapsible) -->
+    <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5 text-xs text-slate-300">
+      <summary class="cursor-pointer font-bold text-slate-200 select-none">📚 30 日期交所逐筆回測實證 ＆ 實戰 4 大鐵律（展開檢視）</summary>
+      <div class="pt-2.5 space-y-2 text-[11px] leading-relaxed border-t border-slate-700/70 mt-2">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <div class="rounded-lg bg-slate-900/70 border border-slate-700/70 p-2.5 space-y-1">
+            <div class="font-bold text-emerald-300">📊 期交所 30 日官方逐筆嚴格回測（前 52 大高流動性股期）</div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-300">
+              <li><b>門檻 ≥ +1.5%（即時）</b>：30 日共 <b>31 次</b>｜當沖(扣0.45%) 勝率 <b>83.9%</b> 均 <b>+1.18%</b>｜<b>放結算(扣0.55%) 勝率 100% 均 +1.37%</b>。</li>
+              <li><b>持續 5～10 分鐘肥肉（連 2 根 5m K，≥+1.5%）</b>：30 日 <b>8 次</b>（均正價差 <b>+2.28%</b>），其中 6 次為跌停急殺、5 次尾盤鎖死；<b>備足交割款放結算勝率 100%、均賺 +1.73%</b>。</li>
+              <li><b>慢半拍延遲 5 分鐘測試（≥+2.0%）</b>：進場仍剩 +1.59% 價差，放結算勝率 <b>80%</b> 均 <b>+1.04%</b>。</li>
+              <li><b>策略二跨月轉倉（遠−近 ≥+0.8%）</b>：30 日出現 <b>211 檔次</b>（如雙鴻、台光電、創意、欣興等）。</li>
+            </ul>
+          </div>
+          <div class="rounded-lg bg-slate-900/70 border border-slate-700/70 p-2.5 space-y-1">
+            <div class="font-bold text-amber-300">🛡️ 實戰絕不可犯的 4 條鐵律</div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-300">
+              <li><b>必備足額 T+2 現股交割款</b>：跌停肥肉超過 6 成尾盤鎖死無法當沖，絕不可無本當沖防違約交割。</li>
+              <li><b>期貨戶多備 2.3 倍保證金</b>：跌停反彈拉漲停（如 3324 單日從 689 飆到 798）會讓期貨戶急扣現金，證券與期貨戶不互通。</li>
+              <li><b>結算日若鎖死賣不掉</b>：13:00 前立刻放空次月股期接力續鎖，避免 13:30 近月現金結算後變裸多。</li>
+              <li><b>嚴禁結算日 12:30～13:30 追近月</b>：最後 60 分鐘期貨反映算術平均價，雷達已自動屏蔽此段假價差。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </details>
+
+  </div>
+
+<script>
+const RELAY_URL = 'https://mega-quote-relay.pilimesai.workers.dev/api/quote';
+let lastData = null;
+let curFilter = 'all';
+let selectedKey = null;
+let pollTimer = null;
+
+const fmtN = (v, d = 1) => v != null && Number.isFinite(Number(v))
+  ? Number(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d })
+  : '--';
+const fmtInt = v => v != null && Number.isFinite(Number(v)) ? Math.round(Number(v)).toLocaleString() : '--';
+const fmtTwd = v => {
+  if (v == null || !Number.isFinite(Number(v))) return '--';
+  const n = Math.round(Number(v));
+  return `${n >= 0 ? '+' : '-'}NT$${Math.abs(n).toLocaleString()}`;
+};
+const fmtCap = v => {
+  if (v == null || !Number.isFinite(Number(v))) return '--';
+  const n = Math.round(Number(v));
+  return n >= 10000 ? `${(n / 10000).toFixed(1)}萬` : `NT$${n.toLocaleString()}`;
+};
+
+function setFilter(f) {
+  curFilter = f;
+  document.querySelectorAll('.flt-btn').forEach(btn => {
+    const active = btn.dataset.filter === f;
+    btn.className = `flt-btn px-2.5 py-1 rounded-lg border font-bold cursor-pointer ${
+      active
+        ? 'bg-sky-500/20 text-sky-200 border-sky-400/70'
+        : 'bg-slate-800 text-slate-300 border-slate-600 hover:bg-slate-700'
+    }`;
+  });
+  if (lastData) renderAll(lastData);
+}
+
+function selectRow(code) {
+  selectedKey = code;
+  if (lastData) renderAll(lastData);
+}
+
+function getSelectedRow(rows) {
+  if (!rows || !rows.length) return null;
+  if (selectedKey) {
+    const found = rows.find(r => r.code === selectedKey);
+    if (found) return found;
+  }
+  return rows[0];
+}
+
+function renderCalc() {
+  if (!lastData || !lastData.rows || !lastData.rows.length) return;
+  const r = getSelectedRow(lastData.rows);
+  if (!r) return;
+  const sets = Math.max(1, Math.min(50, parseInt(document.getElementById('calc-sets').value || '1', 10) || 1));
+  const totShares = r.shares * sets;
+  const shareTxt = r.shares >= 1000 ? `${(totShares / 1000).toFixed(totShares % 1000 === 0 ? 0 : 1)} 張（${totShares.toLocaleString()} 股）` : `${totShares.toLocaleString()} 股（盤中零股）`;
+  const specTag = r.is_mini ? `小資小型 ${r.shares}股/口` : `標準 ${r.shares / 1000}張/口`;
+
+  document.getElementById('calc-target-badge').textContent = `${r.ticker} ${r.name}｜${r.near_sym} (${specTag})`;
+
+  const box = document.getElementById('calc-order-box');
+  if (r.sig === 'expiry_guard') {
+    box.innerHTML = `<span class="text-amber-300 font-bold">🛡️ 結算日最後 60 分鐘（12:30～13:30）屏蔽警告：</span>近月 ${r.near_sym} 已反映最後 60 分鐘算術平均結算價，請勿將當下價差誤判為正價差套利！`;
+  } else if (r.at_lu) {
+    box.innerHTML = `<span class="text-rose-300 font-bold">🚫 現股漲停鎖死（賣一無量）：</span>現股買不到，禁止先空股期變成裸空！`;
+  } else if (r.exec_pct == null) {
+    box.innerHTML = `<span class="text-slate-400">目前缺少有效五檔買一／賣一報價（可能休盤或無量），暫無法估算實拿價差。</span>`;
+  } else {
+    const qtyWarn = sets > (r.fut_bidq1 || 0)
+      ? ` <span class="text-amber-300 font-bold">⚠️ 注意：股期買一僅 ${r.fut_bidq1} 口，超過 ${r.fut_bidq1} 組會掃穿五檔增加滑價！</span>`
+      : ` <span class="text-emerald-300">（股期買一量 ${r.fut_bidq1} 口足夠直接吃下 ✅）</span>`;
+    if (r.at_ld) {
+      box.innerHTML = `<span class="text-emerald-300 font-bold">⚡ 跌停零滑價反手指令：</span>現股跌停 ${fmtN(r.spot_ask1)} 委賣厚（${fmtInt(r.spot_askq1)} 張）→ <b>① 先限價 IOC 空 ${sets} 口 ${r.near_sym} @ ${fmtN(r.fut_bid1)}</b> → <b>② 成交瞬間立刻掛跌停買進現股 ${shareTxt} @ ${fmtN(r.spot_ask1)}</b>（實鎖 +${fmtN(r.exec_pts, 2)} 元 / +${r.exec_pct.toFixed(2)}%）。${qtyWarn}`;
+    } else {
+      const worthTxt = r.exec_pct >= 1.2
+        ? '<span class="text-emerald-300 font-bold">🟢 達大肥肉標準（≥+1.2%）</span>'
+        : (r.exec_pct >= 0.75 ? '<span class="text-amber-300 font-bold">🟡 警戒觀察（0.75%~1.2%，利潤較薄）</span>' : '<span class="text-slate-400">⚪ 價差偏小（建議等 ≥+1.2% 再出手）</span>');
+      box.innerHTML = `${worthTxt}：買現股 <b>${r.ticker} ${r.name} ${shareTxt}</b> @ Ask1 <b>${fmtN(r.spot_ask1)}</b> ＋ 同時空 <b>${sets} 口 ${r.near_sym}</b> @ Bid1 <b>${fmtN(r.fut_bid1)}</b>（實拿價差 ${r.exec_pts >= 0 ? '+' : ''}${fmtN(r.exec_pts, 2)} 元 / ${r.exec_pct >= 0 ? '+' : ''}${r.exec_pct.toFixed(2)}%）。${qtyWarn}`;
+    }
+  }
+
+  document.getElementById('calc-tot-cap').textContent = fmtCap((r.tot_cap || 0) * sets);
+  document.getElementById('calc-cap-split').textContent = `現股 ${fmtCap((r.spot_cap || 0) * sets)} ＋ 2.3x期保 ${fmtCap((r.fut_msafe || 0) * sets)}`;
+
+  const stTwd = r.net_settle_twd != null ? r.net_settle_twd * sets : null;
+  const stEl = document.getElementById('calc-settle-twd');
+  stEl.textContent = fmtTwd(stTwd);
+  stEl.className = `text-base font-extrabold mt-0.5 ${stTwd > 0 ? 'text-emerald-300' : 'text-rose-300'}`;
+  document.getElementById('calc-settle-sub').textContent = r.net_settle_pct != null
+    ? `淨利 ${r.net_settle_pct >= 0 ? '+' : ''}${r.net_settle_pct.toFixed(2)}%（已扣 0.40% 稅費）`
+    : '--';
+
+  const dtTwd = r.net_dt_twd != null ? r.net_dt_twd * sets : null;
+  const dtEl = document.getElementById('calc-dt-twd');
+  dtEl.textContent = fmtTwd(dtTwd);
+  dtEl.className = `text-base font-extrabold mt-0.5 ${dtTwd > 0 ? 'text-amber-300' : 'text-rose-300'}`;
+  document.getElementById('calc-dt-sub').textContent = r.net_dt_pct != null
+    ? `淨利 ${r.net_dt_pct >= 0 ? '+' : ''}${r.net_dt_pct.toFixed(2)}%（含當沖稅減半＋0.20%出場預留）`
+    : '--';
+
+  const rlEl = document.getElementById('calc-roll-val');
+  const rlSub = document.getElementById('calc-roll-sub');
+  if (r.roll_pct != null && r.roll_pts != null) {
+    const rTwd = Math.round(r.roll_pts * r.shares * sets);
+    rlEl.textContent = `${r.roll_pct >= 0 ? '+' : ''}${r.roll_pct.toFixed(2)}% (${fmtTwd(rTwd)})`;
+    rlEl.className = `text-base font-extrabold mt-0.5 ${r.roll_pct >= 0.5 ? 'text-indigo-300' : 'text-slate-300'}`;
+    rlSub.textContent = `買近空遠實鎖 ${r.roll_pts >= 0 ? '+' : ''}${fmtN(r.roll_pts, 2)} 元（跨月價差單免賣股稅）`;
+  } else {
+    rlEl.textContent = '--';
+    rlEl.className = 'text-base font-extrabold mt-0.5 text-slate-400';
+    rlSub.textContent = '次月目前無顯著正價差或五檔量不足';
+  }
+}
+
+function renderAll(ssf, wrapLive) {
+  lastData = ssf;
+  // Status badges
+  const dot = document.getElementById('ssf-dot');
+  const stTxt = document.getElementById('ssf-status-txt');
+  const stPill = document.getElementById('ssf-status-pill');
+  if (ssf.market_open && wrapLive) {
+    dot.className = 'pulse-dot live';
+    stTxt.textContent = '盤中每 10 秒全市場即時掃描中';
+    stPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 border border-emerald-400/60 text-emerald-200';
+  } else {
+    dot.className = 'pulse-dot bg-amber-400';
+    stTxt.textContent = '盤後／休盤（顯示最新收盤五檔快照）';
+    stPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 border border-amber-500/45 text-amber-200';
+  }
+
+  document.getElementById('ssf-exp-guard-badge').classList.toggle('hidden', !ssf.expiry_avg_guard);
+  document.getElementById('ssf-badge-cnt').textContent = `掃描 ${ssf.scanned_count || 0} 檔`;
+  document.getElementById('ssf-badge-mat').textContent = `近月 ${ssf.near_mat || '--'} / 次月 ${ssf.far_mat || '--'}`;
+  document.getElementById('ssf-badge-time').textContent = (ssf.updated_at || '--').slice(11);
+  document.getElementById('ssf-hot-pill').textContent = `🟢 肥肉 ${ssf.hot_count || 0} ｜ 🟡 觀察 ${ssf.watch_count || 0}`;
+  document.getElementById('ssf-roll-meta').textContent = `${ssf.near_mat || '--'} → ${ssf.far_mat || '--'}（跨月價差單）`;
+
+  // Top hot alert banner
+  const hotBan = document.getElementById('ssf-hot-banner');
+  const th = ssf.top_hot;
+  if (th && !ssf.expiry_avg_guard) {
+    hotBan.classList.remove('hidden');
+    document.getElementById('ssf-hot-title').textContent = `${th.ticker} ${th.name} (${th.near_sym}) 實拿正價差 +${th.exec_pct.toFixed(2)}%（+${fmtN(th.exec_pts, 2)} 元）${th.at_ld ? ' 🚨跌停肥肉!' : ''}`;
+    document.getElementById('ssf-hot-profit').textContent = `結算實淨 ${fmtTwd(th.net_settle_twd)} / 組`;
+    document.getElementById('ssf-hot-sub').textContent = `現股賣一 ${fmtN(th.spot_ask1)} vs 股期買一 ${fmtN(th.fut_bid1)}（買一量 ${th.fut_bidq1} 口｜日量 ${fmtInt(th.fut_vol)} 口）｜單組需備 ${fmtCap(th.tot_cap)}（含 2.3x 期保）`;
+  } else {
+    hotBan.classList.add('hidden');
+  }
+
+  // Filter rows
+  const allRows = ssf.rows || [];
+  let filtered = allRows;
+  if (curFilter === 'hot') filtered = allRows.filter(r => r.sig === 'hot');
+  else if (curFilter === 'watch') filtered = allRows.filter(r => r.sig === 'hot' || r.sig === 'watch');
+  else if (curFilter === 'panic') filtered = allRows.filter(r => r.at_ld || (r.day_ret != null && r.day_ret <= -6.0));
+  else if (curFilter === 'mini') filtered = allRows.filter(r => r.is_mini);
+  else if (curFilter === 'std') filtered = allRows.filter(r => !r.is_mini);
+
+  const selRow = getSelectedRow(allRows);
+  const tb = document.getElementById('tbody-ssf');
+  if (!filtered.length) {
+    tb.innerHTML = '<tr><td colspan="8" class="py-7 text-center font-sans text-slate-400">目前篩選條件下尚無符合標的（點擊「全部」檢視完整即時正價差排行）</td></tr>';
+  } else {
+    tb.innerHTML = filtered.map(r => {
+      const isSel = selRow && r.code === selRow.code;
+      let pill = '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 text-[10px]">⚪常態</span>';
+      if (r.sig === 'hot') pill = '<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 border border-emerald-400/70 text-[10px] font-bold">🟢肥肉</span>';
+      else if (r.sig === 'watch') pill = '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/60 text-[10px] font-bold">🟡觀察</span>';
+      else if (r.sig === 'limit_up') pill = '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/50 text-[10px]">🚫漲停</span>';
+      else if (r.sig === 'expiry_guard') pill = '<span class="px-1.5 py-0.5 rounded bg-amber-900/50 text-amber-200 border border-amber-500/50 text-[10px]">🛡️結算</span>';
+
+      const specBdg = r.is_mini
+        ? `<span class="px-1 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-400/40 text-[10px]">小資${r.shares}股</span>`
+        : `<span class="px-1 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600 text-[10px]">${r.shares / 1000}張</span>`;
+      const ldTag = r.at_ld ? '<span class="ml-1 px-1 py-0.5 rounded bg-rose-500/30 text-rose-200 border border-rose-400/70 text-[10px] font-bold">跌停</span>' : '';
+      const retCls = r.day_ret > 0 ? 'text-rose-400' : (r.day_ret < 0 ? 'text-emerald-400' : 'text-slate-400');
+      const bpCls = r.exec_pct >= 1.2 ? 'text-emerald-300 font-extrabold' : (r.exec_pct >= 0.75 ? 'text-amber-300 font-bold' : (r.exec_pct > 0 ? 'text-slate-200' : 'text-slate-500'));
+      const stCls = r.net_settle_twd > 0 ? 'text-emerald-300' : 'text-slate-500';
+      const dtCls = r.net_dt_twd > 0 ? 'text-amber-300' : 'text-slate-500';
+
+      return `<tr class="row-clickable ${isSel ? 'row-selected' : ''}" onclick="selectRow('${r.code}')">
+        <td class="py-1.5 px-2 text-center">${pill}</td>
+        <td class="py-1.5 px-2 text-left">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="font-bold text-slate-100">${r.ticker} ${r.name}</span>
+            <span class="text-[10px] text-slate-400">${r.near_sym}</span>
+            ${specBdg}${ldTag}
+          </div>
+        </td>
+        <td class="py-1.5 px-2 text-right">
+          <span class="text-slate-100 font-bold">${r.spot_ask1 != null ? fmtN(r.spot_ask1) : fmtN(r.spot_last)}</span>
+          <span class="text-[10px] ${retCls} ml-1">(${r.day_ret >= 0 ? '+' : ''}${r.day_ret.toFixed(1)}%)</span>
+        </td>
+        <td class="py-1.5 px-2 text-right">
+          <span class="text-sky-200 font-bold">${fmtN(r.fut_bid1)}</span>
+          <span class="text-[10px] text-slate-400 ml-1">(${r.fut_bidq1 || 0}口 / ${fmtInt(r.fut_vol)})</span>
+        </td>
+        <td class="py-1.5 px-2 text-right ${bpCls}">
+          ${r.exec_pct != null ? `${r.exec_pct >= 0 ? '+' : ''}${r.exec_pct.toFixed(2)}%` : '--'}
+          <span class="block text-[10px] font-normal text-slate-400">${r.exec_pts != null ? `${r.exec_pts >= 0 ? '+' : ''}${fmtN(r.exec_pts, 2)} 元` : '--'}</span>
+        </td>
+        <td class="py-1.5 px-2 text-right ${stCls}">
+          <span class="font-bold">${fmtTwd(r.net_settle_twd)}</span>
+          <span class="block text-[10px] text-slate-400">${r.net_settle_pct != null ? `${r.net_settle_pct >= 0 ? '+' : ''}${r.net_settle_pct.toFixed(2)}%` : '--'}</span>
+        </td>
+        <td class="py-1.5 px-2 text-right ${dtCls}">
+          <span class="font-bold">${fmtTwd(r.net_dt_twd)}</span>
+          <span class="block text-[10px] text-slate-400">${r.net_dt_pct != null ? `${r.net_dt_pct >= 0 ? '+' : ''}${r.net_dt_pct.toFixed(2)}%` : '--'}</span>
+        </td>
+        <td class="py-1.5 px-2 text-right text-slate-300">
+          ${fmtCap(r.tot_cap)}
+          <span class="block text-[10px] text-slate-500">保${fmtCap(r.fut_msafe)}</span>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Render Strategy 2 Rollover Table
+  const tbR = document.getElementById('tbody-roll');
+  const rolls = ssf.roll_top || [];
+  if (!rolls.length) {
+    tbR.innerHTML = '<tr><td colspan="5" class="py-5 text-center font-sans text-slate-400">目前無 ≥ +0.25% 之有效跨月轉倉正價差（雙腿皆須有量）</td></tr>';
+  } else {
+    tbR.innerHTML = rolls.map(x => {
+      const specBdg = x.is_mini
+        ? `<span class="px-1 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-400/40 text-[10px]">小資${x.shares}股</span>`
+        : `<span class="px-1 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600 text-[10px]">${x.shares / 1000}張</span>`;
+      const cls = x.roll_pct >= 0.8 ? 'text-emerald-300 font-extrabold' : 'text-indigo-300 font-bold';
+      return `<tr>
+        <td class="py-1.5 px-2 text-left">
+          <span class="font-bold text-slate-100">${x.ticker} ${x.name}</span>
+          <span class="text-[10px] text-slate-400 ml-1">${x.near_sym}→${x.far_sym}</span>
+          <span class="ml-1">${specBdg}</span>
+        </td>
+        <td class="py-1.5 px-2 text-right text-slate-200">${fmtN(x.near_ask1)} <span class="text-[10px] text-slate-400">(${x.near_askq1}口/${fmtInt(x.near_vol)})</span></td>
+        <td class="py-1.5 px-2 text-right text-sky-200">${fmtN(x.far_bid1)} <span class="text-[10px] text-slate-400">(${x.far_bidq1}口/${fmtInt(x.far_vol)})</span></td>
+        <td class="py-1.5 px-2 text-right ${cls}">+${x.roll_pct.toFixed(2)}% <span class="text-[10px] font-normal text-slate-400">(+${fmtN(x.roll_pts, 2)}元)</span></td>
+        <td class="py-1.5 px-2 text-right font-bold text-emerald-300">${fmtTwd(x.roll_twd)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Render Today's Hot Alert Log
+  const alCard = document.getElementById('ssf-alerts-card');
+  const alList = document.getElementById('ssf-alerts-list');
+  const als = ssf.alerts_today || [];
+  alCard.classList.toggle('hidden', als.length === 0);
+  if (als.length) {
+    alList.innerHTML = als.map(a =>
+      `<div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 border border-emerald-500/30 rounded-lg px-2.5 py-1.5">
+        <span>[${a.time}] <b>${a.ticker} ${a.name}</b> (${a.code}·${a.is_mini ? '100股' : '2張'}) ${a.at_ld ? '🚨跌停' : ''}｜現賣一 ${fmtN(a.spot_ask1)} vs 期買一 ${fmtN(a.fut_bid1)}(量${a.fut_bidq1})</span>
+        <span class="text-emerald-300 font-bold">+${Number(a.exec_pct).toFixed(2)}%（結算實淨 ${fmtTwd(a.net_settle_twd)}）</span>
+      </div>`
+    ).join('');
+  }
+
+  renderCalc();
+}
+
+async function pollOnce(manual = false) {
+  if (!manual && document.hidden) return;
+  try {
+    const res = await fetch(`${RELAY_URL}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const wrap = await res.json();
+    const d = wrap && wrap.data;
+    if (d && d.ssf_arb) {
+      renderAll(d.ssf_arb, Boolean(wrap.is_live));
+    } else {
+      document.getElementById('ssf-status-txt').textContent = '等待家裡監控程式完成首次全市場掃描...';
+    }
+  } catch (e) {
+    document.getElementById('ssf-status-txt').textContent = '中繼連線暫時異常，自動重試中...';
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) pollOnce(true);
+});
+
+pollOnce(true);
+pollTimer = setInterval(() => pollOnce(false), 6000);
+</script>
+</body>
+</html>

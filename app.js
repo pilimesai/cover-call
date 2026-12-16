@@ -4156,6 +4156,7 @@ window.switchMainTab = function (tab) {
         { key: 'bullcall', pane: 'tab-pane-bullcall', btn: 'main-tab-btn-bc', frame: 'bullcall-frame' },
         { key: 'ioc3a', pane: 'tab-pane-ioc3a', btn: 'main-tab-btn-ioc', frame: 'ioc3a-frame' },
         { key: 'txspread', pane: 'tab-pane-txspread', btn: 'main-tab-btn-txs', frame: 'txspread-frame' },
+        { key: 'ssfarb', pane: 'tab-pane-ssfarb', btn: 'main-tab-btn-ssf', frame: 'ssfarb-frame' },
         { key: 'calendar', pane: 'tab-pane-calendar', btn: 'main-tab-btn-cs', frame: 'calendar-frame' },
         { key: 'elnino', pane: 'tab-pane-elnino', btn: 'main-tab-btn-en', frame: 'elnino-frame' },
         { key: 'water', pane: 'tab-pane-water', btn: 'main-tab-btn-wt', frame: 'water-frame' },
@@ -4559,7 +4560,7 @@ window.addEventListener('DOMContentLoaded', () => {
     try {
         const savedTab = localStorage.getItem('cc_active_main_tab');
         if (savedTab === 'superelnino') window.switchMainTab('powergrid');
-        else if (savedTab === 'limit3b' || savedTab === 'bullcall' || savedTab === 'ioc3a' || savedTab === 'txspread' || savedTab === 'calendar' || savedTab === 'elnino' || savedTab === 'water' || savedTab === 'powergrid' || savedTab === 'liveopt') window.switchMainTab(savedTab);
+        else if (savedTab === 'limit3b' || savedTab === 'bullcall' || savedTab === 'ioc3a' || savedTab === 'txspread' || savedTab === 'ssfarb' || savedTab === 'calendar' || savedTab === 'elnino' || savedTab === 'water' || savedTab === 'powergrid' || savedTab === 'liveopt') window.switchMainTab(savedTab);
     } catch (e) { }
     if (typeof window.scanAllStrategyLights === 'function') {
         window.scanAllStrategyLights(false);
@@ -4757,6 +4758,27 @@ window.addEventListener('DOMContentLoaded', () => {
             jpBtn.innerHTML = `<span>🚨 7/3送分題</span><span>${ja.pair} +${Number(ja.exec_sp).toFixed(0)}點(${Math.round(ja.duration_s)}s)</span><span class="radar-pill-arrow">→</span>`;
         } else if (jpBtn) {
             jpBtn.remove();
+        }
+
+        // 💎 全市場個股期貨正價差大肥肉頂部提醒（僅在盤中且出現 >= +1.2% 實拿正價差時自動亮出，平時隱藏零干擾）
+        const ssf = d.ssf_arb;
+        let ssfBtn = document.getElementById('radar-pill-ssfarb');
+        if (isLive && ssf && ssf.market_open && !ssf.expiry_avg_guard && ssf.hot_count > 0 && ssf.top_hot) {
+            const th = ssf.top_hot;
+            if (!ssfBtn) {
+                ssfBtn = document.createElement('button');
+                ssfBtn.type = 'button';
+                ssfBtn.id = 'radar-pill-ssfarb';
+                ssfBtn.onclick = () => {
+                    if (typeof window.jumpToStrategyTab === 'function') window.jumpToStrategyTab('ssfarb');
+                };
+                pillsEl.prepend(ssfBtn);
+            }
+            ssfBtn.className = 'radar-pill is-green';
+            ssfBtn.title = `💎 個股期正價差肥肉！${th.ticker} ${th.name} 實拿 +${Number(th.exec_pct).toFixed(2)}%（結算實淨 NT$${Math.round(th.net_settle_twd || 0).toLocaleString()}）— 點擊前往試算`;
+            ssfBtn.innerHTML = `<span>💎 股期肥肉(${ssf.hot_count})</span><span>${th.name} +${Number(th.exec_pct).toFixed(2)}%</span><span class="radar-pill-arrow">→</span>`;
+        } else if (ssfBtn) {
+            ssfBtn.remove();
         }
     };
 

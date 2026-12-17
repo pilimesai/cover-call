@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-17T15:32:00+08:00",
+ "generated_at": "2026-12-17T21:16:12+08:00",
  "errors": [],
  "tx": {
   "date": "20261216",
@@ -110,24 +110,6 @@
   "constituent_count": 1094
  },
  "exdiv": [
-  {
-   "date": "2026-12-15",
-   "code": "00936",
-   "name": "台新永續高息中小",
-   "type": "息",
-   "cash_dividend": 0.12,
-   "is_constituent": false,
-   "impact_points": 0.0
-  },
-  {
-   "date": "2026-12-15",
-   "code": "00962",
-   "name": "台新AI優息動能",
-   "type": "息",
-   "cash_dividend": 0.02,
-   "is_constituent": false,
-   "impact_points": 0.0
-  },
   {
    "date": "2026-12-16",
    "code": "00404A",
@@ -466,7 +448,7 @@
    "code": "00713",
    "name": "元大台灣高息低波",
    "type": "息",
-   "cash_dividend": null,
+   "cash_dividend": 1.25,
    "is_constituent": false,
    "impact_points": 0.0
   },
@@ -618,6 +600,33 @@
    "date": "2027-01-04",
    "code": "00984D",
    "name": "主動聯博全球非投",
+   "type": "息",
+   "cash_dividend": null,
+   "is_constituent": false,
+   "impact_points": 0.0
+  },
+  {
+   "date": "2027-01-05",
+   "code": "3026",
+   "name": "禾伸堂",
+   "type": "權",
+   "cash_dividend": 0.0,
+   "is_constituent": true,
+   "impact_points": 0.0
+  },
+  {
+   "date": "2027-01-05",
+   "code": "4919",
+   "name": "新唐",
+   "type": "權",
+   "cash_dividend": 0.0,
+   "is_constituent": true,
+   "impact_points": 0.0
+  },
+  {
+   "date": "2027-01-06",
+   "code": "00946",
+   "name": "群益科技高息成長",
    "type": "息",
    "cash_dividend": null,
    "is_constituent": false,

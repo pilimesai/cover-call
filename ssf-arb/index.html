@@ -288,13 +288,17 @@ function renderCalc() {
 
   document.getElementById('calc-target-badge').textContent = `${r.ticker} ${r.name}｜${futZh}｜${specTag}`;
 
-  const offHoursNote = !lastData.market_open
-    ? '<div class="mt-1 text-[11px] text-amber-300/90">🌙 盤後提醒：現股 13:30 收盤、股期 13:45 收盤，目前顯示為收盤快照（含最後 15 分鐘時間差）；請於 09:00～13:30 兩邊開盤時看「🟢肥肉(2次✅)」操作！</div>'
-    : '';
+  const offHoursNote = lastData.closing_auction_guard
+    ? '<div class="mt-1 text-[11px] text-amber-300/90">⏳ 尾盤試撮提醒：13:25～13:30 現股進入最後 5 分鐘集合競價試撮（賣一價為虛擬試撮、不會立刻成交），此時暫停警報以免空期貨後現股買不到變裸空！</div>'
+    : (!lastData.market_open
+      ? '<div class="mt-1 text-[11px] text-amber-300/90">🌙 盤後提醒：現股 13:30 收盤、股期 13:45 收盤，目前顯示為收盤快照（含最後 15 分鐘時間差）；請於 09:00～13:25 連續撮合時看「🟢肥肉(2次✅)」操作！</div>'
+      : '');
 
   const box = document.getElementById('calc-order-box');
   if (r.sig === 'expiry_guard') {
     box.innerHTML = `<span class="text-amber-300 font-bold">🛡️ 結算日最後 60 分鐘（12:30～13:30）屏蔽警告：</span>近月 ${futZh} 已反映最後 60 分鐘算術平均結算價，請勿將當下價差誤判為正價差套利！`;
+  } else if (r.sig === 'auction_guard') {
+    box.innerHTML = `<span class="text-amber-300 font-bold">⏳ 現股尾盤試撮屏蔽（13:25～13:30）：</span>目前現股處於收盤前 5 分鐘集合競價試撮，賣一價為虛擬試撮不會立刻成交，嚴禁此時先空股期以免變裸空！`;
   } else if (r.at_lu) {
     box.innerHTML = `<span class="text-rose-300 font-bold">🚫 現股漲停鎖死（賣一無量）：</span>現股買不到，禁止先空股期變成裸空！`;
   } else if (r.exec_pct == null) {
@@ -352,9 +356,13 @@ function renderAll(ssf, wrapLive) {
   const dot = document.getElementById('ssf-dot');
   const stTxt = document.getElementById('ssf-status-txt');
   const stPill = document.getElementById('ssf-status-pill');
-  if (ssf.market_open && wrapLive) {
+  if (ssf.closing_auction_guard) {
+    dot.className = 'pulse-dot bg-amber-400';
+    stTxt.textContent = '⏳ 13:25～13:30 現股尾盤試撮中（無法即時對鎖，暫停警報）';
+    stPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 border border-amber-400/70 text-amber-200';
+  } else if (ssf.market_open && wrapLive) {
     dot.className = 'pulse-dot live';
-    stTxt.textContent = '盤中每 10 秒全市場即時掃描中';
+    stTxt.textContent = '盤中 09:00～13:25 每 10 秒全市場即時掃描中';
     stPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 border border-emerald-400/60 text-emerald-200';
   } else {
     dot.className = 'pulse-dot bg-amber-400';
@@ -372,7 +380,7 @@ function renderAll(ssf, wrapLive) {
   // Top hot alert banner
   const hotBan = document.getElementById('ssf-hot-banner');
   const th = ssf.top_hot;
-  if (th && !ssf.expiry_avg_guard) {
+  if (th && !ssf.expiry_avg_guard && !ssf.closing_auction_guard) {
     hotBan.classList.remove('hidden');
     const offTag = !ssf.market_open ? '（盤後收盤快照・含15分時差）' : '';
     document.getElementById('ssf-hot-title').textContent = `${th.ticker} ${th.name}｜${fmtFutZh(th)} 實拿正價差 +${th.exec_pct.toFixed(2)}%（+${fmtN(th.exec_pts, 2)} 元）${th.at_ld ? ' 🚨跌停肥肉!' : ''}${offTag}`;
@@ -403,6 +411,7 @@ function renderAll(ssf, wrapLive) {
       else if (r.pending_hot) pill = '<span class="px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-200 border border-amber-400/70 text-[10px] font-bold">⏳待確認(1/2)</span>';
       else if (r.sig === 'watch') pill = '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/60 text-[10px] font-bold">🟡觀察</span>';
       else if (r.sig === 'limit_up') pill = '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/50 text-[10px]">🚫漲停</span>';
+      else if (r.sig === 'auction_guard') pill = '<span class="px-1.5 py-0.5 rounded bg-amber-900/50 text-amber-200 border border-amber-500/50 text-[10px]">⏳試撮</span>';
       else if (r.sig === 'expiry_guard') pill = '<span class="px-1.5 py-0.5 rounded bg-amber-900/50 text-amber-200 border border-amber-500/50 text-[10px]">🛡️結算</span>';
 
       const specBdg = r.is_mini

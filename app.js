@@ -4763,7 +4763,7 @@ window.addEventListener('DOMContentLoaded', () => {
         // 💎 全市場個股期貨正價差大肥肉頂部提醒（僅在盤中且出現 >= +1.2% 實拿正價差時自動亮出，平時隱藏零干擾）
         const ssf = d.ssf_arb;
         let ssfBtn = document.getElementById('radar-pill-ssfarb');
-        if (isLive && ssf && ssf.market_open && !ssf.expiry_avg_guard && ssf.hot_count > 0 && ssf.top_hot) {
+        if (isLive && ssf && ssf.market_open && !ssf.expiry_avg_guard && !ssf.closing_auction_guard && ssf.hot_count > 0 && ssf.top_hot) {
             const th = ssf.top_hot;
             if (!ssfBtn) {
                 ssfBtn = document.createElement('button');

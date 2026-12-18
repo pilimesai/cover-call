@@ -173,7 +173,8 @@
           </div>
           <span id="paper-kpi-txt" class="text-[11px] font-mono text-slate-300">累計 0 筆｜0.0 點（微台 $0 / 小台 $0）</span>
         </div>
-        <div id="paper-split-txt" class="text-[11px] font-mono text-slate-400">☀️ 日盤 5m HMA+ATR：0 筆 (0.0點) ｜ 🌙 夜盤 5m反轉回歸×外資：0 筆 (0.0點)</div>
+        <div id="paper-split-txt" class="text-[11px] font-mono text-slate-400">☀️ 日盤 5m HMA+ATR×權值：0 筆 (0.0點) ｜ 🌙 夜盤 5m反轉回歸×外資：0 筆 (0.0點)</div>
+        <div id="paper-evo-txt" class="text-[11px] font-mono text-indigo-200/90 bg-indigo-950/35 border border-indigo-500/30 rounded-lg px-2.5 py-1">🧬 自動進化版號 V2.0｜每完成 2 筆自動檢討錯誤＋36日＆跨市場回測驗證（進度 0/2）</div>
         <div id="paper-recent-wrap" class="hidden overflow-x-auto table-scroll">
           <table class="w-full text-[11px] font-mono border-collapse min-w-[560px]">
             <thead>
@@ -839,7 +840,18 @@
           const lvTxt = (lv && lv.n > 0)
             ? ` ｜ 📦 舊V1封存：${lv.n}筆(勝率${lv.wr}% ${lv.pts >= 0 ? '+' : ''}${f1(lv.pts)}點)`
             : '';
-          sp.textContent = `☀️ 日盤 5m HMA+ATR：${ds.n} 筆${ds.wr != null ? ` (勝率 ${ds.wr}%)` : ''} ${ds.pts >= 0 ? '+' : ''}${f1(ds.pts)}點 ｜ 🌙 夜盤 5m反轉回歸×外資：${ns.n} 筆${ns.wr != null ? ` (勝率 ${ns.wr}%)` : ''} ${ns.pts >= 0 ? '+' : ''}${f1(ns.pts)}點${lvTxt}`;
+          sp.textContent = `☀️ 日盤 5m HMA+ATR×權值：${ds.n} 筆${ds.wr != null ? ` (勝率 ${ds.wr}%)` : ''} ${ds.pts >= 0 ? '+' : ''}${f1(ds.pts)}點 ｜ 🌙 夜盤 5m反轉回歸×外資：${ns.n} 筆${ns.wr != null ? ` (勝率 ${ns.wr}%)` : ''} ${ns.pts >= 0 ? '+' : ''}${f1(ns.pts)}點${lvTxt}`;
+        }
+        const evoEl = document.getElementById('paper-evo-txt');
+        if (evoEl && pp.evolution) {
+          const ev = pp.evolution;
+          const ver = ev.current_version || pp.strategy_version || 'V2.0';
+          const pend = Math.min(2, ev.pending_trades || 0);
+          const last = ev.latest_review;
+          const lastTxt = last && last.summary
+            ? ` ｜ 最近檢討(${last.date || ''})：${last.summary}`
+            : ` ｜ 帶 36日＋跨市場 OOS 防過擬合閘門`;
+          evoEl.textContent = `🧬 自動進化 ${ver}｜每 2 筆檢討進度 ${pend}/2（累計檢討 ${ev.reviews_count || 0} 次）${lastTxt}`;
         }
         const wrapEl = document.getElementById('paper-recent-wrap');
         const tbP = document.getElementById('tbody-paper');

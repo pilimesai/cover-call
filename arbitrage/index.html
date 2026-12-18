@@ -118,8 +118,8 @@
               <tr>
                 <th class="py-1.5 px-2 text-center">狀態</th>
                 <th class="py-1.5 px-2 text-left">商品（點擊試算）</th>
-                <th class="py-1.5 px-2">賣一價 (買進)</th>
-                <th class="py-1.5 px-2">買一價 (放空)</th>
+                <th class="py-1.5 px-2">賣一價 (折價買進用)</th>
+                <th class="py-1.5 px-2">買一價 (溢價放空用)</th>
                 <th class="py-1.5 px-2">對結算價差</th>
                 <th class="py-1.5 px-2">扣稅費淨利</th>
                 <th class="py-1.5 px-2">單口全額保證金</th>
@@ -1879,8 +1879,16 @@
           } else if (c.sig === 'watch') {
             pill = '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/70 text-[10px] font-bold">🟡接近門檻</span>';
           }
-          const askStr = c.ask1 != null ? `${Number(c.ask1).toLocaleString()} <span class="text-slate-400">(${c.askq1})</span>` : '--';
-          const bidStr = c.bid1 != null ? `${Number(c.bid1).toLocaleString()} <span class="text-slate-400">(${c.bidq1})</span>` : '--';
+          const actLong = (c.sig === 'hot' || c.sig === 'watch') && c.best_dir === 'long';
+          const actShort = (c.sig === 'hot' || c.sig === 'watch') && c.best_dir === 'short';
+          const askQtyCls = actLong ? 'text-emerald-200/80' : 'text-slate-600';
+          const bidQtyCls = actShort ? 'text-rose-200/80' : 'text-slate-600';
+          const askTag = actLong ? '<span class="px-1 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 text-[9px] font-sans mr-1">買進</span>' : '';
+          const bidTag = actShort ? '<span class="px-1 py-0.5 rounded bg-rose-500/25 border border-rose-400/60 text-rose-200 text-[9px] font-sans mr-1">放空</span>' : '';
+          const askStr = c.ask1 != null ? `${askTag}${Number(c.ask1).toLocaleString()} <span class="${askQtyCls}">(${c.askq1})</span>` : '--';
+          const bidStr = c.bid1 != null ? `${bidTag}${Number(c.bid1).toLocaleString()} <span class="${bidQtyCls}">(${c.bidq1})</span>` : '--';
+          const askCellCls = actLong ? 'text-emerald-300 font-extrabold' : (actShort ? 'text-slate-600' : 'text-slate-400');
+          const bidCellCls = actShort ? 'text-rose-300 font-extrabold' : (actLong ? 'text-slate-600' : 'text-slate-400');
           const grossStr = c.best_gross != null
             ? `${c.best_dir === 'long' ? '折' : '溢'} ${c.best_gross >= 0 ? '+' : ''}${c.best_gross.toFixed(1)}點`
             : '--';
@@ -1889,11 +1897,12 @@
             ? `${c.best_net >= 0 ? '+' : ''}${c.best_net.toFixed(1)}點 (${c.net_twd >= 0 ? '+' : '-'}NT$${Math.abs(c.net_twd || 0).toLocaleString()})`
             : '--';
           const mStr = `${((c.margin || 0) / 10000).toFixed(1)}萬`;
-          return `<tr onclick="selectSettleContract('${c.key}')" class="cursor-pointer hover:bg-sky-500/10 transition ${c.sig === 'hot' ? 'bg-emerald-950/35' : ''}">
+          const rowBg = c.sig === 'hot' ? (c.best_dir === 'long' ? 'bg-emerald-950/35' : 'bg-rose-950/35') : '';
+          return `<tr onclick="selectSettleContract('${c.key}')" class="cursor-pointer hover:bg-sky-500/10 transition ${rowBg}">
             <td class="py-1.5 px-2 text-center font-sans">${pill}</td>
             <td class="py-1.5 px-2 text-left font-sans font-bold text-slate-100">${c.name} <span class="font-mono text-[10px] text-slate-400">${c.symbol}</span></td>
-            <td class="py-1.5 px-2 text-sky-300">${askStr}</td>
-            <td class="py-1.5 px-2 text-amber-200">${bidStr}</td>
+            <td class="py-1.5 px-2 ${askCellCls}">${askStr}</td>
+            <td class="py-1.5 px-2 ${bidCellCls}">${bidStr}</td>
             <td class="py-1.5 px-2 text-slate-200">${grossStr}</td>
             <td class="py-1.5 px-2 ${netCls}">${netStr}</td>
             <td class="py-1.5 px-2 text-slate-300">${mStr}</td>

@@ -1,10 +1,9 @@
 {
-  "updated_at": "2026-12-20T23:12:05+08:00",
+  "updated_at": "2026-12-20T23:21:58+08:00",
   "last_scan_date": "2026-12-20",
-  "articles_scanned": 498,
+  "articles_scanned": 496,
   "sources_used": [
     "913 理財估測站",
-    "BigGo 財經",
     "CMoney投資網誌",
     "ETtoday財經雲",
     "FTNN 新聞網",
@@ -29,6 +28,7 @@
     "今周刊",
     "口袋證券",
     "台灣好新聞",
+    "台灣房屋",
     "品觀點",
     "天下雜誌",
     "太報 TaiSounds",
@@ -114,11 +114,6 @@
           "code": "6217",
           "stage": "探針",
           "role": "半導體測試探針與高電流連接器"
-        },
-        {
-          "code": "6805",
-          "stage": "測試相關",
-          "role": "散熱與高階測試零組件"
         }
       ]
     },
@@ -193,6 +188,11 @@
           "code": "6689",
           "stage": "雲端服務",
           "role": "AWS 雲端託管與 AI 解決方案"
+        },
+        {
+          "code": "2468",
+          "stage": "系統整合",
+          "role": "企業 AI 導入、雲端架構與系統整合"
         },
         {
           "code": "2471",
@@ -879,21 +879,6 @@
     }
   ],
   "builtin_additions": {
-    "optical-communication": [
-      {
-        "code": "3017",
-        "stage": "🔄 轉型切入",
-        "role": "奇鋐卡位AI散熱新商機！ASIC水冷與雙面水冷板放量，光通訊與太空散熱接棒",
-        "autoAdded": true,
-        "autoKind": "pivot",
-        "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
-        "sourceTitle": "奇鋐卡位AI散熱新商機！ASIC水冷與雙面水冷板放量，光通訊與太空散熱接棒",
-        "sourceUrl": "https://money.udn.com/money/story/5607/9949032",
-        "sourceName": "經濟日報",
-        "mentionedInNews": true
-      }
-    ],
     "ai-server": [
       {
         "code": "6164",
@@ -922,19 +907,6 @@
         "mentionedInNews": true
       },
       {
-        "code": "3533",
-        "stage": "📰 新聞點名",
-        "role": "【12:38 即時新聞】嘉澤(3533)亮燈漲停，高價股買盤聚焦AI伺服器題材",
-        "autoAdded": true,
-        "autoKind": "citation",
-        "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
-        "sourceTitle": "【12:38 即時新聞】嘉澤(3533)亮燈漲停，高價股買盤聚焦AI伺服器題材 - CMoney投資網誌",
-        "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQWWJaV0lrVmJsOFU2bERlRV9NWWsxS1VicWVLS0EyM3Z6TUNjYkhEVFNWak9pbmpTX2phM3lIbXBoMjZxbFNrblUzdWZJemlabVV4Nm5vVmVKM2dJVHlqdU1ocWRHSjJDQlBFbU1jeGYtWktwY3NzeWR2R3BSWjJrdE11Zl9ISXdEZXJFU09n?oc=5",
-        "sourceName": "CMoney投資網誌",
-        "mentionedInNews": true
-      },
-      {
         "code": "2465",
         "stage": "📰 新聞點名",
         "role": "【12/16 產業即時新聞】電子中游-主機板族群強勢走高，麗臺亮燈漲停點火，AI伺服器題",
@@ -959,21 +931,6 @@
         "lastCitedAt": "2026-12-20",
         "sourceTitle": "東捷加速半導體及先進封裝布局 營運加溫",
         "sourceUrl": "https://money.udn.com/money/story/5612/9951540",
-        "sourceName": "經濟日報",
-        "mentionedInNews": true
-      }
-    ],
-    "asic-ip": [
-      {
-        "code": "3017",
-        "stage": "🔄 轉型切入",
-        "role": "奇鋐卡位AI散熱新商機！ASIC水冷與雙面水冷板放量，光通訊與太空散熱接棒",
-        "autoAdded": true,
-        "autoKind": "pivot",
-        "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
-        "sourceTitle": "奇鋐卡位AI散熱新商機！ASIC水冷與雙面水冷板放量，光通訊與太空散熱接棒",
-        "sourceUrl": "https://money.udn.com/money/story/5607/9949032",
         "sourceName": "經濟日報",
         "mentionedInNews": true
       }
@@ -1107,18 +1064,6 @@
   "recent_member_updates": [
     {
       "date": "2026-12-20",
-      "themeId": "optical-communication",
-      "themeName": "光通訊",
-      "code": "3017",
-      "companyName": "奇鋐",
-      "kind": "pivot",
-      "stage": "🔄 轉型切入",
-      "sourceTitle": "奇鋐卡位AI散熱新商機！ASIC水冷與雙面水冷板放量，光通訊與太空散熱接棒",
-      "sourceUrl": "https://money.udn.com/money/story/5607/9949032",
-      "sourceName": "經濟日報"
-    },
-    {
-      "date": "2026-12-20",
       "themeId": "ai-server",
       "themeName": "AI 伺服器",
       "code": "6164",
@@ -1145,18 +1090,6 @@
       "date": "2026-12-20",
       "themeId": "ai-server",
       "themeName": "AI 伺服器",
-      "code": "3533",
-      "companyName": "嘉澤",
-      "kind": "citation",
-      "stage": "📰 新聞點名",
-      "sourceTitle": "【12:38 即時新聞】嘉澤(3533)亮燈漲停，高價股買盤聚焦AI伺服器題材 - CMoney投資網誌",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQWWJaV0lrVmJsOFU2bERlRV9NWWsxS1VicWVLS0EyM3Z6TUNjYkhEVFNWak9pbmpTX2phM3lIbXBoMjZxbFNrblUzdWZJemlabVV4Nm5vVmVKM2dJVHlqdU1ocWRHSjJDQlBFbU1jeGYtWktwY3NzeWR2R3BSWjJrdE11Zl9ISXdEZXJFU09n?oc=5",
-      "sourceName": "CMoney投資網誌"
-    },
-    {
-      "date": "2026-12-20",
-      "themeId": "ai-server",
-      "themeName": "AI 伺服器",
       "code": "2465",
       "companyName": "麗臺",
       "kind": "citation",
@@ -1176,30 +1109,6 @@
       "sourceTitle": "東捷加速半導體及先進封裝布局 營運加溫",
       "sourceUrl": "https://money.udn.com/money/story/5612/9951540",
       "sourceName": "經濟日報"
-    },
-    {
-      "date": "2026-12-20",
-      "themeId": "asic-ip",
-      "themeName": "ASIC · 矽智財 IP",
-      "code": "3017",
-      "companyName": "奇鋐",
-      "kind": "pivot",
-      "stage": "🔄 轉型切入",
-      "sourceTitle": "奇鋐卡位AI散熱新商機！ASIC水冷與雙面水冷板放量，光通訊與太空散熱接棒",
-      "sourceUrl": "https://money.udn.com/money/story/5607/9949032",
-      "sourceName": "經濟日報"
-    },
-    {
-      "date": "2026-12-20",
-      "themeId": "leo-satellite",
-      "themeName": "低軌衛星",
-      "code": "3105",
-      "companyName": "穩懋",
-      "kind": "citation",
-      "stage": "📰 新聞點名",
-      "sourceTitle": "2026 低軌衛星概念股有哪些？美國鬆綁太空法、SpaceX 獲准發射百萬顆衛星，穩懋、敬鵬、昇達科等台灣供應鏈與龍頭一次看懂｜豐雲學堂2026 年 12 月 - 永豐金證券",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMiuwVBVV95cUxQTmY1VXhXUlRlSk1FeWI5bDBteHV0SWtudFk4cHBSSkFrVEZ1VWYzOXpBRGJnSENpeXJtOVpfS1hnLTY3RVIzXzVHRkhtUkJNYjJ3cjRmOEluelFhZmU4eDlybXBrSTNqTXlFYlpaM0t5WHBmTFFrVkZoLWp5MHVpQUZCa2FIdmJRN3U2WkFkb3NEZnBEd2FoeE5LYlVQSmtVeFpXS0JydzdmbDBRbHlCeGRBMElOOUlvNk1VVlhUb2dDNjZVYXRadXNZVGRxRnBoeExJUVJJVlZFS0U1WE1iUUx4NjV3ZXZTOGc2WDdJOFZFUE1QZE04V0U2blV3OE9ubVh5U19TU0hXcjRxYzhpbkcwYk9xaTBLeGRoQ2J3anlTaWN4VktIWWVQWl95VmpETG84YzVqQzR3OXRFU0t4QnE5LTFtLXA3a3NVNkoxM2daNG5CU3RDTTZTaWJlZjFrbXU4T3RGT3JEeW9sNGxsUmg4VGJBTUJrV0RKekZWdkVlSG5GS1Z4a1Mya3hrcmtyWEwyOUpFRHctckdTR3BwQnR6b1JZTUhWUmtrNDlzbU44c1lESEFUcXhManNtZjlLQ1cwWGswS2hWLV9pZG5YTWJ4SWtXS0FGMUxUc0RSOXFuSXJSZ0lNb20wVmtlem1ITHIwMXlfTk43RWdKMTBzR3lvR05DTGN5clU5SzJ1U19pWlFwd2hMUHVGN09FSEVYTTBFOHRGRzZMNXRTRDF3ZENkNGhnRlBYYmVnVGxmUzE3OVR0WlhNWTg5LW05NlYyMnpDelJRY0pZaTBkSEd3LXh6MnphY0RwTlMxbV9ndktDRjQtTVQxUjVrX1F1RWFkcFgxN3I2R2M4QUdwX3VOTkxnMHB5TmZJaW9FaklIT3lJcGdHSGMyN25PUTZlRVg4LUV0R3RvaWs5bkE?oc=5",
-      "sourceName": "永豐金證券"
     },
     {
       "date": "2026-12-20",
@@ -1419,8 +1328,8 @@
   "scan_history": [
     {
       "date": "2026-12-20",
-      "ranAt": "2026-12-20T23:12:05+08:00",
-      "articles": 498,
+      "ranAt": "2026-12-20T23:21:58+08:00",
+      "articles": 496,
       "added": [
         "玻璃基板 · TGV",
         "AI 被動元件 · MLCC",
@@ -1437,14 +1346,10 @@
       ],
       "updated": [],
       "membersAdded": [
-        "3017 奇鋐→光通訊",
         "6164 華興→AI 伺服器",
         "4764 雙鍵→AI 伺服器",
-        "3533 嘉澤→AI 伺服器",
         "2465 麗臺→AI 伺服器",
         "8064 東捷→先進封裝 · CoWoS",
-        "3017 奇鋐→ASIC · 矽智財 IP",
-        "3105 穩懋→低軌衛星",
         "1536 和大→無人機 · 軍工",
         "5450 南良→機器人 · 實體 AI",
         "1104 環泥→機器人 · 實體 AI",

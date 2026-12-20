@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-20 15:30:44 +08:00",
+  "updated_at": "2026-12-20 21:15:37 +08:00",
   "reservoirs": {
     "source": "TaiwanStat / 經濟部水利署公開水情",
-    "source_updated": "2026-12-20(13時)",
+    "source_updated": "2026-12-20(19時)",
     "items": [
       {
         "name": "石門水庫",
         "region": "桃園／新竹",
         "park": "竹科支援・北區樞紐",
         "core": true,
-        "percentage": 96.6,
-        "volume": 19825.5,
+        "percentage": 97.0,
+        "volume": 19902.4,
         "base_available": "20526.00",
         "daily_netflow": -92.62,
-        "update_at": "2026-12-20(13時)",
+        "update_at": "2026-12-20(19時)",
         "level": "safe"
       },
       {
@@ -21,11 +21,11 @@
         "region": "新竹",
         "park": "竹科核心（最敏感）",
         "core": true,
-        "percentage": 97.9,
-        "volume": 3314.0,
+        "percentage": 98.7,
+        "volume": 3340.9,
         "base_available": "3383.71",
         "daily_netflow": -18.41,
-        "update_at": "2026-12-20(13時)",
+        "update_at": "2026-12-20(19時)",
         "level": "safe"
       },
       {
@@ -34,10 +34,10 @@
         "park": "竹科・竹南園區",
         "core": true,
         "percentage": 96.2,
-        "volume": 2878.5,
+        "volume": 2880.3,
         "base_available": "2993.43",
         "daily_netflow": -20.6,
-        "update_at": "2026-12-20(13時)",
+        "update_at": "2026-12-20(19時)",
         "level": "safe"
       },
       {
@@ -45,11 +45,11 @@
         "region": "苗栗／台中",
         "park": "中科核心",
         "core": true,
-        "percentage": 93.0,
-        "volume": 10746.0,
+        "percentage": 93.3,
+        "volume": 10770.8,
         "base_available": "11548.60",
         "daily_netflow": -32.78,
-        "update_at": "2026-12-20(13時)",
+        "update_at": "2026-12-20(19時)",
         "level": "safe"
       },
       {
@@ -57,11 +57,11 @@
         "region": "台南／嘉義",
         "park": "南科核心・全台最大",
         "core": true,
-        "percentage": 78.1,
-        "volume": 37989.0,
+        "percentage": 78.0,
+        "volume": 37972.0,
         "base_available": "48654.00",
         "daily_netflow": -50.0,
-        "update_at": "2026-12-20(13時)",
+        "update_at": "2026-12-20(19時)",
         "level": "safe"
       },
       {
@@ -69,11 +69,11 @@
         "region": "台中",
         "park": "中科・大甲溪上游",
         "core": true,
-        "percentage": 97.1,
-        "volume": 17621.8,
+        "percentage": 97.4,
+        "volume": 17688.1,
         "base_available": "18154.94",
         "daily_netflow": 66.17,
-        "update_at": "2026-12-20(13時)",
+        "update_at": "2026-12-20(19時)",
         "level": "safe"
       },
       {
@@ -81,11 +81,11 @@
         "region": "大台北",
         "park": "北北基參考（極少缺水）",
         "core": false,
-        "percentage": 88.8,
-        "volume": 32868.8,
+        "percentage": 89.4,
+        "volume": 33071.2,
         "base_available": "36997.60",
         "daily_netflow": -334.72,
-        "update_at": "2026-12-20(13時)",
+        "update_at": "2026-12-20(19時)",
         "level": "safe"
       }
     ],
@@ -94,7 +94,7 @@
     "below_65_count": 0,
     "min_core": {
       "name": "曾文水庫",
-      "percentage": 78.1,
+      "percentage": 78.0,
       "region": "台南／嘉義"
     }
   },

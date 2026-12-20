@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🗺️ 台股產業分類研究｜35產業地圖・新題材・20日資金輪動・盤中即時・個股財報</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+    }
+    .tbl-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .tbl-scroll::-webkit-scrollbar-track { background: #0f172a; }
+    .tbl-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    .nav-pill {
+      transition: all 0.14s ease;
+      cursor: pointer;
+    }
+    .nav-pill.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(56, 189, 248, 0.14));
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #e0f2fe;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+    .pulse-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+    }
+    .pulse-dot.live {
+      background: #10b981;
+      animation: livePulse 1.8s infinite;
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .card-hover {
+      transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+    }
+    .card-hover:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      background-color: rgba(30, 41, 59, 0.96);
+    }
+    .bubble-node {
+      cursor: pointer;
+      transition: opacity 0.14s ease, stroke-width 0.14s ease;
+    }
+    .bubble-node:hover {
+      opacity: 1 !important;
+      stroke-width: 2.5px;
+    }
+    .row-click {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    .row-click:hover {
+      background-color: rgba(56, 189, 248, 0.10);
+    }
+    .row-active {
+      background-color: rgba(56, 189, 248, 0.16) !important;
+    }
+    #bubble-tooltip {
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased p-3 md:p-5">
+  <div class="max-w-7xl mx-auto space-y-4">
+
+    <!-- Top Header & Navigation -->
+    <header class="rounded-2xl border border-slate-700/80 bg-slate-900/90 backdrop-blur px-4 py-3.5 shadow-lg space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Brand + Data Status -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="text-base md:text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
+            <span>🗺️ 台股產業分類研究</span>
+          </div>
+          <span id="hdr-data-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 border border-slate-700 text-slate-300">
+            ⏳ 載入全市場資料庫...
+          </span>
+          <span id="hdr-flow-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 border border-slate-700 text-sky-300 hidden">
+            20日籌碼 --
+          </span>
+        </div>
+
+        <!-- Global Search + Cloud Sync + Standalone Link -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="relative flex-1 sm:flex-none sm:w-64">
+            <input
+              id="global-stock-search"
+              type="text"
+              autocomplete="off"
+              placeholder="🔍 搜尋股號或公司名 (如 2330、台達電)..."
+              class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400"
+            />
+            <div id="global-search-dropdown" class="hidden absolute left-0 right-0 mt-1 rounded-xl bg-slate-900 border border-slate-600 shadow-2xl overflow-hidden z-50 max-h-72 overflow-y-auto tbl-scroll"></div>
+          </div>
+
+          <button
+            id="btn-sync-modal"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 flex items-center gap-1.5 cursor-pointer"
+            title="雲端同步空間與備份設定"
+          >
+            <span id="sync-status-dot" class="pulse-dot bg-slate-400"></span>
+            <span id="sync-status-text">雲端連線中</span>
+          </button>
+
+          <a
+            id="btn-open-standalone"
+            href="./index.html"
+            target="_blank"
+            rel="noopener"
+            class="px-2.5 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/50 text-xs font-bold text-sky-200 flex items-center gap-1 no-underline"
+          >
+            ↗ 獨立新視窗
+          </a>
+        </div>
+      </div>
+
+      <!-- Mode Tabs -->
+      <nav class="flex items-center gap-2 flex-wrap border-t border-slate-800 pt-2.5" aria-label="功能模組切換">
+        <button type="button" data-nav="map" class="nav-pill active px-3.5 py-1.5 rounded-xl border border-slate-700 bg-slate-800/70 text-xs sm:text-sm font-bold text-slate-200">
+          🗺️ 產業地圖 <span id="nav-cnt-ind" class="text-[11px] opacity-75 ml-0.5">(35)</span>
+        </button>
+        <button type="button" data-nav="themes" class="nav-pill px-3.5 py-1.5 rounded-xl border border-slate-700 bg-slate-800/70 text-xs sm:text-sm font-bold text-slate-200">
+          🚀 新題材 <span id="nav-cnt-thm" class="text-[11px] opacity-75 ml-0.5">(15)</span>
+        </button>
+        <button type="button" data-nav="flow" class="nav-pill px-3.5 py-1.5 rounded-xl border border-slate-700 bg-slate-800/70 text-xs sm:text-sm font-bold text-slate-200">
+          🌊 資金流向 <span class="text-[11px] text-amber-300 ml-0.5">盤後＋盤中</span>
+        </button>
+        <button type="button" data-nav="company" class="nav-pill px-3.5 py-1.5 rounded-xl border border-slate-700 bg-slate-800/70 text-xs sm:text-sm font-bold text-slate-200">
+          📊 個股財報
+        </button>
+        <div class="ml-auto hidden md:flex items-center gap-2 text-[11px] text-slate-400">
+          <span>台股慣例：</span>
+          <span class="text-rose-400 font-semibold">紅＝買超／上漲</span>
+          <span>｜</span>
+          <span class="text-emerald-400 font-semibold">綠＝賣超／下跌</span>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Dynamic View Root -->
+    <main id="app-root" class="space-y-4">
+      <div class="rounded-2xl border border-slate-700 bg-slate-900/70 p-10 text-center text-sm text-slate-300">
+        ⏳ 正在載入 2,005 檔上市櫃公司基本資料與近 20 日三大法人資金流向...
+      </div>
+    </main>
+
+    <!-- Floating Bubble Tooltip -->
+    <div id="bubble-tooltip" class="hidden fixed px-3 py-2 rounded-xl bg-slate-950/95 border border-sky-400/60 shadow-2xl text-xs text-slate-100 max-w-xs"></div>
+
+    <!-- Sync & Backup Modal -->
+    <div id="modal-sync" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-5 space-y-4 text-xs">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-white">☁️ 雲端同步與研究備份</h3>
+          <button type="button" id="btn-close-sync" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">✕</button>
+        </div>
+        <p class="text-slate-400 leading-relaxed">
+          所有星號（產業／題材／個股）、研究筆記與自訂題材皆透過 Cloudflare Durable Objects SQLite 雲端同步，電腦與手機輸入相同「空間代碼」即可跨裝置同步。
+        </p>
+        <div class="space-y-2">
+          <label class="block text-slate-300 font-semibold">雲端同步空間代碼（英數字 / `-` / `_`）：</label>
+          <div class="flex gap-2">
+            <input id="sync-space-input" type="text" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100 font-mono" value="main" />
+            <button type="button" id="btn-sync-switch" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer">切換空間</button>
+          </div>
+        </div>
+        <div id="sync-meta-box" class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-1 text-[11px] text-slate-300 font-mono">
+          狀態：--
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-sync-pull" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold cursor-pointer">⬇️ 從雲端拉取</button>
+          <button type="button" id="btn-sync-push" class="px-3 py-2 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/50 text-emerald-200 font-semibold cursor-pointer">⬆️ 立即推送雲端</button>
+          <button type="button" id="btn-export-json" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold cursor-pointer">💾 匯出 JSON 備份</button>
+          <label class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold cursor-pointer text-center">
+            📂 匯入 JSON 備份
+            <input id="input-import-json" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Theme Create / Edit Modal -->
+    <div id="modal-theme" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-5 space-y-3.5 text-xs max-h-[90vh] overflow-y-auto tbl-scroll">
+        <div class="flex items-center justify-between">
+          <h3 id="modal-theme-title" class="text-base font-extrabold text-white">➕ 新增自訂題材</h3>
+          <button type="button" id="btn-close-theme" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">✕</button>
+        </div>
+        <input type="hidden" id="tm-edit-id" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">題材名稱 *</label>
+            <input id="tm-name" type="text" placeholder="例：人形機器人核心零組件" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">分類</label>
+            <select id="tm-category" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100">
+              <option value="自訂題材">自訂題材</option>
+              <option value="AI 基礎建設">AI 基礎建設</option>
+              <option value="實體 AI">實體 AI</option>
+              <option value="太空與國防">太空與國防</option>
+              <option value="能源與車用">能源與車用</option>
+              <option value="安全與量子">安全與量子</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">一句話定位 (Tagline)</label>
+          <input id="tm-tagline" type="text" placeholder="例：減速機、滾珠螺桿、馬達驅動與工業電腦" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">題材說明</label>
+          <textarea id="tm-desc" rows="3" placeholder="產業驅動力、上下游關鍵節點與觀察重點..." class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">來源新聞標題（選填）</label>
+            <input id="tm-src-title" type="text" placeholder="例：財經報導標題" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">來源網址（選填）</label>
+            <input id="tm-src-url" type="url" placeholder="https://..." class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+          </div>
+        </div>
+        <div id="tm-bulk-wrap">
+          <label class="block text-slate-300 font-semibold mb-1">初始成分股代碼（選填，以逗號或空白分隔，如 `2049, 4576, 2308`）</label>
+          <input id="tm-bulk-codes" type="text" placeholder="2049, 4576, 1597, 2308" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100 font-mono" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" id="btn-cancel-theme" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold cursor-pointer">取消</button>
+          <button type="button" id="btn-save-theme" class="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer">💾 儲存並同步雲端</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center text-[11px] text-slate-500 pt-2 pb-4">
+      資料來源：臺灣證券交易所 (TWSE / MIS / T86) ・ 證券櫃檯買賣中心 (TPEx) ・ FinMind / 公開資訊觀測站 (MOPS) ・ 鉅亨網 / Yahoo奇摩股市｜僅供產業研究參考，不構成投資建議。
+    </footer>
+  </div>
+
+  <script src="./app.js?v=170"></script>
+</body>
+</html>

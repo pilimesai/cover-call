@@ -1,0 +1,3072 @@
+(function () {
+  "use strict";
+
+  const API_BASE = "https://industry-research-api.pilimesai.workers.dev";
+  const CLUSTER_ORDER = ["電子科技", "傳產製造", "金融·地產·運輸", "生活服務"];
+  const QUAD_META = {
+    surge: { key: "surge", label: "漲潮", desc: "買超加速", color: "#f43f5e", bg: "rgba(244,63,94,0.14)", badge: "bg-rose-500/20 border-rose-400/50 text-rose-200" },
+    rotate: { key: "rotate", label: "輪動", desc: "買超趨緩", color: "#f59e0b", bg: "rgba(245,158,11,0.12)", badge: "bg-amber-500/20 border-amber-400/50 text-amber-200" },
+    watch: { key: "watch", label: "觀望", desc: "賣壓收斂", color: "#38bdf8", bg: "rgba(56,189,248,0.12)", badge: "bg-sky-500/20 border-sky-400/50 text-sky-200" },
+    ebb: { key: "ebb", label: "退潮", desc: "賣超加速", color: "#10b981", bg: "rgba(16,185,129,0.12)", badge: "bg-emerald-500/20 border-emerald-400/50 text-emerald-200" },
+  };
+  const INV_LABELS = {
+    total: "三大法人合計",
+    foreign: "外資",
+    trust: "投信",
+    dealer: "自營商",
+  };
+  const POPULAR_CODES = ["2330", "2308", "2317", "2454", "2049", "4576", "2395", "3081", "2382", "1519"];
+
+  // ── Core Application State ───────────────────────────────────
+  const app = {
+    meta: null,
+    flow: null,
+    industryByCode: new Map(),
+    companyByCode: new Map(),
+    companiesByInd: new Map(),
+    // Navigation & UI state
+    view: "map", // 'map' | 'themes' | 'flow' | 'company'
+    selectedInd: null,
+    selectedThemeId: null,
+    selectedCompany: "2330",
+    // Map view filters
+    mapSearch: "",
+    mapMarket: "ALL", // 'ALL' | 'L' | 'O'
+    mapStarOnly: false,
+    mapSort: "code", // 'code' | 'flow5' | 'count' | 'star'
+    indCompSearch: "",
+    indCompMarket: "ALL",
+    indCompStarOnly: false,
+    indCompSort: "flow5", // 'flow5' | 'flow20' | 'close' | 'pe' | 'yoy' | 'cap'
+    // Themes view filters
+    themeCat: "ALL",
+    themeStarOnly: false,
+    newsOpen: false,
+    newsLoading: false,
+    newsItems: null,
+    newsError: null,
+    // Flow view state
+    flowMode: "eod", // 'eod' | 'intraday'
+    flowScope: "industry", // 'industry' | 'theme'
+    flowInv: "total", // 'total' | 'foreign' | 'trust' | 'dealer'
+    flowQuad: "ALL", // 'ALL' | 'surge' | 'rotate' | 'watch' | 'ebb'
+    flowAsOf: 19,
+    flowScale: "focus", // 'focus' | 'linear'
+    flowSort: "net5", // 'net5' | 'momentum' | 'net20' | 'net1' | 'tv'
+    flowSelectedKey: null,
+    flowPlaying: false,
+    flowPlayTimer: null,
+    // Intraday state
+    intraday: null,
+    intradayLoading: false,
+    intradayError: null,
+    intradayScope: "industry",
+    intradaySort: "amount", // 'amount' | 'wtdChange' | 'breadth'
+    intradaySelectedKey: null,
+    intradayAuto: true,
+    intradayAutoTimer: null,
+    // Company view state
+    compFlowInv: "total",
+    finCache: new Map(), // code -> { loading, error, data, cached }
+    // Cloud-synced user state
+    space: "main",
+    syncStatus: "init", // 'init' | 'syncing' | 'synced' | 'offline'
+    syncMessage: "",
+    syncTimer: null,
+    user: emptyUserState(),
+  };
+
+  function emptyUserState() {
+    return {
+      starredIndustries: [],
+      starredCompanies: [],
+      starredThemes: [],
+      industryNotes: {},
+      themeNotes: {},
+      companyNotes: {},
+      customThemes: [],
+      themeOverrides: {},
+      deletedThemes: [],
+      updatedAt: "",
+      rev: 0,
+    };
+  }
+
+  // ── Utilities ────────────────────────────────────────────────
+  function esc(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    if (/^https?:\/\//i.test(s)) return s;
+    if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(s)) return "https://" + s;
+    return "";
+  }
+
+  function fmtYi(wanVal, digits = 1, signed = true) {
+    if (wanVal === null || wanVal === undefined || !Number.isFinite(wanVal)) return "無資料";
+    const yi = wanVal / 10000;
+    const sign = signed && yi > 0 ? "+" : "";
+    if (Math.abs(yi) >= 100) return `${sign}${yi.toFixed(0)}億`;
+    if (Math.abs(yi) >= 1) return `${sign}${yi.toFixed(digits)}億`;
+    const baiwan = wanVal / 100;
+    if (Math.abs(baiwan) >= 1) return `${sign}${baiwan.toFixed(1)}百萬`;
+    return `${sign}${Math.round(wanVal)}萬`;
+  }
+
+  function fmtAmtNtdYi(ntd, digits = 1) {
+    if (ntd === null || ntd === undefined || !Number.isFinite(ntd)) return "無資料";
+    const yi = ntd / 1e8;
+    if (yi >= 100) return `${yi.toFixed(0)}億`;
+    if (yi >= 1) return `${yi.toFixed(digits)}億`;
+    return `${(ntd / 1e6).toFixed(1)}百萬`;
+  }
+
+  function fmtRevKToYi(revK) {
+    if (revK === null || revK === undefined || !Number.isFinite(revK)) return "無資料";
+    const yi = revK / 100000;
+    if (Math.abs(yi) >= 100) return `${yi.toFixed(1)}億`;
+    if (Math.abs(yi) >= 1) return `${yi.toFixed(2)}億`;
+    return `${(revK / 1000).toFixed(1)}百萬`;
+  }
+
+  function fmtNum(v, digits = 2, suffix = "") {
+    if (v === null || v === undefined || !Number.isFinite(v)) return "無資料";
+    return `${Number(v).toFixed(digits)}${suffix}`;
+  }
+
+  function fmtSignedPct(v, digits = 2) {
+    if (v === null || v === undefined || !Number.isFinite(v)) return "無資料";
+    const sign = v > 0 ? "+" : "";
+    return `${sign}${Number(v).toFixed(digits)}%`;
+  }
+
+  function twColor(v) {
+    if (v === null || v === undefined || !Number.isFinite(v) || v === 0) return "text-slate-300";
+    return v > 0 ? "text-rose-400" : "text-emerald-400";
+  }
+
+  function twBadge(v) {
+    if (v === null || v === undefined || !Number.isFinite(v) || v === 0) {
+      return "bg-slate-800 border-slate-700 text-slate-300";
+    }
+    return v > 0
+      ? "bg-rose-500/15 border-rose-400/45 text-rose-300"
+      : "bg-emerald-500/15 border-emerald-400/45 text-emerald-300";
+  }
+
+  function debounce(fn, ms) {
+    let t = null;
+    return function (...args) {
+      clearTimeout(t);
+      t = setTimeout(() => fn.apply(this, args), ms);
+    };
+  }
+
+  // ── Cloud Sync & LocalStorage ────────────────────────────────
+  function lsKey(space) {
+    return `tw_industry_state_v1_${space}`;
+  }
+
+  function loadLocalSpace() {
+    try {
+      const savedSpace = localStorage.getItem("tw_industry_space_id");
+      if (savedSpace && /^[a-zA-Z0-9_-]{1,32}$/.test(savedSpace)) app.space = savedSpace;
+    } catch (_) {}
+    loadLocalStateForSpace(app.space);
+  }
+
+  function loadLocalStateForSpace(space) {
+    try {
+      const raw = localStorage.getItem(lsKey(space));
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        app.user = { ...emptyUserState(), ...parsed };
+      } else {
+        app.user = emptyUserState();
+      }
+    } catch (_) {
+      app.user = emptyUserState();
+    }
+  }
+
+  function saveLocalState() {
+    try {
+      localStorage.setItem("tw_industry_space_id", app.space);
+      localStorage.setItem(lsKey(app.space), JSON.stringify(app.user));
+    } catch (_) {}
+  }
+
+  function updateSyncBadge() {
+    const dot = document.getElementById("sync-status-dot");
+    const txt = document.getElementById("sync-status-text");
+    const box = document.getElementById("sync-meta-box");
+    const inp = document.getElementById("sync-space-input");
+    if (inp && document.activeElement !== inp) inp.value = app.space;
+    if (dot && txt) {
+      dot.className = "pulse-dot";
+      if (app.syncStatus === "synced") {
+        dot.classList.add("bg-emerald-400");
+        txt.textContent = `☁️ 已同步 (${app.space})`;
+      } else if (app.syncStatus === "syncing") {
+        dot.classList.add("bg-sky-400");
+        txt.textContent = "⏳ 同步中...";
+      } else if (app.syncStatus === "offline") {
+        dot.classList.add("bg-amber-400");
+        txt.textContent = `⚠️ 本機暫存 (${app.space})`;
+      } else {
+        dot.classList.add("bg-slate-400");
+        txt.textContent = "☁️ 連線中...";
+      }
+    }
+    if (box) {
+      const u = app.user;
+      const t = u.updatedAt ? new Date(u.updatedAt).toLocaleString("zh-TW", { hour12: false }) : "尚未同步";
+      box.innerHTML =
+        `<div>空間代碼：<span class="text-sky-300">${esc(app.space)}</span> ｜ 版本 rev：<span class="text-amber-300">${u.rev || 0}</span></div>` +
+        `<div>最近同步：${esc(t)}</div>` +
+        `<div>星號統計：產業 ${u.starredIndustries.length} ・ 題材 ${u.starredThemes.length} ・ 個股 ${u.starredCompanies.length}</div>` +
+        `<div>筆記統計：產業 ${Object.keys(u.industryNotes).filter((k) => u.industryNotes[k]).length} ・ 題材 ${Object.keys(u.themeNotes).filter((k) => u.themeNotes[k]).length} ・ 個股 ${Object.keys(u.companyNotes).filter((k) => u.companyNotes[k]).length}</div>` +
+        `<div>自訂題材：${u.customThemes.length} 個 ${app.syncMessage ? `｜ <span class="text-emerald-300">${esc(app.syncMessage)}</span>` : ""}</div>`;
+    }
+  }
+
+  async function pullCloudState(forceAdopt = false) {
+    app.syncStatus = "syncing";
+    updateSyncBadge();
+    try {
+      const res = await fetch(`${API_BASE}/api/state?space=${encodeURIComponent(app.space)}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (json.ok && json.state) {
+        const cloudRev = Number(json.state.rev || 0);
+        const localRev = Number(app.user.rev || 0);
+        const localHasData =
+          app.user.starredIndustries.length > 0 ||
+          app.user.starredCompanies.length > 0 ||
+          app.user.starredThemes.length > 0 ||
+          app.user.customThemes.length > 0 ||
+          Object.keys(app.user.companyNotes).length > 0 ||
+          Object.keys(app.user.industryNotes).length > 0 ||
+          Object.keys(app.user.themeNotes).length > 0;
+        if (forceAdopt || cloudRev > localRev || (cloudRev > 0 && !localHasData)) {
+          app.user = { ...emptyUserState(), ...json.state };
+          saveLocalState();
+        } else if (cloudRev === 0 && localHasData) {
+          // Push local initial data up to empty cloud space
+          await pushCloudState();
+          return;
+        }
+        app.syncStatus = "synced";
+        app.syncMessage = forceAdopt ? "已從雲端拉取最新" : "雲端已連線";
+      } else {
+        throw new Error(json.error || "Unknown state response");
+      }
+    } catch (err) {
+      app.syncStatus = "offline";
+      app.syncMessage = String(err.message || err);
+    }
+    updateSyncBadge();
+    updateNavCounts();
+    render();
+  }
+
+  async function pushCloudState() {
+    app.syncStatus = "syncing";
+    updateSyncBadge();
+    try {
+      const res = await fetch(`${API_BASE}/api/state?space=${encodeURIComponent(app.space)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(app.user),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (json.ok && json.state) {
+        app.user.rev = json.rev || json.state.rev || app.user.rev;
+        app.user.updatedAt = json.updatedAt || json.state.updatedAt || new Date().toISOString();
+        saveLocalState();
+        app.syncStatus = "synced";
+        app.syncMessage = "已同步雲端";
+      } else {
+        throw new Error(json.error || "Push failed");
+      }
+    } catch (err) {
+      app.syncStatus = "offline";
+      app.syncMessage = `同步失敗（已存本機）：${err.message || err}`;
+    }
+    updateSyncBadge();
+  }
+
+  function mutateUser(mutator, immediatePush = false) {
+    mutator(app.user);
+    app.user.updatedAt = new Date().toISOString();
+    saveLocalState();
+    clearTimeout(app.syncTimer);
+    if (immediatePush) {
+      pushCloudState();
+    } else {
+      app.syncStatus = "syncing";
+      updateSyncBadge();
+      app.syncTimer = setTimeout(pushCloudState, 650);
+    }
+  }
+
+  function toggleStar(bucket, id) {
+    mutateUser((u) => {
+      const arr = u[bucket];
+      const idx = arr.indexOf(id);
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(id);
+    }, true);
+  }
+
+  function isStarred(bucket, id) {
+    return app.user[bucket].includes(id);
+  }
+
+  // ── Theme Resolution (Built-in + Overrides + Custom - Deleted) ──
+  function getResolvedThemes() {
+    if (!app.meta) return [];
+    const deleted = new Set(app.user.deletedThemes || []);
+    const overrides = app.user.themeOverrides || {};
+    const out = [];
+    for (const bt of app.meta.builtin_themes || []) {
+      if (deleted.has(bt.id)) continue;
+      const ov = overrides[bt.id];
+      out.push(
+        ov
+          ? {
+              ...bt,
+              ...ov,
+              id: bt.id,
+              isBuiltin: true,
+              isCustomized: true,
+              members: Array.isArray(ov.members) ? ov.members : bt.members,
+            }
+          : { ...bt, isBuiltin: true, isCustomized: false }
+      );
+    }
+    for (const ct of app.user.customThemes || []) {
+      if (!ct || !ct.id || deleted.has(ct.id)) continue;
+      out.push({ ...ct, isBuiltin: false, isCustomized: true, members: Array.isArray(ct.members) ? ct.members : [] });
+    }
+    return out;
+  }
+
+  function getThemesForCompany(code) {
+    const out = [];
+    for (const th of getResolvedThemes()) {
+      const m = (th.members || []).find((x) => x.code === code);
+      if (m) out.push({ theme: th, stage: m.stage || "", role: m.role || "" });
+    }
+    return out;
+  }
+
+  // ── Flow & Fundamentals Computation Helpers ──────────────────
+  function parseCompanySnap(comp) {
+    const f = comp.f || [];
+    const rym = f[0] || null;
+    const revK = f[1] ?? null;
+    const ryoy = f[2] ?? null;
+    const rcum = f[3] ?? null;
+    const isPeriod = f[4] || null;
+    const epsYtd = f[5] ?? null;
+    const revYtdK = f[6] ?? null;
+    const grossYtdK = f[7] ?? null;
+    const opYtdK = f[8] ?? null;
+    const netYtdK = f[9] ?? null;
+    const bsPeriod = f[10] || null;
+    const assetsK = f[11] ?? null;
+    const liabK = f[12] ?? null;
+    const equityK = f[13] ?? null;
+    const curAssetsK = f[14] ?? null;
+    const curLiabK = f[15] ?? null;
+    const bvps = f[16] ?? null;
+    const valDate = f[17] || null;
+    const close = f[18] ?? null;
+    const pe = f[19] ?? null;
+    const pb = f[20] ?? null;
+    const yieldPct = f[21] ?? null;
+    const dps = f[22] ?? null;
+
+    const gm = revYtdK && revYtdK > 0 && grossYtdK !== null ? (grossYtdK / revYtdK) * 100 : null;
+    const om = revYtdK && revYtdK > 0 && opYtdK !== null ? (opYtdK / revYtdK) * 100 : null;
+    const nm = revYtdK && revYtdK > 0 && netYtdK !== null ? (netYtdK / revYtdK) * 100 : null;
+    const debtRatio = assetsK && assetsK > 0 && liabK !== null ? (liabK / assetsK) * 100 : null;
+    const curRatio = curLiabK && curLiabK > 0 && curAssetsK !== null ? (curAssetsK / curLiabK) * 100 : null;
+
+    let annFactor = null;
+    if (typeof isPeriod === "string") {
+      const m = isPeriod.match(/Q([1-4])$/);
+      if (m) annFactor = 4 / Number(m[1]);
+    }
+    const annRoe =
+      annFactor && equityK && equityK > 0 && netYtdK !== null ? ((netYtdK * annFactor) / equityK) * 100 : null;
+
+    return {
+      rym, revK, ryoy, rcum,
+      isPeriod, epsYtd, revYtdK, grossYtdK, opYtdK, netYtdK,
+      bsPeriod, assetsK, liabK, equityK, curAssetsK, curLiabK, bvps,
+      valDate, close, pe, pb, yieldPct, dps,
+      gm, om, nm, debtRatio, curRatio, annRoe,
+    };
+  }
+
+  function stockValAt(st, inv, i) {
+    if (!st) return 0;
+    if (inv === "foreign") return st.f[i] || 0;
+    if (inv === "trust") return st.t[i] || 0;
+    if (inv === "dealer") return (st.n[i] || 0) - (st.f[i] || 0) - (st.t[i] || 0);
+    return st.n[i] || 0;
+  }
+
+  function indValAt(arr, inv, i) {
+    if (!arr || !arr[i]) return 0;
+    if (inv === "foreign") return arr[i][1] || 0;
+    if (inv === "trust") return arr[i][2] || 0;
+    if (inv === "dealer") return arr[i][3] || 0;
+    return arr[i][0] || 0;
+  }
+
+  function computeWindowStats(series, asOf) {
+    const start5 = Math.max(0, asOf - 4);
+    const startPrev = Math.max(0, asOf - 9);
+    const endPrev = asOf - 5;
+    let net5 = 0;
+    for (let i = start5; i <= asOf; i++) net5 += series[i] || 0;
+    let prev5 = 0;
+    for (let i = startPrev; i <= endPrev; i++) prev5 += series[i] || 0;
+    let net20 = 0;
+    let gross20 = 0;
+    for (let i = 0; i <= asOf; i++) {
+      const v = series[i] || 0;
+      net20 += v;
+      gross20 += Math.abs(v);
+    }
+    const net1 = series[asOf] || 0;
+    const momentum = (net5 - prev5) / 5;
+    const quad =
+      net5 >= 0
+        ? momentum >= 0
+          ? "surge"
+          : "rotate"
+        : momentum >= 0
+        ? "watch"
+        : "ebb";
+    return { net1, net5, prev5, momentum, net20, gross20, quad };
+  }
+
+  function computeStreak(series, asOf) {
+    const last = series[asOf] || 0;
+    if (last === 0) return { dir: 0, days: 0 };
+    const dir = last > 0 ? 1 : -1;
+    let days = 0;
+    for (let i = asOf; i >= 0; i--) {
+      const v = series[i] || 0;
+      if ((dir > 0 && v > 0) || (dir < 0 && v < 0)) days++;
+      else break;
+    }
+    return { dir, days };
+  }
+
+  function getStockFlowSummary(code, inv = "total", asOf = null) {
+    const st = app.flow?.stocks?.[code];
+    const idx = asOf !== null ? asOf : (app.flow?.dates?.length || 1) - 1;
+    if (!st) return { net1: 0, net5: 0, net20: 0, tv1: 0, streak: { dir: 0, days: 0 }, hasFlow: false };
+    const series = [];
+    for (let i = 0; i <= idx; i++) series.push(stockValAt(st, inv, i));
+    const stats = computeWindowStats(series, idx);
+    return {
+      ...stats,
+      tv1: st.tv?.[idx] || 0,
+      chg1: st.ch?.[idx] != null ? st.ch[idx] / 100 : null,
+      streak: computeStreak(series, idx),
+      hasFlow: true,
+    };
+  }
+
+  function getIndustryFlowStats(ic, inv = "total", asOf = null) {
+    const arr = app.flow?.industries?.[ic];
+    const idx = asOf !== null ? asOf : (app.flow?.dates?.length || 1) - 1;
+    if (!arr) return { net1: 0, net5: 0, prev5: 0, momentum: 0, net20: 0, gross20: 0, tv1: 0, up: 0, dn: 0, fl: 0, quad: "watch" };
+    const series = [];
+    for (let i = 0; i <= idx; i++) series.push(indValAt(arr, inv, i));
+    const st = computeWindowStats(series, idx);
+    const row = arr[idx] || [0, 0, 0, 0, 0, 0, 0, 0];
+    return { ...st, tv1: row[4] || 0, up: row[5] || 0, dn: row[6] || 0, fl: row[7] || 0 };
+  }
+
+  function getThemeFlowStats(theme, inv = "total", asOf = null) {
+    const idx = asOf !== null ? asOf : (app.flow?.dates?.length || 1) - 1;
+    const series = new Array(idx + 1).fill(0);
+    let tv1 = 0;
+    let up = 0;
+    let dn = 0;
+    let fl = 0;
+    const seen = new Set();
+    for (const m of theme.members || []) {
+      if (seen.has(m.code)) continue;
+      seen.add(m.code);
+      const st = app.flow?.stocks?.[m.code];
+      if (!st) continue;
+      for (let i = 0; i <= idx; i++) series[i] += stockValAt(st, inv, i);
+      tv1 += st.tv?.[idx] || 0;
+      const ch = st.ch?.[idx] || 0;
+      if (ch > 0) up++;
+      else if (ch < 0) dn++;
+      else fl++;
+    }
+    const stats = computeWindowStats(series, idx);
+    return { ...stats, tv1, up, dn, fl };
+  }
+
+  // ── Navigation & Deep Linking ────────────────────────────────
+  function updateStandaloneLink() {
+    const btn = document.getElementById("btn-open-standalone");
+    if (!btn) return;
+    let hash = "";
+    if (app.view === "map" && app.selectedInd) hash = `#industry/${app.selectedInd}`;
+    else if (app.view === "themes" && app.selectedThemeId) hash = `#theme/${encodeURIComponent(app.selectedThemeId)}`;
+    else if (app.view === "company" && app.selectedCompany) hash = `#company/${app.selectedCompany}`;
+    else if (app.view === "flow") hash = `#flow/${app.flowMode}`;
+    else hash = `#${app.view}`;
+
+    if (window.self !== window.top) {
+      btn.href = `./index.html${hash}`;
+      btn.target = "_blank";
+      btn.textContent = "↗ 獨立新視窗";
+    } else {
+      btn.href = "../index.html";
+      btn.target = "_self";
+      btn.textContent = "🏠 回策略總覽";
+      try {
+        if (window.location.hash !== hash) history.replaceState(null, "", hash);
+      } catch (_) {}
+    }
+  }
+
+  function applyInitialHash() {
+    const h = (window.location.hash || "").replace(/^#/, "");
+    const sp = new URLSearchParams(window.location.search);
+    const qCode = sp.get("code");
+    if (qCode && app.companyByCode.has(qCode)) {
+      app.view = "company";
+      app.selectedCompany = qCode;
+      return;
+    }
+    if (!h) return;
+    const parts = h.split("/");
+    if (parts[0] === "industry" && parts[1] && app.industryByCode.has(parts[1])) {
+      app.view = "map";
+      app.selectedInd = parts[1];
+    } else if (parts[0] === "theme" && parts[1]) {
+      app.view = "themes";
+      app.selectedThemeId = decodeURIComponent(parts[1]);
+    } else if (parts[0] === "company" && parts[1] && app.companyByCode.has(parts[1])) {
+      app.view = "company";
+      app.selectedCompany = parts[1];
+    } else if (parts[0] === "flow") {
+      app.view = "flow";
+      if (parts[1] === "intraday") app.flowMode = "intraday";
+    } else if (["map", "themes", "flow", "company"].includes(parts[0])) {
+      app.view = parts[0];
+    }
+  }
+
+  function setView(view, opts = {}) {
+    stopReplay();
+    app.view = view;
+    if ("ind" in opts) app.selectedInd = opts.ind;
+    if ("themeId" in opts) app.selectedThemeId = opts.themeId;
+    if ("code" in opts && app.companyByCode.has(opts.code)) app.selectedCompany = opts.code;
+    if ("flowMode" in opts) app.flowMode = opts.flowMode;
+    if ("flowScope" in opts) app.flowScope = opts.flowScope;
+
+    document.querySelectorAll("[data-nav]").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-nav") === app.view);
+    });
+    updateStandaloneLink();
+    render();
+
+    if (app.view === "company" && app.selectedCompany) {
+      ensureCompanyFin(app.selectedCompany, false);
+    }
+    if (app.view === "flow" && app.flowMode === "intraday" && !app.intraday && !app.intradayLoading) {
+      fetchIntradayData(false);
+    }
+    try {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (_) {}
+  }
+
+  function updateNavCounts() {
+    const indEl = document.getElementById("nav-cnt-ind");
+    const thmEl = document.getElementById("nav-cnt-thm");
+    if (indEl && app.meta) indEl.textContent = `(${app.meta.industries.length})`;
+    if (thmEl && app.meta) thmEl.textContent = `(${getResolvedThemes().length})`;
+  }
+
+  // ── Async Worker Fetchers (FinMind, Intraday, News) ──────────
+  async function ensureCompanyFin(code, force = false) {
+    const existing = app.finCache.get(code);
+    if (!force && existing && (existing.loading || existing.data)) return;
+    app.finCache.set(code, { loading: true, error: null, data: existing?.data || null, cached: false });
+    if (app.view === "company" && app.selectedCompany === code) render();
+    try {
+      const url = `${API_BASE}/api/company-fin?code=${encodeURIComponent(code)}${force ? "&force=1" : ""}`;
+      const res = await fetch(url, { cache: "no-store" });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error || `HTTP ${res.status}`);
+      app.finCache.set(code, { loading: false, error: null, data: json.data, cached: Boolean(json.cached) });
+    } catch (err) {
+      app.finCache.set(code, {
+        loading: false,
+        error: String(err.message || err),
+        data: existing?.data || null,
+        cached: false,
+      });
+    }
+    if (app.view === "company" && app.selectedCompany === code) render();
+  }
+
+  async function fetchIntradayData(force = false) {
+    if (!app.meta) return;
+    app.intradayLoading = true;
+    app.intradayError = null;
+    if (app.view === "flow" && app.flowMode === "intraday") render();
+    try {
+      const companies = app.meta.companies.map((c) => [c.c, c.m, c.ic, c.n]);
+      const themes = getResolvedThemes().map((t) => ({ id: t.id, codes: (t.members || []).map((m) => m.code) }));
+      const url = `${API_BASE}/api/intraday${force ? "?force=1" : ""}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ companies, themes }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error || `HTTP ${res.status}`);
+      app.intraday = json;
+      app.intradayLoading = false;
+      scheduleIntradayAuto();
+    } catch (err) {
+      app.intradayLoading = false;
+      app.intradayError = String(err.message || err);
+    }
+    if (app.view === "flow" && app.flowMode === "intraday") render();
+  }
+
+  function scheduleIntradayAuto() {
+    clearTimeout(app.intradayAutoTimer);
+    if (app.intradayAuto && app.intraday?.isLive && app.view === "flow" && app.flowMode === "intraday") {
+      app.intradayAutoTimer = setTimeout(() => fetchIntradayData(false), 60_000);
+    }
+  }
+
+  async function fetchLiveNews(force = false) {
+    if (!force && app.newsItems && app.newsItems.length > 0) return;
+    app.newsLoading = true;
+    app.newsError = null;
+    if (app.view === "themes") render();
+    try {
+      const res = await fetch(`${API_BASE}/api/news${force ? "?force=1" : ""}`, { cache: "no-store" });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error || `HTTP ${res.status}`);
+      app.newsItems = json.items || [];
+      app.newsLoading = false;
+    } catch (err) {
+      app.newsLoading = false;
+      app.newsError = String(err.message || err);
+    }
+    if (app.view === "themes") render();
+  }
+
+  // ── Replay Control for 20D Flow ──────────────────────────────
+  function stopReplay() {
+    app.flowPlaying = false;
+    if (app.flowPlayTimer) {
+      clearInterval(app.flowPlayTimer);
+      app.flowPlayTimer = null;
+    }
+  }
+
+  function toggleReplay() {
+    if (app.flowPlaying) {
+      stopReplay();
+      render();
+      return;
+    }
+    const maxIdx = (app.flow?.dates?.length || 1) - 1;
+    const minIdx = Math.min(9, maxIdx);
+    if (app.flowAsOf >= maxIdx) app.flowAsOf = minIdx;
+    app.flowPlaying = true;
+    render();
+    app.flowPlayTimer = setInterval(() => {
+      if (app.flowAsOf >= maxIdx) {
+        stopReplay();
+      } else {
+        app.flowAsOf += 1;
+      }
+      render();
+    }, 850);
+  }
+
+  // ── SVG Chart Renderers ──────────────────────────────────────
+  function buildBubbleSvg(items) {
+    const W = 860;
+    const H = 430;
+    const padL = 62;
+    const padR = 26;
+    const padT = 26;
+    const padB = 42;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+
+    const trans = (v) => {
+      if (app.flowScale === "linear") return v;
+      const sign = v < 0 ? -1 : 1;
+      return sign * Math.pow(Math.abs(v), 0.62);
+    };
+
+    const xs = items.map((d) => trans(d.net5 / 10000));
+    const ys = items.map((d) => trans(d.momentum / 10000));
+    const maxAbsX = Math.max(1.5, ...xs.map((v) => Math.abs(v))) * 1.16;
+    const maxAbsY = Math.max(0.8, ...ys.map((v) => Math.abs(v))) * 1.18;
+    const maxGross = Math.max(1, ...items.map((d) => d.gross20));
+
+    const xToPx = (valYi) => padL + ((trans(valYi) + maxAbsX) / (2 * maxAbsX)) * pw;
+    const yToPx = (valYi) => padT + ((maxAbsY - trans(valYi)) / (2 * maxAbsY)) * ph;
+    const zx = xToPx(0);
+    const zy = yToPx(0);
+
+    // Quadrant shaded zones
+    const zones = `
+      <rect x="${zx}" y="${padT}" width="${padL + pw - zx}" height="${zy - padT}" fill="rgba(244,63,94,0.06)" />
+      <rect x="${zx}" y="${zy}" width="${padL + pw - zx}" height="${padT + ph - zy}" fill="rgba(245,158,11,0.05)" />
+      <rect x="${padL}" y="${padT}" width="${zx - padL}" height="${zy - padT}" fill="rgba(56,189,248,0.05)" />
+      <rect x="${padL}" y="${zy}" width="${zx - padL}" height="${padT + ph - zy}" fill="rgba(16,185,129,0.05)" />
+      <text x="${padL + pw - 8}" y="${padT + 16}" text-anchor="end" fill="#fda4af" font-size="11" font-weight="700" opacity="0.85">🔴 漲潮（5日買超 ＋ 加速）</text>
+      <text x="${padL + pw - 8}" y="${padT + ph - 8}" text-anchor="end" fill="#fcd34d" font-size="11" font-weight="700" opacity="0.85">🟠 輪動（5日買超 ＋ 趨緩）</text>
+      <text x="${padL + 8}" y="${padT + 16}" text-anchor="start" fill="#7dd3fc" font-size="11" font-weight="700" opacity="0.85">🔵 觀望（5日賣超 ＋ 賣壓收斂）</text>
+      <text x="${padL + 8}" y="${padT + ph - 8}" text-anchor="start" fill="#6ee7b7" font-size="11" font-weight="700" opacity="0.85">🟢 退潮（5日賣超 ＋ 賣壓擴大）</text>
+    `;
+
+    // Axes & crosshairs
+    const axes = `
+      <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="#334155" stroke-width="1" />
+      <line x1="${zx}" y1="${padT}" x2="${zx}" y2="${padT + ph}" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1.2" />
+      <line x1="${padL}" y1="${zy}" x2="${padL + pw}" y2="${zy}" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1.2" />
+      <text x="${padL + pw / 2}" y="${H - 8}" text-anchor="middle" fill="#94a3b8" font-size="11">← 賣超 ｜ 近 5 日累計淨買賣超（億元）｜ 買超 →</text>
+      <text x="16" y="${padT + ph / 2}" text-anchor="middle" fill="#94a3b8" font-size="11" transform="rotate(-90 16 ${padT + ph / 2})">動能加速 (近5日−前5日)/5 (億/日)</text>
+    `;
+
+    // Sort bubbles large-first so small bubbles stay clickable on top
+    const ordered = [...items].sort((a, b) => b.gross20 - a.gross20);
+    // Pick top 14 by |net5| or gross20 to always label cleanly
+    const labelSet = new Set(
+      [...items]
+        .sort((a, b) => Math.abs(b.net5) + b.gross20 * 0.25 - (Math.abs(a.net5) + a.gross20 * 0.25))
+        .slice(0, 14)
+        .map((d) => d.key)
+    );
+    if (app.flowSelectedKey) labelSet.add(app.flowSelectedKey);
+
+    let circles = "";
+    let labels = "";
+    for (const d of ordered) {
+      const cx = xToPx(d.net5 / 10000);
+      const cy = yToPx(d.momentum / 10000);
+      const r = 8 + Math.sqrt(d.gross20 / maxGross) * 24;
+      const qm = QUAD_META[d.quad];
+      const isSel = app.flowSelectedKey === d.key;
+      const stroke = isSel ? "#ffffff" : qm.color;
+      const sw = isSel ? 2.6 : 1.3;
+      const op = isSel ? 0.95 : 0.72;
+      circles += `<circle class="bubble-node" data-bubble-key="${esc(d.key)}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${qm.color}" fill-opacity="${isSel ? 0.45 : 0.28}" stroke="${stroke}" stroke-width="${sw}" opacity="${op}" />`;
+      if (labelSet.has(d.key)) {
+        const shortName = d.name.length > 6 ? d.name.slice(0, 6) : d.name;
+        const ly = cy - r - 4 > padT + 12 ? cy - r - 4 : cy + r + 12;
+        labels += `<text x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="${isSel ? "#ffffff" : "#e2e8f0"}" font-size="${isSel ? "11.5" : "10"}" font-weight="${isSel ? "800" : "600"}" style="pointer-events:none;text-shadow:0 1px 3px #020617">${esc(shortName)}</text>`;
+      }
+    }
+
+    return `<svg id="flow-bubble-svg" viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-slate-950/90 border border-slate-800 select-none">${zones}${axes}${circles}${labels}</svg>`;
+  }
+
+  function build20dBarSvg(dates, values) {
+    const W = 760;
+    const H = 190;
+    const padL = 50;
+    const padR = 12;
+    const padT = 16;
+    const padB = 28;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+    const maxAbs = Math.max(100, ...values.map((v) => Math.abs(v))) * 1.12;
+    const zy = padT + ph / 2;
+    const step = pw / Math.max(1, values.length);
+    const bw = Math.max(8, step * 0.62);
+
+    let bars = `<line x1="${padL}" y1="${zy}" x2="${padL + pw}" y2="${zy}" stroke="#475569" stroke-width="1" />`;
+    bars += `<text x="${padL - 6}" y="${padT + 9}" text-anchor="end" fill="#fda4af" font-size="10">${esc(fmtYi(maxAbs, 1, true))}</text>`;
+    bars += `<text x="${padL - 6}" y="${zy + 3}" text-anchor="end" fill="#94a3b8" font-size="10">0</text>`;
+    bars += `<text x="${padL - 6}" y="${padT + ph}" text-anchor="end" fill="#6ee7b7" font-size="10">${esc(fmtYi(-maxAbs, 1, true))}</text>`;
+
+    values.forEach((v, i) => {
+      const h = (Math.abs(v) / maxAbs) * (ph / 2);
+      const x = padL + i * step + (step - bw) / 2;
+      const y = v >= 0 ? zy - h : zy;
+      const color = v >= 0 ? "#f43f5e" : "#10b981";
+      bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" rx="2" fill="${color}" fill-opacity="0.82"><title>${esc(dates[i])}: ${esc(fmtYi(v, 2, true))}</title></rect>`;
+      if (i === 0 || i === values.length - 1 || i % 4 === 0) {
+        bars += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#94a3b8" font-size="9.5">${esc(dates[i].slice(5))}</text>`;
+      }
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-slate-950/90 border border-slate-800">${bars}</svg>`;
+  }
+
+  function buildMonthlyRevSvg(monthlyRev) {
+    if (!monthlyRev || monthlyRev.length === 0) return `<div class="text-slate-500 text-xs py-6 text-center">無月營收歷史資料</div>`;
+    const W = 760;
+    const H = 210;
+    const padL = 54;
+    const padR = 46;
+    const padT = 18;
+    const padB = 30;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+    const maxRev = Math.max(1, ...monthlyRev.map((d) => d.revK || 0)) * 1.12;
+    const yoys = monthlyRev.map((d) => d.yoy).filter((v) => v !== null && Number.isFinite(v));
+    const minYoy = Math.min(-20, ...(yoys.length ? yoys : [0]));
+    const maxYoy = Math.max(30, ...(yoys.length ? yoys : [20]));
+    const yoySpan = Math.max(10, maxYoy - minYoy);
+    const step = pw / monthlyRev.length;
+    const bw = Math.max(6, step * 0.56);
+
+    let out = `<line x1="${padL}" y1="${padT + ph}" x2="${padL + pw}" y2="${padT + ph}" stroke="#334155" />`;
+    out += `<text x="${padL - 6}" y="${padT + 8}" text-anchor="end" fill="#7dd3fc" font-size="10">${esc(fmtRevKToYi(maxRev))}</text>`;
+    out += `<text x="${padL + pw + 6}" y="${padT + 8}" text-anchor="start" fill="#fbbf24" font-size="10">+${maxYoy.toFixed(0)}%</text>`;
+    out += `<text x="${padL + pw + 6}" y="${padT + ph}" text-anchor="start" fill="#fbbf24" font-size="10">${minYoy.toFixed(0)}%</text>`;
+
+    // YoY zero line
+    const y0 = padT + ((maxYoy - 0) / yoySpan) * ph;
+    if (y0 >= padT && y0 <= padT + ph) {
+      out += `<line x1="${padL}" y1="${y0.toFixed(1)}" x2="${padL + pw}" y2="${y0.toFixed(1)}" stroke="#f59e0b" stroke-dasharray="3 3" stroke-opacity="0.45" />`;
+    }
+
+    const pts = [];
+    monthlyRev.forEach((d, i) => {
+      const h = ((d.revK || 0) / maxRev) * ph;
+      const x = padL + i * step + (step - bw) / 2;
+      const y = padT + ph - h;
+      out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" rx="2" fill="#38bdf8" fill-opacity="0.55"><title>${esc(d.ym)} 營收 ${esc(fmtRevKToYi(d.revK))}｜YoY ${esc(fmtSignedPct(d.yoy, 1))}</title></rect>`;
+      if (d.yoy !== null && Number.isFinite(d.yoy)) {
+        const py = padT + ((maxYoy - d.yoy) / yoySpan) * ph;
+        pts.push(`${(x + bw / 2).toFixed(1)},${py.toFixed(1)}`);
+      }
+      if (i === 0 || i === monthlyRev.length - 1 || i % 4 === 0) {
+        out += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#94a3b8" font-size="9">${esc(d.ym.slice(2))}</text>`;
+      }
+    });
+    if (pts.length >= 2) {
+      out += `<polyline fill="none" stroke="#fbbf24" stroke-width="2" points="${pts.join(" ")}" />`;
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-slate-950/90 border border-slate-800">${out}</svg>`;
+  }
+
+  function buildQuarterMarginsSvg(quarters) {
+    if (!quarters || quarters.length === 0) return `<div class="text-slate-500 text-xs py-6 text-center">無季報資料</div>`;
+    const W = 760;
+    const H = 200;
+    const padL = 48;
+    const padR = 16;
+    const padT = 18;
+    const padB = 28;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+    const allPcts = [];
+    quarters.forEach((q) => {
+      if (q.gm !== null) allPcts.push(q.gm);
+      if (q.om !== null) allPcts.push(q.om);
+      if (q.nm !== null) allPcts.push(q.nm);
+    });
+    if (allPcts.length === 0) return `<div class="text-slate-500 text-xs py-6 text-center">無三率資料</div>`;
+    const minP = Math.min(0, ...allPcts) - 5;
+    const maxP = Math.max(15, ...allPcts) + 5;
+    const span = Math.max(10, maxP - minP);
+    const step = pw / Math.max(1, quarters.length - 1);
+    const yPx = (v) => padT + ((maxP - v) / span) * ph;
+
+    let out = `<line x1="${padL}" y1="${yPx(0).toFixed(1)}" x2="${padL + pw}" y2="${yPx(0).toFixed(1)}" stroke="#475569" stroke-dasharray="3 3" />`;
+    out += `<text x="${padL - 6}" y="${padT + 8}" text-anchor="end" fill="#94a3b8" font-size="10">${maxP.toFixed(0)}%</text>`;
+    out += `<text x="${padL - 6}" y="${padT + ph}" text-anchor="end" fill="#94a3b8" font-size="10">${minP.toFixed(0)}%</text>`;
+
+    const seriesCfg = [
+      ["gm", "#38bdf8", "毛利率"],
+      ["om", "#fbbf24", "營益率"],
+      ["nm", "#f43f5e", "淨利率"],
+    ];
+    for (const [key, color, label] of seriesCfg) {
+      const pts = [];
+      quarters.forEach((q, i) => {
+        if (q[key] === null || !Number.isFinite(q[key])) return;
+        const x = quarters.length === 1 ? padL + pw / 2 : padL + i * step;
+        const y = yPx(q[key]);
+        pts.push({ x, y, v: q[key], p: q.period });
+      });
+      if (pts.length >= 2) {
+        out += `<polyline fill="none" stroke="${color}" stroke-width="2.2" points="${pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" />`;
+      }
+      pts.forEach((p) => {
+        out += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="${color}"><title>${esc(p.p)} ${label}: ${p.v.toFixed(2)}%</title></circle>`;
+      });
+    }
+    quarters.forEach((q, i) => {
+      const x = quarters.length === 1 ? padL + pw / 2 : padL + i * step;
+      out += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#94a3b8" font-size="9.5">${esc(q.period.slice(2))}</text>`;
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-slate-950/90 border border-slate-800">${out}</svg>`;
+  }
+
+  function buildIntradayTimelineSvg(snaps, scope, key) {
+    const pts = [];
+    for (const s of snaps || []) {
+      const bucket = scope === "industry" ? s.ind : s.thm;
+      const v = bucket?.[key];
+      if (Array.isArray(v)) pts.push({ time: s.time, share: v[1], wtd: v[2], amtM: v[0] });
+    }
+    if (pts.length < 2) {
+      return `<div class="text-[11px] text-slate-500 py-3">盤中累計快照不足 2 筆（目前 ${pts.length} 筆），盤中持續開啟將自動繪製成交比重走勢線。</div>`;
+    }
+    const W = 520;
+    const H = 120;
+    const padL = 40;
+    const padR = 14;
+    const padT = 12;
+    const padB = 22;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+    const shares = pts.map((p) => p.share);
+    const minS = Math.max(0, Math.min(...shares) * 0.9);
+    const maxS = Math.max(minS + 0.5, Math.max(...shares) * 1.1);
+    const step = pw / Math.max(1, pts.length - 1);
+    const poly = pts
+      .map((p, i) => `${(padL + i * step).toFixed(1)},${(padT + ((maxS - p.share) / (maxS - minS)) * ph).toFixed(1)}`)
+      .join(" ");
+    return `
+      <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800">
+        <text x="${padL - 4}" y="${padT + 8}" text-anchor="end" fill="#7dd3fc" font-size="9.5">${maxS.toFixed(1)}%</text>
+        <text x="${padL - 4}" y="${padT + ph}" text-anchor="end" fill="#7dd3fc" font-size="9.5">${minS.toFixed(1)}%</text>
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2" points="${poly}" />
+        <text x="${padL}" y="${H - 5}" fill="#94a3b8" font-size="9">${esc(pts[0].time)}</text>
+        <text x="${padL + pw}" y="${H - 5}" text-anchor="end" fill="#94a3b8" font-size="9">${esc(pts[pts.length - 1].time)}</text>
+      </svg>`;
+  }
+
+  // ── VIEW 1: 產業地圖 ─────────────────────────────────────────
+  function renderMapView() {
+    if (app.selectedInd && app.industryByCode.has(app.selectedInd)) {
+      return renderIndustryDetail(app.selectedInd);
+    }
+
+    const q = app.mapSearch.trim().toLowerCase();
+    const indCards = app.meta.industries.map((ind) => {
+      const comps = app.companiesByInd.get(ind.code) || [];
+      const filteredComps = comps.filter((c) => app.mapMarket === "ALL" || c.m === app.mapMarket);
+      const lCount = comps.filter((c) => c.m === "L").length;
+      const oCount = comps.length - lCount;
+      const flow = getIndustryFlowStats(ind.code, "total");
+      const starred = isStarred("starredIndustries", ind.code);
+      const hasNote = Boolean((app.user.industryNotes[ind.code] || "").trim());
+      const matchDirect =
+        !q ||
+        ind.name.toLowerCase().includes(q) ||
+        ind.code.includes(q) ||
+        (ind.desc || "").toLowerCase().includes(q);
+      const matchedStocks = q
+        ? filteredComps.filter((c) => c.c.includes(q) || c.n.toLowerCase().includes(q))
+        : [];
+      return { ind, count: filteredComps.length, lCount, oCount, flow, starred, hasNote, matchDirect, matchedStocks };
+    });
+
+    const visible = indCards.filter((x) => {
+      if (app.mapStarOnly && !x.starred) return false;
+      if (app.mapMarket !== "ALL" && x.count === 0) return false;
+      if (q && !x.matchDirect && x.matchedStocks.length === 0) return false;
+      return true;
+    });
+
+    const sortFn = (a, b) => {
+      if (app.mapSort === "flow5") return b.flow.net5 - a.flow.net5;
+      if (app.mapSort === "count") return b.count - a.count;
+      if (app.mapSort === "star") return Number(b.starred) - Number(a.starred) || b.flow.net5 - a.flow.net5;
+      return a.ind.code.localeCompare(b.ind.code);
+    };
+
+    const totalStocksShown = visible.reduce((s, x) => s + x.count, 0);
+    const starIndCnt = app.user.starredIndustries.length;
+    const starCompCnt = app.user.starredCompanies.length;
+
+    let html = `
+      <section class="rounded-2xl border border-slate-700/80 bg-slate-900/80 p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2 flex-wrap flex-1">
+          <input id="map-search-input" type="text" value="${esc(app.mapSearch)}" placeholder="篩選產業名稱、關鍵字或成分股（如 半導體、2308）..." class="w-full sm:w-72 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+          <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+            ${[["ALL", "全部"], ["L", "上市"], ["O", "上櫃"]]
+              .map(
+                ([k, lbl]) =>
+                  `<button type="button" data-map-mkt="${k}" class="px-2.5 py-1.5 font-semibold cursor-pointer ${app.mapMarket === k ? "bg-sky-600 text-white" : "text-slate-300 hover:bg-slate-800"}">${lbl}</button>`
+              )
+              .join("")}
+          </div>
+          <button type="button" id="btn-map-star-only" class="px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer ${app.mapStarOnly ? "bg-amber-500/25 border-amber-400 text-amber-200" : "bg-slate-950 border-slate-700 text-slate-300 hover:bg-slate-800"}">
+            ⭐ 星號產業 (${starIndCnt})
+          </button>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-slate-400">排序：</span>
+          <select id="map-sort-select" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200">
+            <option value="code" ${app.mapSort === "code" ? "selected" : ""}>預設產業代碼</option>
+            <option value="flow5" ${app.mapSort === "flow5" ? "selected" : ""}>近 5 日法人淨買超</option>
+            <option value="count" ${app.mapSort === "count" ? "selected" : ""}>公司家數多→少</option>
+            <option value="star" ${app.mapSort === "star" ? "selected" : ""}>星號優先</option>
+          </select>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 font-mono">${visible.length} 產業 · ${totalStocksShown} 家</span>
+        </div>
+      </section>
+    `;
+
+    // Quick Starred Companies Strip if user has starred stocks
+    if (starCompCnt > 0 && !q) {
+      const chips = app.user.starredCompanies
+        .map((code) => app.companyByCode.get(code))
+        .filter(Boolean)
+        .slice(0, 16)
+        .map((c) => {
+          const fl = getStockFlowSummary(c.c);
+          return `<button type="button" data-open-company="${esc(c.c)}" class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-amber-500/35 text-xs flex items-center gap-1.5 cursor-pointer">
+            <span class="font-mono text-amber-300 font-bold">${esc(c.c)}</span>
+            <span class="text-slate-200">${esc(c.n)}</span>
+            <span class="font-mono text-[11px] ${twColor(fl.net5)}">${esc(fmtYi(fl.net5, 1, true))}</span>
+          </button>`;
+        })
+        .join("");
+      html += `
+        <section class="rounded-2xl border border-amber-500/30 bg-amber-950/10 px-4 py-2.5 flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold text-amber-200">⭐ 追蹤個股 (${starCompCnt})：</span>
+          ${chips}
+        </section>`;
+    }
+
+    if (visible.length === 0) {
+      html += `<div class="rounded-2xl border border-slate-700 bg-slate-900/70 p-10 text-center text-sm text-slate-400">沒有符合條件的產業，請清除篩選條件。</div>`;
+      return html;
+    }
+
+    for (const cluster of CLUSTER_ORDER) {
+      const group = visible.filter((x) => x.ind.cluster === cluster).sort(sortFn);
+      if (group.length === 0) continue;
+      const clusterCount = group.reduce((s, x) => s + x.count, 0);
+      const clusterNet5 = group.reduce((s, x) => s + x.flow.net5, 0);
+      html += `
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm md:text-base font-extrabold text-white">${esc(cluster)}</h2>
+              <span class="text-xs text-slate-400 font-mono">${group.length} 產業 · ${clusterCount} 家</span>
+            </div>
+            <span class="text-xs font-mono font-bold ${twColor(clusterNet5)}">近5日法人 ${esc(fmtYi(clusterNet5, 1, true))}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+            ${group
+              .map((x) => {
+                const qm = QUAD_META[x.flow.quad];
+                const matchChips =
+                  q && x.matchedStocks.length > 0
+                    ? `<div class="flex flex-wrap gap-1 pt-1 border-t border-slate-800">${x.matchedStocks
+                        .slice(0, 4)
+                        .map(
+                          (c) =>
+                            `<span data-open-company="${esc(c.c)}" class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-[10px] text-sky-200 hover:bg-sky-500/35 cursor-pointer">${esc(c.c)} ${esc(c.n)}</span>`
+                        )
+                        .join("")}</div>`
+                    : "";
+                return `
+                  <article data-open-ind="${esc(x.ind.code)}" class="card-hover cursor-pointer rounded-2xl border ${x.starred ? "border-amber-400/50 bg-slate-900" : "border-slate-700/80 bg-slate-900/75"} p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[11px] text-slate-300 shrink-0">${esc(x.ind.code)}</span>
+                          <h3 class="text-sm font-extrabold text-white truncate">${esc(x.ind.name)}</h3>
+                          ${x.hasNote ? `<span title="已有雲端研究筆記" class="text-[11px]">📝</span>` : ""}
+                        </div>
+                        <button type="button" data-star-ind="${esc(x.ind.code)}" class="text-base leading-none cursor-pointer px-1 ${x.starred ? "text-amber-400" : "text-slate-600 hover:text-amber-300"}" title="加入/取消星號">${x.starred ? "★" : "☆"}</button>
+                      </div>
+                      <p class="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">${esc(x.ind.desc || "")}</p>
+                    </div>
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between gap-1 text-[11px]">
+                        <span class="text-slate-400 font-mono">${x.count} 家 <span class="text-slate-500">(市${x.lCount}/櫃${x.oCount})</span></span>
+                        <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${qm.badge}">${qm.label}</span>
+                      </div>
+                      <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-800/90">
+                        <span class="text-slate-400 text-[11px]">5日三大法人</span>
+                        <span class="font-mono font-extrabold ${twColor(x.flow.net5)}">${esc(fmtYi(x.flow.net5, 1, true))}</span>
+                      </div>
+                      ${matchChips}
+                    </div>
+                  </article>`;
+              })
+              .join("")}
+          </div>
+        </section>`;
+    }
+
+    return html;
+  }
+
+  function renderIndustryDetail(ic) {
+    const ind = app.industryByCode.get(ic);
+    const comps = app.companiesByInd.get(ic) || [];
+    const starred = isStarred("starredIndustries", ic);
+    const note = app.user.industryNotes[ic] || "";
+    const flowAll = getIndustryFlowStats(ic, "total");
+    const flowF = getIndustryFlowStats(ic, "foreign");
+    const flowT = getIndustryFlowStats(ic, "trust");
+    const flowD = getIndustryFlowStats(ic, "dealer");
+    const qm = QUAD_META[flowAll.quad];
+
+    const q = app.indCompSearch.trim().toLowerCase();
+    const rows = comps
+      .filter((c) => {
+        if (app.indCompMarket !== "ALL" && c.m !== app.indCompMarket) return false;
+        if (app.indCompStarOnly && !isStarred("starredCompanies", c.c)) return false;
+        if (q && !c.c.includes(q) && !c.n.toLowerCase().includes(q)) return false;
+        return true;
+      })
+      .map((c) => ({
+        c,
+        snap: parseCompanySnap(c),
+        fl: getStockFlowSummary(c.c, "total"),
+        starred: isStarred("starredCompanies", c.c),
+      }));
+
+    rows.sort((a, b) => {
+      if (app.indCompSort === "flow20") return b.fl.net20 - a.fl.net20;
+      if (app.indCompSort === "close") return (b.snap.close ?? -1) - (a.snap.close ?? -1);
+      if (app.indCompSort === "pe") return (a.snap.pe ?? 99999) - (b.snap.pe ?? 99999);
+      if (app.indCompSort === "yoy") return (b.snap.ryoy ?? -9999) - (a.snap.ryoy ?? -9999);
+      if (app.indCompSort === "cap") return (b.c.cap ?? -1) - (a.c.cap ?? -1);
+      return b.fl.net5 - a.fl.net5;
+    });
+
+    return `
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <button type="button" id="btn-back-map" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 cursor-pointer">← 返回 35 產業地圖</button>
+        <button type="button" data-jump-flow-ind="${esc(ic)}" class="px-3 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/50 text-xs font-bold text-sky-200 cursor-pointer">🌊 在資金輪動圖檢視此產業 →</button>
+      </div>
+
+      <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 md:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-xs text-slate-300">${esc(ind.code)}</span>
+              <h1 class="text-xl font-extrabold text-white">${esc(ind.name)}</h1>
+              <span class="px-2 py-0.5 rounded-full bg-slate-800 text-[11px] text-slate-300">${esc(ind.cluster)}</span>
+              <span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${qm.badge}">${qm.label} · ${qm.desc}</span>
+            </div>
+            <p class="text-xs text-slate-400">${esc(ind.desc || "")}（共 ${comps.length} 家上市櫃公司）</p>
+          </div>
+          <button type="button" data-star-ind="${esc(ic)}" class="px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer ${starred ? "bg-amber-500/20 border-amber-400 text-amber-200" : "bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"}">
+            ${starred ? "★ 已加星號" : "☆ 加入星號"}
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 text-xs">
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-slate-400 text-[11px]">5日 三大法人合計</div>
+            <div class="text-base font-mono font-extrabold mt-0.5 ${twColor(flowAll.net5)}">${esc(fmtYi(flowAll.net5, 1, true))}</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">20日 ${esc(fmtYi(flowAll.net20, 1, true))}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-slate-400 text-[11px]">5日 外資</div>
+            <div class="text-base font-mono font-extrabold mt-0.5 ${twColor(flowF.net5)}">${esc(fmtYi(flowF.net5, 1, true))}</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">20日 ${esc(fmtYi(flowF.net20, 1, true))}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-slate-400 text-[11px]">5日 投信</div>
+            <div class="text-base font-mono font-extrabold mt-0.5 ${twColor(flowT.net5)}">${esc(fmtYi(flowT.net5, 1, true))}</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">20日 ${esc(fmtYi(flowT.net20, 1, true))}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-slate-400 text-[11px]">5日 自營商</div>
+            <div class="text-base font-mono font-extrabold mt-0.5 ${twColor(flowD.net5)}">${esc(fmtYi(flowD.net5, 1, true))}</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">20日 ${esc(fmtYi(flowD.net20, 1, true))}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-slate-400 text-[11px]">最近交易日漲跌家數</div>
+            <div class="text-sm font-mono font-bold mt-1">
+              <span class="text-rose-400">▲${flowAll.up}</span> / <span class="text-emerald-400">▼${flowAll.dn}</span> / <span class="text-slate-400">─${flowAll.fl}</span>
+            </div>
+            <div class="text-[10px] text-slate-500 mt-0.5">成交額 ${esc(fmtYi(flowAll.tv1, 1, false))}</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-slate-300">📝 產業研究筆記（自動同步雲端）</label>
+          <textarea id="ind-note-area" data-note-bucket="industryNotes" data-note-key="${esc(ic)}" rows="2" placeholder="記錄此產業的景氣循環、龍頭觀察或法說重點..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-sky-400">${esc(note)}</textarea>
+        </div>
+      </section>
+
+      <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 space-y-3 text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <input id="ind-comp-search" type="text" value="${esc(app.indCompSearch)}" placeholder="搜尋股號或名稱..." class="w-48 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+              ${[["ALL", "全部"], ["L", "上市"], ["O", "上櫃"]]
+                .map(
+                  ([k, lbl]) =>
+                    `<button type="button" data-ind-mkt="${k}" class="px-2.5 py-1 font-semibold cursor-pointer ${app.indCompMarket === k ? "bg-sky-600 text-white" : "text-slate-300 hover:bg-slate-800"}">${lbl}</button>`
+                )
+                .join("")}
+            </div>
+            <button type="button" id="btn-ind-star-only" class="px-2.5 py-1 rounded-lg border font-semibold cursor-pointer ${app.indCompStarOnly ? "bg-amber-500/25 border-amber-400 text-amber-200" : "bg-slate-950 border-slate-700 text-slate-300"}">⭐ 僅星號</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400">排序：</span>
+            <select id="ind-comp-sort" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200">
+              <option value="flow5" ${app.indCompSort === "flow5" ? "selected" : ""}>近 5 日法人淨額</option>
+              <option value="flow20" ${app.indCompSort === "flow20" ? "selected" : ""}>近 20 日法人淨額</option>
+              <option value="yoy" ${app.indCompSort === "yoy" ? "selected" : ""}>月營收 YoY%</option>
+              <option value="pe" ${app.indCompSort === "pe" ? "selected" : ""}>本益比 (低→高)</option>
+              <option value="cap" ${app.indCompSort === "cap" ? "selected" : ""}>股本 (大→小)</option>
+              <option value="close" ${app.indCompSort === "close" ? "selected" : ""}>股價 (高→低)</option>
+            </select>
+            <span class="text-slate-400 font-mono">顯示 ${rows.length} 檔</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto tbl-scroll rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+            <thead class="bg-slate-950 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2.5 px-2.5 w-8">⭐</th>
+                <th class="py-2.5 px-2.5">股號 / 名稱</th>
+                <th class="py-2.5 px-2.5 text-right">收盤價</th>
+                <th class="py-2.5 px-2.5 text-right">5日法人</th>
+                <th class="py-2.5 px-2.5 text-right">20日法人</th>
+                <th class="py-2.5 px-2.5 text-center">連買賣</th>
+                <th class="py-2.5 px-2.5 text-right">月營收YoY</th>
+                <th class="py-2.5 px-2.5 text-right">PE / PB</th>
+                <th class="py-2.5 px-2.5 text-right">股本(億)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80">
+              ${rows
+                .map(({ c, snap, fl, starred: st }) => {
+                  const streakTxt =
+                    fl.streak.days >= 2
+                      ? `<span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${fl.streak.dir > 0 ? "bg-rose-500/15 border-rose-400/40 text-rose-300" : "bg-emerald-500/15 border-emerald-400/40 text-emerald-300"}">${fl.streak.dir > 0 ? "連買" : "連賣"}${fl.streak.days}日</span>`
+                      : `<span class="text-slate-600">—</span>`;
+                  return `
+                    <tr class="row-click" data-open-company="${esc(c.c)}">
+                      <td class="py-2 px-2.5" data-stop-row="1">
+                        <button type="button" data-star-comp="${esc(c.c)}" class="text-sm cursor-pointer ${st ? "text-amber-400" : "text-slate-600 hover:text-amber-300"}">${st ? "★" : "☆"}</button>
+                      </td>
+                      <td class="py-2 px-2.5">
+                        <span class="font-mono font-bold text-sky-300">${esc(c.c)}</span>
+                        <span class="ml-1.5 font-semibold text-white">${esc(c.n)}</span>
+                        <span class="ml-1 text-[10px] px-1 py-0.2 rounded bg-slate-800 text-slate-400">${c.m === "L" ? "市" : "櫃"}</span>
+                      </td>
+                      <td class="py-2 px-2.5 text-right font-mono text-slate-200">${snap.close !== null ? snap.close.toFixed(2) : "—"}</td>
+                      <td class="py-2 px-2.5 text-right font-mono font-bold ${twColor(fl.net5)}">${esc(fmtYi(fl.net5, 1, true))}</td>
+                      <td class="py-2 px-2.5 text-right font-mono ${twColor(fl.net20)}">${esc(fmtYi(fl.net20, 1, true))}</td>
+                      <td class="py-2 px-2.5 text-center">${streakTxt}</td>
+                      <td class="py-2 px-2.5 text-right font-mono ${twColor(snap.ryoy)}">${esc(fmtSignedPct(snap.ryoy, 1))}</td>
+                      <td class="py-2 px-2.5 text-right font-mono text-slate-300">${snap.pe !== null ? snap.pe.toFixed(1) : "—"} / ${snap.pb !== null ? snap.pb.toFixed(2) : "—"}</td>
+                      <td class="py-2 px-2.5 text-right font-mono text-slate-400">${c.cap !== null ? Number(c.cap).toFixed(1) : "—"}</td>
+                    </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+  }
+
+  // ── VIEW 2: 新題材 ───────────────────────────────────────────
+  function renderThemesView() {
+    const allThemes = getResolvedThemes();
+    if (app.selectedThemeId) {
+      const th = allThemes.find((t) => t.id === app.selectedThemeId);
+      if (th) return renderThemeDetail(th);
+      app.selectedThemeId = null;
+    }
+
+    const categories = ["ALL", ...Array.from(new Set(allThemes.map((t) => t.category || "自訂題材")))];
+    const visible = allThemes
+      .filter((t) => (app.themeCat === "ALL" || (t.category || "自訂題材") === app.themeCat))
+      .filter((t) => (!app.themeStarOnly || isStarred("starredThemes", t.id)))
+      .map((t) => ({
+        theme: t,
+        flow: getThemeFlowStats(t, "total"),
+        starred: isStarred("starredThemes", t.id),
+        hasNote: Boolean((app.user.themeNotes[t.id] || "").trim()),
+      }));
+
+    const deletedBuiltins = (app.user.deletedThemes || []).filter((id) =>
+      (app.meta.builtin_themes || []).some((b) => b.id === id)
+    );
+
+    let newsDrawerHtml = "";
+    if (app.newsOpen) {
+      let body = "";
+      if (app.newsLoading) {
+        body = `<div class="py-6 text-center text-slate-400">⏳ 正在從 Cloudflare 雲端抓取鉅亨網與 Yahoo 奇摩股市即時題材新聞...</div>`;
+      } else if (app.newsError) {
+        body = `<div class="py-4 text-rose-300">⚠️ 抓取失敗：${esc(app.newsError)}</div>`;
+      } else if (app.newsItems && app.newsItems.length > 0) {
+        body = `<div class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-96 overflow-y-auto tbl-scroll pr-1">
+          ${app.newsItems
+            .map(
+              (n) => `
+            <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5 flex flex-col justify-between gap-1.5">
+              <a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener" class="text-xs font-semibold text-slate-100 hover:text-sky-300 leading-snug no-underline">${esc(n.title)}</a>
+              <div class="flex items-center justify-between gap-2 flex-wrap text-[10px]">
+                <span class="text-slate-400">${esc(n.sourceName)} · ${esc(n.publishedAt || "")}</span>
+                <div class="flex items-center gap-1 flex-wrap">
+                  ${(n.codes || [])
+                    .filter((c) => app.companyByCode.has(c))
+                    .map((c) => {
+                      const nm = app.companyByCode.get(c)?.n || "";
+                      return `<button type="button" data-open-company="${esc(c)}" class="px-1.5 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 font-mono cursor-pointer">${esc(c)} ${esc(nm)}</button>`;
+                    })
+                    .join("")}
+                </div>
+              </div>
+            </div>`
+            )
+            .join("")}
+        </div>`;
+      } else {
+        body = `<div class="py-4 text-slate-400">目前無新聞資料。</div>`;
+      }
+      newsDrawerHtml = `
+        <section class="rounded-2xl border border-sky-500/35 bg-slate-900/90 p-4 space-y-3 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-extrabold text-sky-200">📰 台股即時題材新聞（鉅亨網 ＋ Yahoo奇摩股市｜點股號直達個股財報）</div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-refresh-news" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer">🔄 重新抓取</button>
+              <button type="button" id="btn-toggle-news" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 cursor-pointer">收合</button>
+            </div>
+          </div>
+          ${body}
+        </section>`;
+    }
+
+    let html = `
+      <section class="rounded-2xl border border-slate-700/80 bg-slate-900/80 p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          ${categories
+            .map(
+              (cat) =>
+                `<button type="button" data-theme-cat="${esc(cat)}" class="px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer ${app.themeCat === cat ? "bg-sky-600 border-sky-500 text-white" : "bg-slate-950 border-slate-700 text-slate-300 hover:bg-slate-800"}">${cat === "ALL" ? "全部分類" : esc(cat)}</button>`
+            )
+            .join("")}
+          <button type="button" id="btn-theme-star-only" class="px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer ${app.themeStarOnly ? "bg-amber-500/25 border-amber-400 text-amber-200" : "bg-slate-950 border-slate-700 text-slate-300"}">⭐ 星號題材 (${app.user.starredThemes.length})</button>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="btn-toggle-news" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-sky-200 font-bold cursor-pointer">
+            📰 ${app.newsOpen ? "隱藏" : "即時題材新聞"}
+          </button>
+          <button type="button" id="btn-new-theme" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer">
+            ➕ 新增自訂題材
+          </button>
+          ${
+            deletedBuiltins.length > 0
+              ? `<button type="button" id="btn-restore-themes" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 cursor-pointer">↺ 還原已刪除內建 (${deletedBuiltins.length})</button>`
+              : ""
+          }
+        </div>
+      </section>
+      ${newsDrawerHtml}
+    `;
+
+    // Group visible by category
+    const grouped = new Map();
+    for (const item of visible) {
+      const cat = item.theme.category || "自訂題材";
+      if (!grouped.has(cat)) grouped.set(cat, []);
+      grouped.get(cat).push(item);
+    }
+
+    for (const [cat, items] of grouped.entries()) {
+      html += `
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm md:text-base font-extrabold text-white">${esc(cat)} <span class="text-xs font-normal text-slate-400">(${items.length})</span></h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${items
+              .map(({ theme, flow, starred, hasNote }) => {
+                const qm = QUAD_META[flow.quad];
+                const samplePills = (theme.members || [])
+                  .slice(0, 5)
+                  .map((m) => {
+                    const comp = app.companyByCode.get(m.code);
+                    return `<span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 font-mono">${esc(m.code)} ${esc(comp?.n || "")}</span>`;
+                  })
+                  .join("");
+                return `
+                  <article data-open-theme="${esc(theme.id)}" class="card-hover cursor-pointer rounded-2xl border ${starred ? "border-amber-400/50 bg-slate-900" : "border-slate-700/80 bg-slate-900/75"} p-4 flex flex-col justify-between gap-3">
+                    <div class="space-y-2">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <h3 class="text-base font-extrabold text-white">${esc(theme.name)}</h3>
+                          ${!theme.isBuiltin ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-[10px] text-emerald-200 font-bold">自訂</span>` : ""}
+                          ${theme.isBuiltin && theme.isCustomized ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-[10px] text-sky-200">已編輯</span>` : ""}
+                          ${hasNote ? `<span title="已有筆記">📝</span>` : ""}
+                        </div>
+                        <button type="button" data-star-theme="${esc(theme.id)}" class="text-base leading-none cursor-pointer px-1 ${starred ? "text-amber-400" : "text-slate-600 hover:text-amber-300"}">${starred ? "★" : "☆"}</button>
+                      </div>
+                      <p class="text-xs text-slate-300 leading-relaxed">${esc(theme.tagline || theme.description || "")}</p>
+                      <div class="flex flex-wrap gap-1">${samplePills}${theme.members.length > 5 ? `<span class="text-[10px] text-slate-500 self-center">+${theme.members.length - 5} 檔</span>` : ""}</div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-xs">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-slate-400 font-mono">${theme.members.length} 檔</span>
+                        <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${qm.badge}">${qm.label}</span>
+                      </div>
+                      <span class="font-mono font-extrabold ${twColor(flow.net5)}">5日 ${esc(fmtYi(flow.net5, 1, true))}</span>
+                    </div>
+                  </article>`;
+              })
+              .join("")}
+          </div>
+        </section>`;
+    }
+
+    return html;
+  }
+
+  function renderThemeDetail(theme) {
+    const starred = isStarred("starredThemes", theme.id);
+    const note = app.user.themeNotes[theme.id] || "";
+    const flowAll = getThemeFlowStats(theme, "total");
+    const flowF = getThemeFlowStats(theme, "foreign");
+    const flowT = getThemeFlowStats(theme, "trust");
+    const qm = QUAD_META[flowAll.quad];
+    const srcUrl = safeUrl(theme.source?.url);
+
+    const memberRows = (theme.members || []).map((m) => {
+      const c = app.companyByCode.get(m.code);
+      const snap = c ? parseCompanySnap(c) : {};
+      const fl = getStockFlowSummary(m.code, "total");
+      return { m, c, snap, fl, starred: isStarred("starredCompanies", m.code) };
+    });
+
+    return `
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <button type="button" id="btn-back-themes" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 cursor-pointer">← 返回新題材總覽</button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" data-jump-flow-theme="${esc(theme.id)}" class="px-3 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/50 text-xs font-bold text-sky-200 cursor-pointer">🌊 看題材資金輪動</button>
+          <button type="button" data-edit-theme="${esc(theme.id)}" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 cursor-pointer">✏️ 編輯題材</button>
+          <button type="button" data-delete-theme="${esc(theme.id)}" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-xs font-semibold text-rose-200 cursor-pointer">🗑️ 刪除</button>
+        </div>
+      </div>
+
+      <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 md:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full bg-slate-800 text-[11px] text-sky-300 font-semibold">${esc(theme.category || "自訂題材")}</span>
+              <h1 class="text-xl font-extrabold text-white">${esc(theme.name)}</h1>
+              <span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${qm.badge}">${qm.label} · ${qm.desc}</span>
+            </div>
+            <p class="text-xs font-semibold text-amber-200">${esc(theme.tagline || "")}</p>
+            <p class="text-xs text-slate-300 leading-relaxed max-w-4xl">${esc(theme.description || "")}</p>
+            ${
+              srcUrl
+                ? `<div class="text-[11px] text-slate-400">參考來源：<a href="${esc(srcUrl)}" target="_blank" rel="noopener" class="text-sky-400 hover:underline">${esc(theme.source?.title || srcUrl)} (${esc(theme.source?.sourceName || "外部連結")}) ↗</a></div>`
+                : ""
+            }
+          </div>
+          <button type="button" data-star-theme="${esc(theme.id)}" class="px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer shrink-0 ${starred ? "bg-amber-500/20 border-amber-400 text-amber-200" : "bg-slate-800 border-slate-600 text-slate-300"}">
+            ${starred ? "★ 已加星號" : "☆ 加入星號"}
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-xs">
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-slate-400 text-[11px]">題材 5 日三大法人</div>
+            <div class="text-base font-mono font-extrabold mt-0.5 ${twColor(flowAll.net5)}">${esc(fmtYi(flowAll.net5, 1, true))}</div>
+            <div class="text-[10px] text-slate-500">20日 ${esc(fmtYi(flowAll.net20, 1, true))}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-slate-400 text-[11px]">題材 5 日外資</div>
+            <div class="text-base font-mono font-extrabold mt-0.5 ${twColor(flowF.net5)}">${esc(fmtYi(flowF.net5, 1, true))}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-slate-400 text-[11px]">題材 5 日投信</div>
+            <div class="text-base font-mono font-extrabold mt-0.5 ${twColor(flowT.net5)}">${esc(fmtYi(flowT.net5, 1, true))}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-slate-400 text-[11px]">最近交易日漲跌家數</div>
+            <div class="text-sm font-mono font-bold mt-1">
+              <span class="text-rose-400">▲${flowAll.up}</span> / <span class="text-emerald-400">▼${flowAll.dn}</span> / <span class="text-slate-400">─${flowAll.fl}</span>
+            </div>
+            <div class="text-[10px] text-slate-500">共 ${theme.members.length} 檔成分股</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-slate-300">📝 題材研究筆記（自動同步雲端）</label>
+          <textarea data-note-bucket="themeNotes" data-note-key="${esc(theme.id)}" rows="2" placeholder="記錄供應鏈瓶頸、關鍵法說進度與強勢領漲股..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-sky-400">${esc(note)}</textarea>
+        </div>
+      </section>
+
+      <!-- Add Member Inline Form -->
+      <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 space-y-3 text-xs">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-white">🔗 供應鏈節點與成分股 (${memberRows.length} 檔)</h2>
+          <form id="form-add-theme-member" data-theme-id="${esc(theme.id)}" class="flex items-center gap-1.5 flex-wrap">
+            <input id="add-m-code" type="text" placeholder="股號 (如 2308)" required class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100 font-mono" />
+            <input id="add-m-stage" type="text" placeholder="供應鏈環節 (如 減速機)" class="w-36 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+            <input id="add-m-role" type="text" placeholder="角色說明 (選填)" class="w-44 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer">➕ 加入個股</button>
+          </form>
+        </div>
+
+        <div class="overflow-x-auto tbl-scroll rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+            <thead class="bg-slate-950 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2.5 px-2.5 w-8">⭐</th>
+                <th class="py-2.5 px-2.5">股號 / 名稱</th>
+                <th class="py-2.5 px-2.5">供應鏈環節</th>
+                <th class="py-2.5 px-2.5">角色定位</th>
+                <th class="py-2.5 px-2.5 text-right">收盤價</th>
+                <th class="py-2.5 px-2.5 text-right">5日法人</th>
+                <th class="py-2.5 px-2.5 text-right">20日法人</th>
+                <th class="py-2.5 px-2.5 text-center">連買賣</th>
+                <th class="py-2.5 px-2.5 text-right">月營收YoY</th>
+                <th class="py-2.5 px-2.5 text-center">移除</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80">
+              ${memberRows
+                .map(({ m, c, snap, fl, starred: st }) => {
+                  const streakTxt =
+                    fl.streak.days >= 2
+                      ? `<span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${fl.streak.dir > 0 ? "bg-rose-500/15 border-rose-400/40 text-rose-300" : "bg-emerald-500/15 border-emerald-400/40 text-emerald-300"}">${fl.streak.dir > 0 ? "連買" : "連賣"}${fl.streak.days}日</span>`
+                      : `<span class="text-slate-600">—</span>`;
+                  return `
+                    <tr class="row-click" data-open-company="${esc(m.code)}">
+                      <td class="py-2 px-2.5" data-stop-row="1">
+                        <button type="button" data-star-comp="${esc(m.code)}" class="text-sm cursor-pointer ${st ? "text-amber-400" : "text-slate-600 hover:text-amber-300"}">${st ? "★" : "☆"}</button>
+                      </td>
+                      <td class="py-2 px-2.5">
+                        <span class="font-mono font-bold text-sky-300">${esc(m.code)}</span>
+                        <span class="ml-1.5 font-semibold text-white">${esc(c?.n || "(興櫃/非上市櫃)")}</span>
+                      </td>
+                      <td class="py-2 px-2.5"><span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-sky-200 text-[11px]">${esc(m.stage || "核心")}</span></td>
+                      <td class="py-2 px-2.5 text-slate-300 max-w-xs truncate" title="${esc(m.role || "")}">${esc(m.role || "—")}</td>
+                      <td class="py-2 px-2.5 text-right font-mono text-slate-200">${snap.close != null ? snap.close.toFixed(2) : "—"}</td>
+                      <td class="py-2 px-2.5 text-right font-mono font-bold ${twColor(fl.net5)}">${esc(fmtYi(fl.net5, 1, true))}</td>
+                      <td class="py-2 px-2.5 text-right font-mono ${twColor(fl.net20)}">${esc(fmtYi(fl.net20, 1, true))}</td>
+                      <td class="py-2 px-2.5 text-center">${streakTxt}</td>
+                      <td class="py-2 px-2.5 text-right font-mono ${twColor(snap.ryoy)}">${esc(fmtSignedPct(snap.ryoy, 1))}</td>
+                      <td class="py-2 px-2.5 text-center" data-stop-row="1">
+                        <button type="button" data-remove-member="${esc(theme.id)}:${esc(m.code)}" class="px-1.5 py-0.5 rounded hover:bg-rose-500/20 text-slate-500 hover:text-rose-300 cursor-pointer" title="從題材移除">✕</button>
+                      </td>
+                    </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+  }
+
+  // ── VIEW 3: 資金流向（盤後＋盤中） ───────────────────────────
+  function renderFlowView() {
+    const modeSwitch = `
+      <section class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div class="inline-flex rounded-xl border border-slate-700 overflow-hidden bg-slate-950 p-0.5">
+          <button type="button" data-flow-mode="eod" class="px-3.5 py-1.5 rounded-lg font-extrabold cursor-pointer ${app.flowMode === "eod" ? "bg-sky-600 text-white" : "text-slate-300 hover:bg-slate-800"}">
+            📊 盤後三大法人（20 日板塊輪動）
+          </button>
+          <button type="button" data-flow-mode="intraday" class="px-3.5 py-1.5 rounded-lg font-extrabold cursor-pointer ${app.flowMode === "intraday" ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800"}">
+            ⚡ 盤中即時資金（TWSE MIS 全市場）
+          </button>
+        </div>
+        <div class="text-[11px] text-slate-400">
+          ${
+            app.flowMode === "eod"
+              ? `資料區間：${esc(app.flow.dates[0])} ～ ${esc(app.flow.dates[app.flow.dates.length - 1])}（共 ${app.flow.dates.length} 交易日）`
+              : `盤中透過 Cloudflare Worker 掃描全市場 2,005 檔即時成交金額與漲跌家數（45 秒雲端快取）`
+          }
+        </div>
+      </section>
+    `;
+
+    return modeSwitch + (app.flowMode === "intraday" ? renderIntradayFlow() : renderEodFlow());
+  }
+
+  function renderEodFlow() {
+    const dates = app.flow.dates;
+    const maxIdx = dates.length - 1;
+    const minIdx = Math.min(9, maxIdx);
+    const asOf = Math.max(minIdx, Math.min(maxIdx, app.flowAsOf));
+    app.flowAsOf = asOf;
+    const mkt = app.flow.market[asOf] || [0, 0, 0, 0, 0, 0, 0, 0];
+
+    let rawItems = [];
+    if (app.flowScope === "industry") {
+      rawItems = app.meta.industries.map((ind) => {
+        const st = getIndustryFlowStats(ind.code, app.flowInv, asOf);
+        return {
+          key: ind.code,
+          name: ind.name,
+          sub: ind.cluster,
+          codes: (app.companiesByInd.get(ind.code) || []).map((c) => c.c),
+          ...st,
+        };
+      });
+    } else {
+      rawItems = getResolvedThemes().map((th) => {
+        const st = getThemeFlowStats(th, app.flowInv, asOf);
+        return {
+          key: th.id,
+          name: th.name,
+          sub: th.category || "自訂題材",
+          codes: (th.members || []).map((m) => m.code),
+          ...st,
+        };
+      });
+    }
+
+    const quadCounts = { surge: 0, rotate: 0, watch: 0, ebb: 0 };
+    rawItems.forEach((d) => {
+      quadCounts[d.quad] = (quadCounts[d.quad] || 0) + 1;
+    });
+
+    const filtered = rawItems.filter((d) => app.flowQuad === "ALL" || d.quad === app.flowQuad);
+    filtered.sort((a, b) => {
+      if (app.flowSort === "momentum") return b.momentum - a.momentum;
+      if (app.flowSort === "net20") return b.net20 - a.net20;
+      if (app.flowSort === "net1") return b.net1 - a.net1;
+      if (app.flowSort === "tv") return b.tv1 - a.tv1;
+      return b.net5 - a.net5;
+    });
+
+    // Store items for bubble tooltip lookup
+    app._lastFlowItemsMap = new Map(rawItems.map((d) => [d.key, d]));
+
+    const selectedItem = app.flowSelectedKey ? app._lastFlowItemsMap.get(app.flowSelectedKey) : filtered[0];
+
+    // Contributor breakdown for selected sector
+    let contribHtml = "";
+    if (selectedItem) {
+      const members = Array.from(new Set(selectedItem.codes))
+        .map((code) => {
+          const c = app.companyByCode.get(code);
+          const fl = getStockFlowSummary(code, app.flowInv, asOf);
+          return { code, name: c?.n || code, market: c?.m || "L", ...fl };
+        })
+        .filter((x) => x.hasFlow);
+
+      const topBuys = [...members].filter((x) => x.net5 > 0).sort((a, b) => b.net5 - a.net5).slice(0, 12);
+      const topSells = [...members].filter((x) => x.net5 < 0).sort((a, b) => a.net5 - b.net5).slice(0, 12);
+
+      const renderMiniList = (list, title, tone) => `
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2">
+          <div class="text-xs font-extrabold ${tone}">${title}</div>
+          ${
+            list.length === 0
+              ? `<div class="text-[11px] text-slate-500 py-3">此區間無符合個股</div>`
+              : `<div class="divide-y divide-slate-800/70">
+                ${list
+                  .map((s) => {
+                    const stBadge =
+                      s.streak.days >= 2
+                        ? `<span class="text-[10px] px-1 rounded ${s.streak.dir > 0 ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/20 text-emerald-300"}">${s.streak.dir > 0 ? "連買" : "連賣"}${s.streak.days}</span>`
+                        : "";
+                    return `<div data-open-company="${esc(s.code)}" class="row-click py-1.5 px-1 flex items-center justify-between gap-2 text-xs">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="font-mono font-bold text-sky-300">${esc(s.code)}</span>
+                        <span class="text-slate-100 truncate">${esc(s.name)}</span>
+                        ${stBadge}
+                      </div>
+                      <div class="flex items-center gap-3 font-mono shrink-0">
+                        <span class="font-bold ${twColor(s.net5)}">5日 ${esc(fmtYi(s.net5, 1, true))}</span>
+                        <span class="text-[11px] text-slate-400">20日 ${esc(fmtYi(s.net20, 1, true))}</span>
+                      </div>
+                    </div>`;
+                  })
+                  .join("")}
+              </div>`
+          }
+        </div>`;
+
+      const qmSel = QUAD_META[selectedItem.quad];
+      contribHtml = `
+        <section class="rounded-2xl border border-sky-500/40 bg-slate-900/95 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-extrabold text-white">🔎 成分股貢獻拆解：${esc(selectedItem.name)}</span>
+              <span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${qmSel.badge}">${qmSel.label} · ${qmSel.desc}</span>
+              <span class="text-xs font-mono ${twColor(selectedItem.net5)}">5日 ${esc(fmtYi(selectedItem.net5, 1, true))}</span>
+              <span class="text-xs font-mono text-slate-400">動能 ${esc(fmtYi(selectedItem.momentum, 1, true))}/日</span>
+            </div>
+            <button type="button" ${app.flowScope === "industry" ? `data-open-ind="${esc(selectedItem.key)}"` : `data-open-theme="${esc(selectedItem.key)}"`} class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs text-sky-200 font-semibold cursor-pointer">
+              前往板塊詳情頁 →
+            </button>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            ${renderMiniList(topBuys, `🔴 近 5 日 ${INV_LABELS[app.flowInv]}買超貢獻 Top 12`, "text-rose-300")}
+            ${renderMiniList(topSells, `🟢 近 5 日 ${INV_LABELS[app.flowInv]}賣超貢獻 Top 12`, "text-emerald-300")}
+          </div>
+        </section>`;
+    }
+
+    return `
+      <!-- Market KPI Strip for Active Replay Date -->
+      <section class="grid grid-cols-2 md:grid-cols-6 gap-2.5 text-xs">
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+          <div class="text-slate-400 text-[11px]">基準交易日</div>
+          <div class="text-sm font-mono font-extrabold text-sky-300 mt-0.5">${esc(dates[asOf])}</div>
+          <div class="text-[10px] text-slate-500">第 ${asOf + 1} / ${dates.length} 日</div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+          <div class="text-slate-400 text-[11px]">大盤當日三大法人</div>
+          <div class="text-sm font-mono font-extrabold mt-0.5 ${twColor(mkt[0])}">${esc(fmtYi(mkt[0], 1, true))}</div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+          <div class="text-slate-400 text-[11px]">外資當日</div>
+          <div class="text-sm font-mono font-extrabold mt-0.5 ${twColor(mkt[1])}">${esc(fmtYi(mkt[1], 1, true))}</div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+          <div class="text-slate-400 text-[11px]">投信當日</div>
+          <div class="text-sm font-mono font-extrabold mt-0.5 ${twColor(mkt[2])}">${esc(fmtYi(mkt[2], 1, true))}</div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+          <div class="text-slate-400 text-[11px]">自營商當日</div>
+          <div class="text-sm font-mono font-extrabold mt-0.5 ${twColor(mkt[3])}">${esc(fmtYi(mkt[3], 1, true))}</div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+          <div class="text-slate-400 text-[11px]">全市場漲跌家數</div>
+          <div class="text-xs font-mono font-bold mt-1"><span class="text-rose-400">▲${mkt[5]}</span> / <span class="text-emerald-400">▼${mkt[6]}</span> / <span class="text-slate-400">─${mkt[7]}</span></div>
+          <div class="text-[10px] text-slate-500">成交 ${esc(fmtYi(mkt[4], 0, false))}</div>
+        </div>
+      </section>
+
+      <!-- Controls + Replay Bar -->
+      <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+              <button type="button" data-flow-scope="industry" class="px-3 py-1.5 font-bold cursor-pointer ${app.flowScope === "industry" ? "bg-sky-600 text-white" : "text-slate-300"}">官方產業 (35)</button>
+              <button type="button" data-flow-scope="theme" class="px-3 py-1.5 font-bold cursor-pointer ${app.flowScope === "theme" ? "bg-sky-600 text-white" : "text-slate-300"}">新題材 (${getResolvedThemes().length})</button>
+            </div>
+            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+              ${Object.entries(INV_LABELS)
+                .map(
+                  ([k, lbl]) =>
+                    `<button type="button" data-flow-inv="${k}" class="px-2.5 py-1.5 font-semibold cursor-pointer ${app.flowInv === k ? "bg-rose-600/80 text-white" : "text-slate-300 hover:bg-slate-800"}">${lbl}</button>`
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-flow-quad="ALL" class="px-2 py-1 rounded-lg border font-semibold cursor-pointer ${app.flowQuad === "ALL" ? "bg-slate-700 border-slate-400 text-white" : "bg-slate-950 border-slate-700 text-slate-400"}">全部 (${rawItems.length})</button>
+            ${Object.values(QUAD_META)
+              .map(
+                (q) =>
+                  `<button type="button" data-flow-quad="${q.key}" class="px-2 py-1 rounded-lg border font-semibold cursor-pointer ${app.flowQuad === q.key ? q.badge : "bg-slate-950 border-slate-700 text-slate-400"}">${q.label} (${quadCounts[q.key] || 0})</button>`
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <!-- Replay Slider -->
+        <div class="rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btn-replay-prev" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer" title="前一天">◀</button>
+            <button type="button" id="btn-replay-play" class="px-3 py-1 rounded font-bold cursor-pointer ${app.flowPlaying ? "bg-amber-500 text-slate-950" : "bg-sky-600 hover:bg-sky-500 text-white"}">${app.flowPlaying ? "⏸ 暫停" : "▶ 回放輪動"}</button>
+            <button type="button" id="btn-replay-next" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer" title="後一天">▶</button>
+          </div>
+          <input id="flow-replay-slider" type="range" min="${minIdx}" max="${maxIdx}" value="${asOf}" class="flex-1 accent-sky-500 cursor-pointer" />
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-mono font-bold text-sky-300">${esc(dates[asOf])}</span>
+            <button type="button" id="btn-flow-scale" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 cursor-pointer" title="切換線性或聚焦冪次刻度">
+              刻度：${app.flowScale === "focus" ? "聚焦冪次" : "線性"}
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Quadrant Bubble Chart -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+            <span>🫧 板塊資金輪動泡泡圖（泡泡面積＝20日總進出量｜點擊任一泡泡可展開下方成分股拆解）</span>
+            <span>X＝近5日淨買賣超 ｜ Y＝(近5日 − 前5日)/5</span>
+          </div>
+          ${buildBubbleSvg(filtered)}
+        </div>
+      </section>
+
+      ${contribHtml}
+
+      <!-- Ranking Table -->
+      <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 space-y-3 text-xs">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-sm font-extrabold text-white">📋 板塊籌碼排行（${esc(INV_LABELS[app.flowInv])} · 基準日 ${esc(dates[asOf])}）</h3>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400">排序：</span>
+            <select id="flow-sort-select" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200">
+              <option value="net5" ${app.flowSort === "net5" ? "selected" : ""}>近 5 日淨額</option>
+              <option value="momentum" ${app.flowSort === "momentum" ? "selected" : ""}>動能加速 (億/日)</option>
+              <option value="net20" ${app.flowSort === "net20" ? "selected" : ""}>近 20 日淨額</option>
+              <option value="net1" ${app.flowSort === "net1" ? "selected" : ""}>當日淨額</option>
+              <option value="tv" ${app.flowSort === "tv" ? "selected" : ""}>當日成交額</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto tbl-scroll rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+            <thead class="bg-slate-950 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2.5 px-2.5">#</th>
+                <th class="py-2.5 px-2.5">板塊名稱</th>
+                <th class="py-2.5 px-2.5 text-center">象限</th>
+                <th class="py-2.5 px-2.5 text-right">當日淨額</th>
+                <th class="py-2.5 px-2.5 text-right">近 5 日淨額</th>
+                <th class="py-2.5 px-2.5 text-right">動能 (億/日)</th>
+                <th class="py-2.5 px-2.5 text-right">近 20 日淨額</th>
+                <th class="py-2.5 px-2.5 text-right">當日成交額</th>
+                <th class="py-2.5 px-2.5 text-center">漲 / 跌 / 平</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80">
+              ${filtered
+                .map((d, idx) => {
+                  const qm = QUAD_META[d.quad];
+                  const isSel = selectedItem && selectedItem.key === d.key;
+                  return `
+                    <tr class="row-click ${isSel ? "row-active" : ""}" data-select-flow-row="${esc(d.key)}">
+                      <td class="py-2 px-2.5 font-mono text-slate-500">${idx + 1}</td>
+                      <td class="py-2 px-2.5">
+                        <span class="font-bold text-white">${esc(d.name)}</span>
+                        <span class="ml-1.5 text-[10px] text-slate-500">${esc(d.sub)}</span>
+                      </td>
+                      <td class="py-2 px-2.5 text-center"><span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${qm.badge}">${qm.label}</span></td>
+                      <td class="py-2 px-2.5 text-right font-mono ${twColor(d.net1)}">${esc(fmtYi(d.net1, 1, true))}</td>
+                      <td class="py-2 px-2.5 text-right font-mono font-extrabold ${twColor(d.net5)}">${esc(fmtYi(d.net5, 1, true))}</td>
+                      <td class="py-2 px-2.5 text-right font-mono ${twColor(d.momentum)}">${esc(fmtYi(d.momentum, 1, true))}</td>
+                      <td class="py-2 px-2.5 text-right font-mono ${twColor(d.net20)}">${esc(fmtYi(d.net20, 1, true))}</td>
+                      <td class="py-2 px-2.5 text-right font-mono text-slate-300">${esc(fmtYi(d.tv1, 1, false))}</td>
+                      <td class="py-2 px-2.5 text-center font-mono text-[11px]"><span class="text-rose-400">${d.up}</span> / <span class="text-emerald-400">${d.dn}</span> / <span class="text-slate-500">${d.fl}</span></td>
+                    </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderIntradayFlow() {
+    if (app.intradayLoading && !app.intraday) {
+      return `
+        <section class="rounded-2xl border border-amber-500/40 bg-slate-900/90 p-10 text-center space-y-2 text-sm text-amber-200">
+          <div>⚡ 正在透過 Cloudflare Worker 即時掃描全市場 2,005 檔 TWSE MIS 成交報價（約需 3～4 秒）...</div>
+          <div class="text-xs text-slate-400">完成後 45 秒內跨裝置共用雲端快取，盤中自動記錄各板塊成交比重變化</div>
+        </section>`;
+    }
+    if (app.intradayError && !app.intraday) {
+      return `
+        <section class="rounded-2xl border border-rose-500/40 bg-rose-950/20 p-6 text-center space-y-3 text-xs">
+          <div class="text-rose-200 font-bold">⚠️ 盤中即時掃描失敗：${esc(app.intradayError)}</div>
+          <button type="button" id="btn-intraday-refresh" class="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer">🔄 重新掃描</button>
+        </section>`;
+    }
+    const d = app.intraday;
+    if (!d) return "";
+
+    const bucket = app.intradayScope === "industry" ? d.industries || {} : d.themes || {};
+    const rows = Object.entries(bucket).map(([key, v]) => {
+      const name =
+        app.intradayScope === "industry"
+          ? app.industryByCode.get(key)?.name || key
+          : getResolvedThemes().find((t) => t.id === key)?.name || key;
+      const totalC = (v.up || 0) + (v.down || 0) + (v.flat || 0);
+      const upRatio = totalC > 0 ? (v.up / totalC) * 100 : 0;
+      return { key, name, ...v, upRatio };
+    });
+
+    rows.sort((a, b) => {
+      if (app.intradaySort === "wtdChange") return b.wtdChange - a.wtdChange;
+      if (app.intradaySort === "breadth") return b.upRatio - a.upRatio;
+      return b.amount - a.amount;
+    });
+
+    const sel = rows.find((r) => r.key === app.intradaySelectedKey) || rows[0];
+    const br = d.marketBreadth || { up: 0, down: 0, flat: 0 };
+
+    return `
+      <section class="rounded-2xl border border-amber-500/35 bg-amber-950/15 px-4 py-3 text-xs text-amber-100 flex flex-col md:flex-row md:items-center justify-between gap-2">
+        <div>
+          <b>⚠️ 指標說明：</b>盤中無三大法人籌碼，此處以 TWSE MIS 即時 <b>全市場成交金額比重 % × 金額加權漲跌幅 % × 漲跌家數</b> 作為盤中資金流向代理指標。
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-bold ${d.isLive ? "bg-emerald-500/20 border border-emerald-400 text-emerald-200" : "bg-slate-800 border border-slate-600 text-slate-300"}">
+            <span class="pulse-dot ${d.isLive ? "live" : "bg-slate-400"}"></span>
+            ${esc(d.marketState)}
+          </span>
+          <button type="button" id="btn-intraday-refresh" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer">
+            ${app.intradayLoading ? "⏳ 掃描中..." : "🔄 立即重掃"}
+          </button>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-xs">
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+          <div class="text-slate-400 text-[11px]">報價日期 / 時間</div>
+          <div class="text-sm font-mono font-extrabold text-sky-300 mt-0.5">${esc(d.tradeDate)} ${esc(d.quoteTime)}</div>
+          <div class="text-[10px] text-slate-500">${d.cached ? `快取 (${d.cachedAgeSec || 0}s前)` : "最新即時掃描"}</div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+          <div class="text-slate-400 text-[11px]">全市場累計成交金額</div>
+          <div class="text-base font-mono font-extrabold text-white mt-0.5">${esc(fmtAmtNtdYi(d.marketAmount, 1))}</div>
+          <div class="text-[10px] text-slate-500">有效報價 ${d.quoteCount} 檔</div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+          <div class="text-slate-400 text-[11px]">全市場漲跌家數</div>
+          <div class="text-sm font-mono font-bold mt-1">
+            <span class="text-rose-400">▲${br.up}</span> / <span class="text-emerald-400">▼${br.down}</span> / <span class="text-slate-400">─${br.flat}</span>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3 flex flex-col justify-between">
+          <div class="text-slate-400 text-[11px]">盤中焦點切換</div>
+          <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950 mt-1">
+            <button type="button" data-intra-scope="industry" class="flex-1 py-1 font-bold cursor-pointer ${app.intradayScope === "industry" ? "bg-sky-600 text-white" : "text-slate-300"}">產業別</button>
+            <button type="button" data-intra-scope="theme" class="flex-1 py-1 font-bold cursor-pointer ${app.intradayScope === "theme" ? "bg-sky-600 text-white" : "text-slate-300"}">新題材</button>
+          </div>
+        </div>
+      </section>
+
+      ${
+        sel
+          ? `
+      <section class="rounded-2xl border border-sky-500/40 bg-slate-900/95 p-4 grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-white">🔥 ${esc(sel.name)} · 盤中成交焦點股 Top 8</h3>
+            <span class="font-mono font-bold ${twColor(sel.wtdChange)}">加權 ${esc(fmtSignedPct(sel.wtdChange, 2))} · 比重 ${sel.share.toFixed(2)}%</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${(sel.topMembers || [])
+              .map(
+                (m) => `
+              <div data-open-company="${esc(m.code)}" class="row-click rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="font-mono font-bold text-sky-300">${esc(m.code)}</span>
+                  <span class="ml-1 text-slate-100 font-semibold">${esc(m.name)}</span>
+                  <div class="text-[10px] text-slate-500 font-mono">成交 ${esc(fmtAmtNtdYi(m.amount, 1))}</div>
+                </div>
+                <div class="text-right font-mono">
+                  <div class="text-slate-200">${m.price > 0 ? m.price.toFixed(2) : "—"}</div>
+                  <div class="text-[11px] font-bold ${twColor(m.changePct)}">${esc(fmtSignedPct(m.changePct, 2))}</div>
+                </div>
+              </div>`
+              )
+              .join("")}
+          </div>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-sm font-extrabold text-white">📈 ${esc(sel.name)} · 當日成交比重走勢</h3>
+          ${buildIntradayTimelineSvg(d.snapshots, app.intradayScope, sel.key)}
+        </div>
+      </section>`
+          : ""
+      }
+
+      <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 space-y-3 text-xs">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-sm font-extrabold text-white">⚡ 即時板塊成交熱度排行</h3>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400">排序：</span>
+            <select id="intra-sort-select" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200">
+              <option value="amount" ${app.intradaySort === "amount" ? "selected" : ""}>成交金額 / 比重</option>
+              <option value="wtdChange" ${app.intradaySort === "wtdChange" ? "selected" : ""}>金額加權漲跌幅 %</option>
+              <option value="breadth" ${app.intradaySort === "breadth" ? "selected" : ""}>上漲家數比 %</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto tbl-scroll rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+            <thead class="bg-slate-950 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2.5 px-2.5">#</th>
+                <th class="py-2.5 px-2.5">板塊名稱</th>
+                <th class="py-2.5 px-2.5 text-right">成交金額</th>
+                <th class="py-2.5 px-2.5 text-right">大盤比重 %</th>
+                <th class="py-2.5 px-2.5 text-right">加權漲跌 %</th>
+                <th class="py-2.5 px-2.5 text-center">漲 / 跌 / 平</th>
+                <th class="py-2.5 px-2.5">領頭熱門股</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80">
+              ${rows
+                .map((r, i) => {
+                  const isSel = sel && sel.key === r.key;
+                  const topPills = (r.topMembers || [])
+                    .slice(0, 3)
+                    .map(
+                      (m) =>
+                        `<span data-open-company="${esc(m.code)}" class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] hover:border-sky-400 cursor-pointer"><span class="text-slate-200">${esc(m.name)}</span> <span class="${twColor(m.changePct)}">${esc(fmtSignedPct(m.changePct, 1))}</span></span>`
+                    )
+                    .join(" ");
+                  return `
+                    <tr class="row-click ${isSel ? "row-active" : ""}" data-select-intra-row="${esc(r.key)}">
+                      <td class="py-2 px-2.5 font-mono text-slate-500">${i + 1}</td>
+                      <td class="py-2 px-2.5 font-bold text-white">${esc(r.name)}</td>
+                      <td class="py-2 px-2.5 text-right font-mono text-slate-200">${esc(fmtAmtNtdYi(r.amount, 1))}</td>
+                      <td class="py-2 px-2.5 text-right font-mono text-sky-300 font-bold">${r.share.toFixed(2)}%</td>
+                      <td class="py-2 px-2.5 text-right font-mono font-extrabold ${twColor(r.wtdChange)}">${esc(fmtSignedPct(r.wtdChange, 2))}</td>
+                      <td class="py-2 px-2.5 text-center font-mono text-[11px]"><span class="text-rose-400">${r.up}</span> / <span class="text-emerald-400">${r.down}</span> / <span class="text-slate-500">${r.flat}</span></td>
+                      <td class="py-2 px-2.5" data-stop-row="1">${topPills}</td>
+                    </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+  }
+
+  // ── VIEW 4: 個股基本財報 ─────────────────────────────────────
+  function renderCompanyView() {
+    const code = app.companyByCode.has(app.selectedCompany) ? app.selectedCompany : "2330";
+    app.selectedCompany = code;
+    const c = app.companyByCode.get(code);
+    const snap = parseCompanySnap(c);
+    const ind = app.industryByCode.get(c.ic);
+    const themes = getThemesForCompany(code);
+    const starred = isStarred("starredCompanies", code);
+    const note = app.user.companyNotes[code] || "";
+    const webUrl = safeUrl(c.w);
+
+    // Quick pick bar (starred + popular)
+    const quickCodes = Array.from(new Set([...app.user.starredCompanies.slice(0, 6), ...POPULAR_CODES])).slice(0, 10);
+    const quickChips = quickCodes
+      .map((qc) => {
+        const comp = app.companyByCode.get(qc);
+        if (!comp) return "";
+        const active = qc === code;
+        return `<button type="button" data-open-company="${esc(qc)}" class="px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer ${active ? "bg-sky-600 border-sky-400 text-white" : "bg-slate-950 border-slate-700 text-slate-300 hover:bg-slate-800"}">
+          <span class="font-mono">${esc(qc)}</span> ${esc(comp.n)}
+        </button>`;
+      })
+      .join("");
+
+    // 20-day institutional flow series for this company
+    const stFlow = app.flow?.stocks?.[code];
+    const flowDates = app.flow?.dates || [];
+    const flowVals = flowDates.map((_, i) => stockValAt(stFlow, app.compFlowInv, i));
+    const flowSum = getStockFlowSummary(code, app.compFlowInv);
+
+    // 6-item Financial Health Checklist (strictly shows 無資料 when null!)
+    const isFinance = c.ic === "17";
+    const checks = [
+      {
+        title: "月營收動能",
+        val: snap.ryoy !== null ? fmtSignedPct(snap.ryoy, 1) : "無資料",
+        sub: snap.rym ? `${snap.rym} · 累計 ${fmtSignedPct(snap.rcum, 1)}` : "無最新月營收",
+        ok: snap.ryoy === null ? null : snap.ryoy > 0,
+      },
+      {
+        title: "本業獲利 (營益率)",
+        val: snap.om !== null ? `${snap.om.toFixed(1)}%` : "無資料",
+        sub: snap.isPeriod ? `${snap.isPeriod} EPS ${fmtNum(snap.epsYtd, 2)} 元` : "無財報期間",
+        ok: snap.om === null ? null : snap.om > 0 && (snap.epsYtd === null || snap.epsYtd > 0),
+      },
+      {
+        title: "年化 ROE",
+        val: snap.annRoe !== null ? `${snap.annRoe.toFixed(1)}%` : "無資料",
+        sub: snap.isPeriod ? `依 ${snap.isPeriod} 稅後淨利年化推估` : "無權益資料",
+        ok: snap.annRoe === null ? null : snap.annRoe >= 10,
+      },
+      {
+        title: "負債比率",
+        val: snap.debtRatio !== null ? `${snap.debtRatio.toFixed(1)}%` : "無資料",
+        sub: isFinance ? "金融保險業高槓桿屬常態" : "一般產業 < 60% 較穩健",
+        ok: snap.debtRatio === null ? null : isFinance ? true : snap.debtRatio < 60,
+      },
+      {
+        title: "流動比率",
+        val: snap.curRatio !== null ? `${snap.curRatio.toFixed(0)}%` : "無資料",
+        sub: isFinance ? "金融業不適用傳統流動比" : ">= 120% 短期償債充裕",
+        ok: snap.curRatio === null ? null : isFinance ? true : snap.curRatio >= 120,
+      },
+      {
+        title: "市場估值水位",
+        val: snap.pe !== null ? `PE ${snap.pe.toFixed(1)}x` : "無資料",
+        sub: `PB ${snap.pb !== null ? snap.pb.toFixed(2) + "x" : "無資料"} · 殖利率 ${snap.yieldPct !== null ? snap.yieldPct.toFixed(2) + "%" : "無資料"}`,
+        ok: snap.pe === null ? null : snap.pe > 0 && snap.pe <= 30,
+      },
+    ];
+
+    // Deep history from Worker (FinMind/MOPS)
+    const finState = app.finCache.get(code) || { loading: false, error: null, data: null, cached: false };
+    let deepHtml = "";
+    if (finState.loading && !finState.data) {
+      deepHtml = `<div class="rounded-2xl border border-slate-700 bg-slate-900/90 p-8 text-center text-xs text-sky-300">⏳ 正在透過 Cloudflare Worker 載入 ${esc(code)} ${esc(c.n)} 的 24 個月營收、10 季三率與 6 年股利紀錄...</div>`;
+    } else if (finState.error && !finState.data) {
+      deepHtml = `<div class="rounded-2xl border border-rose-500/40 bg-rose-950/20 p-5 text-xs flex items-center justify-between gap-2">
+        <span class="text-rose-200">⚠️ 無法載入深度歷史財報：${esc(finState.error)}</span>
+        <button type="button" data-reload-fin="${esc(code)}" class="px-3 py-1 rounded-lg bg-sky-600 text-white font-bold cursor-pointer">🔄 重試</button>
+      </div>`;
+    } else if (finState.data) {
+      const fd = finState.data;
+      const revRows = [...(fd.monthlyRev || [])].reverse();
+      const qRows = [...(fd.quarters || [])].reverse();
+      const dRows = fd.dividends || [];
+      deepHtml = `
+        <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 space-y-4 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-extrabold text-white">📈 深度歷史財報（24 個月營收・10 季三率・6 年股利）</h2>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-slate-400 font-mono">${esc(fd.source || "FinMind/MOPS")} ${finState.cached ? "· 雲端快取" : "· 即時抓回"}</span>
+            </div>
+            <button type="button" data-reload-fin="${esc(code)}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer">
+              ${finState.loading ? "⏳ 更新中..." : "🔄 強制重抓最新"}
+            </button>
+          </div>
+
+          <!-- 24M Revenue -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span class="font-bold text-slate-200">1. 近 24 個月營收與年增率 YoY%（藍柱＝單月營收｜黃線＝YoY%）</span>
+              <span>單位：新台幣億元</span>
+            </div>
+            ${buildMonthlyRevSvg(fd.monthlyRev)}
+            <div class="overflow-x-auto tbl-scroll rounded-xl border border-slate-800 max-h-48">
+              <table class="w-full text-left border-collapse text-[11px] whitespace-nowrap">
+                <thead class="bg-slate-950 text-slate-400 sticky top-0">
+                  <tr><th class="py-1.5 px-2.5">月份</th><th class="py-1.5 px-2.5 text-right">單月營收</th><th class="py-1.5 px-2.5 text-right">年增率 YoY</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/70">
+                  ${revRows
+                    .slice(0, 12)
+                    .map(
+                      (r) => `<tr>
+                    <td class="py-1.5 px-2.5 font-mono text-slate-300">${esc(r.ym)}</td>
+                    <td class="py-1.5 px-2.5 text-right font-mono text-slate-100">${esc(fmtRevKToYi(r.revK))}</td>
+                    <td class="py-1.5 px-2.5 text-right font-mono font-bold ${twColor(r.yoy)}">${esc(fmtSignedPct(r.yoy, 2))}</td>
+                  </tr>`
+                    )
+                    .join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 10Q Margins & EPS -->
+          <div class="space-y-2 pt-2 border-t border-slate-800">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 flex-wrap gap-1">
+              <span class="font-bold text-slate-200">2. 近 10 季三率走勢與單季獲利</span>
+              <span><span class="text-sky-400">● 毛利率</span>　<span class="text-amber-400">● 營益率</span>　<span class="text-rose-400">● 淨利率</span></span>
+            </div>
+            ${buildQuarterMarginsSvg(fd.quarters)}
+            <div class="overflow-x-auto tbl-scroll rounded-xl border border-slate-800">
+              <table class="w-full text-left border-collapse text-[11px] whitespace-nowrap">
+                <thead class="bg-slate-950 text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th class="py-2 px-2.5">季度</th>
+                    <th class="py-2 px-2.5 text-right">單季營收</th>
+                    <th class="py-2 px-2.5 text-right">毛利率</th>
+                    <th class="py-2 px-2.5 text-right">營益率</th>
+                    <th class="py-2 px-2.5 text-right">淨利率</th>
+                    <th class="py-2 px-2.5 text-right">單季 EPS</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/70">
+                  ${qRows
+                    .map(
+                      (q) => `<tr>
+                    <td class="py-1.5 px-2.5 font-mono font-bold text-slate-200">${esc(q.period)}</td>
+                    <td class="py-1.5 px-2.5 text-right font-mono text-slate-200">${esc(fmtRevKToYi(q.revK))}</td>
+                    <td class="py-1.5 px-2.5 text-right font-mono text-sky-300">${q.gm !== null ? q.gm.toFixed(2) + "%" : "無資料"}</td>
+                    <td class="py-1.5 px-2.5 text-right font-mono text-amber-300">${q.om !== null ? q.om.toFixed(2) + "%" : "無資料"}</td>
+                    <td class="py-1.5 px-2.5 text-right font-mono ${twColor(q.nm)}">${q.nm !== null ? q.nm.toFixed(2) + "%" : "無資料"}</td>
+                    <td class="py-1.5 px-2.5 text-right font-mono font-bold ${twColor(q.eps)}">${q.eps !== null ? q.eps.toFixed(2) : "無資料"}</td>
+                  </tr>`
+                    )
+                    .join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 6Y Dividends -->
+          <div class="space-y-2 pt-2 border-t border-slate-800">
+            <div class="font-bold text-slate-200 text-[11px]">3. 近 6 年年度股利發放（自動加總季配息）</div>
+            ${
+              dRows.length === 0
+                ? `<div class="text-slate-500">近 6 年無配息紀錄</div>`
+                : `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+                  ${dRows
+                    .map(
+                      (dv) => `
+                    <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5 text-center">
+                      <div class="font-mono text-slate-400 text-[11px]">${esc(dv.year)} 年</div>
+                      <div class="font-mono text-sm font-extrabold text-amber-300 mt-0.5">${(dv.cash + dv.stock).toFixed(2)} 元</div>
+                      <div class="text-[10px] text-slate-400 mt-0.5">現金 ${dv.cash.toFixed(2)}${dv.stock > 0 ? ` · 股票 ${dv.stock.toFixed(2)}` : ""}</div>
+                      ${dv.count > 1 ? `<div class="text-[10px] text-sky-400">年度共 ${dv.count} 次配息</div>` : ""}
+                    </div>`
+                    )
+                    .join("")}
+                </div>`
+            }
+          </div>
+        </section>`;
+    }
+
+    // Same-industry peers (top 14 by capital + always include current)
+    const peersAll = (app.companiesByInd.get(c.ic) || [])
+      .map((p) => ({ p, snap: parseCompanySnap(p), fl: getStockFlowSummary(p.c, "total") }))
+      .sort((a, b) => (b.p.cap || 0) - (a.p.cap || 0));
+    const peers = peersAll.slice(0, 14);
+    if (!peers.some((x) => x.p.c === code)) {
+      const me = peersAll.find((x) => x.p.c === code);
+      if (me) peers.push(me);
+    }
+
+    return `
+      <!-- Quick Pick Strip -->
+      <section class="flex items-center gap-1.5 flex-wrap text-xs">
+        <span class="text-slate-400 font-semibold">快速切換：</span>
+        ${quickChips}
+      </section>
+
+      <!-- Company Header -->
+      <section class="rounded-2xl border border-slate-700 bg-slate-900/95 p-4 md:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-lg bg-sky-500/20 border border-sky-400/50 font-mono text-base font-extrabold text-sky-200">${esc(c.c)}</span>
+              <h1 class="text-xl md:text-2xl font-extrabold text-white">${esc(c.n)}</h1>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-[11px] text-slate-300">${c.m === "L" ? "上市 TWSE" : "上櫃 TPEx"}</span>
+              ${
+                ind
+                  ? `<button type="button" data-open-ind="${esc(ind.code)}" class="px-2.5 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-sky-300 font-semibold cursor-pointer">🗺️ ${esc(ind.name)}</button>`
+                  : ""
+              }
+            </div>
+            <div class="text-xs text-slate-400 flex items-center gap-3 flex-wrap">
+              <span>${esc(c.fn || "")}</span>
+              ${c.ld ? `<span class="font-mono">上市櫃日：${esc(c.ld.slice(0, 4))}-${esc(c.ld.slice(4, 6))}-${esc(c.ld.slice(6, 8))}</span>` : ""}
+              ${webUrl ? `<a href="${esc(webUrl)}" target="_blank" rel="noopener" class="text-sky-400 hover:underline">公司官網 ↗</a>` : ""}
+            </div>
+            ${
+              themes.length > 0
+                ? `<div class="flex items-center gap-1.5 flex-wrap pt-1">
+                  <span class="text-[11px] text-slate-400">所屬題材：</span>
+                  ${themes
+                    .map(
+                      (t) =>
+                        `<button type="button" data-open-theme="${esc(t.theme.id)}" class="px-2 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 text-[11px] text-amber-200 font-semibold cursor-pointer">🚀 ${esc(t.theme.name)}${t.stage ? ` (${esc(t.stage)})` : ""}</button>`
+                    )
+                    .join("")}
+                </div>`
+                : ""
+            }
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="text-right pr-2">
+              <div class="text-2xl font-mono font-extrabold text-white">${snap.close !== null ? snap.close.toFixed(2) : "—"}</div>
+              <div class="text-[11px] text-slate-400 font-mono">${esc(snap.valDate || "")} 收盤</div>
+            </div>
+            <button type="button" data-star-comp="${esc(code)}" class="px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer ${starred ? "bg-amber-500/20 border-amber-400 text-amber-200" : "bg-slate-800 border-slate-600 text-slate-300"}">
+              ${starred ? "★ 已追蹤" : "☆ 追蹤"}
+            </button>
+          </div>
+        </div>
+
+        <!-- Instant Snapshot KPI Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-xs">
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
+            <div class="text-[10px] text-slate-400">本益比 PE</div>
+            <div class="font-mono font-extrabold text-sm text-white mt-0.5">${snap.pe !== null ? snap.pe.toFixed(1) + "x" : "無資料"}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
+            <div class="text-[10px] text-slate-400">淨值比 PB</div>
+            <div class="font-mono font-extrabold text-sm text-white mt-0.5">${snap.pb !== null ? snap.pb.toFixed(2) + "x" : "無資料"}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
+            <div class="text-[10px] text-slate-400">殖利率</div>
+            <div class="font-mono font-extrabold text-sm text-amber-300 mt-0.5">${snap.yieldPct !== null ? snap.yieldPct.toFixed(2) + "%" : "無資料"}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
+            <div class="text-[10px] text-slate-400">股本</div>
+            <div class="font-mono font-extrabold text-sm text-slate-200 mt-0.5">${c.cap !== null ? Number(c.cap).toFixed(1) + "億" : "無資料"}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
+            <div class="text-[10px] text-slate-400">累計 EPS (${esc(snap.isPeriod || "--")})</div>
+            <div class="font-mono font-extrabold text-sm ${twColor(snap.epsYtd)} mt-0.5">${fmtNum(snap.epsYtd, 2)}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
+            <div class="text-[10px] text-slate-400">毛利率</div>
+            <div class="font-mono font-extrabold text-sm text-sky-300 mt-0.5">${snap.gm !== null ? snap.gm.toFixed(1) + "%" : "無資料"}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
+            <div class="text-[10px] text-slate-400">營益率 / 淨利率</div>
+            <div class="font-mono font-bold text-xs text-slate-200 mt-1">${snap.om !== null ? snap.om.toFixed(1) + "%" : "—"} / ${snap.nm !== null ? snap.nm.toFixed(1) + "%" : "—"}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
+            <div class="text-[10px] text-slate-400">最新月營收 (${esc(snap.rym || "--")})</div>
+            <div class="font-mono font-extrabold text-xs ${twColor(snap.ryoy)} mt-0.5">${esc(fmtRevKToYi(snap.revK))} (${esc(fmtSignedPct(snap.ryoy, 1))})</div>
+          </div>
+        </div>
+
+        <!-- 6-Item Health Checklist -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
+          ${checks
+            .map((ch) => {
+              const tone =
+                ch.ok === null
+                  ? "border-slate-700 bg-slate-950 text-slate-400"
+                  : ch.ok
+                  ? "border-emerald-500/35 bg-emerald-950/15 text-emerald-200"
+                  : "border-amber-500/35 bg-amber-950/15 text-amber-200";
+              const icon = ch.ok === null ? "⚪" : ch.ok ? "✅" : "⚠️";
+              return `<div class="rounded-xl border p-2.5 ${tone}">
+                <div class="text-[10px] opacity-85">${icon} ${esc(ch.title)}</div>
+                <div class="font-mono font-extrabold text-sm mt-0.5">${esc(ch.val)}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 truncate" title="${esc(ch.sub)}">${esc(ch.sub)}</div>
+              </div>`;
+            })
+            .join("")}
+        </div>
+
+        <!-- Cloud Company Note -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-slate-300">📝 個股研究筆記（自動同步雲端）</label>
+          <textarea data-note-bucket="companyNotes" data-note-key="${esc(code)}" rows="2" placeholder="記錄法說會指引、毛利變化、目標估值與關鍵觀察..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-sky-400">${esc(note)}</textarea>
+        </div>
+      </section>
+
+      <!-- 20-Day Institutional Flow -->
+      <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-sm font-extrabold text-white">🌊 近 20 日法人買賣超趨勢</h2>
+            <span class="font-mono font-bold ${twColor(flowSum.net5)}">5日 ${esc(fmtYi(flowSum.net5, 2, true))}</span>
+            <span class="font-mono ${twColor(flowSum.net20)}">20日 ${esc(fmtYi(flowSum.net20, 2, true))}</span>
+            ${
+              flowSum.streak.days >= 2
+                ? `<span class="px-2 py-0.5 rounded border text-[11px] font-bold ${flowSum.streak.dir > 0 ? "bg-rose-500/20 border-rose-400/50 text-rose-200" : "bg-emerald-500/20 border-emerald-400/50 text-emerald-200"}">${flowSum.streak.dir > 0 ? "連買" : "連賣"} ${flowSum.streak.days} 日</span>`
+                : ""
+            }
+          </div>
+          <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+            ${Object.entries(INV_LABELS)
+              .map(
+                ([k, lbl]) =>
+                  `<button type="button" data-comp-flow-inv="${k}" class="px-2.5 py-1 font-semibold cursor-pointer ${app.compFlowInv === k ? "bg-sky-600 text-white" : "text-slate-300 hover:bg-slate-800"}">${lbl}</button>`
+              )
+              .join("")}
+          </div>
+        </div>
+        ${build20dBarSvg(flowDates, flowVals)}
+      </section>
+
+      ${deepHtml}
+
+      <!-- Same-Industry Peer Comparison -->
+      <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-white">⚖️ 同產業同業比較（${esc(ind?.name || "")} · 依股本前 14 大）</h2>
+          ${ind ? `<button type="button" data-open-ind="${esc(ind.code)}" class="text-sky-400 hover:underline cursor-pointer">查看全部 ${app.companiesByInd.get(ind.code)?.length || 0} 家 →</button>` : ""}
+        </div>
+        <div class="overflow-x-auto tbl-scroll rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+            <thead class="bg-slate-950 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2 px-2.5">股號 / 名稱</th>
+                <th class="py-2 px-2.5 text-right">收盤價</th>
+                <th class="py-2 px-2.5 text-right">PE</th>
+                <th class="py-2 px-2.5 text-right">PB</th>
+                <th class="py-2 px-2.5 text-right">殖利率</th>
+                <th class="py-2 px-2.5 text-right">毛利率</th>
+                <th class="py-2 px-2.5 text-right">營益率</th>
+                <th class="py-2 px-2.5 text-right">年化ROE</th>
+                <th class="py-2 px-2.5 text-right">月營收YoY</th>
+                <th class="py-2 px-2.5 text-right">5日法人</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80">
+              ${peers
+                .map(({ p, snap: ps, fl }) => {
+                  const isMe = p.c === code;
+                  return `<tr class="row-click ${isMe ? "row-active" : ""}" data-open-company="${esc(p.c)}">
+                    <td class="py-2 px-2.5">
+                      <span class="font-mono font-bold text-sky-300">${esc(p.c)}</span>
+                      <span class="ml-1.5 font-semibold ${isMe ? "text-amber-300" : "text-white"}">${esc(p.n)}${isMe ? " ★" : ""}</span>
+                    </td>
+                    <td class="py-2 px-2.5 text-right font-mono text-slate-200">${ps.close !== null ? ps.close.toFixed(2) : "—"}</td>
+                    <td class="py-2 px-2.5 text-right font-mono text-slate-300">${ps.pe !== null ? ps.pe.toFixed(1) : "—"}</td>
+                    <td class="py-2 px-2.5 text-right font-mono text-slate-300">${ps.pb !== null ? ps.pb.toFixed(2) : "—"}</td>
+                    <td class="py-2 px-2.5 text-right font-mono text-amber-300">${ps.yieldPct !== null ? ps.yieldPct.toFixed(2) + "%" : "—"}</td>
+                    <td class="py-2 px-2.5 text-right font-mono text-sky-300">${ps.gm !== null ? ps.gm.toFixed(1) + "%" : "—"}</td>
+                    <td class="py-2 px-2.5 text-right font-mono text-slate-200">${ps.om !== null ? ps.om.toFixed(1) + "%" : "—"}</td>
+                    <td class="py-2 px-2.5 text-right font-mono text-slate-200">${ps.annRoe !== null ? ps.annRoe.toFixed(1) + "%" : "—"}</td>
+                    <td class="py-2 px-2.5 text-right font-mono ${twColor(ps.ryoy)}">${esc(fmtSignedPct(ps.ryoy, 1))}</td>
+                    <td class="py-2 px-2.5 text-right font-mono font-bold ${twColor(fl.net5)}">${esc(fmtYi(fl.net5, 1, true))}</td>
+                  </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+  }
+
+  // ── Main Render Loop ─────────────────────────────────────────
+  function render() {
+    const root = document.getElementById("app-root");
+    if (!root || !app.meta || !app.flow) return;
+    if (app.view === "map") root.innerHTML = renderMapView();
+    else if (app.view === "themes") root.innerHTML = renderThemesView();
+    else if (app.view === "flow") root.innerHTML = renderFlowView();
+    else if (app.view === "company") root.innerHTML = renderCompanyView();
+    bindViewEvents();
+  }
+
+  // ── Theme Modal Helpers ──────────────────────────────────────
+  function openThemeModal(editThemeId = null) {
+    const modal = document.getElementById("modal-theme");
+    const title = document.getElementById("modal-theme-title");
+    const bulkWrap = document.getElementById("tm-bulk-wrap");
+    const existing = editThemeId ? getResolvedThemes().find((t) => t.id === editThemeId) : null;
+    document.getElementById("tm-edit-id").value = existing ? existing.id : "";
+    document.getElementById("tm-name").value = existing ? existing.name : "";
+    document.getElementById("tm-category").value = existing ? existing.category || "自訂題材" : "自訂題材";
+    document.getElementById("tm-tagline").value = existing ? existing.tagline || "" : "";
+    document.getElementById("tm-desc").value = existing ? existing.description || "" : "";
+    document.getElementById("tm-src-title").value = existing ? existing.source?.title || "" : "";
+    document.getElementById("tm-src-url").value = existing ? existing.source?.url || "" : "";
+    document.getElementById("tm-bulk-codes").value = "";
+    title.textContent = existing ? `✏️ 編輯題材：${existing.name}` : "➕ 新增自訂題材";
+    bulkWrap.classList.toggle("hidden", Boolean(existing));
+    modal.classList.remove("hidden");
+  }
+
+  function saveThemeFromModal() {
+    const editId = document.getElementById("tm-edit-id").value.trim();
+    const name = document.getElementById("tm-name").value.trim();
+    if (!name) {
+      alert("請輸入題材名稱");
+      return;
+    }
+    const category = document.getElementById("tm-category").value || "自訂題材";
+    const tagline = document.getElementById("tm-tagline").value.trim();
+    const description = document.getElementById("tm-desc").value.trim();
+    const srcTitle = document.getElementById("tm-src-title").value.trim();
+    const srcUrl = safeUrl(document.getElementById("tm-src-url").value.trim());
+    const source = srcUrl ? { title: srcTitle || srcUrl, url: srcUrl, sourceName: "自訂來源" } : null;
+
+    if (editId) {
+      const isBuiltin = (app.meta.builtin_themes || []).some((b) => b.id === editId);
+      const cur = getResolvedThemes().find((t) => t.id === editId);
+      mutateUser((u) => {
+        if (isBuiltin) {
+          u.themeOverrides[editId] = {
+            ...(u.themeOverrides[editId] || {}),
+            name,
+            category,
+            tagline,
+            description,
+            source: source || cur?.source || null,
+            members: cur?.members || [],
+          };
+        } else {
+          const idx = u.customThemes.findIndex((t) => t.id === editId);
+          if (idx >= 0) {
+            u.customThemes[idx] = { ...u.customThemes[idx], name, category, tagline, description, source };
+          }
+        }
+      }, true);
+    } else {
+      const rawCodes = document.getElementById("tm-bulk-codes").value.trim();
+      const codes = Array.from(new Set(rawCodes.split(/[\s,，、;]+/).map((x) => x.trim()).filter((x) => /^[0-9A-Za-z]{4,6}$/.test(x))));
+      const id = `custom-${Date.now().toString(36)}`;
+      const newTheme = {
+        id,
+        name,
+        category,
+        tagline,
+        description,
+        source,
+        members: codes.map((code) => ({ code, stage: "核心", role: "" })),
+      };
+      mutateUser((u) => {
+        u.customThemes.push(newTheme);
+      }, true);
+      app.selectedThemeId = id;
+    }
+    document.getElementById("modal-theme").classList.add("hidden");
+    updateNavCounts();
+    render();
+  }
+
+  function mutateThemeMembers(themeId, fn) {
+    const isBuiltin = (app.meta.builtin_themes || []).some((b) => b.id === themeId);
+    const cur = getResolvedThemes().find((t) => t.id === themeId);
+    if (!cur) return;
+    const nextMembers = fn([...(cur.members || [])]);
+    mutateUser((u) => {
+      if (isBuiltin) {
+        u.themeOverrides[themeId] = { ...(u.themeOverrides[themeId] || {}), members: nextMembers };
+      } else {
+        const idx = u.customThemes.findIndex((t) => t.id === themeId);
+        if (idx >= 0) u.customThemes[idx].members = nextMembers;
+      }
+    }, true);
+    render();
+  }
+
+  // ── Event Binding (Dynamic Content + Global) ─────────────────
+  const debouncedNoteSave = debounce((bucket, key, val) => {
+    mutateUser((u) => {
+      if (!val.trim()) delete u[bucket][key];
+      else u[bucket][key] = val;
+    }, false);
+  }, 450);
+
+  function bindViewEvents() {
+    const root = document.getElementById("app-root");
+    if (!root) return;
+
+    // Textarea auto-save
+    root.querySelectorAll("textarea[data-note-bucket]").forEach((ta) => {
+      ta.addEventListener("input", () => {
+        debouncedNoteSave(ta.getAttribute("data-note-bucket"), ta.getAttribute("data-note-key"), ta.value);
+      });
+    });
+
+    // Map inputs
+    const mapSearch = root.querySelector("#map-search-input");
+    if (mapSearch) {
+      mapSearch.addEventListener("input", () => {
+        const pos = mapSearch.selectionStart;
+        app.mapSearch = mapSearch.value;
+        render();
+        const next = document.getElementById("map-search-input");
+        if (next) {
+          next.focus();
+          try { next.setSelectionRange(pos, pos); } catch (_) {}
+        }
+      });
+    }
+    const mapSort = root.querySelector("#map-sort-select");
+    if (mapSort) mapSort.addEventListener("change", () => { app.mapSort = mapSort.value; render(); });
+
+    const indSearch = root.querySelector("#ind-comp-search");
+    if (indSearch) {
+      indSearch.addEventListener("input", () => {
+        const pos = indSearch.selectionStart;
+        app.indCompSearch = indSearch.value;
+        render();
+        const next = document.getElementById("ind-comp-search");
+        if (next) {
+          next.focus();
+          try { next.setSelectionRange(pos, pos); } catch (_) {}
+        }
+      });
+    }
+    const indSort = root.querySelector("#ind-comp-sort");
+    if (indSort) indSort.addEventListener("change", () => { app.indCompSort = indSort.value; render(); });
+
+    // Theme add member form
+    const addForm = root.querySelector("#form-add-theme-member");
+    if (addForm) {
+      addForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const tid = addForm.getAttribute("data-theme-id");
+        const code = document.getElementById("add-m-code").value.trim().toUpperCase();
+        const stage = document.getElementById("add-m-stage").value.trim() || "核心";
+        const role = document.getElementById("add-m-role").value.trim();
+        if (!/^[0-9A-Za-z]{4,6}$/.test(code)) {
+          alert("請輸入有效 4～6 碼台股代碼（例如 2308）");
+          return;
+        }
+        mutateThemeMembers(tid, (list) => {
+          const idx = list.findIndex((m) => m.code === code);
+          if (idx >= 0) list[idx] = { code, stage, role };
+          else list.push({ code, stage, role });
+          return list;
+        });
+      });
+    }
+
+    // Flow controls
+    const slider = root.querySelector("#flow-replay-slider");
+    if (slider) {
+      slider.addEventListener("input", () => {
+        stopReplay();
+        app.flowAsOf = Number(slider.value);
+        render();
+      });
+    }
+    const flowSort = root.querySelector("#flow-sort-select");
+    if (flowSort) flowSort.addEventListener("change", () => { app.flowSort = flowSort.value; render(); });
+    const intraSort = root.querySelector("#intra-sort-select");
+    if (intraSort) intraSort.addEventListener("change", () => { app.intradaySort = intraSort.value; render(); });
+
+    // Bubble hover tooltip + click
+    const svg = root.querySelector("#flow-bubble-svg");
+    const tip = document.getElementById("bubble-tooltip");
+    if (svg && tip) {
+      svg.querySelectorAll("[data-bubble-key]").forEach((node) => {
+        node.addEventListener("mouseenter", (ev) => {
+          const k = node.getAttribute("data-bubble-key");
+          const d = app._lastFlowItemsMap?.get(k);
+          if (!d) return;
+          const qm = QUAD_META[d.quad];
+          tip.innerHTML = `
+            <div class="font-extrabold text-white">${esc(d.name)} <span class="text-[10px] px-1.5 py-0.5 rounded border ml-1 ${qm.badge}">${qm.label}</span></div>
+            <div class="mt-1 space-y-0.5 font-mono text-[11px]">
+              <div>5日淨額：<span class="${twColor(d.net5)} font-bold">${esc(fmtYi(d.net5, 2, true))}</span></div>
+              <div>動能加速：<span class="${twColor(d.momentum)}">${esc(fmtYi(d.momentum, 2, true))}/日</span></div>
+              <div>20日淨額：<span class="${twColor(d.net20)}">${esc(fmtYi(d.net20, 2, true))}</span></div>
+              <div>20日總進出：${esc(fmtYi(d.gross20, 1, false))}</div>
+            </div>
+            <div class="text-[10px] text-sky-300 mt-1">點擊展開成分股拆解</div>`;
+          tip.classList.remove("hidden");
+          positionTooltip(ev, tip);
+        });
+        node.addEventListener("mousemove", (ev) => positionTooltip(ev, tip));
+        node.addEventListener("mouseleave", () => tip.classList.add("hidden"));
+        node.addEventListener("click", () => {
+          tip.classList.add("hidden");
+          app.flowSelectedKey = node.getAttribute("data-bubble-key");
+          render();
+        });
+      });
+    }
+  }
+
+  function positionTooltip(ev, tip) {
+    const x = Math.min(window.innerWidth - tip.offsetWidth - 12, ev.clientX + 14);
+    const y = Math.min(window.innerHeight - tip.offsetHeight - 12, ev.clientY + 14);
+    tip.style.left = `${Math.max(8, x)}px`;
+    tip.style.top = `${Math.max(8, y)}px`;
+  }
+
+  function initGlobalEvents() {
+    // Top nav pills
+    document.querySelectorAll("[data-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-nav");
+        if (target === "map") setView("map", { ind: null });
+        else if (target === "themes") setView("themes", { themeId: null });
+        else setView(target);
+      });
+    });
+
+    // Global delegated clicks inside #app-root
+    document.getElementById("app-root").addEventListener("click", (ev) => {
+      const target = ev.target;
+
+      // Star buttons first (stop card navigation)
+      const starInd = target.closest("[data-star-ind]");
+      if (starInd) {
+        ev.stopPropagation();
+        toggleStar("starredIndustries", starInd.getAttribute("data-star-ind"));
+        render();
+        return;
+      }
+      const starComp = target.closest("[data-star-comp]");
+      if (starComp) {
+        ev.stopPropagation();
+        toggleStar("starredCompanies", starComp.getAttribute("data-star-comp"));
+        render();
+        return;
+      }
+      const starThm = target.closest("[data-star-theme]");
+      if (starThm) {
+        ev.stopPropagation();
+        toggleStar("starredThemes", starThm.getAttribute("data-star-theme"));
+        render();
+        return;
+      }
+
+      // Remove member from theme
+      const rmMem = target.closest("[data-remove-member]");
+      if (rmMem) {
+        ev.stopPropagation();
+        const [tid, code] = rmMem.getAttribute("data-remove-member").split(":");
+        mutateThemeMembers(tid, (list) => list.filter((m) => m.code !== code));
+        return;
+      }
+
+      // Open company
+      const openComp = target.closest("[data-open-company]");
+      if (openComp && !target.closest("[data-stop-row]")) {
+        ev.stopPropagation();
+        const code = openComp.getAttribute("data-open-company");
+        if (app.companyByCode.has(code)) setView("company", { code });
+        return;
+      }
+
+      // Open industry
+      const openInd = target.closest("[data-open-ind]");
+      if (openInd) {
+        setView("map", { ind: openInd.getAttribute("data-open-ind") });
+        return;
+      }
+
+      // Open theme
+      const openThm = target.closest("[data-open-theme]");
+      if (openThm) {
+        setView("themes", { themeId: openThm.getAttribute("data-open-theme") });
+        return;
+      }
+
+      // Map filter controls
+      const mapMkt = target.closest("[data-map-mkt]");
+      if (mapMkt) { app.mapMarket = mapMkt.getAttribute("data-map-mkt"); render(); return; }
+      if (target.closest("#btn-map-star-only")) { app.mapStarOnly = !app.mapStarOnly; render(); return; }
+      if (target.closest("#btn-back-map")) { setView("map", { ind: null }); return; }
+
+      const indMkt = target.closest("[data-ind-mkt]");
+      if (indMkt) { app.indCompMarket = indMkt.getAttribute("data-ind-mkt"); render(); return; }
+      if (target.closest("#btn-ind-star-only")) { app.indCompStarOnly = !app.indCompStarOnly; render(); return; }
+
+      // Theme controls
+      const thmCat = target.closest("[data-theme-cat]");
+      if (thmCat) { app.themeCat = thmCat.getAttribute("data-theme-cat"); render(); return; }
+      if (target.closest("#btn-theme-star-only")) { app.themeStarOnly = !app.themeStarOnly; render(); return; }
+      if (target.closest("#btn-back-themes")) { setView("themes", { themeId: null }); return; }
+      if (target.closest("#btn-new-theme")) { openThemeModal(null); return; }
+      if (target.closest("#btn-toggle-news")) {
+        app.newsOpen = !app.newsOpen;
+        render();
+        if (app.newsOpen && !app.newsItems) fetchLiveNews(false);
+        return;
+      }
+      if (target.closest("#btn-refresh-news")) { fetchLiveNews(true); return; }
+      if (target.closest("#btn-restore-themes")) {
+        mutateUser((u) => { u.deletedThemes = []; }, true);
+        updateNavCounts();
+        render();
+        return;
+      }
+
+      const editThm = target.closest("[data-edit-theme]");
+      if (editThm) { openThemeModal(editThm.getAttribute("data-edit-theme")); return; }
+      const delThm = target.closest("[data-delete-theme]");
+      if (delThm) {
+        const tid = delThm.getAttribute("data-delete-theme");
+        if (!confirm("確定要刪除此題材？內建題材之後可一鍵還原。")) return;
+        mutateUser((u) => {
+          const isBuiltin = (app.meta.builtin_themes || []).some((b) => b.id === tid);
+          if (isBuiltin) {
+            if (!u.deletedThemes.includes(tid)) u.deletedThemes.push(tid);
+          } else {
+            u.customThemes = u.customThemes.filter((t) => t.id !== tid);
+          }
+        }, true);
+        updateNavCounts();
+        setView("themes", { themeId: null });
+        return;
+      }
+
+      // Jump to flow view with pre-selected sector
+      const jInd = target.closest("[data-jump-flow-ind]");
+      if (jInd) {
+        app.flowSelectedKey = jInd.getAttribute("data-jump-flow-ind");
+        setView("flow", { flowMode: "eod", flowScope: "industry" });
+        return;
+      }
+      const jThm = target.closest("[data-jump-flow-theme]");
+      if (jThm) {
+        app.flowSelectedKey = jThm.getAttribute("data-jump-flow-theme");
+        setView("flow", { flowMode: "eod", flowScope: "theme" });
+        return;
+      }
+
+      // Flow view controls
+      const fMode = target.closest("[data-flow-mode]");
+      if (fMode) {
+        const m = fMode.getAttribute("data-flow-mode");
+        setView("flow", { flowMode: m });
+        return;
+      }
+      const fScope = target.closest("[data-flow-scope]");
+      if (fScope) {
+        app.flowScope = fScope.getAttribute("data-flow-scope");
+        app.flowSelectedKey = null;
+        render();
+        return;
+      }
+      const fInv = target.closest("[data-flow-inv]");
+      if (fInv) { app.flowInv = fInv.getAttribute("data-flow-inv"); render(); return; }
+      const fQuad = target.closest("[data-flow-quad]");
+      if (fQuad) { app.flowQuad = fQuad.getAttribute("data-flow-quad"); render(); return; }
+      if (target.closest("#btn-replay-play")) { toggleReplay(); return; }
+      if (target.closest("#btn-replay-prev")) {
+        stopReplay();
+        app.flowAsOf = Math.max(Math.min(9, app.flow.dates.length - 1), app.flowAsOf - 1);
+        render();
+        return;
+      }
+      if (target.closest("#btn-replay-next")) {
+        stopReplay();
+        app.flowAsOf = Math.min(app.flow.dates.length - 1, app.flowAsOf + 1);
+        render();
+        return;
+      }
+      if (target.closest("#btn-flow-scale")) {
+        app.flowScale = app.flowScale === "focus" ? "linear" : "focus";
+        render();
+        return;
+      }
+      const selFlowRow = target.closest("[data-select-flow-row]");
+      if (selFlowRow) {
+        app.flowSelectedKey = selFlowRow.getAttribute("data-select-flow-row");
+        render();
+        return;
+      }
+
+      // Intraday controls
+      if (target.closest("#btn-intraday-refresh")) { fetchIntradayData(true); return; }
+      const iScope = target.closest("[data-intra-scope]");
+      if (iScope) {
+        app.intradayScope = iScope.getAttribute("data-intra-scope");
+        app.intradaySelectedKey = null;
+        render();
+        return;
+      }
+      const selIntra = target.closest("[data-select-intra-row]");
+      if (selIntra && !target.closest("[data-stop-row]")) {
+        app.intradaySelectedKey = selIntra.getAttribute("data-select-intra-row");
+        render();
+        return;
+      }
+
+      // Company view controls
+      const cInv = target.closest("[data-comp-flow-inv]");
+      if (cInv) { app.compFlowInv = cInv.getAttribute("data-comp-flow-inv"); render(); return; }
+      const reloadFin = target.closest("[data-reload-fin]");
+      if (reloadFin) { ensureCompanyFin(reloadFin.getAttribute("data-reload-fin"), true); return; }
+    });
+
+    // Global Stock Search Autocomplete
+    const searchInp = document.getElementById("global-stock-search");
+    const drop = document.getElementById("global-search-dropdown");
+    const closeDrop = () => drop.classList.add("hidden");
+    searchInp.addEventListener("input", () => {
+      const q = searchInp.value.trim().toLowerCase();
+      if (!q || !app.meta) {
+        closeDrop();
+        return;
+      }
+      const hits = [];
+      for (const c of app.meta.companies) {
+        if (c.c.startsWith(q) || c.n.toLowerCase().includes(q) || c.c.includes(q)) {
+          hits.push(c);
+          if (hits.length >= 12) break;
+        }
+      }
+      if (hits.length === 0) {
+        drop.innerHTML = `<div class="px-3 py-2.5 text-xs text-slate-500">找不到符合「${esc(q)}」的上市櫃公司</div>`;
+      } else {
+        drop.innerHTML = hits
+          .map((c) => {
+            const ind = app.industryByCode.get(c.ic);
+            return `<button type="button" data-pick-stock="${esc(c.c)}" class="w-full text-left px-3 py-2 hover:bg-slate-800 flex items-center justify-between gap-2 text-xs border-b border-slate-800/70 last:border-0 cursor-pointer">
+              <div><span class="font-mono font-bold text-sky-300">${esc(c.c)}</span> <span class="text-white font-semibold ml-1">${esc(c.n)}</span></div>
+              <span class="text-[10px] text-slate-400">${esc(ind?.name || "")}</span>
+            </button>`;
+          })
+          .join("");
+      }
+      drop.classList.remove("hidden");
+    });
+    searchInp.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        const first = drop.querySelector("[data-pick-stock]");
+        if (first) {
+          ev.preventDefault();
+          const code = first.getAttribute("data-pick-stock");
+          searchInp.value = "";
+          closeDrop();
+          setView("company", { code });
+        }
+      } else if (ev.key === "Escape") {
+        closeDrop();
+      }
+    });
+    drop.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-pick-stock]");
+      if (!btn) return;
+      const code = btn.getAttribute("data-pick-stock");
+      searchInp.value = "";
+      closeDrop();
+      setView("company", { code });
+    });
+    document.addEventListener("click", (ev) => {
+      if (!ev.target.closest("#global-stock-search") && !ev.target.closest("#global-search-dropdown")) {
+        closeDrop();
+      }
+    });
+
+    // Sync Modal
+    const syncModal = document.getElementById("modal-sync");
+    document.getElementById("btn-sync-modal").addEventListener("click", () => {
+      updateSyncBadge();
+      syncModal.classList.remove("hidden");
+    });
+    document.getElementById("btn-close-sync").addEventListener("click", () => syncModal.classList.add("hidden"));
+    document.getElementById("btn-sync-switch").addEventListener("click", () => {
+      const next = document.getElementById("sync-space-input").value.trim();
+      if (!/^[a-zA-Z0-9_-]{1,32}$/.test(next)) {
+        alert("空間代碼限英數字、底線與連字號（1～32 字元）");
+        return;
+      }
+      app.space = next;
+      loadLocalStateForSpace(next);
+      pullCloudState(true);
+    });
+    document.getElementById("btn-sync-pull").addEventListener("click", () => pullCloudState(true));
+    document.getElementById("btn-sync-push").addEventListener("click", () => pushCloudState());
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ space: app.space, exportedAt: new Date().toISOString(), state: app.user }, null, 2)], {
+        type: "application/json",
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `taiwan-industry-research-${app.space}-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    });
+    document.getElementById("input-import-json").addEventListener("change", (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          const st = parsed.state || parsed;
+          if (!st || typeof st !== "object") throw new Error("格式無效");
+          mutateUser((u) => {
+            Object.assign(u, emptyUserState(), st);
+          }, true);
+          updateNavCounts();
+          render();
+          alert("已匯入備份並同步至雲端！");
+        } catch (err) {
+          alert(`匯入失敗：${err.message || err}`);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Theme Modal Buttons
+    const tmModal = document.getElementById("modal-theme");
+    document.getElementById("btn-close-theme").addEventListener("click", () => tmModal.classList.add("hidden"));
+    document.getElementById("btn-cancel-theme").addEventListener("click", () => tmModal.classList.add("hidden"));
+    document.getElementById("btn-save-theme").addEventListener("click", saveThemeFromModal);
+
+    // Parent window AUTO_REFRESH_DATA listener
+    window.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "AUTO_REFRESH_DATA") {
+        if (app.view === "flow" && app.flowMode === "intraday") {
+          fetchIntradayData(Boolean(ev.data.force));
+        }
+      }
+    });
+  }
+
+  // ── Boot Sequence ────────────────────────────────────────────
+  async function boot() {
+    loadLocalSpace();
+    initGlobalEvents();
+    updateSyncBadge();
+
+    try {
+      const v = Date.now();
+      const [metaRes, flowRes] = await Promise.all([
+        fetch(`./data/meta_companies.json?v=${v}`, { cache: "no-store" }),
+        fetch(`./data/flow_20d.json?v=${v}`, { cache: "no-store" }),
+      ]);
+      if (!metaRes.ok || !flowRes.ok) {
+        throw new Error(`靜態資料載入失敗 (meta:${metaRes.status}, flow:${flowRes.status})`);
+      }
+      app.meta = await metaRes.json();
+      app.flow = await flowRes.json();
+
+      // Index maps
+      for (const ind of app.meta.industries) {
+        app.industryByCode.set(ind.code, ind);
+        app.companiesByInd.set(ind.code, []);
+      }
+      for (const c of app.meta.companies) {
+        app.companyByCode.set(c.c, c);
+        const list = app.companiesByInd.get(c.ic);
+        if (list) list.push(c);
+      }
+
+      app.flowAsOf = Math.max(0, (app.flow.dates?.length || 1) - 1);
+
+      const dPill = document.getElementById("hdr-data-pill");
+      if (dPill) {
+        dPill.textContent = `📦 ${app.meta.companies.length.toLocaleString()} 家上市櫃 · 更新 ${app.meta.data_date}`;
+      }
+      const fPill = document.getElementById("hdr-flow-pill");
+      if (fPill && app.flow.dates?.length) {
+        fPill.textContent = `籌碼 ${app.flow.dates[0].slice(5)}～${app.flow.dates[app.flow.dates.length - 1].slice(5)}`;
+        fPill.classList.remove("hidden");
+      }
+
+      updateNavCounts();
+      applyInitialHash();
+      document.querySelectorAll("[data-nav]").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-nav") === app.view);
+      });
+      updateStandaloneLink();
+      render();
+
+      if (app.view === "company") ensureCompanyFin(app.selectedCompany, false);
+      if (app.view === "flow" && app.flowMode === "intraday") fetchIntradayData(false);
+
+      // Cloud sync pull in background
+      pullCloudState(false);
+    } catch (err) {
+      const root = document.getElementById("app-root");
+      if (root) {
+        root.innerHTML = `<div class="rounded-2xl border border-rose-500/40 bg-rose-950/20 p-6 text-center text-sm text-rose-200">
+          ⚠️ 資料初始化失敗：${esc(err.message || err)}
+        </div>`;
+      }
+    }
+  }
+
+  boot();
+})();

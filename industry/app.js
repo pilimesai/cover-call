@@ -1876,8 +1876,6 @@
         <button type="button" id="btn-back-themes" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 cursor-pointer">← 返回新題材總覽</button>
         <div class="flex items-center gap-2 flex-wrap">
           <button type="button" data-jump-flow-theme="${esc(theme.id)}" class="px-3 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/50 text-xs font-bold text-sky-200 cursor-pointer">🌊 看題材資金輪動</button>
-          <button type="button" data-edit-theme="${esc(theme.id)}" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 cursor-pointer">✏️ 編輯題材</button>
-          <button type="button" data-delete-theme="${esc(theme.id)}" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-xs font-semibold text-rose-200 cursor-pointer">🗑️ 刪除</button>
         </div>
       </div>
 

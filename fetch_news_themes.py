@@ -103,6 +103,7 @@ EMERGING_RADAR = [
             _m("2308", "電源系統", "AI 機櫃電源與 BBU 整合"),
             _m("2301", "電源系統", "AI 伺服器電源與備援模組"),
             _m("6121", "🐣 母以子貴", "持有伺服器 BBU 備援電池龍頭 AES-KY(6781) 逾 60%"),
+            _m("4938", "🐣 轉投資", "2026/02 斥資 12.1 億認購系統電(5309)私募約 9% 成最大單一股東，強攻 AI 伺服器 BBU"),
         ],
     },
     {
@@ -183,6 +184,8 @@ EMERGING_RADAR = [
             _m("1717", "封裝材料", "先進封裝液態材料與乾膜光阻"),
             _m("4722", "高速樹脂", "5G／AI 高頻銅箔基板特用樹脂"),
             _m("5434", "材料代理", "矽晶圓與先進光阻材料整合供應"),
+            _m("5483", "🐣 母以子貴", "為半導體特氣廠台特化(4772)大股東（持股 ~29~30%）"),
+            _m("3131", "🐣 母以子貴", "100% 持有先進封裝濕製程特用化學子公司添鴻科技"),
         ],
     },
     {
@@ -533,7 +536,7 @@ PIVOT_ACTION_RE = re.compile(
     r"轉型|切入|跨足|跨入|打入|搶進|進軍|布局|佈局|卡位|送樣|量產|奪單|拿下|接單|轉攻|轉戰|新品|認證|商轉|導入"
 )
 SUBSIDIARY_PIVOT_RE = re.compile(
-    r"母以子貴|母憑子貴|小金雞|子公司|轉投資|持股|登錄興櫃|興櫃"
+    r"母以子貴|母憑子貴|小金雞|子公司|轉投資|入股|持股|併購|收購|策略投資|取得.{0,12}股權|認購.{0,10}私募|大股東|登錄興櫃|興櫃|合資|結盟"
 )
 CITATION_SIGNAL_RE = re.compile(
     r"概念股|供應鏈|族群|受惠|領軍|點名|飆|漲停|大咬|點火|齊飆|首選|名單|指標|龍頭|概念|雙引擎|搶攻|強攻|看好"
@@ -662,13 +665,16 @@ def collect_news():
         ("https://money.udn.com/rssfeed/news/1001/5590/5607?ch=money", "經濟日報"),
         ("https://money.udn.com/rssfeed/news/1001/5591/5612?ch=money", "經濟日報"),
     ]
-    # 3) Google News Taiwan Finance Concept Stock, Transformation & Subsidiary/Emerging-Board queries (last 7 days)
+    # 3) Google News Taiwan Finance Concept Stock, Transformation & Subsidiary/Unlisted/Emerging-Board queries (last 7 days)
     gnews_queries = [
         "台股 概念股 when:7d",
         "台股 供應鏈 受惠股 when:7d",
         "台股 族群 題材 when:7d",
         "台股 轉型 OR 切入 供應鏈 OR 概念股 when:7d",
         "台股 小金雞 OR 母以子貴 OR 轉投資 OR 興櫃 題材 OR 概念股 when:7d",
+        "入股 OR 轉投資 OR 策略投資 OR 收購 後量子 OR PQC OR 量子 OR 資安 OR 機器人 when:7d",
+        "入股 OR 轉投資 OR 策略投資 OR 小金雞 無人機 OR 低軌衛星 OR 矽光子 OR 液冷 OR BBU OR CoWoS when:7d",
+        "登錄興櫃 OR 興櫃小金雞 母公司 OR 持股 OR 集團 AI OR 半導體 OR 資安 OR 散熱 OR 儲能 when:7d",
     ]
     for q in gnews_queries:
         u = f"https://news.google.com/rss/search?q={urllib.parse.quote(q)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
@@ -756,7 +762,12 @@ def extract_title_codes(article, code_set, code_to_name, name_to_code, name_rege
             st_i, ed_i = m.start(), m.end()
             prev_ch = clean_t[st_i - 1] if st_i > 0 else ""
             next_ch = clean_t[ed_i] if ed_i < len(clean_t) else ""
-            # Compound-word false-positive guards
+            # Compound-word & ASCII word-boundary false-positive guards (e.g. 'AES' inside 'LAES')
+            if nm.isascii() and (
+                (prev_ch and prev_ch.isascii() and prev_ch.isalnum())
+                or (next_ch and next_ch.isascii() and next_ch.isalnum())
+            ):
+                continue
             if nm == "南亞" and prev_ch == "東":
                 continue
             if nm == "力成" and prev_ch in ("實", "能", "動", "助"):
@@ -866,16 +877,17 @@ def discover_member_additions(
             candidates[c] = {"kind": "citation", "article": body_sample[c]}
 
     new_events = []
-    # Sort: pivot first, then newest article date
+    # Sort: subsidiary > pivot > citation, then newest article date
+    kind_rank = {"subsidiary": 3, "pivot": 2, "citation": 1}
     ordered = sorted(
         candidates.items(),
-        key=lambda kv: (kv[1]["kind"] == "pivot", kv[1]["article"]["date"]),
+        key=lambda kv: (kind_rank.get(kv[1]["kind"], 0), kv[1]["article"]["date"]),
         reverse=True,
     )
     for c, info in ordered:
         a = info["article"]
         kind = info["kind"]
-        stage = "🐣 母以子貴" if kind == "subsidiary" else ("🔄 轉型切入" if kind == "pivot" else "📰 新聞點名")
+        stage = "🐣 轉投資／母以子貴" if kind == "subsidiary" else ("🔄 轉型切入" if kind == "pivot" else "📰 新聞點名")
         short_title = a["_clean_title"][:44]
         rec = {
             "code": c,
@@ -891,8 +903,8 @@ def discover_member_additions(
             "mentionedInNews": True,
         }
         if c in by_code:
-            # Upgrade citation -> pivot if stronger signal appears later
-            if kind == "pivot" and by_code[c].get("autoKind") != "pivot":
+            # Upgrade weaker signal (citation -> pivot -> subsidiary) if stronger signal appears later
+            if kind_rank.get(kind, 0) > kind_rank.get(by_code[c].get("autoKind", "citation"), 0):
                 by_code[c] = rec
             else:
                 by_code[c]["lastCitedAt"] = today_str
@@ -918,7 +930,7 @@ def discover_member_additions(
 
     out_list = sorted(
         by_code.values(),
-        key=lambda m: (m.get("autoKind") == "pivot", m.get("lastCitedAt", ""), m.get("addedAt", "")),
+        key=lambda m: (kind_rank.get(m.get("autoKind", "citation"), 0), m.get("lastCitedAt", ""), m.get("addedAt", "")),
         reverse=True,
     )
     return out_list[:max_auto], new_events
@@ -933,6 +945,14 @@ def extract_all_codes_for_open_mining(article, code_set, name_to_code, name_rege
         for m in name_regex.finditer(clean_title):
             nm = m.group(0)
             if len(nm) >= 3:
+                st_i, ed_i = m.start(), m.end()
+                prev_ch = clean_title[st_i - 1] if st_i > 0 else ""
+                next_ch = clean_title[ed_i] if ed_i < len(clean_title) else ""
+                if nm.isascii() and (
+                    (prev_ch and prev_ch.isascii() and prev_ch.isalnum())
+                    or (next_ch and next_ch.isascii() and next_ch.isalnum())
+                ):
+                    continue
                 c = name_to_code.get(nm)
                 if c and c in code_set and c not in seen:
                     seen.add(c)
@@ -943,7 +963,7 @@ def extract_all_codes_for_open_mining(article, code_set, name_to_code, name_rege
 THEME_SIGNAL_RE = re.compile(
     r"概念|族群|供應鏈|商機|點火|飆|受惠|題材|大漲|漲價|漲停|出貨|爆發|轉強|強勢|走揚|歡呼|領軍|拉抬|急單|潮|大咬|起飛|攻勢|趨勢"
 )
-MARKET_WRAP_NOISE_RE = re.compile(r"盤中速報|台股開盤|台股盤前|台股收盤|開高走低|台北金融科技展|黑名單|豁免名單|今日漲停股|利空淬煉|A股|陸股|港股|滬深")
+MARKET_WRAP_NOISE_RE = re.compile(r"盤中速報|台股開盤|台股盤前|台股收盤|開高走低|台北金融科技展|黑名單|豁免名單|今日漲停股|利空淬煉|A股|陸股|港股|滬深|講美股|美股焦點")
 
 
 def kw_in_text(kw, text, text_lower):

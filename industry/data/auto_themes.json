@@ -1,12 +1,13 @@
 {
-  "updated_at": "2026-12-20T23:37:55+08:00",
-  "last_scan_date": "2026-12-20",
-  "articles_scanned": 529,
+  "updated_at": "2026-12-21T00:26:58+08:00",
+  "last_scan_date": "2026-12-21",
+  "articles_scanned": 565,
   "sources_used": [
     "913 理財估測站",
+    "BigGo 財經",
     "CMoney",
     "CMoney投資網誌",
-    "ETtoday新聞雲",
+    "DIGITIMES",
     "ETtoday財經雲",
     "FTNN 新聞網",
     "Growin Blog",
@@ -14,24 +15,37 @@
     "LIFE 生活網",
     "LINE TODAY",
     "MoneyDJ",
+    "NAI500",
     "Newtalk新聞",
     "PChome Online 新聞",
+    "Sin Chew Daily",
     "TVBS新聞",
+    "TechRitual",
     "TradingView",
     "UDN",
+    "Yahoo - 汽機車",
     "Yahoo奇摩股市",
     "Yahoo新聞",
     "Yahoo股市",
+    "https://bravo-idea.com.tw/",
+    "https://cyberq.tw/",
     "udn",
     "vocus.cc",
     "三立新聞",
     "三立新聞網SETN.com",
+    "中央社 CNA",
     "中時新聞網",
+    "享新聞",
     "今周刊",
+    "優分析 UAnalyze",
     "口袋證券",
     "台灣好新聞",
     "台灣房屋",
+    "台視全球資訊網",
+    "品傳媒",
     "品觀點",
+    "商傳媒 - SUN MEDIA",
+    "報新聞 Mega News",
     "天下雜誌",
     "太報 TaiSounds",
     "富聯網",
@@ -42,6 +56,8 @@
     "民報",
     "民視財經網",
     "永豐金證券",
+    "理財週刊",
+    "科技產業資訊室",
     "經濟日報",
     "聚財網",
     "股股學院",
@@ -50,6 +66,8 @@
     "蕃新聞",
     "鉅亨網",
     "鉅亨號",
+    "鏈新聞 ABMedia",
+    "鏡報",
     "鏡週刊Mirror Media",
     "風傳媒"
   ],
@@ -63,7 +81,7 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-20",
+      "lastSeenAt": "2026-12-21",
       "hitCount": 3,
       "source": {
         "title": "凌華、虹堡漲停⊕！雙族群點火、鎖定被錯殺的成長飆股",
@@ -129,7 +147,7 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-20",
+      "lastSeenAt": "2026-12-21",
       "hitCount": 3,
       "source": {
         "title": "〈華碩歲末派對〉董座施崇棠力挺黃仁勳為其抱屈 談輝達伺服器租賃傳聞對台廠影響有限",
@@ -239,7 +257,7 @@
           "autoAdded": true,
           "autoKind": "citation",
           "addedAt": "2026-12-20",
-          "lastCitedAt": "2026-12-20",
+          "lastCitedAt": "2026-12-21",
           "sourceTitle": "AI代理人燒出新需求！資服股王、股后雙登頂 大世科亮燈漲停 - ETtoday財經雲",
           "sourceUrl": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9KYTZjV2JkYmY1NkdDTnowTlVpN3VXSE1CVEE0VW1wYTRtYTFkUWxNaDdMX1JOU2pCdF9GNTgxeHV6cktQdDFGWFZHczFIdUtFaFHSAVBBVV95cUxNTVlIXzZac2RlVC1nWXl3SHZzc0VvNHRoOHFRQUlaQmxzT290a3o1QURGVk55OXd0WUJBMGh1M2NXTHROWUp5SE1ESkQwazJ5Xw?oc=5",
           "sourceName": "ETtoday財經雲",
@@ -256,7 +274,7 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-20",
+      "lastSeenAt": "2026-12-21",
       "hitCount": 2,
       "source": {
         "title": "雷科明年半導體設備出貨續強 營收估增3成",
@@ -329,7 +347,7 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-20",
+      "lastSeenAt": "2026-12-21",
       "hitCount": 2,
       "source": {
         "title": "台玻（1802）做什麼？ 11月營收再創新高，股價反彈攻漲停！AI玻纖布成長動能全解析｜豐雲學堂2026 年 12 月 - 永豐金證券",
@@ -409,7 +427,7 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-20",
+      "lastSeenAt": "2026-12-21",
       "hitCount": 2,
       "source": {
         "title": "Meta 智慧眼鏡導入 Muse AI 供應鏈歡呼",
@@ -482,7 +500,7 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-20",
+      "lastSeenAt": "2026-12-21",
       "hitCount": 2,
       "source": {
         "title": "《美股主題週報》航太國防與太空經濟—LMT、AVAV、RKLB",
@@ -555,7 +573,7 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-20",
+      "lastSeenAt": "2026-12-21",
       "hitCount": 2,
       "source": {
         "title": "【12/16 產業即時新聞】核電/SMR 族群強勢走揚，重電雙雄帶頭衝，AI 綠能長線題材發酵 - CMoney投資網誌",
@@ -613,7 +631,7 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-20",
+      "lastSeenAt": "2026-12-21",
       "hitCount": 1,
       "source": {
         "title": "被動元件概念股有哪些？2026 三雄 11 月營收、漲價原因與 AI 受惠股名單 - Growin Blog",
@@ -675,7 +693,7 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-20",
+      "lastSeenAt": "2026-12-21",
       "hitCount": 1,
       "source": {
         "title": "雙鍵（4764）深度解析：AI 伺服器與高頻通訊材料驅動，特用化學品龍頭迎向高階電子材料爆發期 - 913 理財估測站",
@@ -747,13 +765,23 @@
           "role": "矽晶圓與先進光阻材料整合供應"
         },
         {
+          "code": "5483",
+          "stage": "🐣 母以子貴",
+          "role": "為半導體特氣廠台特化(4772)大股東（持股 ~29~30%）"
+        },
+        {
+          "code": "3131",
+          "stage": "🐣 母以子貴",
+          "role": "100% 持有先進封裝濕製程特用化學子公司添鴻科技"
+        },
+        {
           "code": "4764",
           "stage": "📰 新聞點名",
           "role": "雙鍵（4764）深度解析：AI 伺服器與高頻通訊材料驅動，特用化學品龍頭迎向高階電子材料",
           "autoAdded": true,
           "autoKind": "citation",
           "addedAt": "2026-12-20",
-          "lastCitedAt": "2026-12-20",
+          "lastCitedAt": "2026-12-21",
           "sourceTitle": "雙鍵（4764）深度解析：AI 伺服器與高頻通訊材料驅動，特用化學品龍頭迎向高階電子材料爆發期 - 913 理財估測站",
           "sourceUrl": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTFBEc3JWM0Q3dHhUYWswWUVUblhwemFYQ3kxWWhaWUVaeFNGT08yekszY0RXUEl3Z1dSMWNKRjhHNjEzRTg?oc=5",
           "sourceName": "913 理財估測站",
@@ -770,7 +798,7 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-20",
+      "lastSeenAt": "2026-12-21",
       "hitCount": 1,
       "source": {
         "title": "2026 航空股有哪些？成台股資金避風港？國際油價回落、AI 伺服器空運需求升溫，華航、長榮航與星宇航空等概念股一次看 - 永豐金證券",
@@ -825,7 +853,7 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-20",
+      "lastSeenAt": "2026-12-21",
       "hitCount": 1,
       "source": {
         "title": "【盤後焦點】商業自動化資金轉強，「7檔概念股」強勢上攻！ - CMoney投資網誌",
@@ -887,7 +915,7 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-20",
+      "lastSeenAt": "2026-12-21",
       "hitCount": 1,
       "source": {
         "title": "【12/17 產業即時新聞】網通族群飆漲 8.39%！權值股領軍、AI 與高速傳輸題材全面引爆買氣 - CMoney投資網誌",
@@ -945,7 +973,7 @@
         "autoAdded": true,
         "autoKind": "pivot",
         "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
+        "lastCitedAt": "2026-12-21",
         "sourceTitle": "華興低溫照明業績年增66%衝主力 明年導入Flip Chip LED技術切入AI伺服器供應鏈 - 鉅亨網",
         "sourceUrl": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBvd2JFblhyTU1LTkdRVHE4X2tnTVZTR0VjZjdVdm1CbUNZV1VJSTltdVF6UFoxalpQZDRJRU1TRFRKRzFDT2pjTGg3ZjJUR2M?oc=5",
         "sourceName": "鉅亨網",
@@ -958,7 +986,7 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
+        "lastCitedAt": "2026-12-21",
         "sourceTitle": "雙鍵（4764）深度解析：AI 伺服器與高頻通訊材料驅動，特用化學品龍頭迎向高階電子材料爆發期 - 913 理財估測站",
         "sourceUrl": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTFBEc3JWM0Q3dHhUYWswWUVUblhwemFYQ3kxWWhaWUVaeFNGT08yekszY0RXUEl3Z1dSMWNKRjhHNjEzRTg?oc=5",
         "sourceName": "913 理財估測站",
@@ -971,10 +999,25 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
+        "lastCitedAt": "2026-12-21",
         "sourceTitle": "【12/16 產業即時新聞】電子中游-主機板族群強勢走高，麗臺亮燈漲停點火，AI伺服器題材帶動板卡廠反彈 - CMoney投資網誌",
         "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQSk1HOW1xcXBjRHloWWxUYXB3QVRYRHd6dzJNQkxrMWJhVVdmc3J2UE9qeXdBVm1BczRJMU9DTEYwcnBjSnBiQTFDYzlzZ3hDSGVXWUE1NHBNVVloZnIwUllIR3VRSHpyNFpmLWtiaWJTWEZaYXJQelpKd29IUS1OV1NDMEVaZ25JT1dzS213?oc=5",
         "sourceName": "CMoney投資網誌",
+        "mentionedInNews": true
+      }
+    ],
+    "drone": [
+      {
+        "code": "3149",
+        "stage": "🔄 轉型切入",
+        "role": "正達簽下十年無人機合作框架，搶進中東軍工供應鏈",
+        "autoAdded": true,
+        "autoKind": "pivot",
+        "addedAt": "2026-12-21",
+        "lastCitedAt": "2026-12-21",
+        "sourceTitle": "正達簽下十年無人機合作框架，搶進中東軍工供應鏈 - 鏈新聞 ABMedia",
+        "sourceUrl": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9jM1RCQzBHY0hEYnhpNjVfbV84Y1JXNzBqY2xhTHNCMVhIZkNyNFpRcWR3NlBBdVQxU3J5VkdnMmdXdnJrY0xUdjZ3UFBQRThQTlFtVm5R?oc=5",
+        "sourceName": "鏈新聞 ABMedia",
         "mentionedInNews": true
       }
     ],
@@ -986,7 +1029,7 @@
         "autoAdded": true,
         "autoKind": "pivot",
         "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
+        "lastCitedAt": "2026-12-21",
         "sourceTitle": "南良切入電子/AI/機器人領域，開拓新市場 - 台股 - 新聞 - MoneyDJ",
         "sourceUrl": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPTGtPeWsyNjBXNW13NHJfUDZULVRaZEVKTlNPdlVOdGVlQ0NGY1JtSGI2NWozODlqVkd6Q2RINUctajktVTFQVUdmZXNrb2FGSzhnNENOcklySGdHRVBIc1M3NVp6WmJZUFY0UHMxRVVBaGlRR3JsN2NrX2FGNFU1VjZ3?oc=5",
         "sourceName": "MoneyDJ",
@@ -999,7 +1042,7 @@
         "autoAdded": true,
         "autoKind": "pivot",
         "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
+        "lastCitedAt": "2026-12-21",
         "sourceTitle": "《專訪》環泥電子事業已轉盈，機器人訂單期待明年量產",
         "sourceUrl": "https://tw.stock.yahoo.com/news/%E5%B0%88%E8%A8%AA-%E7%92%B0%E6%B3%A5%E9%9B%BB%E5%AD%90%E4%BA%8B%E6%A5%AD%E5%B7%B2%E8%BD%89%E7%9B%88-%E6%A9%9F%E5%99%A8%E4%BA%BA%E8%A8%82%E5%96%AE%E6%9C%9F%E5%BE%85%E6%98%8E%E5%B9%B4%E9%87%8F%E7%94%A2-032300972.html",
         "sourceName": "Yahoo奇摩股市",
@@ -1012,7 +1055,7 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
+        "lastCitedAt": "2026-12-21",
         "sourceTitle": "華碩胡書賓重申遵守BIS合法合規 領軍逾300家台廠搶攻實體AI機器人商機",
         "sourceUrl": "https://news.cnyes.com/news/id/6698260",
         "sourceName": "鉅亨網",
@@ -1025,7 +1068,7 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
+        "lastCitedAt": "2026-12-21",
         "sourceTitle": "【10:25 即時新聞】瀧澤科(6609)亮燈漲停，機器人題材買盤延續 - CMoney投資網誌",
         "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPLUR3Zk5QcHQ3QmN0R1dyTjJLd1J3a3FKREhRTzE1bE1CQlpfRW51NnRUdEpvNXhveVBJa21Ld3NhUmZOd2R3TEJkbzhJVUUxazBGR3A3a2hIeE9OXzgwYzh0bzZPQUtZc0lYYkxROHdCZWcwM0FNNTVmVzBYYllReXJKZW0zcnA5WEpDSk1n?oc=5",
         "sourceName": "CMoney投資網誌",
@@ -1038,7 +1081,7 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
+        "lastCitedAt": "2026-12-21",
         "sourceTitle": "【11:55 即時新聞】彬台(3379)盤中走強，機器人概念買盤持續關注 - CMoney投資網誌",
         "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPUlV6Y0t1c2hYeHdYdVBKRElJSWg4LTN2YjVwSTA0SkJoZVhoVUxJbFRVSGtPQ1FsenJteHlIWktTejVjcnoxck15YjExZEN5aWRrXzBaTjFqX0ZlQ19fOURzOWsyNFFPX2hCUkNTT3VUY29ZSnB6SEtfQ3FnYk95c3lMRWh5YkFjN3ZBNmZB?oc=5",
         "sourceName": "CMoney投資網誌",
@@ -1051,7 +1094,7 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
+        "lastCitedAt": "2026-12-21",
         "sourceTitle": "營收狂飆56％！「這檔機器人概念股」打造250坪訓練基地 攜神盾集團資源搶攻人形機器人商機 - FTNN 新聞網",
         "sourceUrl": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE55aGNRTktYYkVEUlNiRzV5NE5YcWpEYnk3cnZBcU5QWE8zVjIxMjc3LWt2TGowOXBDaDhHN2pDaUIxN1lBQ0ZEUWQxcw?oc=5",
         "sourceName": "FTNN 新聞網",
@@ -1066,15 +1109,79 @@
         "autoAdded": true,
         "autoKind": "pivot",
         "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
+        "lastCitedAt": "2026-12-21",
         "sourceTitle": "華電網明年成長動能增強 PQC需求升溫導入多家金融機構",
         "sourceUrl": "https://news.cnyes.com/news/id/6698461",
         "sourceName": "鉅亨網",
         "mentionedInNews": true
       }
+    ],
+    "cybersecurity": [
+      {
+        "code": "2313",
+        "stage": "📰 新聞點名",
+        "role": "QKD 有望躍資安新寵兒 華通、昇達科是經濟部唯二點名廠商 後市俏",
+        "autoAdded": true,
+        "autoKind": "citation",
+        "addedAt": "2026-12-21",
+        "lastCitedAt": "2026-12-21",
+        "sourceTitle": "QKD 有望躍資安新寵兒 華通、昇達科是經濟部唯二點名廠商 後市俏",
+        "sourceUrl": "https://money.udn.com/money/story/5612/9952192",
+        "sourceName": "經濟日報",
+        "mentionedInNews": true
+      },
+      {
+        "code": "3491",
+        "stage": "📰 新聞點名",
+        "role": "QKD 有望躍資安新寵兒 華通、昇達科是經濟部唯二點名廠商 後市俏",
+        "autoAdded": true,
+        "autoKind": "citation",
+        "addedAt": "2026-12-21",
+        "lastCitedAt": "2026-12-21",
+        "sourceTitle": "QKD 有望躍資安新寵兒 華通、昇達科是經濟部唯二點名廠商 後市俏",
+        "sourceUrl": "https://money.udn.com/money/story/5612/9952192",
+        "sourceName": "經濟日報",
+        "mentionedInNews": true
+      }
     ]
   },
   "recent_member_updates": [
+    {
+      "date": "2026-12-21",
+      "themeId": "drone",
+      "themeName": "無人機 · 軍工",
+      "code": "3149",
+      "companyName": "正達",
+      "kind": "pivot",
+      "stage": "🔄 轉型切入",
+      "sourceTitle": "正達簽下十年無人機合作框架，搶進中東軍工供應鏈 - 鏈新聞 ABMedia",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9jM1RCQzBHY0hEYnhpNjVfbV84Y1JXNzBqY2xhTHNCMVhIZkNyNFpRcWR3NlBBdVQxU3J5VkdnMmdXdnJrY0xUdjZ3UFBQRThQTlFtVm5R?oc=5",
+      "sourceName": "鏈新聞 ABMedia"
+    },
+    {
+      "date": "2026-12-21",
+      "themeId": "cybersecurity",
+      "themeName": "資安",
+      "code": "2313",
+      "companyName": "華通",
+      "kind": "citation",
+      "stage": "📰 新聞點名",
+      "sourceTitle": "QKD 有望躍資安新寵兒 華通、昇達科是經濟部唯二點名廠商 後市俏",
+      "sourceUrl": "https://money.udn.com/money/story/5612/9952192",
+      "sourceName": "經濟日報"
+    },
+    {
+      "date": "2026-12-21",
+      "themeId": "cybersecurity",
+      "themeName": "資安",
+      "code": "3491",
+      "companyName": "昇達科",
+      "kind": "citation",
+      "stage": "📰 新聞點名",
+      "sourceTitle": "QKD 有望躍資安新寵兒 華通、昇達科是經濟部唯二點名廠商 後市俏",
+      "sourceUrl": "https://money.udn.com/money/story/5612/9952192",
+      "sourceName": "經濟日報"
+    },
     {
       "date": "2026-12-20",
       "themeId": "ai-server",
@@ -1224,7 +1331,7 @@
     {
       "id": "robot",
       "name": "機器人 · 實體 AI",
-      "hits": 34,
+      "hits": 42,
       "latestTitle": "〈熱門股〉受惠機器人商業化發展前景看好 和椿周漲31.59%站回季線",
       "latestUrl": "https://news.cnyes.com/news/id/6699794",
       "latestDate": "2026-12-20"
@@ -1232,18 +1339,26 @@
     {
       "id": "cybersecurity",
       "name": "資安",
-      "hits": 25,
-      "latestTitle": "後量子密碼商機引爆！KOL曲建仲直播華南金Deepfake防偽 點名台廠資安供應鏈",
-      "latestUrl": "https://news.cnyes.com/news/id/6699145",
-      "latestDate": "2026-12-19"
+      "hits": 31,
+      "latestTitle": "QKD 有望躍資安新寵兒 華通、昇達科是經濟部唯二點名廠商 後市俏",
+      "latestUrl": "https://money.udn.com/money/story/5612/9952192",
+      "latestDate": "2026-12-21"
     },
     {
       "id": "drone",
       "name": "無人機 · 軍工",
-      "hits": 12,
+      "hits": 14,
       "latestTitle": "【12/18 產業即時新聞】反無人機族群強勢大漲 國防自主題材點火、資金湧入指標股 - CMoney投資網誌",
       "latestUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxORWRzQXZkRE1NNjVxSnVDVkhtODlWVXprZ0hkY190MngycUlkcmpIVkI0Y3gweGhBYlN4UjNydnI5ZlBzaHJsYXUzQVdwc1VuTG1IeHBaUTlXQkJHVUhuaHNkNU1Ldl8yVEVmd0VUVkJDa3FveHNpT2FHdEJ2b3U2TnA2MXd4RVdtUWJxemp3?oc=5",
       "latestDate": "2026-12-18"
+    },
+    {
+      "id": "quantum",
+      "name": "量子 · 後量子密碼",
+      "hits": 11,
+      "latestTitle": "PQC 之後 QKD 有望躍資安明日之星 聯亞、華星光等光通訊廠發達了",
+      "latestUrl": "https://money.udn.com/money/story/5612/9952187",
+      "latestDate": "2026-12-21"
     },
     {
       "id": "ai-server",
@@ -1254,17 +1369,9 @@
       "latestDate": "2026-12-20"
     },
     {
-      "id": "quantum",
-      "name": "量子 · 後量子密碼",
-      "hits": 8,
-      "latestTitle": "後量子密碼商機引爆！KOL曲建仲直播華南金Deepfake防偽 點名台廠資安供應鏈",
-      "latestUrl": "https://news.cnyes.com/news/id/6699145",
-      "latestDate": "2026-12-19"
-    },
-    {
       "id": "leo-satellite",
       "name": "低軌衛星",
-      "hits": 6,
+      "hits": 7,
       "latestTitle": "CES明年1月登場！AI伺服器、低軌衛星、機器人3大商機曝光 49檔概念股、5檔ETF一次看 - FTNN 新聞網",
       "latestUrl": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFA2d2JmSzdHVElEX1N0NFd2TXdjN2ZlbnBiNjB1Vk1veXZlM0Q5UzdiYnBxR3FmNDJTNWNRM0hqSGZwU0xfYmp4MkRMSQ?oc=5",
       "latestDate": "2026-12-20"
@@ -1272,7 +1379,7 @@
     {
       "id": "advanced-packaging",
       "name": "先進封裝 · CoWoS",
-      "hits": 5,
+      "hits": 6,
       "latestTitle": "台積電還好嗎？小摩2年首砍CoWoS需求預測 輝達2028年降幅最大",
       "latestUrl": "https://tw.news.yahoo.com/%E5%8F%B0%E7%A9%8D%E9%9B%BB%E9%82%84%E5%A5%BD%E5%97%8E-%E5%B0%8F%E6%91%A92%E5%B9%B4%E9%A6%96%E7%A0%8Dcowos%E9%9C%80%E6%B1%82%E9%A0%90%E6%B8%AC-%E8%BC%9D%E9%81%942028%E5%B9%B4%E9%99%8D%E5%B9%85%E6%9C%80%E5%A4%A7-135100890.html",
       "latestDate": "2026-12-20"
@@ -1286,23 +1393,48 @@
       "latestDate": "2026-12-19"
     },
     {
+      "id": "optical-communication",
+      "name": "光通訊",
+      "hits": 4,
+      "latestTitle": "PQC 之後 QKD 有望躍資安明日之星 聯亞、華星光等光通訊廠發達了",
+      "latestUrl": "https://money.udn.com/money/story/5612/9952187",
+      "latestDate": "2026-12-21"
+    },
+    {
       "id": "edge-ai",
       "name": "邊緣 AI",
       "hits": 4,
       "latestTitle": "工業電腦股逆勢突圍 法人點名這幾檔將成資金避風港",
       "latestUrl": "https://money.udn.com/money/story/5607/9950393",
       "latestDate": "2026-12-19"
-    },
-    {
-      "id": "optical-communication",
-      "name": "光通訊",
-      "hits": 3,
-      "latestTitle": "鋼鐵大亨攻AI光通訊商機！謝裕民集結台鋼集團5家上市櫃公司喊：已入賽道「極速狂奔」 - 鏡週刊Mirror Media",
-      "latestUrl": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5MNGxiWjRuMjYzM0Q1RFBqY2duc1pRakpvbDVDbGVwWU54YTNxMngzTlUzSmFSNkhsWms1aVJEMXBicWNsU3VKdjVsek1vN1FxRzJpQjc1NE41VVJYTGg5ckFsNDQ?oc=5",
-      "latestDate": "2026-12-16"
     }
   ],
   "scan_history": [
+    {
+      "date": "2026-12-21",
+      "ranAt": "2026-12-21T00:26:58+08:00",
+      "articles": 565,
+      "added": [],
+      "updated": [
+        "玻璃基板 · TGV",
+        "AI 被動元件 · MLCC",
+        "高階 CCL · Low-DK 玻纖布",
+        "特用化學 · 半導體材料",
+        "探針卡 · 測試介面",
+        "AI 眼鏡 · 智慧穿戴",
+        "AI 軟體 · Agentic AI",
+        "航太 · 國艦國造",
+        "核能 · SMR AI 電力",
+        "航空 · AI 貨運",
+        "商業自動化 · 智慧零售",
+        "高速傳輸 · PCIe / CXL"
+      ],
+      "membersAdded": [
+        "3149 正達→無人機 · 軍工",
+        "2313 華通→資安",
+        "3491 昇達科→資安"
+      ]
+    },
     {
       "date": "2026-12-20",
       "ranAt": "2026-12-20T23:37:55+08:00",

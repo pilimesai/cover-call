@@ -57,15 +57,27 @@
     newsError: null,
     // Flow view state
     flowMode: "eod", // 'eod' | 'intraday'
-    flowScope: "industry", // 'industry' | 'theme'
+    flowScope: "industry", // 'industry' | 'theme' | 'stock' | 'heat'
     flowInv: "total", // 'total' | 'foreign' | 'trust' | 'dealer'
     flowQuad: "ALL", // 'ALL' | 'surge' | 'rotate' | 'watch' | 'ebb'
     flowAsOf: 19,
     flowScale: "focus", // 'focus' | 'linear'
+    flowSpeed: 1, // 0.5 | 1 | 2
+    flowShowTrails: true,
     flowSort: "net5", // 'net5' | 'momentum' | 'net20' | 'net1' | 'tv'
     flowSelectedKey: null,
+    flowStockDir: "both", // 'both' | 'inflow' | 'outflow'
+    flowStockCount: 15, // 10 | 15 | 20
+    flowStockMarket: "ALL", // 'ALL' | 'L' | 'O'
+    flowStockSelected: null,
+    flowHeatRank: "amount", // 'amount' | 'surge' | 'share'
+    flowSignalsOpen: false,
+    flowSignalIdx: 0,
     flowPlaying: false,
     flowPlayTimer: null,
+    _stockPriceCache: new Map(),
+    _stockSignalCache: new Map(),
+    _stockDayRankCache: new Map(),
     // Intraday state
     intraday: null,
     intradayLoading: false,
@@ -806,6 +818,13 @@
     }, 800);
   }
 
+  function getFlowMinIdx() {
+    const maxIdx = Math.max(0, (app.flow?.dates?.length || 1) - 1);
+    return app.flowScope === "stock" || app.flowScope === "heat"
+      ? Math.min(5, maxIdx)
+      : Math.min(9, maxIdx);
+  }
+
   function toggleReplay() {
     if (app.flowPlaying) {
       stopReplay();
@@ -813,10 +832,11 @@
       return;
     }
     const maxIdx = (app.flow?.dates?.length || 1) - 1;
-    const minIdx = Math.min(9, maxIdx);
+    const minIdx = getFlowMinIdx();
     if (app.flowAsOf >= maxIdx) app.flowAsOf = minIdx;
     app.flowPlaying = true;
     render();
+    const ms = Math.max(300, Math.round(850 / (app.flowSpeed || 1)));
     app.flowPlayTimer = setInterval(() => {
       if (app.flowAsOf >= maxIdx) {
         stopReplay();
@@ -824,7 +844,7 @@
         app.flowAsOf += 1;
       }
       render();
-    }, 850);
+    }, ms);
   }
 
   // ── SVG Chart Renderers ──────────────────────────────────────
@@ -1044,11 +1064,11 @@
     return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-slate-950/90 border border-slate-800">${out}</svg>`;
   }
 
-  function getStockDailyPctSeries(code) {
-    if (app._stockPctCache.has(code)) return app._stockPctCache.get(code);
+  function getStockPriceSeries(code) {
+    if (app._stockPriceCache.has(code)) return app._stockPriceCache.get(code);
     const st = app.flow?.stocks?.[code];
     if (!st || !Array.isArray(st.ch) || !st.cl) {
-      app._stockPctCache.set(code, null);
+      app._stockPriceCache.set(code, null);
       return null;
     }
     const n = st.ch.length;
@@ -1063,8 +1083,612 @@
       const prev = closes[i] - ch;
       pcts[i] = prev > 0 ? (ch / prev) * 100 : 0;
     }
+    const res = { closes, pcts };
+    app._stockPriceCache.set(code, res);
+    return res;
+  }
+
+  function getStockDailyPctSeries(code) {
+    if (app._stockPctCache.has(code)) return app._stockPctCache.get(code);
+    const ps = getStockPriceSeries(code);
+    const pcts = ps ? ps.pcts : null;
     app._stockPctCache.set(code, pcts);
     return pcts;
+  }
+
+  function calcStockRet5(code, idx) {
+    const st = app.flow?.stocks?.[code];
+    const ps = getStockPriceSeries(code);
+    if (!st || !ps || idx < 0) return 0;
+    const start5 = Math.max(0, idx - 4);
+    const prevBase = ps.closes[start5] - (st.ch[start5] || 0) / 100;
+    return prevBase > 0 ? ((ps.closes[idx] - prevBase) / prevBase) * 100 : 0;
+  }
+
+  function calcStockRolling5(st, inv, idx) {
+    if (!st || idx < 0) return 0;
+    const s = Math.max(0, idx - 4);
+    let sum = 0;
+    for (let i = s; i <= idx; i++) sum += stockValAt(st, inv, i);
+    return sum;
+  }
+
+  function calcStockHeatMetrics(code, idx) {
+    const st = app.flow?.stocks?.[code];
+    const ps = getStockPriceSeries(code);
+    if (!st) return null;
+    const tv1 = st.tv?.[idx] || 0;
+    const pStart = Math.max(0, idx - 5);
+    const pEnd = idx - 1;
+    let pSum = 0;
+    let pCnt = 0;
+    for (let i = pStart; i <= pEnd; i++) {
+      pSum += st.tv?.[i] || 0;
+      pCnt++;
+    }
+    const avg5Tv = pCnt > 0 ? pSum / pCnt : 0;
+    const heatPct = avg5Tv > 0 ? ((tv1 / avg5Tv) - 1) * 100 : 0;
+    const mktTv = app.flow?.market?.[idx]?.[4] || 0;
+    const sharePct = mktTv > 0 ? (tv1 / mktTv) * 100 : 0;
+    const pct1 = ps ? ps.pcts[idx] || 0 : 0;
+    const ret5 = calcStockRet5(code, idx);
+    const close = ps ? ps.closes[idx] || 0 : 0;
+
+    // Prior day coordinates for movement trail
+    let prevHeatPct = null;
+    let prevPct1 = null;
+    if (idx >= 2) {
+      const pIdx = idx - 1;
+      const ptv = st.tv?.[pIdx] || 0;
+      let ppSum = 0;
+      let ppCnt = 0;
+      for (let i = Math.max(0, pIdx - 5); i <= pIdx - 1; i++) {
+        ppSum += st.tv?.[i] || 0;
+        ppCnt++;
+      }
+      const pAvg = ppCnt > 0 ? ppSum / ppCnt : 0;
+      if (pAvg > 0) {
+        prevHeatPct = ((ptv / pAvg) - 1) * 100;
+        prevPct1 = ps ? ps.pcts[pIdx] || 0 : 0;
+      }
+    }
+    return { tv1, avg5Tv, heatPct, sharePct, pct1, ret5, close, prevHeatPct, prevPct1 };
+  }
+
+  function getStockDayRanks(asOf, inv) {
+    const cacheKey = `${asOf}|${inv}`;
+    if (app._stockDayRankCache.has(cacheKey)) return app._stockDayRankCache.get(cacheKey);
+    const rows = [];
+    for (const [code, st] of Object.entries(app.flow?.stocks || {})) {
+      if (!app.companyByCode.has(code)) continue;
+      const net5 = calcStockRolling5(st, inv, asOf);
+      const tv1 = st.tv?.[asOf] || 0;
+      rows.push({ code, net5, tv1 });
+    }
+    const inflowRank = new Map();
+    rows
+      .filter((r) => r.net5 > 0)
+      .sort((a, b) => b.net5 - a.net5)
+      .forEach((r, i) => inflowRank.set(r.code, i + 1));
+    const outflowRank = new Map();
+    rows
+      .filter((r) => r.net5 < 0)
+      .sort((a, b) => a.net5 - b.net5)
+      .forEach((r, i) => outflowRank.set(r.code, i + 1));
+    const tvRank = new Map();
+    rows
+      .filter((r) => r.tv1 > 0)
+      .sort((a, b) => b.tv1 - a.tv1)
+      .forEach((r, i) => tvRank.set(r.code, i + 1));
+    const res = { inflowRank, outflowRank, tvRank };
+    app._stockDayRankCache.set(cacheKey, res);
+    return res;
+  }
+
+  function computeStockSignals(asOf) {
+    if (app._stockSignalCache.has(asOf)) return app._stockSignalCache.get(asOf);
+    const bothBuy = [];
+    const bothSell = [];
+    const streakForeignBuy = [];
+    const streakForeignSell = [];
+    const streakTrustBuy = [];
+    const streakTrustSell = [];
+    const heatSurge = [];
+
+    let topTotalBuy = null, topTotalSell = null;
+    let topForBuy = null, topForSell = null;
+    let topTruBuy = null, topTruSell = null;
+
+    for (const [code, st] of Object.entries(app.flow?.stocks || {})) {
+      const comp = app.companyByCode.get(code);
+      if (!comp) continue;
+      const name = comp.n;
+
+      const f1 = stockValAt(st, "foreign", asOf);
+      const t1 = stockValAt(st, "trust", asOf);
+      const n5 = calcStockRolling5(st, "total", asOf);
+      const f5 = calcStockRolling5(st, "foreign", asOf);
+      const t5 = calcStockRolling5(st, "trust", asOf);
+
+      if (!topTotalBuy || n5 > topTotalBuy.val) topTotalBuy = { code, name, val: n5 };
+      if (!topTotalSell || n5 < topTotalSell.val) topTotalSell = { code, name, val: n5 };
+      if (!topForBuy || f5 > topForBuy.val) topForBuy = { code, name, val: f5 };
+      if (!topForSell || f5 < topForSell.val) topForSell = { code, name, val: f5 };
+      if (!topTruBuy || t5 > topTruBuy.val) topTruBuy = { code, name, val: t5 };
+      if (!topTruSell || t5 < topTruSell.val) topTruSell = { code, name, val: t5 };
+
+      // Foreign + Trust resonance on both today & 5D
+      if (f1 > 0 && t1 > 0 && f5 > 0 && t5 > 0 && f5 + t5 >= 10000) {
+        bothBuy.push({ code, name, f1, t1, f5, t5, sum5: f5 + t5 });
+      } else if (f1 < 0 && t1 < 0 && f5 < 0 && t5 < 0 && f5 + t5 <= -10000) {
+        bothSell.push({ code, name, f1, t1, f5, t5, sum5: f5 + t5 });
+      }
+
+      // Consecutive buy/sell streaks (>= 5 days)
+      const fSeries = [];
+      const tSeries = [];
+      for (let i = 0; i <= asOf; i++) {
+        fSeries.push(stockValAt(st, "foreign", i));
+        tSeries.push(stockValAt(st, "trust", i));
+      }
+      const fStr = computeStreak(fSeries, asOf);
+      if (fStr.days >= 5) {
+        if (fStr.dir > 0) streakForeignBuy.push({ code, name, days: fStr.days, val5: f5 });
+        else streakForeignSell.push({ code, name, days: fStr.days, val5: f5 });
+      }
+      const tStr = computeStreak(tSeries, asOf);
+      if (tStr.days >= 5) {
+        if (tStr.dir > 0) streakTrustBuy.push({ code, name, days: tStr.days, val5: t5 });
+        else streakTrustSell.push({ code, name, days: tStr.days, val5: t5 });
+      }
+
+      // Turnover heat surge (>= 10億 turnover, >= +40% heat, positive day return)
+      const hm = calcStockHeatMetrics(code, asOf);
+      if (hm && hm.tv1 >= 100000 && hm.heatPct >= 40 && hm.pct1 > 0) {
+        heatSurge.push({ code, name, tv1: hm.tv1, heatPct: hm.heatPct, pct1: hm.pct1 });
+      }
+    }
+
+    bothBuy.sort((a, b) => b.sum5 - a.sum5);
+    bothSell.sort((a, b) => a.sum5 - b.sum5);
+    streakForeignBuy.sort((a, b) => b.val5 - a.val5);
+    streakForeignSell.sort((a, b) => a.val5 - b.val5);
+    streakTrustBuy.sort((a, b) => b.val5 - a.val5);
+    streakTrustSell.sort((a, b) => a.val5 - b.val5);
+    heatSurge.sort((a, b) => b.heatPct - a.heatPct);
+
+    // Flatten headline ticker items for quick rotation
+    const flat = [];
+    if (bothBuy[0]) {
+      const b = bothBuy[0];
+      flat.push({
+        tag: "土洋同買",
+        tone: "text-rose-300",
+        text: `外資＋投信同步買超：${b.name}(${b.code}) 近5日外資 ${fmtYi(b.f5, 1, true)}、投信 ${fmtYi(b.t5, 1, true)}`,
+        jump: `stock|total|inflow|${b.code}`,
+      });
+    }
+    if (topForBuy && topForBuy.val > 0) {
+      flat.push({
+        tag: "外資買超 #1",
+        tone: "text-rose-300",
+        text: `外資近 5 日買超第 1 名：${topForBuy.name}(${topForBuy.code}) ${fmtYi(topForBuy.val, 2, true)}`,
+        jump: `stock|foreign|both|${topForBuy.code}`,
+      });
+    }
+    if (topTruBuy && topTruBuy.val > 0) {
+      flat.push({
+        tag: "投信買超 #1",
+        tone: "text-amber-300",
+        text: `投信近 5 日買超第 1 名：${topTruBuy.name}(${topTruBuy.code}) ${fmtYi(topTruBuy.val, 2, true)}`,
+        jump: `stock|trust|both|${topTruBuy.code}`,
+      });
+    }
+    if (streakForeignBuy[0]) {
+      const s = streakForeignBuy[0];
+      flat.push({
+        tag: `外資連買${s.days}日`,
+        tone: "text-rose-300",
+        text: `外資連續 ${s.days} 日買超：${s.name}(${s.code}) 近5日 ${fmtYi(s.val5, 1, true)}`,
+        jump: `stock|foreign|inflow|${s.code}`,
+      });
+    }
+    if (streakTrustBuy[0]) {
+      const s = streakTrustBuy[0];
+      flat.push({
+        tag: `投信連買${s.days}日`,
+        tone: "text-amber-300",
+        text: `投信連續 ${s.days} 日買超：${s.name}(${s.code}) 近5日 ${fmtYi(s.val5, 1, true)}`,
+        jump: `stock|trust|inflow|${s.code}`,
+      });
+    }
+    if (topForSell && topForSell.val < 0) {
+      flat.push({
+        tag: "外資賣超 #1",
+        tone: "text-emerald-300",
+        text: `外資近 5 日賣超第 1 名：${topForSell.name}(${topForSell.code}) ${fmtYi(topForSell.val, 2, true)}`,
+        jump: `stock|foreign|both|${topForSell.code}`,
+      });
+    }
+    if (heatSurge[0]) {
+      const h = heatSurge[0];
+      flat.push({
+        tag: "爆量增溫",
+        tone: "text-sky-300",
+        text: `成交急增溫：${h.name}(${h.code}) 成交 ${fmtYi(h.tv1, 1, false)}（增溫 +${h.heatPct.toFixed(0)}%、當日 ${fmtSignedPct(h.pct1, 2)}）`,
+        jump: `heat|total|both|${h.code}`,
+      });
+    }
+
+    const res = {
+      bothBuy: bothBuy.slice(0, 5),
+      bothSell: bothSell.slice(0, 4),
+      leaders: { topTotalBuy, topTotalSell, topForBuy, topForSell, topTruBuy, topTruSell },
+      streakForeignBuy: streakForeignBuy.slice(0, 4),
+      streakForeignSell: streakForeignSell.slice(0, 4),
+      streakTrustBuy: streakTrustBuy.slice(0, 4),
+      streakTrustSell: streakTrustSell.slice(0, 4),
+      heatSurge: heatSurge.slice(0, 4),
+      flat,
+    };
+    app._stockSignalCache.set(asOf, res);
+    return res;
+  }
+
+  function buildStockFlowBubbleSvg(items, opts) {
+    const { dir, inv, dates, asOf, selectedCode } = opts;
+    const W = 780;
+    const H = 480;
+    const padL = 56;
+    const padR = 26;
+    const padT = 30;
+    const padB = 42;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+
+    const trans = (v) => {
+      if (app.flowScale === "linear") return v;
+      const s = v < 0 ? -1 : 1;
+      return s * Math.pow(Math.abs(v), 0.62);
+    };
+
+    const allX = [];
+    const allY = [];
+    for (const d of items) {
+      allX.push(trans(d.net5 / 10000));
+      allY.push(trans(d.delta5 / 10000));
+      if (app.flowShowTrails && d.prevNet5 !== null && d.prevDelta5 !== null) {
+        allX.push(trans(d.prevNet5 / 10000));
+        allY.push(trans(d.prevDelta5 / 10000));
+      }
+    }
+
+    // Smart X-domain: full-canvas expansion in single-direction modes (fixes MoneyFlow's 50% blank canvas!)
+    let minX, maxX;
+    if (dir === "inflow") {
+      const mx = Math.max(1.2, ...allX.map((v) => Math.max(0, v))) * 1.15;
+      minX = -mx * 0.04;
+      maxX = mx;
+    } else if (dir === "outflow") {
+      const mx = Math.max(1.2, ...allX.map((v) => Math.max(0, -v))) * 1.15;
+      minX = -mx;
+      maxX = mx * 0.04;
+    } else {
+      const mx = Math.max(1.2, ...allX.map((v) => Math.abs(v))) * 1.16;
+      minX = -mx;
+      maxX = mx;
+    }
+    const maxAbsY = Math.max(0.8, ...allY.map((v) => Math.abs(v))) * 1.2;
+    const maxAbsNet5 = Math.max(1, ...items.map((d) => Math.abs(d.net5)));
+
+    const xToPx = (yi) => padL + ((trans(yi) - minX) / (maxX - minX)) * pw;
+    const yToPx = (yi) => padT + ((maxAbsY - trans(yi)) / (2 * maxAbsY)) * ph;
+    const zx = Math.max(padL, Math.min(padL + pw, xToPx(0)));
+    const zy = yToPx(0);
+
+    const defs = `
+      <defs>
+        <filter id="glow-rose" x="-40%" y="-40%" width="180%" height="180%">
+          <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#fb7185" flood-opacity="0.7" />
+        </filter>
+        <filter id="glow-emerald" x="-40%" y="-40%" width="180%" height="180%">
+          <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#34d399" flood-opacity="0.7" />
+        </filter>
+        <marker id="sf-arr-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fda4af" fill-opacity="0.8" /></marker>
+        <marker id="sf-arr-dn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7" fill-opacity="0.8" /></marker>
+        <marker id="sf-arr-sel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#ffffff" /></marker>
+      </defs>`;
+
+    // Quadrant shading & labels adapted to direction mode
+    let zones = "";
+    if (dir === "inflow") {
+      zones = `
+        <rect x="${padL}" y="${padT}" width="${pw}" height="${zy - padT}" fill="rgba(244,63,94,0.065)" />
+        <rect x="${padL}" y="${zy}" width="${pw}" height="${padT + ph - zy}" fill="rgba(245,158,11,0.045)" />
+        <text x="${padL + pw - 10}" y="${padT + 18}" text-anchor="end" fill="#fda4af" font-size="11.5" font-weight="700" opacity="0.9">🔴 流入增強（買超加速）</text>
+        <text x="${padL + pw - 10}" y="${padT + ph - 10}" text-anchor="end" fill="#fcd34d" font-size="11.5" font-weight="700" opacity="0.85">🟠 流入放緩（買超趨緩）</text>`;
+    } else if (dir === "outflow") {
+      zones = `
+        <rect x="${padL}" y="${padT}" width="${pw}" height="${zy - padT}" fill="rgba(56,189,248,0.055)" />
+        <rect x="${padL}" y="${zy}" width="${pw}" height="${padT + ph - zy}" fill="rgba(16,185,129,0.065)" />
+        <text x="${padL + 10}" y="${padT + 18}" text-anchor="start" fill="#7dd3fc" font-size="11.5" font-weight="700" opacity="0.9">🔵 流出收斂（賣壓減輕）</text>
+        <text x="${padL + 10}" y="${padT + ph - 10}" text-anchor="start" fill="#6ee7b7" font-size="11.5" font-weight="700" opacity="0.85">🟢 流出擴大（賣壓加速）</text>`;
+    } else {
+      zones = `
+        <rect x="${zx}" y="${padT}" width="${padL + pw - zx}" height="${zy - padT}" fill="rgba(244,63,94,0.065)" />
+        <rect x="${zx}" y="${zy}" width="${padL + pw - zx}" height="${padT + ph - zy}" fill="rgba(245,158,11,0.045)" />
+        <rect x="${padL}" y="${padT}" width="${zx - padL}" height="${zy - padT}" fill="rgba(56,189,248,0.055)" />
+        <rect x="${padL}" y="${zy}" width="${zx - padL}" height="${padT + ph - zy}" fill="rgba(16,185,129,0.06)" />
+        <text x="${padL + pw - 8}" y="${padT + 18}" text-anchor="end" fill="#fda4af" font-size="11" font-weight="700" opacity="0.9">流入增強</text>
+        <text x="${padL + pw - 8}" y="${padT + ph - 9}" text-anchor="end" fill="#fcd34d" font-size="11" font-weight="700" opacity="0.85">流入放緩</text>
+        <text x="${padL + 8}" y="${padT + 18}" text-anchor="start" fill="#7dd3fc" font-size="11" font-weight="700" opacity="0.85">流出收斂</text>
+        <text x="${padL + 8}" y="${padT + ph - 9}" text-anchor="start" fill="#6ee7b7" font-size="11" font-weight="700" opacity="0.85">流出擴大</text>`;
+    }
+
+    const mmdd = (dates[asOf] || "").slice(5).replace("-", ".");
+    const axes = `
+      <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="#334155" stroke-width="1" />
+      ${dir === "both" ? `<line x1="${zx}" y1="${padT}" x2="${zx}" y2="${padT + ph}" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1.2" />` : ""}
+      <line x1="${padL}" y1="${zy}" x2="${padL + pw}" y2="${zy}" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1.2" />
+      <text x="${padL + pw - 12}" y="${padT + 46}" text-anchor="end" fill="#cbd5e1" font-size="24" font-weight="800" opacity="0.16" font-family="monospace">${esc(mmdd)}</text>
+      <text x="${padL + pw / 2}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">${dir === "inflow" ? `近 5 日 ${esc(INV_LABELS[inv])}淨流入金額（億元）→` : dir === "outflow" ? `← 近 5 日 ${esc(INV_LABELS[inv])}淨流出金額（億元）` : `← 近 5 日淨流出 ｜ ${esc(INV_LABELS[inv])}近 5 日累計淨額（億元）｜ 近 5 日淨流入 →`}</text>
+      <text x="16" y="${padT + ph / 2}" text-anchor="middle" fill="#94a3b8" font-size="11" transform="rotate(-90 16 ${padT + ph / 2})">近 5 日淨額較前日增減（億元）↑</text>`;
+
+    // Identify #1 inflow & #1 outflow leaders for outer highlight halos
+    let topInCode = null, topOutCode = null;
+    for (const d of items) {
+      if (d.net5 > 0 && (!topInCode || d.net5 > items.find((x) => x.code === topInCode).net5)) topInCode = d.code;
+      if (d.net5 < 0 && (!topOutCode || d.net5 < items.find((x) => x.code === topOutCode).net5)) topOutCode = d.code;
+    }
+
+    // Precompute positions + light label collision avoidance
+    const nodes = items.map((d) => {
+      const cx = xToPx(d.net5 / 10000);
+      const cy = yToPx(d.delta5 / 10000);
+      const r = 13 + Math.sqrt(Math.abs(d.net5) / maxAbsNet5) * 23;
+      return { d, cx, cy, r };
+    });
+
+    // Sort large-first so small bubbles stay clickable on top, selected drawn last
+    nodes.sort((a, b) => {
+      if (a.d.code === selectedCode) return 1;
+      if (b.d.code === selectedCode) return -1;
+      return b.r - a.r;
+    });
+
+    // Compute label anchor positions with deterministic vertical repulsion for outer labels
+    const outerLabels = [];
+    for (const n of nodes) {
+      if (n.r < 21) {
+        const ly = n.cy - n.r - 5 > padT + 14 ? n.cy - n.r - 5 : n.cy + n.r + 12;
+        outerLabels.push({ code: n.d.code, x: n.cx, y: ly, r: n.r, isSel: n.d.code === selectedCode });
+      }
+    }
+    for (let iter = 0; iter < 6; iter++) {
+      for (let i = 0; i < outerLabels.length; i++) {
+        for (let j = i + 1; j < outerLabels.length; j++) {
+          const a = outerLabels[i], b = outerLabels[j];
+          if (Math.abs(a.x - b.x) < 56 && Math.abs(a.y - b.y) < 14) {
+            const push = (14 - Math.abs(a.y - b.y)) / 2 + 0.5;
+            if (a.y <= b.y) { a.y -= push; b.y += push; }
+            else { a.y += push; b.y -= push; }
+            a.y = Math.max(padT + 12, Math.min(padT + ph - 6, a.y));
+            b.y = Math.max(padT + 12, Math.min(padT + ph - 6, b.y));
+          }
+        }
+      }
+    }
+    const outerLabelByCode = new Map(outerLabels.map((l) => [l.code, l]));
+
+    let trailsSvg = "";
+    let circlesSvg = "";
+    let labelsSvg = "";
+
+    for (const { d, cx, cy, r } of nodes) {
+      const isSel = d.code === selectedCode;
+      const isTopIn = d.code === topInCode;
+      const isTopOut = d.code === topOutCode;
+      const fillCol = d.ret5 > 0.05 ? "#e11d48" : d.ret5 < -0.05 ? "#059669" : "#475569";
+      const strokeCol = isSel ? "#ffffff" : d.ret5 > 0.05 ? "#fda4af" : d.ret5 < -0.05 ? "#6ee7b7" : "#94a3b8";
+
+      // Yesterday -> Today trail arrow
+      if (app.flowShowTrails && d.prevNet5 !== null && d.prevDelta5 !== null) {
+        const px0 = xToPx(d.prevNet5 / 10000);
+        const py0 = yToPx(d.prevDelta5 / 10000);
+        const dist = Math.hypot(cx - px0, cy - py0);
+        if (dist > r + 6) {
+          const ux = (cx - px0) / dist;
+          const uy = (cy - py0) / dist;
+          const ex = cx - ux * (r + 3);
+          const ey = cy - uy * (r + 3);
+          const tCol = isSel ? "#ffffff" : d.net5 >= 0 ? "#fda4af" : "#6ee7b7";
+          const mk = isSel ? "url(#sf-arr-sel)" : d.net5 >= 0 ? "url(#sf-arr-up)" : "url(#sf-arr-dn)";
+          trailsSvg += `<circle cx="${px0.toFixed(1)}" cy="${py0.toFixed(1)}" r="${isSel ? 3.2 : 2.3}" fill="#0f172a" stroke="${tCol}" stroke-width="1.3" opacity="${isSel ? 0.95 : 0.45}" />`;
+          trailsSvg += `<line x1="${px0.toFixed(1)}" y1="${py0.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${tCol}" stroke-width="${isSel ? 2.1 : 1.25}" stroke-dasharray="${isSel ? "none" : "3 3"}" opacity="${isSel ? 0.95 : 0.42}" marker-end="${mk}" />`;
+        }
+      }
+
+      // Leader halo ring
+      if (isTopIn || isTopOut) {
+        const hCol = isTopIn ? "#fb7185" : "#34d399";
+        const flt = isTopIn ? "url(#glow-rose)" : "url(#glow-emerald)";
+        circlesSvg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r + 4.5).toFixed(1)}" fill="none" stroke="${hCol}" stroke-width="1.5" stroke-opacity="0.7" filter="${flt}" style="pointer-events:none" />`;
+      }
+
+      circlesSvg += `<circle class="bubble-node" data-stock-bubble="${esc(d.code)}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fillCol}" fill-opacity="${isSel ? 0.88 : 0.68}" stroke="${strokeCol}" stroke-width="${isSel ? 2.8 : 1.3}" />`;
+
+      const shortName = d.name.length > 5 ? d.name.slice(0, 5) : d.name;
+      const pctTxt = `${d.ret5 > 0 ? "+" : ""}${d.ret5.toFixed(1)}%`;
+      const amtTxt = fmtYi(d.net5, 1, true);
+      if (r >= 21) {
+        labelsSvg += `<text x="${cx.toFixed(1)}" y="${(cy - 2).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="${r >= 29 ? "11.5" : "10"}" font-weight="800" style="pointer-events:none;text-shadow:0 1px 3px rgba(2,6,23,0.9)">${esc(shortName)}</text>`;
+        labelsSvg += `<text x="${cx.toFixed(1)}" y="${(cy + 10.5).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="700" font-family="monospace" style="pointer-events:none;text-shadow:0 1px 3px rgba(2,6,23,0.9)">${esc(pctTxt)}</text>`;
+        if (isSel || isTopIn || isTopOut || r >= 27) {
+          const ay = cy + r + 11 < padT + ph - 4 ? cy + r + 11 : cy - r - 5;
+          labelsSvg += `<text x="${cx.toFixed(1)}" y="${ay.toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700" font-family="monospace" style="pointer-events:none;text-shadow:0 1px 3px #020617">${esc(amtTxt)}</text>`;
+        }
+      } else {
+        const ol = outerLabelByCode.get(d.code);
+        const ly = ol ? ol.y : cy - r - 4;
+        labelsSvg += `<text x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="${isSel ? "#ffffff" : "#e2e8f0"}" font-size="${isSel ? "11" : "9.5"}" font-weight="${isSel ? "800" : "600"}" style="pointer-events:none;text-shadow:0 1px 3px #020617">${esc(shortName)} ${esc(pctTxt)}</text>`;
+      }
+    }
+
+    return `<svg id="stock-flow-svg" viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-slate-950/90 border border-slate-800 select-none">${defs}${zones}${axes}${trailsSvg}${circlesSvg}${labelsSvg}</svg>`;
+  }
+
+  function buildTurnoverHeatBubbleSvg(items, opts) {
+    const { dates, asOf, selectedCode } = opts;
+    const W = 780;
+    const H = 480;
+    const padL = 56;
+    const padR = 26;
+    const padT = 30;
+    const padB = 42;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+
+    const clampX = (v) => Math.max(-95, Math.min(350, v));
+    const clampY = (v) => Math.max(-10.5, Math.min(10.5, v));
+    const transX = (v) => {
+      const c = clampX(v);
+      if (app.flowScale === "linear") return c;
+      const s = c < 0 ? -1 : 1;
+      return s * Math.pow(Math.abs(c), 0.68);
+    };
+    const transY = (v) => {
+      const c = clampY(v);
+      if (app.flowScale === "linear") return c;
+      const s = c < 0 ? -1 : 1;
+      return s * Math.pow(Math.abs(c), 0.78);
+    };
+
+    const allX = [];
+    const allY = [];
+    for (const d of items) {
+      allX.push(transX(d.heatPct));
+      allY.push(transY(d.pct1));
+      if (app.flowShowTrails && d.prevHeatPct !== null && d.prevPct1 !== null) {
+        allX.push(transX(d.prevHeatPct));
+        allY.push(transY(d.prevPct1));
+      }
+    }
+    const maxPosX = Math.max(8, ...allX.map((v) => Math.max(0, v))) * 1.15;
+    const maxNegX = Math.max(8, ...allX.map((v) => Math.max(0, -v))) * 1.15;
+    const maxAbsY = Math.max(2.2, ...allY.map((v) => Math.abs(v))) * 1.18;
+    const maxTv = Math.max(1, ...items.map((d) => d.tv1));
+
+    const xToPx = (v) => padL + ((transX(v) + maxNegX) / (maxPosX + maxNegX)) * pw;
+    const yToPx = (v) => padT + ((maxAbsY - transY(v)) / (2 * maxAbsY)) * ph;
+    const zx = xToPx(0);
+    const zy = yToPx(0);
+
+    const defs = `
+      <defs>
+        <marker id="ht-arr-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fda4af" fill-opacity="0.8" /></marker>
+        <marker id="ht-arr-dn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#6ee7b7" fill-opacity="0.8" /></marker>
+        <marker id="ht-arr-sel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#ffffff" /></marker>
+      </defs>`;
+
+    const zones = `
+      <rect x="${zx}" y="${padT}" width="${padL + pw - zx}" height="${zy - padT}" fill="rgba(244,63,94,0.07)" />
+      <rect x="${zx}" y="${zy}" width="${padL + pw - zx}" height="${padT + ph - zy}" fill="rgba(56,189,248,0.055)" />
+      <rect x="${padL}" y="${padT}" width="${zx - padL}" height="${zy - padT}" fill="rgba(245,158,11,0.05)" />
+      <rect x="${padL}" y="${zy}" width="${zx - padL}" height="${padT + ph - zy}" fill="rgba(16,185,129,0.055)" />
+      <text x="${padL + pw - 8}" y="${padT + 18}" text-anchor="end" fill="#fda4af" font-size="11" font-weight="700" opacity="0.9">🔴 上漲・增溫（帶量上攻）</text>
+      <text x="${padL + pw - 8}" y="${padT + ph - 9}" text-anchor="end" fill="#7dd3fc" font-size="11" font-weight="700" opacity="0.85">🔵 下跌・增溫（爆量下殺／換手）</text>
+      <text x="${padL + 8}" y="${padT + 18}" text-anchor="start" fill="#fcd34d" font-size="11" font-weight="700" opacity="0.85">🟠 上漲・降溫（量縮緩漲）</text>
+      <text x="${padL + 8}" y="${padT + ph - 9}" text-anchor="start" fill="#6ee7b7" font-size="11" font-weight="700" opacity="0.85">🟢 下跌・降溫（量縮走弱）</text>`;
+
+    const mmdd = (dates[asOf] || "").slice(5).replace("-", ".");
+    const axes = `
+      <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="#334155" stroke-width="1" />
+      <line x1="${zx}" y1="${padT}" x2="${zx}" y2="${padT + ph}" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1.2" />
+      <line x1="${padL}" y1="${zy}" x2="${padL + pw}" y2="${zy}" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1.2" />
+      <text x="${padL + pw - 12}" y="${padT + 46}" text-anchor="end" fill="#cbd5e1" font-size="24" font-weight="800" opacity="0.16" font-family="monospace">${esc(mmdd)}</text>
+      <text x="${padL + pw / 2}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">← 成交降溫 ｜ 成交增溫幅（當日 vs 前5日均量 %）｜ 成交增溫 →</text>
+      <text x="16" y="${padT + ph / 2}" text-anchor="middle" fill="#94a3b8" font-size="11" transform="rotate(-90 16 ${padT + ph / 2})">當日股價漲跌幅 (%) ↑</text>`;
+
+    const nodes = items.map((d) => {
+      const cx = xToPx(d.heatPct);
+      const cy = yToPx(d.pct1);
+      const r = 13 + Math.sqrt(d.tv1 / maxTv) * 24;
+      return { d, cx, cy, r };
+    });
+    nodes.sort((a, b) => {
+      if (a.d.code === selectedCode) return 1;
+      if (b.d.code === selectedCode) return -1;
+      return b.r - a.r;
+    });
+
+    const outerLabels = [];
+    for (const n of nodes) {
+      if (n.r < 21) {
+        const ly = n.cy - n.r - 5 > padT + 14 ? n.cy - n.r - 5 : n.cy + n.r + 12;
+        outerLabels.push({ code: n.d.code, x: n.cx, y: ly });
+      }
+    }
+    for (let iter = 0; iter < 6; iter++) {
+      for (let i = 0; i < outerLabels.length; i++) {
+        for (let j = i + 1; j < outerLabels.length; j++) {
+          const a = outerLabels[i], b = outerLabels[j];
+          if (Math.abs(a.x - b.x) < 56 && Math.abs(a.y - b.y) < 14) {
+            const push = (14 - Math.abs(a.y - b.y)) / 2 + 0.5;
+            if (a.y <= b.y) { a.y -= push; b.y += push; }
+            else { a.y += push; b.y -= push; }
+            a.y = Math.max(padT + 12, Math.min(padT + ph - 6, a.y));
+            b.y = Math.max(padT + 12, Math.min(padT + ph - 6, b.y));
+          }
+        }
+      }
+    }
+    const outerLabelByCode = new Map(outerLabels.map((l) => [l.code, l]));
+
+    let trailsSvg = "";
+    let circlesSvg = "";
+    let labelsSvg = "";
+    for (const { d, cx, cy, r } of nodes) {
+      const isSel = d.code === selectedCode;
+      // Consistent 1D color encoding matching Y-axis (fixes MoneyFlow's 1D vs 5D mismatch!)
+      const fillCol = d.pct1 > 0.05 ? "#e11d48" : d.pct1 < -0.05 ? "#059669" : "#475569";
+      const strokeCol = isSel ? "#ffffff" : d.pct1 > 0.05 ? "#fda4af" : d.pct1 < -0.05 ? "#6ee7b7" : "#94a3b8";
+
+      if (app.flowShowTrails && d.prevHeatPct !== null && d.prevPct1 !== null) {
+        const px0 = xToPx(d.prevHeatPct);
+        const py0 = yToPx(d.prevPct1);
+        const dist = Math.hypot(cx - px0, cy - py0);
+        if (dist > r + 6) {
+          const ux = (cx - px0) / dist;
+          const uy = (cy - py0) / dist;
+          const ex = cx - ux * (r + 3);
+          const ey = cy - uy * (r + 3);
+          const tCol = isSel ? "#ffffff" : d.pct1 >= 0 ? "#fda4af" : "#6ee7b7";
+          const mk = isSel ? "url(#ht-arr-sel)" : d.pct1 >= 0 ? "url(#ht-arr-up)" : "url(#ht-arr-dn)";
+          trailsSvg += `<circle cx="${px0.toFixed(1)}" cy="${py0.toFixed(1)}" r="${isSel ? 3.2 : 2.2}" fill="#0f172a" stroke="${tCol}" stroke-width="1.3" opacity="${isSel ? 0.95 : 0.42}" />`;
+          trailsSvg += `<line x1="${px0.toFixed(1)}" y1="${py0.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${tCol}" stroke-width="${isSel ? 2.1 : 1.2}" stroke-dasharray="${isSel ? "none" : "3 3"}" opacity="${isSel ? 0.95 : 0.4}" marker-end="${mk}" />`;
+        }
+      }
+
+      circlesSvg += `<circle class="bubble-node" data-heat-bubble="${esc(d.code)}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fillCol}" fill-opacity="${isSel ? 0.88 : 0.66}" stroke="${strokeCol}" stroke-width="${isSel ? 2.8 : 1.3}" />`;
+
+      const shortName = d.name.length > 5 ? d.name.slice(0, 5) : d.name;
+      const pctTxt = `${d.pct1 > 0 ? "+" : ""}${d.pct1.toFixed(1)}%`;
+      const tvTxt = fmtYi(d.tv1, 1, false);
+      if (r >= 21) {
+        labelsSvg += `<text x="${cx.toFixed(1)}" y="${(cy - 2).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="${r >= 29 ? "11.5" : "10"}" font-weight="800" style="pointer-events:none;text-shadow:0 1px 3px rgba(2,6,23,0.9)">${esc(shortName)}</text>`;
+        labelsSvg += `<text x="${cx.toFixed(1)}" y="${(cy + 10.5).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="700" font-family="monospace" style="pointer-events:none;text-shadow:0 1px 3px rgba(2,6,23,0.9)">${esc(pctTxt)}</text>`;
+        if (isSel || r >= 27) {
+          const ay = cy + r + 11 < padT + ph - 4 ? cy + r + 11 : cy - r - 5;
+          labelsSvg += `<text x="${cx.toFixed(1)}" y="${ay.toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700" font-family="monospace" style="pointer-events:none;text-shadow:0 1px 3px #020617">${esc(tvTxt)}</text>`;
+        }
+      } else {
+        const ol = outerLabelByCode.get(d.code);
+        const ly = ol ? ol.y : cy - r - 4;
+        labelsSvg += `<text x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="${isSel ? "#ffffff" : "#e2e8f0"}" font-size="${isSel ? "11" : "9.5"}" font-weight="${isSel ? "800" : "600"}" style="pointer-events:none;text-shadow:0 1px 3px #020617">${esc(shortName)} ${esc(pctTxt)}</text>`;
+      }
+    }
+
+    return `<svg id="heat-bubble-svg" viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-slate-950/90 border border-slate-800 select-none">${defs}${zones}${axes}${trailsSvg}${circlesSvg}${labelsSvg}</svg>`;
   }
 
   function getIntradaySectorBaseline(scope, key, tradeDate) {
@@ -2059,7 +2683,7 @@
       <section class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div class="inline-flex rounded-xl border border-slate-700 overflow-hidden bg-slate-950 p-0.5">
           <button type="button" data-flow-mode="eod" class="px-3.5 py-1.5 rounded-lg font-extrabold cursor-pointer ${app.flowMode === "eod" ? "bg-sky-600 text-white" : "text-slate-300 hover:bg-slate-800"}">
-            📊 盤後三大法人（20 日板塊輪動）
+            📊 盤後資金流向（板塊＋個股＋成交熱度）
           </button>
           <button type="button" data-flow-mode="intraday" class="px-3.5 py-1.5 rounded-lg font-extrabold cursor-pointer ${app.flowMode === "intraday" ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800"}">
             ⚡ 盤中即時資金（TWSE MIS 全市場）
@@ -2078,13 +2702,750 @@
     return modeSwitch + (app.flowMode === "intraday" ? renderIntradayFlow() : renderEodFlow());
   }
 
+  function renderSignalsBannerAndModal(dates, asOf) {
+    const sig = computeStockSignals(asOf);
+    const activeIdx = sig.flat.length > 0 ? app.flowSignalIdx % sig.flat.length : 0;
+    const lead = sig.flat[activeIdx] || null;
+    const mmdd = (dates[asOf] || "").slice(5);
+    const totalCount =
+      sig.bothBuy.length +
+      sig.bothSell.length +
+      sig.streakForeignBuy.length +
+      sig.streakForeignSell.length +
+      sig.streakTrustBuy.length +
+      sig.streakTrustSell.length +
+      sig.heatSurge.length;
+
+    const banner = `
+      <section class="rounded-2xl border border-sky-500/35 bg-slate-900/95 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <span class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/45 text-sky-200 font-extrabold shrink-0">⚡ ${esc(mmdd)} 近5日籌碼重點</span>
+          ${
+            lead
+              ? `<button type="button" data-jump-signal="${esc(lead.jump)}" class="truncate text-left font-semibold ${lead.tone} hover:underline cursor-pointer" title="點擊一鍵定位該股">${esc(lead.text)}</button>`
+              : `<span class="text-slate-400">此基準日無極端集中訊號</span>`
+          }
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          ${
+            sig.flat.length > 1
+              ? `<button type="button" id="btn-next-signal" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200 cursor-pointer" title="切換下一則重點">下一則 (${activeIdx + 1}/${sig.flat.length})</button>`
+              : ""
+          }
+          <button type="button" id="btn-open-signals" class="px-2.5 py-1 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 border border-sky-400/50 text-[11px] font-bold text-sky-200 cursor-pointer">
+            全部重點 (${totalCount}) ＋
+          </button>
+        </div>
+      </section>`;
+
+    if (!app.flowSignalsOpen) return banner;
+
+    const renderSigRow = (label, right, jump, tone) => `
+      <button type="button" data-jump-signal="${esc(jump)}" class="w-full text-left px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800/90 border border-slate-800 hover:border-sky-500/50 flex items-center justify-between gap-2 transition cursor-pointer">
+        <span class="font-semibold ${tone} truncate">${label}</span>
+        <span class="font-mono text-[11px] text-slate-300 shrink-0">${right}</span>
+      </button>`;
+
+    const L = sig.leaders;
+    const modal = `
+      <div data-close-signals-modal="1" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="w-full max-w-2xl rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-5 space-y-4 text-xs max-h-[88vh] overflow-y-auto tbl-scroll" data-stop-signals-modal="1">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <div class="text-[11px] font-mono text-sky-300">${esc(dates[asOf])} ｜ 近 5 個交易日全市場自動偵測</div>
+              <h3 class="text-base font-extrabold text-white mt-0.5">⚡ 近 5 日個股籌碼重點速報（點擊任一列一鍵定位）</h3>
+            </div>
+            <button type="button" data-close-signals-modal="1" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-[11px] font-extrabold text-rose-300 uppercase tracking-wide">🤝 外資 ＋ 投信 土洋同向共振</div>
+            ${
+              sig.bothBuy.length + sig.bothSell.length === 0
+                ? `<div class="text-slate-500 py-1">本日無符合門檻之土洋同步大額進出股</div>`
+                : [
+                    ...sig.bothBuy.map((b) =>
+                      renderSigRow(
+                        `🔴 土洋同買｜${esc(b.name)} (${esc(b.code)})`,
+                        `外資 ${esc(fmtYi(b.f5, 1, true))} · 投信 ${esc(fmtYi(b.t5, 1, true))}`,
+                        `stock|total|inflow|${b.code}`,
+                        "text-rose-200"
+                      )
+                    ),
+                    ...sig.bothSell.map((b) =>
+                      renderSigRow(
+                        `🟢 土洋同賣｜${esc(b.name)} (${esc(b.code)})`,
+                        `外資 ${esc(fmtYi(b.f5, 1, true))} · 投信 ${esc(fmtYi(b.t5, 1, true))}`,
+                        `stock|total|outflow|${b.code}`,
+                        "text-emerald-200"
+                      )
+                    ),
+                  ].join("")
+            }
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-extrabold text-sky-300">🏆 買賣超第 1 名龍頭</div>
+              ${L.topTotalBuy ? renderSigRow(`三大法人買超 #1｜${esc(L.topTotalBuy.name)} (${esc(L.topTotalBuy.code)})`, esc(fmtYi(L.topTotalBuy.val, 1, true)), `stock|total|both|${L.topTotalBuy.code}`, "text-rose-200") : ""}
+              ${L.topTotalSell ? renderSigRow(`三大法人賣超 #1｜${esc(L.topTotalSell.name)} (${esc(L.topTotalSell.code)})`, esc(fmtYi(L.topTotalSell.val, 1, true)), `stock|total|both|${L.topTotalSell.code}`, "text-emerald-200") : ""}
+              ${L.topForBuy ? renderSigRow(`外資買超 #1｜${esc(L.topForBuy.name)} (${esc(L.topForBuy.code)})`, esc(fmtYi(L.topForBuy.val, 1, true)), `stock|foreign|both|${L.topForBuy.code}`, "text-rose-200") : ""}
+              ${L.topForSell ? renderSigRow(`外資賣超 #1｜${esc(L.topForSell.name)} (${esc(L.topForSell.code)})`, esc(fmtYi(L.topForSell.val, 1, true)), `stock|foreign|both|${L.topForSell.code}`, "text-emerald-200") : ""}
+              ${L.topTruBuy ? renderSigRow(`投信買超 #1｜${esc(L.topTruBuy.name)} (${esc(L.topTruBuy.code)})`, esc(fmtYi(L.topTruBuy.val, 1, true)), `stock|trust|both|${L.topTruBuy.code}`, "text-amber-200") : ""}
+              ${L.topTruSell ? renderSigRow(`投信賣超 #1｜${esc(L.topTruSell.name)} (${esc(L.topTruSell.code)})`, esc(fmtYi(L.topTruSell.val, 1, true)), `stock|trust|both|${L.topTruSell.code}`, "text-emerald-200") : ""}
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-extrabold text-amber-300">🔁 連續 5 日以上買賣超</div>
+              ${[
+                ...sig.streakForeignBuy.slice(0, 3).map((s) =>
+                  renderSigRow(`外資連買 ${s.days} 日｜${esc(s.name)} (${esc(s.code)})`, `5日 ${esc(fmtYi(s.val5, 1, true))}`, `stock|foreign|inflow|${s.code}`, "text-rose-200")
+                ),
+                ...sig.streakTrustBuy.slice(0, 3).map((s) =>
+                  renderSigRow(`投信連買 ${s.days} 日｜${esc(s.name)} (${esc(s.code)})`, `5日 ${esc(fmtYi(s.val5, 1, true))}`, `stock|trust|inflow|${s.code}`, "text-amber-200")
+                ),
+                ...sig.streakForeignSell.slice(0, 2).map((s) =>
+                  renderSigRow(`外資連賣 ${s.days} 日｜${esc(s.name)} (${esc(s.code)})`, `5日 ${esc(fmtYi(s.val5, 1, true))}`, `stock|foreign|outflow|${s.code}`, "text-emerald-200")
+                ),
+                ...sig.streakTrustSell.slice(0, 2).map((s) =>
+                  renderSigRow(`投信連賣 ${s.days} 日｜${esc(s.name)} (${esc(s.code)})`, `5日 ${esc(fmtYi(s.val5, 1, true))}`, `stock|trust|outflow|${s.code}`, "text-emerald-200")
+                ),
+              ].join("") || `<div class="text-slate-500 py-1">無連買賣 5 日個股</div>`}
+            </div>
+          </div>
+
+          ${
+            sig.heatSurge.length > 0
+              ? `<div class="space-y-1.5">
+                  <div class="text-[11px] font-extrabold text-sky-300">🔥 成交量急增溫且上漲（成交 ≥ 10 億）</div>
+                  ${sig.heatSurge
+                    .map((h) =>
+                      renderSigRow(
+                        `🔥 ${esc(h.name)} (${esc(h.code)}) 成交 ${esc(fmtYi(h.tv1, 1, false))}`,
+                        `增溫 +${h.heatPct.toFixed(0)}% · 當日 ${esc(fmtSignedPct(h.pct1, 2))}`,
+                        `heat|total|both|${h.code}`,
+                        "text-sky-200"
+                      )
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
+        </div>
+      </div>`;
+
+    return banner + modal;
+  }
+
+  function renderStockFocusCard(code, mode, dates, asOf) {
+    const comp = app.companyByCode.get(code);
+    const st = app.flow?.stocks?.[code];
+    if (!comp || !st) return "";
+
+    const ind = app.industryByCode.get(comp.ic);
+    const themes = getThemesForCompany(code);
+    const inv = app.flowInv;
+    const ps = getStockPriceSeries(code);
+    const hm = calcStockHeatMetrics(code, asOf);
+    const ranksNow = getStockDayRanks(asOf, inv);
+
+    const net1 = stockValAt(st, inv, asOf);
+    const net5 = calcStockRolling5(st, inv, asOf);
+    const prevNet5 = asOf > 0 ? calcStockRolling5(st, inv, asOf - 1) : 0;
+    const delta5 = net5 - prevNet5;
+    const f5 = calcStockRolling5(st, "foreign", asOf);
+    const t5 = calcStockRolling5(st, "trust", asOf);
+    const d5 = calcStockRolling5(st, "dealer", asOf);
+    const ret5 = calcStockRet5(code, asOf);
+    const pct1 = ps ? ps.pcts[asOf] || 0 : 0;
+    const close = ps ? ps.closes[asOf] || 0 : 0;
+
+    const inR = ranksNow.inflowRank.get(code);
+    const outR = ranksNow.outflowRank.get(code);
+    const tvR = ranksNow.tvRank.get(code);
+    const rankLabel =
+      mode === "heat"
+        ? tvR
+          ? `成交額第 ${tvR} 名`
+          : "—"
+        : inR
+        ? `流入第 ${inR} 名`
+        : outR
+        ? `流出第 ${outR} 名`
+        : "平盤";
+
+    const starred = isStarred("starredCompanies", code);
+
+    // 4 KPI Cards (zero duplicates!)
+    const kpis =
+      mode === "heat"
+        ? `
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-[11px] text-slate-400">當日成交金額</div>
+            <div class="text-lg font-mono font-extrabold text-white mt-0.5">${esc(fmtYi(hm.tv1, 2, false))}</div>
+            <div class="text-[10px] text-slate-500">收盤 ${close > 0 ? close.toFixed(2) : "—"} 元</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-[11px] text-slate-400">前 5 日均量 / 增溫幅</div>
+            <div class="text-lg font-mono font-extrabold ${twColor(hm.heatPct)} mt-0.5">${hm.heatPct >= 0 ? "+" : ""}${hm.heatPct.toFixed(1)}%</div>
+            <div class="text-[10px] text-slate-500">前 5 日均 ${esc(fmtYi(hm.avg5Tv, 2, false))}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-[11px] text-slate-400">全市場成交占比</div>
+            <div class="text-lg font-mono font-extrabold text-sky-300 mt-0.5">${hm.sharePct.toFixed(2)}%</div>
+            <div class="text-[10px] text-slate-500">全市場成交排行 ${tvR ? `#${tvR}` : "—"}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-[11px] text-slate-400">當日 / 近 5 日漲跌幅</div>
+            <div class="text-lg font-mono font-extrabold ${twColor(pct1)} mt-0.5">${esc(fmtSignedPct(pct1, 2))}</div>
+            <div class="text-[10px] font-mono ${twColor(ret5)}">近 5 日累計 ${esc(fmtSignedPct(ret5, 2))}</div>
+          </div>`
+        : `
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-[11px] text-slate-400">當日 ${esc(INV_LABELS[inv])}淨額</div>
+            <div class="text-lg font-mono font-extrabold ${twColor(net1)} mt-0.5">${esc(fmtYi(net1, 2, true))}</div>
+            <div class="text-[10px] text-slate-500">${esc(dates[asOf])} · ${esc(rankLabel)}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-[11px] text-slate-400">近 5 日 ${esc(INV_LABELS[inv])}累計</div>
+            <div class="text-lg font-mono font-extrabold ${twColor(net5)} mt-0.5">${esc(fmtYi(net5, 2, true))}</div>
+            <div class="text-[10px] font-mono ${twColor(delta5)}">較前日變化 ${esc(fmtYi(delta5, 2, true))}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-[11px] text-slate-400">近 5 日累計漲跌幅</div>
+            <div class="text-lg font-mono font-extrabold ${twColor(ret5)} mt-0.5">${esc(fmtSignedPct(ret5, 2))}</div>
+            <div class="text-[10px] font-mono text-slate-400">收盤 ${close > 0 ? close.toFixed(2) : "—"} · 當日 <span class="${twColor(pct1)}">${esc(fmtSignedPct(pct1, 2))}</span></div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <div class="text-[11px] text-slate-400">近 5 日三法人同步拆解</div>
+            <div class="mt-1 space-y-0.5 font-mono text-[11px]">
+              <div class="flex justify-between"><span class="text-slate-400">外資</span><span class="font-bold ${twColor(f5)}">${esc(fmtYi(f5, 1, true))}</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">投信</span><span class="font-bold ${twColor(t5)}">${esc(fmtYi(t5, 1, true))}</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">自營</span><span class="font-bold ${twColor(d5)}">${esc(fmtYi(d5, 1, true))}</span></div>
+            </div>
+          </div>`;
+
+    // 5-day rolling replay table (asOf - 4 .. asOf), clickable rows jump replay date!
+    const dayRows = [];
+    const startIdx = Math.max(0, asOf - 4);
+    for (let i = startIdx; i <= asOf; i++) {
+      const rMap = getStockDayRanks(i, inv);
+      const isActive = i === asOf;
+      const dPct1 = ps ? ps.pcts[i] || 0 : 0;
+      const dRet5 = calcStockRet5(code, i);
+      if (mode === "heat") {
+        const dHm = calcStockHeatMetrics(code, i);
+        const dTot = stockValAt(st, "total", i);
+        const rTv = rMap.tvRank.get(code);
+        dayRows.push(`
+          <tr data-jump-flow-date="${i}" class="row-click ${isActive ? "bg-sky-500/15" : ""}">
+            <td class="py-2 px-2.5 font-mono font-bold ${isActive ? "text-sky-300" : "text-slate-300"}">${esc(dates[i])}${isActive ? " ●" : ""}</td>
+            <td class="py-2 px-2.5 text-right font-mono font-bold text-white">${esc(fmtYi(dHm.tv1, 2, false))}</td>
+            <td class="py-2 px-2.5 text-right font-mono text-slate-400">${esc(fmtYi(dHm.avg5Tv, 2, false))}</td>
+            <td class="py-2 px-2.5 text-right font-mono font-bold ${twColor(dHm.heatPct)}">${dHm.heatPct >= 0 ? "+" : ""}${dHm.heatPct.toFixed(1)}%</td>
+            <td class="py-2 px-2.5 text-right font-mono text-sky-300">${dHm.sharePct.toFixed(2)}%</td>
+            <td class="py-2 px-2.5 text-right font-mono font-bold ${twColor(dPct1)}">${esc(fmtSignedPct(dPct1, 2))}</td>
+            <td class="py-2 px-2.5 text-right font-mono ${twColor(dTot)}">${esc(fmtYi(dTot, 2, true))}</td>
+            <td class="py-2 px-2.5 text-right font-mono text-slate-300">${rTv ? `第 ${rTv} 名` : "—"}</td>
+          </tr>`);
+      } else {
+        const dVal1 = stockValAt(st, inv, i);
+        const dVal5 = calcStockRolling5(st, inv, i);
+        const dPrev5 = i > 0 ? calcStockRolling5(st, inv, i - 1) : 0;
+        const dDelta = dVal5 - dPrev5;
+        const dF1 = stockValAt(st, "foreign", i);
+        const dT1 = stockValAt(st, "trust", i);
+        const rIn = rMap.inflowRank.get(code);
+        const rOut = rMap.outflowRank.get(code);
+        const rTxt = rIn ? `流入 #${rIn}` : rOut ? `流出 #${rOut}` : "—";
+        dayRows.push(`
+          <tr data-jump-flow-date="${i}" class="row-click ${isActive ? "bg-sky-500/15" : ""}">
+            <td class="py-2 px-2.5 font-mono font-bold ${isActive ? "text-sky-300" : "text-slate-300"}">${esc(dates[i])}${isActive ? " ●" : ""}</td>
+            <td class="py-2 px-2.5 text-right font-mono font-bold ${twColor(dVal1)}">${esc(fmtYi(dVal1, 2, true))}</td>
+            <td class="py-2 px-2.5 text-right font-mono font-extrabold ${twColor(dVal5)}">${esc(fmtYi(dVal5, 2, true))}</td>
+            <td class="py-2 px-2.5 text-right font-mono ${twColor(dDelta)}">${esc(fmtYi(dDelta, 2, true))}</td>
+            <td class="py-2 px-2.5 text-right font-mono text-[11px]"><span class="${twColor(dF1)}">${esc(fmtYi(dF1, 1, true))}</span> <span class="text-slate-600">/</span> <span class="${twColor(dT1)}">${esc(fmtYi(dT1, 1, true))}</span></td>
+            <td class="py-2 px-2.5 text-right font-mono ${twColor(dPct1)}">${esc(fmtSignedPct(dPct1, 2))}</td>
+            <td class="py-2 px-2.5 text-right font-mono font-bold ${twColor(dRet5)}">${esc(fmtSignedPct(dRet5, 2))}</td>
+            <td class="py-2 px-2.5 text-right font-mono ${rIn ? "text-rose-300" : rOut ? "text-emerald-300" : "text-slate-400"}">${esc(rTxt)}</td>
+          </tr>`);
+      }
+    }
+
+    const themeBadges = themes
+      .map((t) => {
+        const isSub = /母以子貴|轉投資/.test(t.stage || "");
+        const cls = isSub
+          ? "bg-amber-500/15 hover:bg-amber-500/30 border-dashed border-amber-400/55 text-amber-200"
+          : "bg-sky-500/15 hover:bg-sky-500/30 border-sky-400/45 text-sky-200";
+        return `<button type="button" data-open-theme="${esc(t.theme.id)}" title="${esc(t.role || "")}" class="px-2 py-0.5 rounded-full border text-[10px] font-semibold cursor-pointer ${cls}">${isSub ? "🐣" : "🚀"} ${esc(t.theme.name)}</button>`;
+      })
+      .join("");
+
+    return `
+      <section class="rounded-2xl border border-sky-500/45 bg-slate-900/95 p-4 space-y-3.5 text-xs">
+        <div class="flex flex-wrap items-start justify-between gap-2.5">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-sky-400 font-bold">STOCK FOCUS</span>
+              <span class="text-base font-extrabold text-white">${esc(comp.n)}</span>
+              <span class="font-mono font-bold text-sky-300">${esc(code)}</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] text-slate-300">${comp.m === "L" ? "上市" : "上櫃"}</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-800/80 border border-slate-700 text-[10px] font-mono text-slate-200">${esc(dates[asOf])} · ${esc(rankLabel)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${ind ? `<button type="button" data-open-ind="${esc(ind.code)}" class="px-2 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-semibold text-slate-200 cursor-pointer">🏭 ${esc(ind.name)}</button>` : ""}
+              ${themeBadges || `<span class="text-[10px] text-slate-500">暫未歸類新興題材</span>`}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-star-comp="${esc(code)}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs cursor-pointer ${starred ? "text-amber-300 border-amber-400/50" : "text-slate-300"}">${starred ? "★ 已收藏" : "☆ 收藏"}</button>
+            <button type="button" data-open-company="${esc(code)}" class="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer">前往個股財報頁 →</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          ${kpis}
+        </div>
+
+        <div class="overflow-x-auto tbl-scroll rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+            <thead class="bg-slate-950 text-slate-400 border-b border-slate-800">
+              ${
+                mode === "heat"
+                  ? `<tr>
+                      <th class="py-2 px-2.5">回放日（點擊切換）</th>
+                      <th class="py-2 px-2.5 text-right">當日成交額</th>
+                      <th class="py-2 px-2.5 text-right">前 5 日均額</th>
+                      <th class="py-2 px-2.5 text-right">成交增溫%</th>
+                      <th class="py-2 px-2.5 text-right">市場占比</th>
+                      <th class="py-2 px-2.5 text-right">當日漲跌%</th>
+                      <th class="py-2 px-2.5 text-right">三大法人當日</th>
+                      <th class="py-2 px-2.5 text-right">成交額排行</th>
+                    </tr>`
+                  : `<tr>
+                      <th class="py-2 px-2.5">回放日（點擊切換）</th>
+                      <th class="py-2 px-2.5 text-right">當日淨額</th>
+                      <th class="py-2 px-2.5 text-right">近 5 日累計</th>
+                      <th class="py-2 px-2.5 text-right">較前日變化</th>
+                      <th class="py-2 px-2.5 text-right">外資 / 投信(當日)</th>
+                      <th class="py-2 px-2.5 text-right">當日漲跌%</th>
+                      <th class="py-2 px-2.5 text-right">近 5 日漲跌%</th>
+                      <th class="py-2 px-2.5 text-right">當日排名</th>
+                    </tr>`
+              }
+            </thead>
+            <tbody class="divide-y divide-slate-800/80">
+              ${dayRows.join("")}
+            </tbody>
+          </table>
+        </div>
+      </section>`;
+  }
+
+  function renderStockFlowWorkspace(dates, asOf, mkt) {
+    const inv = app.flowInv;
+    const dir = app.flowStockDir;
+    const cnt = app.flowStockCount;
+    const mktFilter = app.flowStockMarket;
+
+    const allStocks = [];
+    for (const [code, st] of Object.entries(app.flow?.stocks || {})) {
+      const comp = app.companyByCode.get(code);
+      if (!comp) continue;
+      if (mktFilter !== "ALL" && comp.m !== mktFilter) continue;
+      const net1 = stockValAt(st, inv, asOf);
+      const net5 = calcStockRolling5(st, inv, asOf);
+      if (net5 === 0 && net1 === 0) continue;
+      const prevNet5 = asOf > 0 ? calcStockRolling5(st, inv, asOf - 1) : null;
+      const delta5 = prevNet5 !== null ? net5 - prevNet5 : 0;
+      const prevPrevNet5 = asOf > 1 ? calcStockRolling5(st, inv, asOf - 2) : null;
+      const prevDelta5 = prevNet5 !== null && prevPrevNet5 !== null ? prevNet5 - prevPrevNet5 : null;
+      const ret5 = calcStockRet5(code, asOf);
+      const ps = getStockPriceSeries(code);
+      const pct1 = ps ? ps.pcts[asOf] || 0 : 0;
+      allStocks.push({
+        code,
+        name: comp.n,
+        market: comp.m,
+        ic: comp.ic,
+        net1,
+        net5,
+        delta5,
+        prevNet5,
+        prevDelta5,
+        ret5,
+        pct1,
+        f5: calcStockRolling5(st, "foreign", asOf),
+        t5: calcStockRolling5(st, "trust", asOf),
+      });
+    }
+
+    const inflows = allStocks.filter((s) => s.net5 > 0).sort((a, b) => b.net5 - a.net5);
+    const outflows = allStocks.filter((s) => s.net5 < 0).sort((a, b) => a.net5 - b.net5);
+
+    let inList = [];
+    let outList = [];
+    if (dir === "inflow") {
+      inList = inflows.slice(0, cnt);
+    } else if (dir === "outflow") {
+      outList = outflows.slice(0, cnt);
+    } else {
+      const nIn = Math.floor(cnt / 2);
+      const nOut = cnt - nIn;
+      inList = inflows.slice(0, nIn);
+      outList = outflows.slice(0, nOut);
+    }
+
+    const displayItems = [...inList, ...outList];
+    // If user jumped to a specific stock not currently in Top N, still keep it selectable & shown in STOCK FOCUS
+    if (!app.flowStockSelected || !app.companyByCode.has(app.flowStockSelected)) {
+      app.flowStockSelected = displayItems[0]?.code || allStocks[0]?.code || "2330";
+    }
+    const selCode = app.flowStockSelected;
+    app._lastStockFlowMap = new Map(displayItems.map((d) => [d.code, d]));
+
+    // Independent side normalization (fixes MoneyFlow bug where one giant outlier crushes opposite side bars!)
+    const maxIn = Math.max(1, ...inList.map((d) => Math.abs(d.net5)));
+    const maxOut = Math.max(1, ...outList.map((d) => Math.abs(d.net5)));
+
+    const renderRankSide = (list, title, tone, barBg, maxVal) => `
+      <div class="space-y-1">
+        <div class="flex items-center justify-between px-1 text-[11px] font-extrabold ${tone}">
+          <span>${title}</span>
+          <span class="font-mono text-slate-400">${list.length} 檔</span>
+        </div>
+        ${
+          list.length === 0
+            ? `<div class="text-[11px] text-slate-500 px-2 py-2">無符合個股</div>`
+            : list
+                .map((s, idx) => {
+                  const pctW = Math.max(4, Math.min(100, (Math.abs(s.net5) / maxVal) * 100));
+                  const isSel = s.code === selCode;
+                  return `
+                    <button type="button" data-select-stock-flow="${esc(s.code)}" class="w-full relative overflow-hidden rounded-lg px-2.5 py-2 text-left flex items-center justify-between gap-2 border transition cursor-pointer ${isSel ? "border-sky-400 bg-sky-500/15 ring-1 ring-sky-400/50" : "border-slate-800/80 bg-slate-950/70 hover:border-slate-600"}">
+                      <div class="absolute inset-y-0 left-0 ${barBg} pointer-events-none" style="width:${pctW.toFixed(1)}%"></div>
+                      <div class="relative flex items-center gap-2 min-w-0">
+                        <span class="font-mono text-[11px] font-bold text-slate-400 w-5 shrink-0">${String(idx + 1).padStart(2, "0")}</span>
+                        <span class="font-bold text-white truncate">${esc(s.name)}</span>
+                        <span class="font-mono text-[10px] text-slate-400 shrink-0">${esc(s.code)}</span>
+                      </div>
+                      <div class="relative text-right font-mono shrink-0 leading-tight">
+                        <div class="font-extrabold text-xs ${twColor(s.net5)}">${esc(fmtYi(s.net5, 1, true))}</div>
+                        <div class="text-[10px] ${twColor(s.ret5)}">${esc(fmtSignedPct(s.ret5, 2))}</div>
+                      </div>
+                    </button>`;
+                })
+                .join("")
+        }
+      </div>`;
+
+    const rangeStart = dates[Math.max(0, asOf - 4)] || dates[0];
+    const rangeEnd = dates[asOf] || dates[dates.length - 1];
+
+    return `
+      ${renderSignalsBannerAndModal(dates, asOf)}
+
+      <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+              ${[
+                ["both", "雙向觀察"],
+                ["inflow", "流入最多"],
+                ["outflow", "流出最多"],
+              ]
+                .map(
+                  ([k, lbl]) =>
+                    `<button type="button" data-stock-dir="${k}" class="px-2.5 py-1.5 font-bold cursor-pointer ${dir === k ? "bg-sky-600 text-white" : "text-slate-300 hover:bg-slate-800"}">${lbl}</button>`
+                )
+                .join("")}
+            </div>
+            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+              ${[10, 15, 20]
+                .map(
+                  (n) =>
+                    `<button type="button" data-stock-count="${n}" class="px-2 py-1.5 font-mono font-bold cursor-pointer ${cnt === n ? "bg-slate-700 text-white" : "text-slate-400 hover:bg-slate-800"}">${n}檔</button>`
+                )
+                .join("")}
+            </div>
+            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+              ${[
+                ["ALL", "全市場"],
+                ["L", "上市"],
+                ["O", "上櫃"],
+              ]
+                .map(
+                  ([k, lbl]) =>
+                    `<button type="button" data-stock-mkt="${k}" class="px-2 py-1.5 font-semibold cursor-pointer ${mktFilter === k ? "bg-slate-700 text-white" : "text-slate-400 hover:bg-slate-800"}">${lbl}</button>`
+                )
+                .join("")}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap text-[11px] text-slate-400">
+            <span>統計期間 <span class="font-mono text-sky-300 font-bold">${esc(rangeStart.slice(5))}～${esc(rangeEnd.slice(5))}</span></span>
+            <span>｜</span>
+            <span><span class="inline-block w-2 h-2 rounded-full bg-rose-500 mr-1"></span>紅＝5日上漲</span>
+            <span><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span>綠＝5日下跌</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+          <!-- Left Ranking Panel -->
+          <div class="lg:col-span-4 rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-3 max-h-[540px] overflow-y-auto tbl-scroll">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
+              <span class="font-extrabold text-slate-200">📋 資金排行（滾動 5 日）</span>
+              <span>近 5 日淨額 / 漲跌幅</span>
+            </div>
+            ${dir !== "outflow" ? renderRankSide(inList, "🔴 資金流入", "text-rose-300", "bg-rose-500/20", maxIn) : ""}
+            ${dir !== "inflow" ? renderRankSide(outList, "🟢 資金流出", "text-emerald-300", "bg-emerald-500/20", maxOut) : ""}
+          </div>
+
+          <!-- Right 4-Quadrant Bubble Chart -->
+          <div class="lg:col-span-8 space-y-1.5">
+            <div class="flex items-center justify-between flex-wrap gap-1 text-[11px] text-slate-400 px-1">
+              <span>🫧 泡泡大小＝近5日淨買賣超金額｜點擊任一泡泡鎖定下方 <b class="text-sky-300">STOCK FOCUS</b></span>
+              <span>${app.flowShowTrails ? "虛線箭頭＝較前一日移動軌跡" : "已隱藏移動軌跡"}</span>
+            </div>
+            ${buildStockFlowBubbleSvg(displayItems, { dir, inv, dates, asOf, selectedCode: selCode })}
+          </div>
+        </div>
+      </section>
+
+      ${renderStockFocusCard(selCode, "stock", dates, asOf)}
+    `;
+  }
+
+  function renderTurnoverHeatWorkspace(dates, asOf) {
+    const rankBy = app.flowHeatRank;
+    const cnt = app.flowStockCount;
+    const mktFilter = app.flowStockMarket;
+
+    const allStocks = [];
+    for (const [code, st] of Object.entries(app.flow?.stocks || {})) {
+      const comp = app.companyByCode.get(code);
+      if (!comp) continue;
+      if (mktFilter !== "ALL" && comp.m !== mktFilter) continue;
+      const hm = calcStockHeatMetrics(code, asOf);
+      if (!hm || hm.tv1 <= 0) continue;
+      // In 'surge' mode require >= 5億 turnover so tiny illiquid stocks don't crowd out real capital
+      if (rankBy === "surge" && hm.tv1 < 50000) continue;
+      allStocks.push({
+        code,
+        name: comp.n,
+        market: comp.m,
+        ic: comp.ic,
+        ...hm,
+        tot1: stockValAt(st, "total", asOf),
+      });
+    }
+
+    if (rankBy === "surge") allStocks.sort((a, b) => b.heatPct - a.heatPct);
+    else if (rankBy === "share") allStocks.sort((a, b) => b.sharePct - a.sharePct);
+    else allStocks.sort((a, b) => b.tv1 - a.tv1);
+
+    const displayItems = allStocks.slice(0, cnt);
+    if (!app.flowStockSelected || !app.companyByCode.has(app.flowStockSelected)) {
+      app.flowStockSelected = displayItems[0]?.code || "2330";
+    }
+    const selCode = app.flowStockSelected;
+    app._lastHeatMap = new Map(displayItems.map((d) => [d.code, d]));
+
+    const maxBar = Math.max(
+      1,
+      ...displayItems.map((d) => (rankBy === "surge" ? Math.max(0, d.heatPct) : rankBy === "share" ? d.sharePct : d.tv1))
+    );
+
+    return `
+      ${renderSignalsBannerAndModal(dates, asOf)}
+
+      <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+              ${[
+                ["amount", "成交金額"],
+                ["surge", "成交增溫 (≥5億)"],
+                ["share", "市場占比"],
+              ]
+                .map(
+                  ([k, lbl]) =>
+                    `<button type="button" data-heat-rank="${k}" class="px-2.5 py-1.5 font-bold cursor-pointer ${rankBy === k ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800"}">${lbl}</button>`
+                )
+                .join("")}
+            </div>
+            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+              ${[10, 15, 20]
+                .map(
+                  (n) =>
+                    `<button type="button" data-stock-count="${n}" class="px-2 py-1.5 font-mono font-bold cursor-pointer ${cnt === n ? "bg-slate-700 text-white" : "text-slate-400 hover:bg-slate-800"}">${n}檔</button>`
+                )
+                .join("")}
+            </div>
+            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+              ${[
+                ["ALL", "全市場"],
+                ["L", "上市"],
+                ["O", "上櫃"],
+              ]
+                .map(
+                  ([k, lbl]) =>
+                    `<button type="button" data-stock-mkt="${k}" class="px-2 py-1.5 font-semibold cursor-pointer ${mktFilter === k ? "bg-slate-700 text-white" : "text-slate-400 hover:bg-slate-800"}">${lbl}</button>`
+                )
+                .join("")}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap text-[11px] text-slate-400">
+            <span>基準日 <span class="font-mono text-amber-300 font-bold">${esc(dates[asOf])}</span></span>
+            <span>｜</span>
+            <span><span class="inline-block w-2 h-2 rounded-full bg-rose-500 mr-1"></span>紅＝當日上漲</span>
+            <span><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span>綠＝當日下跌</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+          <div class="lg:col-span-4 rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 max-h-[540px] overflow-y-auto tbl-scroll">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
+              <span class="font-extrabold text-slate-200">🔥 成交熱度排行（全市場普通股）</span>
+              <span>成交額 / 當日漲跌</span>
+            </div>
+            ${displayItems
+              .map((s, idx) => {
+                const metric = rankBy === "surge" ? Math.max(0, s.heatPct) : rankBy === "share" ? s.sharePct : s.tv1;
+                const pctW = Math.max(4, Math.min(100, (metric / maxBar) * 100));
+                const isSel = s.code === selCode;
+                return `
+                  <button type="button" data-select-stock-flow="${esc(s.code)}" class="w-full relative overflow-hidden rounded-lg px-2.5 py-2 text-left border transition cursor-pointer ${isSel ? "border-amber-400 bg-amber-500/15 ring-1 ring-amber-400/50" : "border-slate-800/80 bg-slate-950/70 hover:border-slate-600"}">
+                    <div class="absolute inset-y-0 left-0 bg-sky-500/15 pointer-events-none" style="width:${pctW.toFixed(1)}%"></div>
+                    <div class="relative flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="font-mono text-[11px] font-bold text-slate-400 w-5 shrink-0">${String(idx + 1).padStart(2, "0")}</span>
+                        <span class="font-bold text-white truncate">${esc(s.name)}</span>
+                        <span class="font-mono text-[10px] text-slate-400 shrink-0">${esc(s.code)}</span>
+                      </div>
+                      <div class="text-right font-mono shrink-0 leading-tight">
+                        <div class="font-extrabold text-xs text-white">${esc(fmtYi(s.tv1, 1, false))}</div>
+                        <div class="text-[10px] font-bold ${twColor(s.pct1)}">${esc(fmtSignedPct(s.pct1, 2))}</div>
+                      </div>
+                    </div>
+                    <div class="relative mt-1 pl-7 flex items-center gap-2 font-mono text-[10px] text-slate-400">
+                      <span class="${twColor(s.heatPct)}">增溫 ${s.heatPct >= 0 ? "+" : ""}${s.heatPct.toFixed(0)}%</span>
+                      <span>· 占比 ${s.sharePct.toFixed(2)}%</span>
+                      <span class="${twColor(s.ret5)}">· 5日 ${esc(fmtSignedPct(s.ret5, 1))}</span>
+                    </div>
+                  </button>`;
+              })
+              .join("")}
+          </div>
+
+          <div class="lg:col-span-8 space-y-1.5">
+            <div class="flex items-center justify-between flex-wrap gap-1 text-[11px] text-slate-400 px-1">
+              <span>🫧 泡泡大小＝當日成交金額｜X＝對前5日均量增溫%｜Y＝當日漲跌幅%</span>
+              <span>${app.flowShowTrails ? "虛線箭頭＝昨日→今日熱度移動軌跡" : "已隱藏移動軌跡"}</span>
+            </div>
+            ${buildTurnoverHeatBubbleSvg(displayItems, { dates, asOf, selectedCode: selCode })}
+          </div>
+        </div>
+      </section>
+
+      ${renderStockFocusCard(selCode, "heat", dates, asOf)}
+    `;
+  }
+
   function renderEodFlow() {
     const dates = app.flow.dates;
     const maxIdx = dates.length - 1;
-    const minIdx = Math.min(9, maxIdx);
+    const minIdx = getFlowMinIdx();
     const asOf = Math.max(minIdx, Math.min(maxIdx, app.flowAsOf));
     app.flowAsOf = asOf;
     const mkt = app.flow.market[asOf] || [0, 0, 0, 0, 0, 0, 0, 0];
+    const isStockMode = app.flowScope === "stock" || app.flowScope === "heat";
+
+    const kpiStrip = `
+      <!-- Market KPI Strip for Active Replay Date -->
+      <section class="grid grid-cols-2 md:grid-cols-6 gap-2.5 text-xs">
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+          <div class="text-slate-400 text-[11px]">基準交易日</div>
+          <div class="text-sm font-mono font-extrabold text-sky-300 mt-0.5">${esc(dates[asOf])}</div>
+          <div class="text-[10px] text-slate-500">第 ${asOf + 1} / ${dates.length} 日</div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+          <div class="text-slate-400 text-[11px]">大盤當日三大法人</div>
+          <div class="text-sm font-mono font-extrabold mt-0.5 ${twColor(mkt[0])}">${esc(fmtYi(mkt[0], 1, true))}</div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+          <div class="text-slate-400 text-[11px]">外資當日</div>
+          <div class="text-sm font-mono font-extrabold mt-0.5 ${twColor(mkt[1])}">${esc(fmtYi(mkt[1], 1, true))}</div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+          <div class="text-slate-400 text-[11px]">投信當日</div>
+          <div class="text-sm font-mono font-extrabold mt-0.5 ${twColor(mkt[2])}">${esc(fmtYi(mkt[2], 1, true))}</div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+          <div class="text-slate-400 text-[11px]">自營商當日</div>
+          <div class="text-sm font-mono font-extrabold mt-0.5 ${twColor(mkt[3])}">${esc(fmtYi(mkt[3], 1, true))}</div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+          <div class="text-slate-400 text-[11px]">全市場漲跌家數</div>
+          <div class="text-xs font-mono font-bold mt-1"><span class="text-rose-400">▲${mkt[5]}</span> / <span class="text-emerald-400">▼${mkt[6]}</span> / <span class="text-slate-400">─${mkt[7]}</span></div>
+          <div class="text-[10px] text-slate-500">成交 ${esc(fmtYi(mkt[4], 0, false))}</div>
+        </div>
+      </section>`;
+
+    const scopeAndReplayHeader = `
+      <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-3.5 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950 flex-wrap">
+            <button type="button" data-flow-scope="industry" class="px-3 py-1.5 font-bold cursor-pointer ${app.flowScope === "industry" ? "bg-sky-600 text-white" : "text-slate-300 hover:bg-slate-800"}">官方產業 (35)</button>
+            <button type="button" data-flow-scope="theme" class="px-3 py-1.5 font-bold cursor-pointer ${app.flowScope === "theme" ? "bg-sky-600 text-white" : "text-slate-300 hover:bg-slate-800"}">新題材 (${getResolvedThemes().length})</button>
+            <button type="button" data-flow-scope="stock" class="px-3 py-1.5 font-bold cursor-pointer ${app.flowScope === "stock" ? "bg-rose-600 text-white" : "text-slate-300 hover:bg-slate-800"}">🎯 個股資金流向</button>
+            <button type="button" data-flow-scope="heat" class="px-3 py-1.5 font-bold cursor-pointer ${app.flowScope === "heat" ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800"}">🔥 成交熱度</button>
+          </div>
+          ${
+            app.flowScope !== "heat"
+              ? `<div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+                  ${Object.entries(INV_LABELS)
+                    .map(
+                      ([k, lbl]) =>
+                        `<button type="button" data-flow-inv="${k}" class="px-2.5 py-1.5 font-semibold cursor-pointer ${app.flowInv === k ? "bg-rose-600/80 text-white" : "text-slate-300 hover:bg-slate-800"}">${lbl}</button>`
+                    )
+                    .join("")}
+                </div>`
+              : `<div class="text-[11px] text-amber-200/90 font-semibold">全市場 2,003 檔普通股成交金額與前 5 日均量增溫比較（無 ETF 雜訊）</div>`
+          }
+        </div>
+
+        <!-- Unified Replay Slider + Speed + Trail + Scale -->
+        <div class="rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btn-replay-prev" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer" title="前一天">◀</button>
+            <button type="button" id="btn-replay-play" class="px-3 py-1 rounded font-bold cursor-pointer ${app.flowPlaying ? "bg-amber-500 text-slate-950" : "bg-sky-600 hover:bg-sky-500 text-white"}">${app.flowPlaying ? "⏸ 暫停" : "▶ 回放輪動"}</button>
+            <button type="button" id="btn-replay-next" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer" title="後一天">▶</button>
+            <button type="button" id="btn-flow-speed" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 font-mono text-[11px] text-sky-300 cursor-pointer" title="切換回放速度">${app.flowSpeed}x</button>
+          </div>
+          <input id="flow-replay-slider" type="range" min="${minIdx}" max="${maxIdx}" value="${asOf}" class="flex-1 accent-sky-500 cursor-pointer" />
+          <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+            <span class="font-mono font-bold text-sky-300">${esc(dates[asOf])}</span>
+            ${
+              isStockMode
+                ? `<button type="button" id="btn-flow-trails" class="px-2 py-1 rounded border text-[11px] font-semibold cursor-pointer ${app.flowShowTrails ? "bg-sky-600/25 border-sky-400/60 text-sky-200" : "bg-slate-800 border-slate-700 text-slate-400"}" title="顯示或隱藏較前一日的泡泡移動箭頭">
+                    ${app.flowShowTrails ? "↗ 軌跡：開" : "↗ 軌跡：關"}
+                  </button>`
+                : ""
+            }
+            <button type="button" id="btn-flow-scale" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 cursor-pointer" title="切換線性或聚焦冪次刻度">
+              刻度：${app.flowScale === "focus" ? "聚焦冪次" : "線性"}
+            </button>
+          </div>
+        </div>
+      </section>`;
+
+    if (app.flowScope === "stock") {
+      return kpiStrip + scopeAndReplayHeader + renderStockFlowWorkspace(dates, asOf, mkt);
+    }
+    if (app.flowScope === "heat") {
+      return kpiStrip + scopeAndReplayHeader + renderTurnoverHeatWorkspace(dates, asOf);
+    }
 
     let rawItems = [];
     if (app.flowScope === "industry") {
@@ -2196,54 +3557,12 @@
     }
 
     return `
-      <!-- Market KPI Strip for Active Replay Date -->
-      <section class="grid grid-cols-2 md:grid-cols-6 gap-2.5 text-xs">
-        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
-          <div class="text-slate-400 text-[11px]">基準交易日</div>
-          <div class="text-sm font-mono font-extrabold text-sky-300 mt-0.5">${esc(dates[asOf])}</div>
-          <div class="text-[10px] text-slate-500">第 ${asOf + 1} / ${dates.length} 日</div>
-        </div>
-        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
-          <div class="text-slate-400 text-[11px]">大盤當日三大法人</div>
-          <div class="text-sm font-mono font-extrabold mt-0.5 ${twColor(mkt[0])}">${esc(fmtYi(mkt[0], 1, true))}</div>
-        </div>
-        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
-          <div class="text-slate-400 text-[11px]">外資當日</div>
-          <div class="text-sm font-mono font-extrabold mt-0.5 ${twColor(mkt[1])}">${esc(fmtYi(mkt[1], 1, true))}</div>
-        </div>
-        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
-          <div class="text-slate-400 text-[11px]">投信當日</div>
-          <div class="text-sm font-mono font-extrabold mt-0.5 ${twColor(mkt[2])}">${esc(fmtYi(mkt[2], 1, true))}</div>
-        </div>
-        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
-          <div class="text-slate-400 text-[11px]">自營商當日</div>
-          <div class="text-sm font-mono font-extrabold mt-0.5 ${twColor(mkt[3])}">${esc(fmtYi(mkt[3], 1, true))}</div>
-        </div>
-        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
-          <div class="text-slate-400 text-[11px]">全市場漲跌家數</div>
-          <div class="text-xs font-mono font-bold mt-1"><span class="text-rose-400">▲${mkt[5]}</span> / <span class="text-emerald-400">▼${mkt[6]}</span> / <span class="text-slate-400">─${mkt[7]}</span></div>
-          <div class="text-[10px] text-slate-500">成交 ${esc(fmtYi(mkt[4], 0, false))}</div>
-        </div>
-      </section>
+      ${kpiStrip}
+      ${scopeAndReplayHeader}
 
-      <!-- Controls + Replay Bar -->
+      <!-- Sector Quadrant Filter + Bubble Chart -->
       <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 space-y-3 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2 flex-wrap">
-            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
-              <button type="button" data-flow-scope="industry" class="px-3 py-1.5 font-bold cursor-pointer ${app.flowScope === "industry" ? "bg-sky-600 text-white" : "text-slate-300"}">官方產業 (35)</button>
-              <button type="button" data-flow-scope="theme" class="px-3 py-1.5 font-bold cursor-pointer ${app.flowScope === "theme" ? "bg-sky-600 text-white" : "text-slate-300"}">新題材 (${getResolvedThemes().length})</button>
-            </div>
-            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
-              ${Object.entries(INV_LABELS)
-                .map(
-                  ([k, lbl]) =>
-                    `<button type="button" data-flow-inv="${k}" class="px-2.5 py-1.5 font-semibold cursor-pointer ${app.flowInv === k ? "bg-rose-600/80 text-white" : "text-slate-300 hover:bg-slate-800"}">${lbl}</button>`
-                )
-                .join("")}
-            </div>
-          </div>
-
+        <div class="flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-1.5 flex-wrap">
             <button type="button" data-flow-quad="ALL" class="px-2 py-1 rounded-lg border font-semibold cursor-pointer ${app.flowQuad === "ALL" ? "bg-slate-700 border-slate-400 text-white" : "bg-slate-950 border-slate-700 text-slate-400"}">全部 (${rawItems.length})</button>
             ${Object.values(QUAD_META)
@@ -2253,29 +3572,13 @@
               )
               .join("")}
           </div>
-        </div>
-
-        <!-- Replay Slider -->
-        <div class="rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center gap-3">
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="btn-replay-prev" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer" title="前一天">◀</button>
-            <button type="button" id="btn-replay-play" class="px-3 py-1 rounded font-bold cursor-pointer ${app.flowPlaying ? "bg-amber-500 text-slate-950" : "bg-sky-600 hover:bg-sky-500 text-white"}">${app.flowPlaying ? "⏸ 暫停" : "▶ 回放輪動"}</button>
-            <button type="button" id="btn-replay-next" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer" title="後一天">▶</button>
-          </div>
-          <input id="flow-replay-slider" type="range" min="${minIdx}" max="${maxIdx}" value="${asOf}" class="flex-1 accent-sky-500 cursor-pointer" />
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="font-mono font-bold text-sky-300">${esc(dates[asOf])}</span>
-            <button type="button" id="btn-flow-scale" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 cursor-pointer" title="切換線性或聚焦冪次刻度">
-              刻度：${app.flowScale === "focus" ? "聚焦冪次" : "線性"}
-            </button>
-          </div>
+          <span class="text-[11px] text-slate-400">X＝近5日淨買賣超 ｜ Y＝(近5日 − 前5日)/5</span>
         </div>
 
         <!-- Interactive Quadrant Bubble Chart -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
             <span>🫧 板塊資金輪動泡泡圖（泡泡面積＝20日總進出量｜點擊任一泡泡可展開下方成分股拆解）</span>
-            <span>X＝近5日淨買賣超 ｜ Y＝(近5日 − 前5日)/5</span>
           </div>
           ${buildBubbleSvg(filtered)}
         </div>
@@ -3339,6 +4642,70 @@
       });
     }
 
+    // Bubble hover tooltip + click (Individual Stock Fund Flow)
+    const sfSvg = root.querySelector("#stock-flow-svg");
+    if (sfSvg && tip) {
+      sfSvg.querySelectorAll("[data-stock-bubble]").forEach((node) => {
+        node.addEventListener("mouseenter", (ev) => {
+          const code = node.getAttribute("data-stock-bubble");
+          const d = app._lastStockFlowMap?.get(code);
+          if (!d) return;
+          const ind = app.industryByCode.get(d.ic);
+          const thms = getThemesForCompany(code).slice(0, 3).map((t) => t.theme.name).join("、");
+          tip.innerHTML = `
+            <div class="font-extrabold text-white">${esc(d.name)} <span class="font-mono text-sky-300">${esc(code)}</span> <span class="text-[10px] text-slate-400 ml-1">${esc(ind?.name || "")}</span></div>
+            ${thms ? `<div class="text-[10px] text-amber-200 mt-0.5">題材：${esc(thms)}</div>` : ""}
+            <div class="mt-1 space-y-0.5 font-mono text-[11px]">
+              <div>近5日 ${esc(INV_LABELS[app.flowInv])}：<span class="${twColor(d.net5)} font-bold">${esc(fmtYi(d.net5, 2, true))}</span></div>
+              <div>較前日變化：<span class="${twColor(d.delta5)}">${esc(fmtYi(d.delta5, 2, true))}</span> ｜ 當日 <span class="${twColor(d.net1)}">${esc(fmtYi(d.net1, 2, true))}</span></div>
+              <div>近5日漲跌：<span class="${twColor(d.ret5)} font-bold">${esc(fmtSignedPct(d.ret5, 2))}</span> ｜ 當日 <span class="${twColor(d.pct1)}">${esc(fmtSignedPct(d.pct1, 2))}</span></div>
+              <div class="text-[10px] text-slate-300">5日外資 <span class="${twColor(d.f5)}">${esc(fmtYi(d.f5, 1, true))}</span> ｜ 投信 <span class="${twColor(d.t5)}">${esc(fmtYi(d.t5, 1, true))}</span></div>
+            </div>
+            <div class="text-[10px] text-sky-300 mt-1">點擊鎖定下方 STOCK FOCUS 逐日明細</div>`;
+          tip.classList.remove("hidden");
+          positionTooltip(ev, tip);
+        });
+        node.addEventListener("mousemove", (ev) => positionTooltip(ev, tip));
+        node.addEventListener("mouseleave", () => tip.classList.add("hidden"));
+        node.addEventListener("click", () => {
+          tip.classList.add("hidden");
+          app.flowStockSelected = node.getAttribute("data-stock-bubble");
+          render();
+        });
+      });
+    }
+
+    // Bubble hover tooltip + click (Turnover Heat)
+    const htSvg = root.querySelector("#heat-bubble-svg");
+    if (htSvg && tip) {
+      htSvg.querySelectorAll("[data-heat-bubble]").forEach((node) => {
+        node.addEventListener("mouseenter", (ev) => {
+          const code = node.getAttribute("data-heat-bubble");
+          const d = app._lastHeatMap?.get(code);
+          if (!d) return;
+          const ind = app.industryByCode.get(d.ic);
+          tip.innerHTML = `
+            <div class="font-extrabold text-white">${esc(d.name)} <span class="font-mono text-amber-300">${esc(code)}</span> <span class="text-[10px] text-slate-400 ml-1">${esc(ind?.name || "")}</span></div>
+            <div class="mt-1 space-y-0.5 font-mono text-[11px]">
+              <div>當日成交額：<span class="text-white font-bold">${esc(fmtYi(d.tv1, 2, false))}</span>（占比 ${d.sharePct.toFixed(2)}%）</div>
+              <div>成交增溫：<span class="${twColor(d.heatPct)} font-bold">${d.heatPct >= 0 ? "+" : ""}${d.heatPct.toFixed(1)}%</span> <span class="text-slate-400">(前5日均 ${esc(fmtYi(d.avg5Tv, 1, false))})</span></div>
+              <div>當日漲跌：<span class="${twColor(d.pct1)} font-bold">${esc(fmtSignedPct(d.pct1, 2))}</span> ｜ 5日 <span class="${twColor(d.ret5)}">${esc(fmtSignedPct(d.ret5, 2))}</span></div>
+              <div>三大法人當日：<span class="${twColor(d.tot1)}">${esc(fmtYi(d.tot1, 2, true))}</span></div>
+            </div>
+            <div class="text-[10px] text-amber-300 mt-1">點擊鎖定下方 STOCK FOCUS 逐日明細</div>`;
+          tip.classList.remove("hidden");
+          positionTooltip(ev, tip);
+        });
+        node.addEventListener("mousemove", (ev) => positionTooltip(ev, tip));
+        node.addEventListener("mouseleave", () => tip.classList.add("hidden"));
+        node.addEventListener("click", () => {
+          tip.classList.add("hidden");
+          app.flowStockSelected = node.getAttribute("data-heat-bubble");
+          render();
+        });
+      });
+    }
+
     // Bubble hover tooltip + click (Intraday Capital Movement)
     const intraSvg = root.querySelector("#intra-bubble-svg");
     if (intraSvg && tip) {
@@ -3539,6 +4906,7 @@
       }
       const fScope = target.closest("[data-flow-scope]");
       if (fScope) {
+        stopReplay();
         app.flowScope = fScope.getAttribute("data-flow-scope");
         app.flowSelectedKey = null;
         render();
@@ -3551,7 +4919,7 @@
       if (target.closest("#btn-replay-play")) { toggleReplay(); return; }
       if (target.closest("#btn-replay-prev")) {
         stopReplay();
-        app.flowAsOf = Math.max(Math.min(9, app.flow.dates.length - 1), app.flowAsOf - 1);
+        app.flowAsOf = Math.max(getFlowMinIdx(), app.flowAsOf - 1);
         render();
         return;
       }
@@ -3561,8 +4929,74 @@
         render();
         return;
       }
+      if (target.closest("#btn-flow-speed")) {
+        const speeds = [0.5, 1, 2];
+        const nextIdx = (speeds.indexOf(app.flowSpeed) + 1) % speeds.length;
+        app.flowSpeed = speeds[nextIdx];
+        if (app.flowPlaying) {
+          stopReplay();
+          toggleReplay();
+        } else {
+          render();
+        }
+        return;
+      }
+      if (target.closest("#btn-flow-trails")) {
+        app.flowShowTrails = !app.flowShowTrails;
+        render();
+        return;
+      }
       if (target.closest("#btn-flow-scale")) {
         app.flowScale = app.flowScale === "focus" ? "linear" : "focus";
+        render();
+        return;
+      }
+      const sDir = target.closest("[data-stock-dir]");
+      if (sDir) { app.flowStockDir = sDir.getAttribute("data-stock-dir"); render(); return; }
+      const sCnt = target.closest("[data-stock-count]");
+      if (sCnt) { app.flowStockCount = Number(sCnt.getAttribute("data-stock-count")); render(); return; }
+      const sMkt = target.closest("[data-stock-mkt]");
+      if (sMkt) { app.flowStockMarket = sMkt.getAttribute("data-stock-mkt"); render(); return; }
+      const hRank = target.closest("[data-heat-rank]");
+      if (hRank) { app.flowHeatRank = hRank.getAttribute("data-heat-rank"); render(); return; }
+      const selStockFlow = target.closest("[data-select-stock-flow]");
+      if (selStockFlow) {
+        app.flowStockSelected = selStockFlow.getAttribute("data-select-stock-flow");
+        render();
+        return;
+      }
+      const jumpDate = target.closest("[data-jump-flow-date]");
+      if (jumpDate) {
+        stopReplay();
+        app.flowAsOf = Number(jumpDate.getAttribute("data-jump-flow-date"));
+        render();
+        return;
+      }
+      if (target.closest("#btn-next-signal")) {
+        app.flowSignalIdx += 1;
+        render();
+        return;
+      }
+      if (target.closest("#btn-open-signals")) {
+        app.flowSignalsOpen = true;
+        render();
+        return;
+      }
+      const closeSig = target.closest("[data-close-signals-modal]");
+      if (closeSig && (!target.closest("[data-stop-signals-modal]") || target.tagName === "BUTTON")) {
+        app.flowSignalsOpen = false;
+        render();
+        return;
+      }
+      const jumpSig = target.closest("[data-jump-signal]");
+      if (jumpSig) {
+        const [scope, inv, dir, code] = jumpSig.getAttribute("data-jump-signal").split("|");
+        app.flowSignalsOpen = false;
+        if (scope) app.flowScope = scope;
+        if (inv) app.flowInv = inv;
+        if (dir) app.flowStockDir = dir;
+        app.flowStockMarket = "ALL";
+        if (code && app.companyByCode.has(code)) app.flowStockSelected = code;
         render();
         return;
       }

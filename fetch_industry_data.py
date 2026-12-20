@@ -225,6 +225,7 @@ BUILTIN_THEMES = [
         "source": {"title": "低軌衛星概念股有哪些？華通、敬鵬、昇達科 4 大供應鏈一次看", "url": "https://www.bnext.com.tw/article/93249/leo-satellite-concept-stocks-spacex-starmind-taiwan", "sourceName": "數位時代"},
         "members": [
             _m("3491", "射頻微波", "微波與毫米波通訊元件"),
+            _m("3105", "射頻微波", "低軌衛星 GaAs／GaN 射頻功率放大器晶圓代工"),
             _m("2313", "衛星板材", "低軌衛星 PCB"),
             _m("2367", "衛星板材", "衛星與地面設備 PCB"),
             _m("2355", "衛星板材", "低軌衛星用 PCB"),

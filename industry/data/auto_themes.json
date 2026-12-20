@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T23:07:27+08:00",
+  "updated_at": "2026-12-20T23:12:05+08:00",
   "last_scan_date": "2026-12-20",
   "articles_scanned": 498,
   "sources_used": [
@@ -978,21 +978,6 @@
         "mentionedInNews": true
       }
     ],
-    "leo-satellite": [
-      {
-        "code": "3105",
-        "stage": "📰 新聞點名",
-        "role": "2026 低軌衛星概念股有哪些？美國鬆綁太空法、SpaceX 獲准發射百萬顆衛星，穩懋、",
-        "autoAdded": true,
-        "autoKind": "citation",
-        "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
-        "sourceTitle": "2026 低軌衛星概念股有哪些？美國鬆綁太空法、SpaceX 獲准發射百萬顆衛星，穩懋、敬鵬、昇達科等台灣供應鏈與龍頭一次看懂｜豐雲學堂2026 年 12 月 - 永豐金證券",
-        "sourceUrl": "https://news.google.com/rss/articles/CBMiuwVBVV95cUxQTmY1VXhXUlRlSk1FeWI5bDBteHV0SWtudFk4cHBSSkFrVEZ1VWYzOXpBRGJnSENpeXJtOVpfS1hnLTY3RVIzXzVHRkhtUkJNYjJ3cjRmOEluelFhZmU4eDlybXBrSTNqTXlFYlpaM0t5WHBmTFFrVkZoLWp5MHVpQUZCa2FIdmJRN3U2WkFkb3NEZnBEd2FoeE5LYlVQSmtVeFpXS0JydzdmbDBRbHlCeGRBMElOOUlvNk1VVlhUb2dDNjZVYXRadXNZVGRxRnBoeExJUVJJVlZFS0U1WE1iUUx4NjV3ZXZTOGc2WDdJOFZFUE1QZE04V0U2blV3OE9ubVh5U19TU0hXcjRxYzhpbkcwYk9xaTBLeGRoQ2J3anlTaWN4VktIWWVQWl95VmpETG84YzVqQzR3OXRFU0t4QnE5LTFtLXA3a3NVNkoxM2daNG5CU3RDTTZTaWJlZjFrbXU4T3RGT3JEeW9sNGxsUmg4VGJBTUJrV0RKekZWdkVlSG5GS1Z4a1Mya3hrcmtyWEwyOUpFRHctckdTR3BwQnR6b1JZTUhWUmtrNDlzbU44c1lESEFUcXhManNtZjlLQ1cwWGswS2hWLV9pZG5YTWJ4SWtXS0FGMUxUc0RSOXFuSXJSZ0lNb20wVmtlem1ITHIwMXlfTk43RWdKMTBzR3lvR05DTGN5clU5SzJ1U19pWlFwd2hMUHVGN09FSEVYTTBFOHRGRzZMNXRTRDF3ZENkNGhnRlBYYmVnVGxmUzE3OVR0WlhNWTg5LW05NlYyMnpDelJRY0pZaTBkSEd3LXh6MnphY0RwTlMxbV9ndktDRjQtTVQxUjVrX1F1RWFkcFgxN3I2R2M4QUdwX3VOTkxnMHB5TmZJaW9FaklIT3lJcGdHSGMyN25PUTZlRVg4LUV0R3RvaWs5bkE?oc=5",
-        "sourceName": "永豐金證券",
-        "mentionedInNews": true
-      }
-    ],
     "drone": [
       {
         "code": "1536",
@@ -1409,18 +1394,10 @@
     {
       "id": "asic-ip",
       "name": "ASIC · 矽智財 IP",
-      "hits": 5,
+      "hits": 4,
       "latestTitle": "AI ASIC 概念股看誰？法人列2027六大半導體趨勢、11檔首選 - 經濟日報",
       "latestUrl": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5tUzFsU05qVXZJS2N5QW5tV0VOaG9tYTJPSHlyQ04ybUNBMU9pdEtqSGRDNjhKNnNxVEVESlVoQnNNVmF5bVBuYVhySmpUTzRUdXFNOTBENkdCd9IBX0FVX3lxTE9iQ1l3VXFYWmdUVk4ybnNYV3lsODJwbkRKZzBTUTN4VFMxcXZIUlhfX2ZVNkswRkZOV0ExTU1NRW5VcWlGQzV0N0hOeFFDNktGbGpETjJRUmFjaDF1TDQ0?oc=5",
       "latestDate": "2026-12-19"
-    },
-    {
-      "id": "optical-communication",
-      "name": "光通訊",
-      "hits": 4,
-      "latestTitle": "奇鋐卡位AI散熱新商機！ASIC水冷與雙面水冷板放量，光通訊與太空散熱接棒",
-      "latestUrl": "https://money.udn.com/money/story/5607/9949032",
-      "latestDate": "2026-12-18"
     },
     {
       "id": "edge-ai",
@@ -1429,12 +1406,20 @@
       "latestTitle": "工業電腦股逆勢突圍 法人點名這幾檔將成資金避風港",
       "latestUrl": "https://money.udn.com/money/story/5607/9950393",
       "latestDate": "2026-12-19"
+    },
+    {
+      "id": "optical-communication",
+      "name": "光通訊",
+      "hits": 3,
+      "latestTitle": "鋼鐵大亨攻AI光通訊商機！謝裕民集結台鋼集團5家上市櫃公司喊：已入賽道「極速狂奔」 - 鏡週刊Mirror Media",
+      "latestUrl": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5MNGxiWjRuMjYzM0Q1RFBqY2duc1pRakpvbDVDbGVwWU54YTNxMngzTlUzSmFSNkhsWms1aVJEMXBicWNsU3VKdjVsek1vN1FxRzJpQjc1NE41VVJYTGg5ckFsNDQ?oc=5",
+      "latestDate": "2026-12-16"
     }
   ],
   "scan_history": [
     {
       "date": "2026-12-20",
-      "ranAt": "2026-12-20T23:07:27+08:00",
+      "ranAt": "2026-12-20T23:12:05+08:00",
       "articles": 498,
       "added": [
         "玻璃基板 · TGV",

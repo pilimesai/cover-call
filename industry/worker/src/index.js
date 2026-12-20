@@ -77,6 +77,7 @@ function emptyUserState() {
     customThemes: [],
     themeOverrides: {},
     deletedThemes: [],
+    removedThemeMembers: {},
     updatedAt: "",
     rev: 0,
   };
@@ -425,6 +426,7 @@ export class IndustrySpaceDO extends DurableObject {
       customThemes: Array.isArray(body.customThemes) ? body.customThemes.slice(0, 80) : [],
       themeOverrides: body.themeOverrides && typeof body.themeOverrides === "object" ? body.themeOverrides : {},
       deletedThemes: Array.isArray(body.deletedThemes) ? body.deletedThemes.slice(0, 80) : [],
+      removedThemeMembers: body.removedThemeMembers && typeof body.removedThemeMembers === "object" ? body.removedThemeMembers : {},
       updatedAt: nowIso,
       rev: nextRev,
     };

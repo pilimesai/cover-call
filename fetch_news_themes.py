@@ -293,7 +293,7 @@ EMERGING_RADAR = [
         "description": "企業導入生成式 AI 與自主代理（Agentic AI），帶動台系資訊服務、雲端託管、企業軟體訂閱與 AI 導入整合商營收結構升級。",
         "title_keywords": ["AI軟體", "AI 軟體", "Agentic AI", "AI代理", "代理式AI", "資訊服務", "算力租賃"],
         "body_keywords": ["AI軟體", "Agentic AI", "代理式AI", "企業AI導入"],
-        "exclude_title_keywords": ["資安", "駭客", "後量子", "防偽", "網攻"],
+        "exclude_title_keywords": ["資安", "駭客", "後量子", "防偽", "網攻", "網通廠"],
         "seeds": [
             _m("3029", "代理整合", "AI 基礎架構與資安軟體代理龍頭"),
             _m("6112", "雲端整合", "多雲整合與企業 AI 導入"),
@@ -497,7 +497,7 @@ PROSE_AMBIGUOUS_COMPANY_NAMES = {
     "第一", "大眾", "統一", "中華", "台灣", "世界", "環球", "全國", "大同", "大成",
     "新建", "幸福", "世紀", "全新", "聯合", "精英", "巨大", "美食", "全家", "卓越",
     "數字", "大展", "太極", "大地", "建國", "高興", "先進", "創意", "大量", "大中",
-    "自然", "力行", "再生", "佳能", "神準", "光明", "太設", "中工", "國產", "遠見",
+    "自然", "力行", "再生", "神準", "光明", "太設", "中工", "國產", "遠見",
     "希望", "開發", "和平", "永信", "永大", "信義", "正道", "正隆", "長興", "明安",
     "國光", "國賓", "國建", "國化", "東華", "東方", "新光", "新興", "新生", "新天地",
     "南港", "天仁", "天良", "天品", "合成", "合一", "立德", "精誠", "精確", "智通",
@@ -507,8 +507,19 @@ PROSE_AMBIGUOUS_COMPANY_NAMES = {
     "高鋒", "高技", "高力", "光群", "華電", "華紙", "華固", "華園", "聯上", "聯成",
     "聯發", "聯華", "三洋", "三陽", "三圓", "三發", "力山", "上洋", "上品", "上奇",
     "日勝", "日成", "順天", "順德", "豐興", "宏盛", "宏普", "宏泰", "宏正", "宏遠",
-    "金寶", "金洲", "金橋", "金雨", "安力", "寶隆", "正峰", "正文",
+    "金寶", "金洲", "金橋", "金雨", "安力", "寶隆", "正峰", "正文", "中探", "全科",
+    "新產", "台股", "美股",
 }
+
+# Mega-cap index proxies: only auto-add if explicitly named in headline (never via passive body tags)
+MEGA_CAP_INDEX_PROXIES = {"2330", "2317", "2454", "2308", "2382", "2881", "2882", "2891", "2412"}
+
+PIVOT_ACTION_RE = re.compile(
+    r"轉型|切入|跨足|跨入|打入|搶進|進軍|布局|佈局|卡位|送樣|量產|奪單|拿下|接單|轉攻|轉戰|新品|認證|商轉|導入"
+)
+CITATION_SIGNAL_RE = re.compile(
+    r"概念股|供應鏈|族群|受惠|領軍|點名|飆|漲停|大咬|點火|齊飆|首選|名單|指標|龍頭|概念|雙引擎|搶攻|強攻|看好"
+)
 
 OPEN_MINER_STOPWORDS = {
     "AI", "台股", "美股", "大盤", "權值", "輝達", "蘋果", "特斯拉", "台積電", "台積",
@@ -633,11 +644,12 @@ def collect_news():
         ("https://money.udn.com/rssfeed/news/1001/5590/5607?ch=money", "經濟日報"),
         ("https://money.udn.com/rssfeed/news/1001/5591/5612?ch=money", "經濟日報"),
     ]
-    # 3) Google News Taiwan Finance Concept Stock queries (last 7 days)
+    # 3) Google News Taiwan Finance Concept Stock & Company Transformation queries (last 7 days)
     gnews_queries = [
         "台股 概念股 when:7d",
         "台股 供應鏈 受惠股 when:7d",
         "台股 族群 題材 when:7d",
+        "台股 轉型 OR 切入 供應鏈 OR 概念股 when:7d",
     ]
     for q in gnews_queries:
         u = f"https://news.google.com/rss/search?q={urllib.parse.quote(q)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
@@ -686,6 +698,63 @@ def build_company_index(meta):
     return code_set, code_to_name, name_to_code, sorted_names
 
 
+def clean_headline_for_matching(title):
+    """Strip trailing ' - Publisher' or '｜ColumnName' from headlines so broker names never match stocks."""
+    s = re.sub(r"\s*[-－—]\s*[^-－—]{2,22}$", "", str(title or "")).strip()
+    s = re.sub(r"\s*[｜|]\s*[^｜|]{2,22}$", "", s).strip()
+    return s
+
+
+def extract_title_codes(article, code_set, code_to_name, name_to_code, name_regex):
+    """High-precision extraction of companies explicitly named IN THE HEADLINE."""
+    found = []
+    seen = set()
+    clean_t = clean_headline_for_matching(article["title"])
+
+    def add_c(c):
+        if c in code_set and c not in seen:
+            seen.add(c)
+            found.append(c)
+
+    # 1) Explicit 4-digit codes in headline (e.g., 穎崴(6515), 【2465 麗臺】)
+    for m in re.finditer(r"(?:[（(【\[]|\b)(\d{4})(?:-TW|\.TW|[）)】\]]|\s+[\u4e00-\u9fff]{2,5})", clean_t):
+        cand = m.group(1)
+        if not (1990 <= int(cand) <= 2035):
+            add_c(cand)
+
+    # 2) Structured cnyes tags whose company name actually appears in headline!
+    for c in article.get("explicitCodes") or []:
+        if c not in code_set:
+            continue
+        nm = re.sub(r"-KY$|\*$", "", code_to_name.get(c, ""))
+        if nm and nm in clean_t:
+            add_c(c)
+
+    # 3) Verified non-ambiguous company names in headline (longest-first regex + compound-word guard)
+    if name_regex is not None:
+        for m in name_regex.finditer(clean_t):
+            nm = m.group(0)
+            st_i, ed_i = m.start(), m.end()
+            prev_ch = clean_t[st_i - 1] if st_i > 0 else ""
+            next_ch = clean_t[ed_i] if ed_i < len(clean_t) else ""
+            # Compound-word false-positive guards
+            if nm == "南亞" and prev_ch == "東":
+                continue
+            if nm == "力成" and prev_ch in ("實", "能", "動", "助"):
+                continue
+            if nm == "國巨" and next_ch == "頭":
+                continue
+            if nm == "台揚" and next_ch == "名":
+                continue
+            if nm == "中光" and next_ch == "電":
+                continue
+            c = name_to_code.get(nm)
+            if c:
+                add_c(c)
+
+    return found
+
+
 def extract_verified_codes(article, code_set, name_to_code, name_regex):
     found = []
     seen = set()
@@ -699,8 +768,7 @@ def extract_verified_codes(article, code_set, name_to_code, name_regex):
     for c in article.get("explicitCodes") or []:
         add_c(c)
 
-    # Strip " - Publisher" suffix from title so "永豐金證券" doesn't match 永豐金 (2890)!
-    clean_title = re.sub(r"\s*[-｜|]\s*[^-｜|]{2,22}$", "", article["title"]).strip()
+    clean_title = clean_headline_for_matching(article["title"])
     full_txt = clean_title + " " + article["body"]
 
     # 2) Explicit code patterns like (2330), 【2465 麗臺】, 2330-TW, 3081.TW
@@ -710,6 +778,129 @@ def extract_verified_codes(article, code_set, name_to_code, name_regex):
             add_c(cand)
 
     return found
+
+
+def discover_member_additions(
+    theme_id,
+    theme_name,
+    title_hits,
+    base_codes,
+    prev_auto_members,
+    comp_ic,
+    code_set,
+    code_to_name,
+    today_str,
+    max_auto=6,
+):
+    """
+    Detect companies that transformed/pivoted into or were explicitly cited by a theme.
+    Strictly title-anchored (or >=2 distinct explicit non-mega-cap citations) to prevent noise.
+    Returns (updated_auto_members_list, newly_added_events_list).
+    """
+    by_code = {}
+    for m in prev_auto_members or []:
+        c = m.get("code")
+        if c and c in code_set and c not in base_codes:
+            by_code[c] = dict(m)
+
+    # Pass 1: Title-anchored pivot / citation matches
+    candidates = {}
+    body_counts = {}
+    body_sample = {}
+
+    for a in title_hits:
+        ct = a["_clean_title"]
+        matched_tids = a.get("_matched_tids") or set()
+        # M x N roundup guard: if headline mixes >=2 distinct themes AND lists >=2 stocks, skip!
+        if len(matched_tids) >= 2 and len(a["_title_codes"]) >= 2:
+            continue
+        has_pivot = bool(PIVOT_ACTION_RE.search(ct))
+        has_cite = bool(CITATION_SIGNAL_RE.search(ct))
+        if has_pivot or has_cite:
+            for c in a["_title_codes"]:
+                if c in base_codes or comp_ic.get(c) == "17":
+                    continue
+                # Cross-theme guard: if headline mentions >=2 themes without explicit pivot verb,
+                # skip stocks that already belong to one of the OTHER mentioned themes!
+                if len(matched_tids) >= 2 and not has_pivot:
+                    other_tids = matched_tids - {theme_id}
+                    if any(c in a["_theme_base_map"].get(ot, set()) for ot in other_tids):
+                        continue
+                kind = "pivot" if has_pivot else "citation"
+                # Prefer pivot over citation if same stock appears in multiple articles
+                prev_cand = candidates.get(c)
+                if not prev_cand or (kind == "pivot" and prev_cand["kind"] != "pivot"):
+                    candidates[c] = {"kind": kind, "article": a}
+
+        # Track repeated explicit citations across >= 2 distinct theme-title articles
+        for c in set(a["_codes"]):
+            if c in base_codes or c in MEGA_CAP_INDEX_PROXIES or comp_ic.get(c) == "17":
+                continue
+            body_counts[c] = body_counts.get(c, 0) + 1
+            if c not in body_sample:
+                body_sample[c] = a
+
+    for c, cnt in sorted(body_counts.items(), key=lambda kv: kv[1], reverse=True):
+        if cnt >= 2 and c not in candidates:
+            candidates[c] = {"kind": "citation", "article": body_sample[c]}
+
+    new_events = []
+    # Sort: pivot first, then newest article date
+    ordered = sorted(
+        candidates.items(),
+        key=lambda kv: (kv[1]["kind"] == "pivot", kv[1]["article"]["date"]),
+        reverse=True,
+    )
+    for c, info in ordered:
+        a = info["article"]
+        kind = info["kind"]
+        stage = "🔄 轉型切入" if kind == "pivot" else "📰 新聞點名"
+        short_title = a["_clean_title"][:44]
+        rec = {
+            "code": c,
+            "stage": stage,
+            "role": short_title,
+            "autoAdded": True,
+            "autoKind": kind,
+            "addedAt": by_code[c]["addedAt"] if c in by_code and by_code[c].get("addedAt") else today_str,
+            "lastCitedAt": today_str,
+            "sourceTitle": a["title"],
+            "sourceUrl": a["url"],
+            "sourceName": a["sourceName"],
+            "mentionedInNews": True,
+        }
+        if c in by_code:
+            # Upgrade citation -> pivot if stronger signal appears later
+            if kind == "pivot" and by_code[c].get("autoKind") != "pivot":
+                by_code[c] = rec
+            else:
+                by_code[c]["lastCitedAt"] = today_str
+                by_code[c]["sourceTitle"] = a["title"]
+                by_code[c]["sourceUrl"] = a["url"]
+                by_code[c]["sourceName"] = a["sourceName"]
+        elif len(by_code) < max_auto:
+            by_code[c] = rec
+            new_events.append(
+                {
+                    "date": today_str,
+                    "themeId": theme_id,
+                    "themeName": theme_name,
+                    "code": c,
+                    "companyName": code_to_name.get(c, c),
+                    "kind": kind,
+                    "stage": stage,
+                    "sourceTitle": a["title"],
+                    "sourceUrl": a["url"],
+                    "sourceName": a["sourceName"],
+                }
+            )
+
+    out_list = sorted(
+        by_code.values(),
+        key=lambda m: (m.get("autoKind") == "pivot", m.get("lastCitedAt", ""), m.get("addedAt", "")),
+        reverse=True,
+    )
+    return out_list[:max_auto], new_events
 
 
 def extract_all_codes_for_open_mining(article, code_set, name_to_code, name_regex):
@@ -731,7 +922,7 @@ def extract_all_codes_for_open_mining(article, code_set, name_to_code, name_rege
 THEME_SIGNAL_RE = re.compile(
     r"概念|族群|供應鏈|商機|點火|飆|受惠|題材|大漲|漲價|漲停|出貨|爆發|轉強|強勢|走揚|歡呼|領軍|拉抬|急單|潮|大咬|起飛|攻勢|趨勢"
 )
-MARKET_WRAP_NOISE_RE = re.compile(r"盤中速報|台股開盤|台股盤前|台股收盤|開高走低|台北金融科技展|黑名單|豁免名單")
+MARKET_WRAP_NOISE_RE = re.compile(r"盤中速報|台股開盤|台股盤前|台股收盤|開高走低|台北金融科技展|黑名單|豁免名單|今日漲停股|利空淬煉")
 
 
 def kw_in_text(kw, text, text_lower):
@@ -796,37 +987,75 @@ def main():
         except Exception:
             prev_data = {}
     existing_by_id = {t["id"]: t for t in prev_data.get("themes", []) if isinstance(t, dict) and t.get("id")}
+    prev_builtin_adds = prev_data.get("builtin_additions") if isinstance(prev_data.get("builtin_additions"), dict) else {}
+    prev_member_updates = list(prev_data.get("recent_member_updates", []))
     scan_history = list(prev_data.get("scan_history", []))
 
     print("1) Collecting live Taiwan financial news...")
     articles, sources_ok = collect_news()
     print(f"   Collected {len(articles)} unique articles from {sources_ok}")
 
-    # Pre-extract verified explicit codes & lowercased text for every article
+    # Pre-extract verified codes, headline-anchored companies, and matched theme IDs (for M x N & cross-theme guards)
     comp_ic = {str(c["c"]): str(c["ic"]) for c in meta.get("companies", [])}
+    theme_kw_by_id = {bid: kws for bid, kws in BUILTIN_KEYWORDS.items()}
+    theme_base_map = {t["id"]: {m["code"] for m in t.get("members", [])} for t in meta.get("builtin_themes", [])}
+    for s in EMERGING_RADAR:
+        theme_kw_by_id[s["id"]] = s["title_keywords"]
+        theme_base_map[s["id"]] = {m["code"] for m in s.get("seeds", [])}
     for a in articles:
+        a["_clean_title"] = clean_headline_for_matching(a["title"])
         a["_t_low"] = a["title"].lower()
         a["_full_low"] = (a["title"] + " " + a["body"]).lower()
         a["_codes"] = extract_verified_codes(a, code_set, name_to_code, name_regex)
+        a["_title_codes"] = extract_title_codes(a, code_set, code_to_name, name_to_code, name_regex)
         a["_open_codes"] = extract_all_codes_for_open_mining(a, code_set, name_to_code, name_regex)
+        a["_matched_tids"] = {
+            tid for tid, kws in theme_kw_by_id.items() if any(kw_in_text(kw, a["title"], a["_t_low"]) for kw in kws)
+        }
+        a["_theme_base_map"] = theme_base_map
 
-    # Track hot built-in themes today (informational only, no duplication!)
-    builtin_names = {t["id"]: t["name"] for t in meta.get("builtin_themes", [])}
+    # Track hot built-in themes AND auto-detect company pivots / citations for ALL 15 built-in themes!
+    builtin_by_id = {t["id"]: t for t in meta.get("builtin_themes", [])}
+    builtin_additions = {}
+    all_new_member_events = []
     hot_builtin = []
     for bid, kws in BUILTIN_KEYWORDS.items():
-        hits = [a for a in articles if any(kw_in_text(kw, a["title"], a["_t_low"]) for kw in kws)]
+        bt = builtin_by_id.get(bid)
+        if not bt:
+            continue
+        hits = [
+            a for a in articles
+            if not MARKET_WRAP_NOISE_RE.search(a["title"])
+            and any(kw_in_text(kw, a["title"], a["_t_low"]) for kw in kws)
+        ]
+        hits.sort(key=lambda x: x["date"], reverse=True)
         if hits:
-            hits.sort(key=lambda x: x["date"], reverse=True)
             hot_builtin.append(
                 {
                     "id": bid,
-                    "name": builtin_names.get(bid, bid),
+                    "name": bt["name"],
                     "hits": len(hits),
                     "latestTitle": hits[0]["title"],
                     "latestUrl": hits[0]["url"],
                     "latestDate": hits[0]["date"],
                 }
             )
+        base_codes = {m["code"] for m in bt.get("members", [])}
+        updated_adds, evs = discover_member_additions(
+            bid,
+            bt["name"],
+            hits,
+            base_codes,
+            prev_builtin_adds.get(bid, []),
+            comp_ic,
+            code_set,
+            code_to_name,
+            today_str,
+            max_auto=6,
+        )
+        if updated_adds:
+            builtin_additions[bid] = updated_adds
+        all_new_member_events.extend(evs)
     hot_builtin.sort(key=lambda x: x["hits"], reverse=True)
 
     added_names = []
@@ -868,36 +1097,35 @@ def main():
         # >= 1 theme-signal title hit OR >= 2 direct title hits!
         if len(signal_title_hits) >= 1 or len(title_hits) >= 2:
             hits.sort(key=lambda x: x["date"], reverse=True)
-            news_codes = []
-            for a in title_hits:
-                for c in a["_codes"]:
-                    if c not in news_codes:
-                        news_codes.append(c)
+            title_hits.sort(key=lambda x: x["date"], reverse=True)
 
-            # Merge verified core seeds + explicit-code stocks mentioned in title-matched articles
-            seed_map = {m["code"]: dict(m) for m in spec["seeds"] if m["code"] in code_set}
+            # Verified core seeds + high-precision title-anchored pivot/citation member enrichment
+            seed_members = [dict(m) for m in spec["seeds"] if m["code"] in code_set]
+            seed_codes = {m["code"] for m in seed_members}
             prev_t = existing_by_id.get(spec["id"])
-            members = []
-            used = set()
-            if prev_t:
-                for m in prev_t.get("members", []):
-                    if m["code"] in code_set and m["code"] not in used:
-                        used.add(m["code"])
-                        members.append(dict(m))
-            for code, m in seed_map.items():
-                if code not in used:
-                    used.add(code)
-                    members.append(m)
-            added_extra = 0
-            for code in news_codes:
-                if code in used:
-                    for m in members:
-                        if m["code"] == code:
-                            m["mentionedInNews"] = True
-                elif added_extra < 3 and len(members) < 14 and comp_ic.get(code) != "17":
-                    used.add(code)
-                    members.append({"code": code, "stage": "新聞點名", "role": "近期財經新聞點名受惠股", "mentionedInNews": True})
-                    added_extra += 1
+            prev_auto = [m for m in (prev_t.get("members", []) if prev_t else []) if m.get("autoAdded")]
+            auto_adds, evs = discover_member_additions(
+                spec["id"],
+                spec["name"],
+                title_hits,
+                seed_codes,
+                prev_auto,
+                comp_ic,
+                code_set,
+                code_to_name,
+                today_str,
+                max_auto=5,
+            )
+            all_new_member_events.extend(evs)
+
+            # Mark seed members that were also explicitly mentioned in today's headlines
+            title_mentioned = set()
+            for a in title_hits:
+                title_mentioned.update(a["_title_codes"])
+            for m in seed_members:
+                if m["code"] in title_mentioned:
+                    m["mentionedInNews"] = True
+            members = seed_members + auto_adds
 
             top_articles = [
                 {"title": a["title"], "url": a["url"], "sourceName": a["sourceName"], "date": a["date"]}
@@ -1011,12 +1239,30 @@ def main():
         reverse=True,
     )
 
+    # Merge recent_member_updates (keep latest 25 deduped by themeId+code)
+    merged_updates = list(all_new_member_events) + prev_member_updates
+    dedup_updates = []
+    seen_ev = set()
+    for ev in merged_updates:
+        k = (ev.get("themeId"), ev.get("code"))
+        if k in seen_ev:
+            continue
+        seen_ev.add(k)
+        dedup_updates.append(ev)
+        if len(dedup_updates) >= 25:
+            break
+
     # Update 14-day scan history (merge same-day added list so later daily runs keep today's discoveries visible!)
     prev_today = next((h for h in scan_history if h.get("date") == today_str), None)
     merged_added = list(prev_today.get("added", [])) if prev_today else []
     for nm in added_names:
         if nm not in merged_added:
             merged_added.append(nm)
+    merged_mem = list(prev_today.get("membersAdded", [])) if prev_today else []
+    for ev in all_new_member_events:
+        lbl = f"{ev['code']} {ev['companyName']}→{ev['themeName']}"
+        if lbl not in merged_mem:
+            merged_mem.append(lbl)
     merged_updated = [nm for nm in updated_names if nm not in merged_added]
     scan_entry = {
         "date": today_str,
@@ -1024,6 +1270,7 @@ def main():
         "articles": len(articles),
         "added": merged_added,
         "updated": merged_updated,
+        "membersAdded": merged_mem,
     }
     scan_history = [h for h in scan_history if h.get("date") != today_str]
     scan_history.insert(0, scan_entry)
@@ -1035,13 +1282,19 @@ def main():
         "articles_scanned": len(articles),
         "sources_used": sources_ok,
         "themes": themes_out,
+        "builtin_additions": builtin_additions,
+        "recent_member_updates": dedup_updates,
         "hot_builtin": hot_builtin[:10],
         "scan_history": scan_history,
     }
 
     AUTO_THEMES_PATH.write_text(json.dumps(out_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    total_builtin_adds = sum(len(v) for v in builtin_additions.values())
     print(f"4) Wrote {AUTO_THEMES_PATH} ({AUTO_THEMES_PATH.stat().st_size // 1024} KB)")
-    print(f"   Total auto themes: {len(themes_out)} | Added today: {added_names} | Refreshed: {updated_names}")
+    print(
+        f"   Auto themes: {len(themes_out)} | Builtin auto-members: {total_builtin_adds} | "
+        f"New member events today: {len(all_new_member_events)}"
+    )
     print("   Top hot built-in themes:", [(x["name"], x["hits"]) for x in hot_builtin[:6]])
 
 

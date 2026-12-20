@@ -104,6 +104,7 @@
       customThemes: [],
       themeOverrides: {},
       deletedThemes: [],
+      removedThemeMembers: {},
       updatedAt: "",
       rev: 0,
     };
@@ -356,10 +357,30 @@
     return false;
   }
 
+  function mergeThemeMembers(themeId, baseList, extraAutoList, ov, removedMap) {
+    const blocked = new Set((removedMap && removedMap[themeId]) || []);
+    const start = ov && Array.isArray(ov.members) ? ov.members : baseList || [];
+    const out = [];
+    const seen = new Set();
+    for (const m of start) {
+      if (!m || !m.code || seen.has(m.code) || blocked.has(m.code)) continue;
+      seen.add(m.code);
+      out.push(m);
+    }
+    for (const am of extraAutoList || []) {
+      if (!am || !am.code || seen.has(am.code) || blocked.has(am.code)) continue;
+      seen.add(am.code);
+      out.push(am);
+    }
+    return out;
+  }
+
   function getResolvedThemes() {
     if (!app.meta) return [];
     const deleted = new Set(app.user.deletedThemes || []);
     const overrides = app.user.themeOverrides || {};
+    const removedMap = app.user.removedThemeMembers || {};
+    const builtinAdds = app.autoThemes?.builtin_additions || {};
     const out = [];
     const seen = new Set();
 
@@ -367,6 +388,7 @@
       if (deleted.has(bt.id) || seen.has(bt.id)) continue;
       seen.add(bt.id);
       const ov = overrides[bt.id];
+      const members = mergeThemeMembers(bt.id, bt.members, builtinAdds[bt.id], ov, removedMap);
       out.push(
         ov
           ? {
@@ -376,9 +398,9 @@
               isBuiltin: true,
               isAutoDiscovered: false,
               isCustomized: true,
-              members: Array.isArray(ov.members) ? ov.members : bt.members,
+              members,
             }
-          : { ...bt, isBuiltin: true, isAutoDiscovered: false, isCustomized: false }
+          : { ...bt, isBuiltin: true, isAutoDiscovered: false, isCustomized: false, members }
       );
     }
 
@@ -386,6 +408,7 @@
       if (!at || !at.id || deleted.has(at.id) || seen.has(at.id)) continue;
       seen.add(at.id);
       const ov = overrides[at.id];
+      const members = mergeThemeMembers(at.id, at.members, at.members, ov, removedMap);
       out.push(
         ov
           ? {
@@ -395,9 +418,9 @@
               isBuiltin: false,
               isAutoDiscovered: true,
               isCustomized: true,
-              members: Array.isArray(ov.members) ? ov.members : at.members || [],
+              members,
             }
-          : { ...at, isBuiltin: false, isAutoDiscovered: true, isCustomized: false, members: at.members || [] }
+          : { ...at, isBuiltin: false, isAutoDiscovered: true, isCustomized: false, members }
       );
     }
 
@@ -1652,6 +1675,16 @@
             : "";
         })
         .join("");
+      const memberUpdatePills = (ad.recent_member_updates || [])
+        .slice(0, 8)
+        .map((ev) => {
+          const isPivot = ev.kind === "pivot";
+          const cls = isPivot
+            ? "bg-emerald-500/20 hover:bg-emerald-500/35 border-emerald-400/50 text-emerald-200"
+            : "bg-sky-500/15 hover:bg-sky-500/30 border-sky-400/40 text-sky-200";
+          return `<button type="button" data-open-theme="${esc(ev.themeId)}" title="${esc(ev.sourceTitle || "")}" class="px-2 py-0.5 rounded-full border text-[10px] font-semibold cursor-pointer ${cls}">${isPivot ? "🔄" : "📰"} ${esc(ev.code)} ${esc(ev.companyName)} → ${esc(ev.themeName)}</button>`;
+        })
+        .join("");
       const logDrawer = app.autoLogOpen
         ? `<div class="pt-2 border-t border-violet-500/25 space-y-1.5 text-[11px] font-mono text-slate-300">
             <div class="text-violet-200 font-bold">📋 近 14 日自動巡檢紀錄（GitHub Actions 週一～週日每日自動執行）</div>
@@ -1661,26 +1694,28 @@
                   `<div class="flex flex-wrap items-center gap-2 text-slate-400">
                     <span class="text-sky-300">${esc(h.date)}</span>
                     <span>掃描 ${h.articles} 篇</span>
-                    ${h.added?.length ? `<span class="text-emerald-300">＋新收錄 ${h.added.length} 個：${esc(h.added.join("、"))}</span>` : `<span class="text-slate-500">無新增題材</span>`}
-                    ${h.updated?.length ? `<span class="text-amber-300">↻ 更新 ${h.updated.length} 個</span>` : ""}
+                    ${h.added?.length ? `<span class="text-emerald-300">＋新收錄題材 ${h.added.length}：${esc(h.added.join("、"))}</span>` : `<span class="text-slate-500">無新增題材</span>`}
+                    ${h.membersAdded?.length ? `<span class="text-amber-200">🔄 自動補股 ${h.membersAdded.length}：${esc(h.membersAdded.slice(0, 6).join("、"))}${h.membersAdded.length > 6 ? "…" : ""}</span>` : ""}
                   </div>`
               )
               .join("")}
           </div>`
         : "";
+      const autoMemberTotal = Object.values(ad.builtin_additions || {}).reduce((s, arr) => s + (arr?.length || 0), 0);
       autoBannerHtml = `
         <section class="rounded-2xl border border-violet-500/40 bg-violet-950/20 px-4 py-3 space-y-2 text-xs">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="px-2 py-0.5 rounded-full bg-violet-500/25 border border-violet-400/60 text-violet-100 font-extrabold text-[11px]">🤖 每日新聞自動題材雷達</span>
-              <span class="text-slate-200">最近巡檢：<b class="font-mono text-sky-300">${esc(ad.last_scan_date || "--")}</b> · 掃描 <b>${ad.articles_scanned || 0}</b> 篇財經新聞 · 已自動收錄 <b class="text-violet-200">${autoCount}</b> 個新題材</span>
+              <span class="text-slate-200">最近巡檢：<b class="font-mono text-sky-300">${esc(ad.last_scan_date || "--")}</b> · 掃描 <b>${ad.articles_scanned || 0}</b> 篇 · 自動收錄 <b class="text-violet-200">${autoCount}</b> 個新題材 · 轉型/新聞自動補股 <b class="text-emerald-300">${autoMemberTotal}</b> 檔</span>
             </div>
             <button type="button" id="btn-toggle-autolog" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-violet-400/40 text-violet-200 font-semibold cursor-pointer self-start md:self-auto">
               ${app.autoLogOpen ? "收合巡檢紀錄" : "📋 查看每日巡檢紀錄"}
             </button>
           </div>
           ${hotPills ? `<div class="flex items-center gap-1.5 flex-wrap text-[11px]"><span class="text-slate-400">今日新聞熱度：</span>${hotPills}</div>` : ""}
-          ${newAddedPills ? `<div class="flex items-center gap-1.5 flex-wrap text-[11px]"><span class="text-violet-300 font-semibold">最近自動加入：</span>${newAddedPills}</div>` : ""}
+          ${memberUpdatePills ? `<div class="flex items-center gap-1.5 flex-wrap text-[11px]"><span class="text-emerald-300 font-semibold">🔄 近期公司轉型／新聞自動補股：</span>${memberUpdatePills}</div>` : ""}
+          ${newAddedPills ? `<div class="flex items-center gap-1.5 flex-wrap text-[11px]"><span class="text-violet-300 font-semibold">最近自動收錄題材：</span>${newAddedPills}</div>` : ""}
           ${logDrawer}
         </section>`;
     }
@@ -1920,7 +1955,14 @@
       <!-- Add Member Inline Form -->
       <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 space-y-3 text-xs">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
-          <h2 class="text-sm font-extrabold text-white">🔗 供應鏈節點與成分股 (${memberRows.length} 檔)</h2>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-sm font-extrabold text-white">🔗 供應鏈節點與成分股 (${memberRows.length} 檔)</h2>
+            ${
+              (app.user.removedThemeMembers?.[theme.id]?.length || 0) > 0
+                ? `<button type="button" data-restore-members="${esc(theme.id)}" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-300 cursor-pointer">↺ 還原已移出 (${app.user.removedThemeMembers[theme.id].length})</button>`
+                : ""
+            }
+          </div>
           <form id="form-add-theme-member" data-theme-id="${esc(theme.id)}" class="flex items-center gap-1.5 flex-wrap">
             <input id="add-m-code" type="text" placeholder="股號 (如 2308)" required class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100 font-mono" />
             <input id="add-m-stage" type="text" placeholder="供應鏈環節 (如 減速機)" class="w-36 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
@@ -1952,6 +1994,15 @@
                     fl.streak.days >= 2
                       ? `<span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${fl.streak.dir > 0 ? "bg-rose-500/15 border-rose-400/40 text-rose-300" : "bg-emerald-500/15 border-emerald-400/40 text-emerald-300"}">${fl.streak.dir > 0 ? "連買" : "連賣"}${fl.streak.days}日</span>`
                       : `<span class="text-slate-600">—</span>`;
+                  const stageCls = m.autoAdded
+                    ? m.autoKind === "pivot"
+                      ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-200 font-bold"
+                      : "bg-violet-500/20 border-violet-400/50 text-violet-200 font-semibold"
+                    : "bg-sky-500/15 border-sky-400/30 text-sky-200";
+                  const srcLink = m.sourceUrl ? safeUrl(m.sourceUrl) : "";
+                  const roleCell = srcLink
+                    ? `<a href="${esc(srcLink)}" target="_blank" rel="noopener" class="text-sky-300 hover:underline" title="${esc(m.sourceTitle || m.role || "")}">${esc(m.role || m.sourceTitle || "查看原文")} ↗</a>${m.addedAt ? `<span class="ml-1 text-[10px] text-slate-500 font-mono">(${esc(m.addedAt.slice(5))})</span>` : ""}`
+                    : `${esc(m.role || "—")}`;
                   return `
                     <tr class="row-click" data-open-company="${esc(m.code)}">
                       <td class="py-2 px-2.5" data-stop-row="1">
@@ -1961,8 +2012,8 @@
                         <span class="font-mono font-bold text-sky-300">${esc(m.code)}</span>
                         <span class="ml-1.5 font-semibold text-white">${esc(c?.n || "(興櫃/非上市櫃)")}</span>
                       </td>
-                      <td class="py-2 px-2.5"><span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-sky-200 text-[11px]">${esc(m.stage || "核心")}</span></td>
-                      <td class="py-2 px-2.5 text-slate-300 max-w-xs truncate" title="${esc(m.role || "")}">${esc(m.role || "—")}</td>
+                      <td class="py-2 px-2.5"><span class="px-2 py-0.5 rounded border text-[11px] ${stageCls}">${esc(m.stage || "核心")}</span></td>
+                      <td class="py-2 px-2.5 text-slate-300 max-w-xs truncate" ${srcLink ? 'data-stop-row="1"' : ""} title="${esc(m.sourceTitle || m.role || "")}">${roleCell}</td>
                       <td class="py-2 px-2.5 text-right font-mono text-slate-200">${snap.close != null ? snap.close.toFixed(2) : "—"}</td>
                       <td class="py-2 px-2.5 text-right font-mono font-bold ${twColor(fl.net5)}">${esc(fmtYi(fl.net5, 1, true))}</td>
                       <td class="py-2 px-2.5 text-right font-mono ${twColor(fl.net20)}">${esc(fmtYi(fl.net20, 1, true))}</td>
@@ -3104,12 +3155,23 @@
     render();
   }
 
-  function mutateThemeMembers(themeId, fn) {
+  function mutateThemeMembers(themeId, fn, opts = {}) {
     const isManaged = isManagedThemeId(themeId);
     const cur = getResolvedThemes().find((t) => t.id === themeId);
     if (!cur) return;
     const nextMembers = fn([...(cur.members || [])]);
     mutateUser((u) => {
+      if (!u.removedThemeMembers || typeof u.removedThemeMembers !== "object") {
+        u.removedThemeMembers = {};
+      }
+      if (opts.removedCode) {
+        const list = Array.isArray(u.removedThemeMembers[themeId]) ? u.removedThemeMembers[themeId] : [];
+        if (!list.includes(opts.removedCode)) list.push(opts.removedCode);
+        u.removedThemeMembers[themeId] = list;
+      }
+      if (opts.unblockCode && Array.isArray(u.removedThemeMembers[themeId])) {
+        u.removedThemeMembers[themeId] = u.removedThemeMembers[themeId].filter((c) => c !== opts.unblockCode);
+      }
       if (isManaged) {
         u.themeOverrides[themeId] = { ...(u.themeOverrides[themeId] || {}), members: nextMembers };
       } else {
@@ -3185,12 +3247,16 @@
           alert("請輸入有效 4～6 碼台股代碼（例如 2308）");
           return;
         }
-        mutateThemeMembers(tid, (list) => {
-          const idx = list.findIndex((m) => m.code === code);
-          if (idx >= 0) list[idx] = { code, stage, role };
-          else list.push({ code, stage, role });
-          return list;
-        });
+        mutateThemeMembers(
+          tid,
+          (list) => {
+            const idx = list.findIndex((m) => m.code === code);
+            if (idx >= 0) list[idx] = { code, stage, role };
+            else list.push({ code, stage, role });
+            return list;
+          },
+          { unblockCode: code }
+        );
       });
     }
 
@@ -3325,12 +3391,23 @@
         return;
       }
 
-      // Remove member from theme
+      // Remove member from theme (and permanently blacklist from daily auto-re-add)
       const rmMem = target.closest("[data-remove-member]");
       if (rmMem) {
         ev.stopPropagation();
         const [tid, code] = rmMem.getAttribute("data-remove-member").split(":");
-        mutateThemeMembers(tid, (list) => list.filter((m) => m.code !== code));
+        mutateThemeMembers(tid, (list) => list.filter((m) => m.code !== code), { removedCode: code });
+        return;
+      }
+      const resMem = target.closest("[data-restore-members]");
+      if (resMem) {
+        ev.stopPropagation();
+        const tid = resMem.getAttribute("data-restore-members");
+        mutateUser((u) => {
+          if (u.removedThemeMembers) delete u.removedThemeMembers[tid];
+          if (u.themeOverrides?.[tid]?.members) delete u.themeOverrides[tid].members;
+        }, true);
+        render();
         return;
       }
 

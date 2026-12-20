@@ -1,10 +1,11 @@
 {
-  "updated_at": "2026-12-20T23:21:58+08:00",
+  "updated_at": "2026-12-20T23:33:08+08:00",
   "last_scan_date": "2026-12-20",
-  "articles_scanned": 496,
+  "articles_scanned": 497,
   "sources_used": [
     "913 理財估測站",
     "CMoney投資網誌",
+    "ETtoday新聞雲",
     "ETtoday財經雲",
     "FTNN 新聞網",
     "Growin Blog",
@@ -175,6 +176,26 @@
           "role": "企業雲端 SaaS 與 AI 應用軟體"
         },
         {
+          "code": "6925",
+          "stage": "AI搜尋/語意",
+          "role": "雲端資料分析 79% ＋ 企業 AI Search／Agent 19%"
+        },
+        {
+          "code": "6811",
+          "stage": "雲端/AI落地",
+          "role": "企業多雲與生成式 AI 落地整合（雲端服務 >70%）"
+        },
+        {
+          "code": "6614",
+          "stage": "系統整合",
+          "role": "政府與金融大型 AI 系統整合開發"
+        },
+        {
+          "code": "6902",
+          "stage": "AI防詐軟體",
+          "role": "TrustTech 防詐與 Agent Looker AI 安全軟體"
+        },
+        {
           "code": "4953",
           "stage": "軟體服務",
           "role": "AI 軟體研發外包與數據服務"
@@ -333,6 +354,11 @@
           "code": "6213",
           "stage": "高階 CCL",
           "role": "高速材料與 AI 伺服器 CCL"
+        },
+        {
+          "code": "6672",
+          "stage": "特殊 CCL",
+          "role": "AI 電源高階特殊材料與軍工航太 CCL"
         },
         {
           "code": "1815",
@@ -689,6 +715,21 @@
           "role": "半導體光阻液上游材料"
         },
         {
+          "code": "4768",
+          "stage": "特殊氣體",
+          "role": "半導體特殊氣體與先進製程剝離液"
+        },
+        {
+          "code": "1717",
+          "stage": "封裝材料",
+          "role": "先進封裝液態材料與乾膜光阻"
+        },
+        {
+          "code": "4722",
+          "stage": "高速樹脂",
+          "role": "5G／AI 高頻銅箔基板特用樹脂"
+        },
+        {
           "code": "5434",
           "stage": "材料代理",
           "role": "矽晶圓與先進光阻材料整合供應"
@@ -802,6 +843,11 @@
           "code": "6414",
           "stage": "工業電腦",
           "role": "智慧零售與端點運算整合"
+        },
+        {
+          "code": "6870",
+          "stage": "零售AI軟體",
+          "role": "智慧商場與零售 AI 營運管理 SaaS"
         },
         {
           "code": "8069",
@@ -920,21 +966,6 @@
         "mentionedInNews": true
       }
     ],
-    "advanced-packaging": [
-      {
-        "code": "8064",
-        "stage": "🔄 轉型切入",
-        "role": "東捷加速半導體及先進封裝布局 營運加溫",
-        "autoAdded": true,
-        "autoKind": "pivot",
-        "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
-        "sourceTitle": "東捷加速半導體及先進封裝布局 營運加溫",
-        "sourceUrl": "https://money.udn.com/money/story/5612/9951540",
-        "sourceName": "經濟日報",
-        "mentionedInNews": true
-      }
-    ],
     "drone": [
       {
         "code": "1536",
@@ -1017,16 +1048,16 @@
         "mentionedInNews": true
       },
       {
-        "code": "4540",
+        "code": "4532",
         "stage": "📰 新聞點名",
-        "role": "【09:12 即時新聞】全球傳動(4540)亮燈漲停，機器人題材買盤急攻",
+        "role": "A股人形機器人概念股活躍，三瑞智能升超19%，雷賽智能升超8%",
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-20",
         "lastCitedAt": "2026-12-20",
-        "sourceTitle": "【09:12 即時新聞】全球傳動(4540)亮燈漲停，機器人題材買盤急攻 - CMoney投資網誌",
-        "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPNVNvN2VQODBLZ193QUJISk5aTGQ3SGJ1dUlSZXlmSFBRbDE0S2FhVnJxcW1jWkdqY3dCRHR5elZ3Zy1DeHBtb2lnVlU1VnhER0N4UzZ2QkRzWHhHby10VEk4YktWWmFYQVFaWURMTFpCb3kyTUhFMHFLbG5iRTdfemtPdXZXVU1RLVEycjFR?oc=5",
-        "sourceName": "CMoney投資網誌",
+        "sourceTitle": "A股人形機器人概念股活躍，三瑞智能升超19%，雷賽智能升超8% - TradingView",
+        "sourceUrl": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5VeUxUakZaLXpKckVReVFYRGlDQUl6MENwNy1wZllJZUh1VFVnMW9XdmpqTWhmN3VaTUZCVXItcHplSlFIdkJjYkhfRUhFdkplWFpnRWQ1UWx3bmFYd1VuYUhsN1VoVl9ZbXc?oc=5",
+        "sourceName": "TradingView",
         "mentionedInNews": true
       }
     ],
@@ -1042,21 +1073,6 @@
         "sourceTitle": "華電網明年成長動能增強 PQC需求升溫導入多家金融機構",
         "sourceUrl": "https://news.cnyes.com/news/id/6698461",
         "sourceName": "鉅亨網",
-        "mentionedInNews": true
-      }
-    ],
-    "cybersecurity": [
-      {
-        "code": "2471",
-        "stage": "📰 新聞點名",
-        "role": "【即時新聞】台股重挫逾900點！資通受惠資安題材，盤中強勢亮燈漲停",
-        "autoAdded": true,
-        "autoKind": "citation",
-        "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
-        "sourceTitle": "【即時新聞】台股重挫逾900點！資通受惠資安題材，盤中強勢亮燈漲停 - CMoney投資網誌",
-        "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNa0g0V2laM1hPc1o4ajBIVS1DU2gzd0ZRUlludUNPRlNUWHhSQUhHSlJwV2pTQ256ckktTkpobUxNcnNCRGJqc1daTzZGZGZpM1B1QTRTdF81ZWdqN3Nhd3d6R3R5T3pvNl9wcmliY1YyVkNJRjVpdWdGZEFGaVZ5eUVDS1NtQ0JkOHVUQ3ViaVM?oc=5",
-        "sourceName": "CMoney投資網誌",
         "mentionedInNews": true
       }
     ]
@@ -1097,18 +1113,6 @@
       "sourceTitle": "【12/16 產業即時新聞】電子中游-主機板族群強勢走高，麗臺亮燈漲停點火，AI伺服器題材帶動板卡廠反彈 - CMoney投資網誌",
       "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQSk1HOW1xcXBjRHloWWxUYXB3QVRYRHd6dzJNQkxrMWJhVVdmc3J2UE9qeXdBVm1BczRJMU9DTEYwcnBjSnBiQTFDYzlzZ3hDSGVXWUE1NHBNVVloZnIwUllIR3VRSHpyNFpmLWtiaWJTWEZaYXJQelpKd29IUS1OV1NDMEVaZ25JT1dzS213?oc=5",
       "sourceName": "CMoney投資網誌"
-    },
-    {
-      "date": "2026-12-20",
-      "themeId": "advanced-packaging",
-      "themeName": "先進封裝 · CoWoS",
-      "code": "8064",
-      "companyName": "東捷",
-      "kind": "pivot",
-      "stage": "🔄 轉型切入",
-      "sourceTitle": "東捷加速半導體及先進封裝布局 營運加溫",
-      "sourceUrl": "https://money.udn.com/money/story/5612/9951540",
-      "sourceName": "經濟日報"
     },
     {
       "date": "2026-12-20",
@@ -1186,13 +1190,13 @@
       "date": "2026-12-20",
       "themeId": "robot",
       "themeName": "機器人 · 實體 AI",
-      "code": "4540",
-      "companyName": "全球傳動",
+      "code": "4532",
+      "companyName": "瑞智",
       "kind": "citation",
       "stage": "📰 新聞點名",
-      "sourceTitle": "【09:12 即時新聞】全球傳動(4540)亮燈漲停，機器人題材買盤急攻 - CMoney投資網誌",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPNVNvN2VQODBLZ193QUJISk5aTGQ3SGJ1dUlSZXlmSFBRbDE0S2FhVnJxcW1jWkdqY3dCRHR5elZ3Zy1DeHBtb2lnVlU1VnhER0N4UzZ2QkRzWHhHby10VEk4YktWWmFYQVFaWURMTFpCb3kyTUhFMHFLbG5iRTdfemtPdXZXVU1RLVEycjFR?oc=5",
-      "sourceName": "CMoney投資網誌"
+      "sourceTitle": "A股人形機器人概念股活躍，三瑞智能升超19%，雷賽智能升超8% - TradingView",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5VeUxUakZaLXpKckVReVFYRGlDQUl6MENwNy1wZllJZUh1VFVnMW9XdmpqTWhmN3VaTUZCVXItcHplSlFIdkJjYkhfRUhFdkplWFpnRWQ1UWx3bmFYd1VuYUhsN1VoVl9ZbXc?oc=5",
+      "sourceName": "TradingView"
     },
     {
       "date": "2026-12-20",
@@ -1205,18 +1209,6 @@
       "sourceTitle": "華電網明年成長動能增強 PQC需求升溫導入多家金融機構",
       "sourceUrl": "https://news.cnyes.com/news/id/6698461",
       "sourceName": "鉅亨網"
-    },
-    {
-      "date": "2026-12-20",
-      "themeId": "cybersecurity",
-      "themeName": "資安",
-      "code": "2471",
-      "companyName": "資通",
-      "kind": "citation",
-      "stage": "📰 新聞點名",
-      "sourceTitle": "【即時新聞】台股重挫逾900點！資通受惠資安題材，盤中強勢亮燈漲停 - CMoney投資網誌",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNa0g0V2laM1hPc1o4ajBIVS1DU2gzd0ZRUlludUNPRlNUWHhSQUhHSlJwV2pTQ256ckktTkpobUxNcnNCRGJqc1daTzZGZGZpM1B1QTRTdF81ZWdqN3Nhd3d6R3R5T3pvNl9wcmliY1YyVkNJRjVpdWdGZEFGaVZ5eUVDS1NtQ0JkOHVUQ3ViaVM?oc=5",
-      "sourceName": "CMoney投資網誌"
     },
     {
       "date": "2026-12-20",
@@ -1328,8 +1320,8 @@
   "scan_history": [
     {
       "date": "2026-12-20",
-      "ranAt": "2026-12-20T23:21:58+08:00",
-      "articles": 496,
+      "ranAt": "2026-12-20T23:33:08+08:00",
+      "articles": 497,
       "added": [
         "玻璃基板 · TGV",
         "AI 被動元件 · MLCC",
@@ -1349,16 +1341,14 @@
         "6164 華興→AI 伺服器",
         "4764 雙鍵→AI 伺服器",
         "2465 麗臺→AI 伺服器",
-        "8064 東捷→先進封裝 · CoWoS",
         "1536 和大→無人機 · 軍工",
         "5450 南良→機器人 · 實體 AI",
         "1104 環泥→機器人 · 實體 AI",
         "2357 華碩→機器人 · 實體 AI",
         "6609 瀧澤科→機器人 · 實體 AI",
         "3379 彬台→機器人 · 實體 AI",
-        "4540 全球傳動→機器人 · 實體 AI",
+        "4532 瑞智→機器人 · 實體 AI",
         "6163 華電網→量子 · 後量子密碼",
-        "2471 資通→資安",
         "4764 雙鍵→特用化學 · 半導體材料",
         "8099 大世科→AI 軟體 · Agentic AI"
       ]

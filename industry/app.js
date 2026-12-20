@@ -49,6 +49,7 @@
     themeCat: "ALL",
     themeStarOnly: false,
     themeAutoOnly: false,
+    themeMemberFilter: "ALL", // 'ALL' | 'core' | 'sub' | 'auto'
     autoLogOpen: false,
     newsOpen: false,
     newsLoading: false,
@@ -1678,11 +1679,15 @@
       const memberUpdatePills = (ad.recent_member_updates || [])
         .slice(0, 8)
         .map((ev) => {
+          const isSub = ev.kind === "subsidiary";
           const isPivot = ev.kind === "pivot";
-          const cls = isPivot
+          const cls = isSub
+            ? "bg-amber-500/20 hover:bg-amber-500/35 border-amber-400/55 text-amber-200"
+            : isPivot
             ? "bg-emerald-500/20 hover:bg-emerald-500/35 border-emerald-400/50 text-emerald-200"
             : "bg-sky-500/15 hover:bg-sky-500/30 border-sky-400/40 text-sky-200";
-          return `<button type="button" data-open-theme="${esc(ev.themeId)}" title="${esc(ev.sourceTitle || "")}" class="px-2 py-0.5 rounded-full border text-[10px] font-semibold cursor-pointer ${cls}">${isPivot ? "🔄" : "📰"} ${esc(ev.code)} ${esc(ev.companyName)} → ${esc(ev.themeName)}</button>`;
+          const ico = isSub ? "🐣" : isPivot ? "🔄" : "📰";
+          return `<button type="button" data-open-theme="${esc(ev.themeId)}" title="${esc(ev.sourceTitle || "")}" class="px-2 py-0.5 rounded-full border text-[10px] font-semibold cursor-pointer ${cls}">${ico} ${esc(ev.code)} ${esc(ev.companyName)} → ${esc(ev.themeName)}</button>`;
         })
         .join("");
       const logDrawer = app.autoLogOpen
@@ -1864,11 +1869,25 @@
     const qm = QUAD_META[flowAll.quad];
     const srcUrl = safeUrl(theme.source?.url);
 
-    const memberRows = (theme.members || []).map((m) => {
+    const isSubMember = (m) =>
+      m?.autoKind === "subsidiary" || /母以子貴|轉投資/.test(String(m?.stage || ""));
+    const allMemberRows = (theme.members || []).map((m) => {
       const c = app.companyByCode.get(m.code);
       const snap = c ? parseCompanySnap(c) : {};
       const fl = getStockFlowSummary(m.code, "total");
-      return { m, c, snap, fl, starred: isStarred("starredCompanies", m.code) };
+      const isSub = isSubMember(m);
+      const isAuto = Boolean(m.autoAdded);
+      const isCore = !isSub && !isAuto;
+      return { m, c, snap, fl, isSub, isAuto, isCore, starred: isStarred("starredCompanies", m.code) };
+    });
+    const cntCore = allMemberRows.filter((x) => x.isCore).length;
+    const cntSub = allMemberRows.filter((x) => x.isSub).length;
+    const cntAuto = allMemberRows.filter((x) => x.isAuto).length;
+    const memberRows = allMemberRows.filter((x) => {
+      if (app.themeMemberFilter === "core") return x.isCore;
+      if (app.themeMemberFilter === "sub") return x.isSub;
+      if (app.themeMemberFilter === "auto") return x.isAuto;
+      return true;
     });
 
     return `
@@ -1954,7 +1973,13 @@
       <section class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4 space-y-3 text-xs">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-sm font-extrabold text-white">🔗 供應鏈節點與成分股 (${memberRows.length} 檔)</h2>
+            <h2 class="text-sm font-extrabold text-white">🔗 供應鏈節點與成分股 (${memberRows.length}/${allMemberRows.length} 檔)</h2>
+            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950 text-[11px]">
+              <button type="button" data-tm-filter="ALL" class="px-2 py-1 font-semibold cursor-pointer ${app.themeMemberFilter === "ALL" ? "bg-sky-600 text-white" : "text-slate-300 hover:bg-slate-800"}">全部 (${allMemberRows.length})</button>
+              <button type="button" data-tm-filter="core" class="px-2 py-1 font-semibold cursor-pointer ${app.themeMemberFilter === "core" ? "bg-sky-600 text-white" : "text-slate-300 hover:bg-slate-800"}">💎 本業核心 (${cntCore})</button>
+              ${cntSub > 0 ? `<button type="button" data-tm-filter="sub" class="px-2 py-1 font-semibold cursor-pointer ${app.themeMemberFilter === "sub" ? "bg-amber-500 text-slate-950" : "text-amber-300 hover:bg-slate-800"}">🐣 母以子貴／轉投資 (${cntSub})</button>` : ""}
+              ${cntAuto > 0 ? `<button type="button" data-tm-filter="auto" class="px-2 py-1 font-semibold cursor-pointer ${app.themeMemberFilter === "auto" ? "bg-violet-500 text-white" : "text-violet-300 hover:bg-slate-800"}">🤖 新聞補入 (${cntAuto})</button>` : ""}
+            </div>
             ${
               (app.user.removedThemeMembers?.[theme.id]?.length || 0) > 0
                 ? `<button type="button" data-restore-members="${esc(theme.id)}" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-300 cursor-pointer">↺ 還原已移出 (${app.user.removedThemeMembers[theme.id].length})</button>`
@@ -1991,7 +2016,9 @@
                     fl.streak.days >= 2
                       ? `<span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${fl.streak.dir > 0 ? "bg-rose-500/15 border-rose-400/40 text-rose-300" : "bg-emerald-500/15 border-emerald-400/40 text-emerald-300"}">${fl.streak.dir > 0 ? "連買" : "連賣"}${fl.streak.days}日</span>`
                       : `<span class="text-slate-600">—</span>`;
-                  const stageCls = m.autoAdded
+                  const stageCls = isSubMember(m)
+                    ? "bg-amber-500/20 border-amber-400/55 text-amber-200 font-bold"
+                    : m.autoAdded
                     ? m.autoKind === "pivot"
                       ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-200 font-bold"
                       : "bg-violet-500/20 border-violet-400/50 text-violet-200 font-semibold"
@@ -2900,10 +2927,14 @@
                 ? `<div class="flex items-center gap-1.5 flex-wrap pt-1">
                   <span class="text-[11px] text-slate-400">所屬題材：</span>
                   ${themes
-                    .map(
-                      (t) =>
-                        `<button type="button" data-open-theme="${esc(t.theme.id)}" class="px-2 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 text-[11px] text-amber-200 font-semibold cursor-pointer">🚀 ${esc(t.theme.name)}${t.stage ? ` (${esc(t.stage)})` : ""}</button>`
-                    )
+                    .map((t) => {
+                      const isSub = /母以子貴|轉投資/.test(t.stage || "");
+                      const cls = isSub
+                        ? "bg-amber-500/15 hover:bg-amber-500/30 border-dashed border-amber-400/60 text-amber-200"
+                        : "bg-sky-500/15 hover:bg-sky-500/30 border-sky-400/45 text-sky-200";
+                      const ico = isSub ? "🐣" : "🚀";
+                      return `<button type="button" data-open-theme="${esc(t.theme.id)}" title="${esc(t.role || "")}" class="px-2 py-0.5 rounded-full border text-[11px] font-semibold cursor-pointer ${cls}">${ico} ${esc(t.theme.name)}${t.stage ? ` (${esc(t.stage)})` : ""}</button>`;
+                    })
                     .join("")}
                 </div>`
                 : ""
@@ -3424,7 +3455,14 @@
       // Open theme
       const openThm = target.closest("[data-open-theme]");
       if (openThm) {
+        app.themeMemberFilter = "ALL";
         setView("themes", { themeId: openThm.getAttribute("data-open-theme") });
+        return;
+      }
+      const tmF = target.closest("[data-tm-filter]");
+      if (tmF) {
+        app.themeMemberFilter = tmF.getAttribute("data-tm-filter");
+        render();
         return;
       }
 

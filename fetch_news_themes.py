@@ -102,6 +102,7 @@ EMERGING_RADAR = [
             _m("5309", "系統整合", "BBU 與工業電腦電源整合"),
             _m("2308", "電源系統", "AI 機櫃電源與 BBU 整合"),
             _m("2301", "電源系統", "AI 伺服器電源與備援模組"),
+            _m("6121", "🐣 母以子貴", "持有伺服器 BBU 備援電池龍頭 AES-KY(6781) 逾 60%"),
         ],
     },
     {
@@ -312,6 +313,8 @@ EMERGING_RADAR = [
             _m("6689", "雲端服務", "AWS 雲端託管與 AI 解決方案"),
             _m("2468", "系統整合", "企業 AI 導入、雲端架構與系統整合"),
             _m("2471", "企業軟體", "企業 ERP、金融軟體與 AI 導入"),
+            _m("2412", "🐣 母以子貴", "控股是方(6561) AI 機房、中華資安(7765) 與資拓宏宇(6614)"),
+            _m("2353", "🐣 母以子貴", "控股宏碁資訊(6811) 與安碁資訊(6690)"),
         ],
     },
     {
@@ -399,6 +402,8 @@ EMERGING_RADAR = [
             _m("9958", "風電水下基礎", "離岸風電水下基礎鋼構龍頭"),
             _m("1605", "海纜/電纜", "海底電纜與能源材料"),
             _m("1609", "線纜儲能", "電線電纜與儲能案場"),
+            _m("5483", "🐣 母以子貴", "旗下興櫃小金雞續升綠能(7931) 主攻服務型綠電與 AI 電力方案"),
+            _m("2409", "🐣 母以子貴", "旗下小金雞星耀投控(7916) 布局光儲與智慧能源管理"),
         ],
     },
     {
@@ -527,6 +532,9 @@ MEGA_CAP_INDEX_PROXIES = {"2330", "2317", "2454", "2308", "2382", "2881", "2882"
 PIVOT_ACTION_RE = re.compile(
     r"轉型|切入|跨足|跨入|打入|搶進|進軍|布局|佈局|卡位|送樣|量產|奪單|拿下|接單|轉攻|轉戰|新品|認證|商轉|導入"
 )
+SUBSIDIARY_PIVOT_RE = re.compile(
+    r"母以子貴|母憑子貴|小金雞|子公司|轉投資|持股|登錄興櫃|興櫃"
+)
 CITATION_SIGNAL_RE = re.compile(
     r"概念股|供應鏈|族群|受惠|領軍|點名|飆|漲停|大咬|點火|齊飆|首選|名單|指標|龍頭|概念|雙引擎|搶攻|強攻|看好"
 )
@@ -654,12 +662,13 @@ def collect_news():
         ("https://money.udn.com/rssfeed/news/1001/5590/5607?ch=money", "經濟日報"),
         ("https://money.udn.com/rssfeed/news/1001/5591/5612?ch=money", "經濟日報"),
     ]
-    # 3) Google News Taiwan Finance Concept Stock & Company Transformation queries (last 7 days)
+    # 3) Google News Taiwan Finance Concept Stock, Transformation & Subsidiary/Emerging-Board queries (last 7 days)
     gnews_queries = [
         "台股 概念股 when:7d",
         "台股 供應鏈 受惠股 when:7d",
         "台股 族群 題材 when:7d",
         "台股 轉型 OR 切入 供應鏈 OR 概念股 when:7d",
+        "台股 小金雞 OR 母以子貴 OR 轉投資 OR 興櫃 題材 OR 概念股 when:7d",
     ]
     for q in gnews_queries:
         u = f"https://news.google.com/rss/search?q={urllib.parse.quote(q)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
@@ -824,22 +833,24 @@ def discover_member_additions(
         # M x N roundup guard: if headline mixes >=2 distinct themes AND lists >=2 stocks, skip!
         if len(matched_tids) >= 2 and len(a["_title_codes"]) >= 2:
             continue
+        has_sub = bool(SUBSIDIARY_PIVOT_RE.search(ct))
         has_pivot = bool(PIVOT_ACTION_RE.search(ct))
         has_cite = bool(CITATION_SIGNAL_RE.search(ct))
-        if has_pivot or has_cite:
+        if has_sub or has_pivot or has_cite:
             for c in a["_title_codes"]:
                 if c in base_codes or comp_ic.get(c) == "17":
                     continue
-                # Cross-theme guard: if headline mentions >=2 themes without explicit pivot verb,
+                # Cross-theme guard: if headline mentions >=2 themes without explicit pivot/sub verb,
                 # skip stocks that already belong to one of the OTHER mentioned themes!
-                if len(matched_tids) >= 2 and not has_pivot:
+                if len(matched_tids) >= 2 and not has_pivot and not has_sub:
                     other_tids = matched_tids - {theme_id}
                     if any(c in a["_theme_base_map"].get(ot, set()) for ot in other_tids):
                         continue
-                kind = "pivot" if has_pivot else "citation"
-                # Prefer pivot over citation if same stock appears in multiple articles
+                kind = "subsidiary" if has_sub else ("pivot" if has_pivot else "citation")
+                # Prefer subsidiary/pivot over citation if same stock appears in multiple articles
                 prev_cand = candidates.get(c)
-                if not prev_cand or (kind == "pivot" and prev_cand["kind"] != "pivot"):
+                rank_map = {"citation": 1, "pivot": 2, "subsidiary": 3}
+                if not prev_cand or rank_map.get(kind, 0) > rank_map.get(prev_cand["kind"], 0):
                     candidates[c] = {"kind": kind, "article": a}
 
         # Track repeated explicit citations across >= 2 distinct theme-title articles
@@ -864,7 +875,7 @@ def discover_member_additions(
     for c, info in ordered:
         a = info["article"]
         kind = info["kind"]
-        stage = "🔄 轉型切入" if kind == "pivot" else "📰 新聞點名"
+        stage = "🐣 母以子貴" if kind == "subsidiary" else ("🔄 轉型切入" if kind == "pivot" else "📰 新聞點名")
         short_title = a["_clean_title"][:44]
         rec = {
             "code": c,
@@ -932,7 +943,7 @@ def extract_all_codes_for_open_mining(article, code_set, name_to_code, name_rege
 THEME_SIGNAL_RE = re.compile(
     r"概念|族群|供應鏈|商機|點火|飆|受惠|題材|大漲|漲價|漲停|出貨|爆發|轉強|強勢|走揚|歡呼|領軍|拉抬|急單|潮|大咬|起飛|攻勢|趨勢"
 )
-MARKET_WRAP_NOISE_RE = re.compile(r"盤中速報|台股開盤|台股盤前|台股收盤|開高走低|台北金融科技展|黑名單|豁免名單|今日漲停股|利空淬煉")
+MARKET_WRAP_NOISE_RE = re.compile(r"盤中速報|台股開盤|台股盤前|台股收盤|開高走低|台北金融科技展|黑名單|豁免名單|今日漲停股|利空淬煉|A股|陸股|港股|滬深")
 
 
 def kw_in_text(kw, text, text_lower):

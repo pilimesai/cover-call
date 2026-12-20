@@ -1,9 +1,10 @@
 {
-  "updated_at": "2026-12-20T23:33:08+08:00",
+  "updated_at": "2026-12-20T23:37:55+08:00",
   "last_scan_date": "2026-12-20",
-  "articles_scanned": 497,
+  "articles_scanned": 529,
   "sources_used": [
     "913 理財估測站",
+    "CMoney",
     "CMoney投資網誌",
     "ETtoday新聞雲",
     "ETtoday財經雲",
@@ -33,6 +34,7 @@
     "品觀點",
     "天下雜誌",
     "太報 TaiSounds",
+    "富聯網",
     "工商時報",
     "旺得富理財網",
     "東森新聞",
@@ -219,6 +221,16 @@
           "code": "2471",
           "stage": "企業軟體",
           "role": "企業 ERP、金融軟體與 AI 導入"
+        },
+        {
+          "code": "2412",
+          "stage": "🐣 母以子貴",
+          "role": "控股是方(6561) AI 機房、中華資安(7765) 與資拓宏宇(6614)"
+        },
+        {
+          "code": "2353",
+          "stage": "🐣 母以子貴",
+          "role": "控股宏碁資訊(6811) 與安碁資訊(6690)"
         },
         {
           "code": "8099",
@@ -966,21 +978,6 @@
         "mentionedInNews": true
       }
     ],
-    "drone": [
-      {
-        "code": "1536",
-        "stage": "📰 新聞點名",
-        "role": "【即時新聞】和大無人機業務發酵帶動股價，強勢攻上漲停板37.75元！",
-        "autoAdded": true,
-        "autoKind": "citation",
-        "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-20",
-        "sourceTitle": "【即時新聞】和大無人機業務發酵帶動股價，強勢攻上漲停板37.75元！ - CMoney投資網誌",
-        "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNYnBWYTlvdXQ0ZFFWWkEtXzlDbjRnLWdIRlp5d1ROMHRuN3k2TUxyWFp2MUFWMDg5MXVMNTlibDNJZWFrUFpyVTBpUzFaRFBJYnRxUGE3NFNSWks1YXNFR0NjbFBRMlJKX3hvdlI2OEpMUFVZYmZvSVlxQXZpM000dm9mUl9DN1pyZW0wUG4zTnQ?oc=5",
-        "sourceName": "CMoney投資網誌",
-        "mentionedInNews": true
-      }
-    ],
     "robot": [
       {
         "code": "5450",
@@ -1048,16 +1045,16 @@
         "mentionedInNews": true
       },
       {
-        "code": "4532",
+        "code": "6462",
         "stage": "📰 新聞點名",
-        "role": "A股人形機器人概念股活躍，三瑞智能升超19%，雷賽智能升超8%",
+        "role": "營收狂飆56％！「這檔機器人概念股」打造250坪訓練基地 攜神盾集團資源搶攻人形機器人商",
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-20",
         "lastCitedAt": "2026-12-20",
-        "sourceTitle": "A股人形機器人概念股活躍，三瑞智能升超19%，雷賽智能升超8% - TradingView",
-        "sourceUrl": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5VeUxUakZaLXpKckVReVFYRGlDQUl6MENwNy1wZllJZUh1VFVnMW9XdmpqTWhmN3VaTUZCVXItcHplSlFIdkJjYkhfRUhFdkplWFpnRWQ1UWx3bmFYd1VuYUhsN1VoVl9ZbXc?oc=5",
-        "sourceName": "TradingView",
+        "sourceTitle": "營收狂飆56％！「這檔機器人概念股」打造250坪訓練基地 攜神盾集團資源搶攻人形機器人商機 - FTNN 新聞網",
+        "sourceUrl": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE55aGNRTktYYkVEUlNiRzV5NE5YcWpEYnk3cnZBcU5QWE8zVjIxMjc3LWt2TGowOXBDaDhHN2pDaUIxN1lBQ0ZEUWQxcw?oc=5",
+        "sourceName": "FTNN 新聞網",
         "mentionedInNews": true
       }
     ],
@@ -1112,18 +1109,6 @@
       "stage": "📰 新聞點名",
       "sourceTitle": "【12/16 產業即時新聞】電子中游-主機板族群強勢走高，麗臺亮燈漲停點火，AI伺服器題材帶動板卡廠反彈 - CMoney投資網誌",
       "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQSk1HOW1xcXBjRHloWWxUYXB3QVRYRHd6dzJNQkxrMWJhVVdmc3J2UE9qeXdBVm1BczRJMU9DTEYwcnBjSnBiQTFDYzlzZ3hDSGVXWUE1NHBNVVloZnIwUllIR3VRSHpyNFpmLWtiaWJTWEZaYXJQelpKd29IUS1OV1NDMEVaZ25JT1dzS213?oc=5",
-      "sourceName": "CMoney投資網誌"
-    },
-    {
-      "date": "2026-12-20",
-      "themeId": "drone",
-      "themeName": "無人機 · 軍工",
-      "code": "1536",
-      "companyName": "和大",
-      "kind": "citation",
-      "stage": "📰 新聞點名",
-      "sourceTitle": "【即時新聞】和大無人機業務發酵帶動股價，強勢攻上漲停板37.75元！ - CMoney投資網誌",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNYnBWYTlvdXQ0ZFFWWkEtXzlDbjRnLWdIRlp5d1ROMHRuN3k2TUxyWFp2MUFWMDg5MXVMNTlibDNJZWFrUFpyVTBpUzFaRFBJYnRxUGE3NFNSWks1YXNFR0NjbFBRMlJKX3hvdlI2OEpMUFVZYmZvSVlxQXZpM000dm9mUl9DN1pyZW0wUG4zTnQ?oc=5",
       "sourceName": "CMoney投資網誌"
     },
     {
@@ -1190,13 +1175,13 @@
       "date": "2026-12-20",
       "themeId": "robot",
       "themeName": "機器人 · 實體 AI",
-      "code": "4532",
-      "companyName": "瑞智",
+      "code": "6462",
+      "companyName": "神盾",
       "kind": "citation",
       "stage": "📰 新聞點名",
-      "sourceTitle": "A股人形機器人概念股活躍，三瑞智能升超19%，雷賽智能升超8% - TradingView",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5VeUxUakZaLXpKckVReVFYRGlDQUl6MENwNy1wZllJZUh1VFVnMW9XdmpqTWhmN3VaTUZCVXItcHplSlFIdkJjYkhfRUhFdkplWFpnRWQ1UWx3bmFYd1VuYUhsN1VoVl9ZbXc?oc=5",
-      "sourceName": "TradingView"
+      "sourceTitle": "營收狂飆56％！「這檔機器人概念股」打造250坪訓練基地 攜神盾集團資源搶攻人形機器人商機 - FTNN 新聞網",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE55aGNRTktYYkVEUlNiRzV5NE5YcWpEYnk3cnZBcU5QWE8zVjIxMjc3LWt2TGowOXBDaDhHN2pDaUIxN1lBQ0ZEUWQxcw?oc=5",
+      "sourceName": "FTNN 新聞網"
     },
     {
       "date": "2026-12-20",
@@ -1239,7 +1224,7 @@
     {
       "id": "robot",
       "name": "機器人 · 實體 AI",
-      "hits": 35,
+      "hits": 34,
       "latestTitle": "〈熱門股〉受惠機器人商業化發展前景看好 和椿周漲31.59%站回季線",
       "latestUrl": "https://news.cnyes.com/news/id/6699794",
       "latestDate": "2026-12-20"
@@ -1247,7 +1232,7 @@
     {
       "id": "cybersecurity",
       "name": "資安",
-      "hits": 22,
+      "hits": 25,
       "latestTitle": "後量子密碼商機引爆！KOL曲建仲直播華南金Deepfake防偽 點名台廠資安供應鏈",
       "latestUrl": "https://news.cnyes.com/news/id/6699145",
       "latestDate": "2026-12-19"
@@ -1255,7 +1240,7 @@
     {
       "id": "drone",
       "name": "無人機 · 軍工",
-      "hits": 10,
+      "hits": 12,
       "latestTitle": "【12/18 產業即時新聞】反無人機族群強勢大漲 國防自主題材點火、資金湧入指標股 - CMoney投資網誌",
       "latestUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxORWRzQXZkRE1NNjVxSnVDVkhtODlWVXprZ0hkY190MngycUlkcmpIVkI0Y3gweGhBYlN4UjNydnI5ZlBzaHJsYXUzQVdwc1VuTG1IeHBaUTlXQkJHVUhuaHNkNU1Ldl8yVEVmd0VUVkJDa3FveHNpT2FHdEJ2b3U2TnA2MXd4RVdtUWJxemp3?oc=5",
       "latestDate": "2026-12-18"
@@ -1271,7 +1256,7 @@
     {
       "id": "quantum",
       "name": "量子 · 後量子密碼",
-      "hits": 7,
+      "hits": 8,
       "latestTitle": "後量子密碼商機引爆！KOL曲建仲直播華南金Deepfake防偽 點名台廠資安供應鏈",
       "latestUrl": "https://news.cnyes.com/news/id/6699145",
       "latestDate": "2026-12-19"
@@ -1295,7 +1280,7 @@
     {
       "id": "asic-ip",
       "name": "ASIC · 矽智財 IP",
-      "hits": 4,
+      "hits": 5,
       "latestTitle": "AI ASIC 概念股看誰？法人列2027六大半導體趨勢、11檔首選 - 經濟日報",
       "latestUrl": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5tUzFsU05qVXZJS2N5QW5tV0VOaG9tYTJPSHlyQ04ybUNBMU9pdEtqSGRDNjhKNnNxVEVESlVoQnNNVmF5bVBuYVhySmpUTzRUdXFNOTBENkdCd9IBX0FVX3lxTE9iQ1l3VXFYWmdUVk4ybnNYV3lsODJwbkRKZzBTUTN4VFMxcXZIUlhfX2ZVNkswRkZOV0ExTU1NRW5VcWlGQzV0N0hOeFFDNktGbGpETjJRUmFjaDF1TDQ0?oc=5",
       "latestDate": "2026-12-19"
@@ -1320,8 +1305,8 @@
   "scan_history": [
     {
       "date": "2026-12-20",
-      "ranAt": "2026-12-20T23:33:08+08:00",
-      "articles": 497,
+      "ranAt": "2026-12-20T23:37:55+08:00",
+      "articles": 529,
       "added": [
         "玻璃基板 · TGV",
         "AI 被動元件 · MLCC",
@@ -1341,13 +1326,12 @@
         "6164 華興→AI 伺服器",
         "4764 雙鍵→AI 伺服器",
         "2465 麗臺→AI 伺服器",
-        "1536 和大→無人機 · 軍工",
         "5450 南良→機器人 · 實體 AI",
         "1104 環泥→機器人 · 實體 AI",
         "2357 華碩→機器人 · 實體 AI",
         "6609 瀧澤科→機器人 · 實體 AI",
         "3379 彬台→機器人 · 實體 AI",
-        "4532 瑞智→機器人 · 實體 AI",
+        "6462 神盾→機器人 · 實體 AI",
         "6163 華電網→量子 · 後量子密碼",
         "4764 雙鍵→特用化學 · 半導體材料",
         "8099 大世科→AI 軟體 · Agentic AI"

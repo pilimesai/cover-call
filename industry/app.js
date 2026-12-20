@@ -1982,7 +1982,6 @@
                 <th class="py-2.5 px-2.5 text-right">20日法人</th>
                 <th class="py-2.5 px-2.5 text-center">連買賣</th>
                 <th class="py-2.5 px-2.5 text-right">月營收YoY</th>
-                <th class="py-2.5 px-2.5 text-center">移除</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/80">
@@ -2017,9 +2016,6 @@
                       <td class="py-2 px-2.5 text-right font-mono ${twColor(fl.net20)}">${esc(fmtYi(fl.net20, 1, true))}</td>
                       <td class="py-2 px-2.5 text-center">${streakTxt}</td>
                       <td class="py-2 px-2.5 text-right font-mono ${twColor(snap.ryoy)}">${esc(fmtSignedPct(snap.ryoy, 1))}</td>
-                      <td class="py-2 px-2.5 text-center" data-stop-row="1">
-                        <button type="button" data-remove-member="${esc(theme.id)}:${esc(m.code)}" class="px-1.5 py-0.5 rounded hover:bg-rose-500/20 text-slate-500 hover:text-rose-300 cursor-pointer" title="從題材移除">✕</button>
-                      </td>
                     </tr>`;
                 })
                 .join("")}

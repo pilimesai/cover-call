@@ -559,38 +559,45 @@ export class IndustrySpaceDO extends DurableObject {
       themesOut[th.id] = aggregateIntradayCodes(th.codes, quoteByCode, marketAmount, nameByCode);
     }
 
-    // Record intraday timeline point (every >= 3 min during active day)
+    // Record intraday timeline point (3-min buckets = up to 90 buckets covering entire 09:00-13:30 session!)
     if (tradeDate && quoteTime) {
-      const hm = quoteTime.slice(0, 5);
+      const hmParts = quoteTime.split(":");
+      const hh = Number(hmParts[0]) || 0;
+      const mm = Number(hmParts[1]) || 0;
+      const bucketMin = Math.floor(mm / 3) * 3;
+      const bucketHm = `${String(hh).padStart(2, "0")}:${String(bucketMin).padStart(2, "0")}`;
       const list = this.intradaySnaps[tradeDate] || [];
+      const indSnap = {};
+      for (const [ic, v] of Object.entries(industries)) {
+        indSnap[ic] = [Math.round(v.amount / 1e6), v.share, v.wtdChange]; // [百萬, 比重%, 加權漲跌%]
+      }
+      const thmSnap = {};
+      for (const [tid, v] of Object.entries(themesOut)) {
+        thmSnap[tid] = [Math.round(v.amount / 1e6), v.share, v.wtdChange];
+      }
+      const snapPoint = { time: bucketHm, exactTime: quoteTime.slice(0, 5), ind: indSnap, thm: thmSnap };
       const last = list[list.length - 1];
-      if (!last || last.time !== hm) {
-        const indSnap = {};
-        for (const [ic, v] of Object.entries(industries)) {
-          indSnap[ic] = [Math.round(v.amount / 1e6), v.share, v.wtdChange]; // amount in 百萬
-        }
-        const thmSnap = {};
-        for (const [tid, v] of Object.entries(themesOut)) {
-          thmSnap[tid] = [Math.round(v.amount / 1e6), v.share, v.wtdChange];
-        }
-        list.push({ time: hm, ind: indSnap, thm: thmSnap });
-        if (list.length > 90) list.splice(0, list.length - 90);
-        this.intradaySnaps[tradeDate] = list;
-        // Keep only latest 2 trade dates
-        const allD = Object.keys(this.intradaySnaps).sort();
-        while (allD.length > 2) {
-          delete this.intradaySnaps[allD.shift()];
-        }
-        if (now - this.lastSnapPersistAt >= 300_000) {
-          this.lastSnapPersistAt = now;
-          try {
-            this.ctx.storage.sql.exec(
-              "INSERT OR REPLACE INTO kv_blob (k, v, ts) VALUES ('intraday_snaps', ?, ?)",
-              JSON.stringify(this.intradaySnaps),
-              now
-            );
-          } catch (_) {}
-        }
+      if (!last || last.time !== bucketHm) {
+        list.push(snapPoint);
+        if (list.length > 96) list.splice(0, list.length - 96);
+      } else {
+        list[list.length - 1] = snapPoint;
+      }
+      this.intradaySnaps[tradeDate] = list;
+      // Keep only latest 2 trade dates
+      const allD = Object.keys(this.intradaySnaps).sort();
+      while (allD.length > 2) {
+        delete this.intradaySnaps[allD.shift()];
+      }
+      if (now - this.lastSnapPersistAt >= 180_000) {
+        this.lastSnapPersistAt = now;
+        try {
+          this.ctx.storage.sql.exec(
+            "INSERT OR REPLACE INTO kv_blob (k, v, ts) VALUES ('intraday_snaps', ?, ?)",
+            JSON.stringify(this.intradaySnaps),
+            now
+          );
+        } catch (_) {}
       }
     }
 
@@ -606,7 +613,7 @@ export class IndustrySpaceDO extends DurableObject {
       fetchedAt: new Date(now).toISOString(),
       industries,
       themes: themesOut,
-      snapshots: (this.intradaySnaps[tradeDate] || []).slice(-60),
+      snapshots: (this.intradaySnaps[tradeDate] || []).slice(-96),
     };
     this.intradayCache = payload;
     this.intradayFetchedAt = now;

@@ -27,6 +27,7 @@
   const app = {
     meta: null,
     flow: null,
+    autoThemes: null,
     industryByCode: new Map(),
     companyByCode: new Map(),
     companiesByInd: new Map(),
@@ -47,6 +48,8 @@
     // Themes view filters
     themeCat: "ALL",
     themeStarOnly: false,
+    themeAutoOnly: false,
+    autoLogOpen: false,
     newsOpen: false,
     newsLoading: false,
     newsItems: null,
@@ -346,14 +349,23 @@
     return app.user[bucket].includes(id);
   }
 
-  // ── Theme Resolution (Built-in + Overrides + Custom - Deleted) ──
+  // ── Theme Resolution (Built-in + Auto-Discovered + Overrides + Custom - Deleted) ──
+  function isManagedThemeId(id) {
+    if ((app.meta?.builtin_themes || []).some((b) => b.id === id)) return true;
+    if ((app.autoThemes?.themes || []).some((a) => a.id === id)) return true;
+    return false;
+  }
+
   function getResolvedThemes() {
     if (!app.meta) return [];
     const deleted = new Set(app.user.deletedThemes || []);
     const overrides = app.user.themeOverrides || {};
     const out = [];
+    const seen = new Set();
+
     for (const bt of app.meta.builtin_themes || []) {
-      if (deleted.has(bt.id)) continue;
+      if (deleted.has(bt.id) || seen.has(bt.id)) continue;
+      seen.add(bt.id);
       const ov = overrides[bt.id];
       out.push(
         ov
@@ -362,15 +374,43 @@
               ...ov,
               id: bt.id,
               isBuiltin: true,
+              isAutoDiscovered: false,
               isCustomized: true,
               members: Array.isArray(ov.members) ? ov.members : bt.members,
             }
-          : { ...bt, isBuiltin: true, isCustomized: false }
+          : { ...bt, isBuiltin: true, isAutoDiscovered: false, isCustomized: false }
       );
     }
+
+    for (const at of app.autoThemes?.themes || []) {
+      if (!at || !at.id || deleted.has(at.id) || seen.has(at.id)) continue;
+      seen.add(at.id);
+      const ov = overrides[at.id];
+      out.push(
+        ov
+          ? {
+              ...at,
+              ...ov,
+              id: at.id,
+              isBuiltin: false,
+              isAutoDiscovered: true,
+              isCustomized: true,
+              members: Array.isArray(ov.members) ? ov.members : at.members || [],
+            }
+          : { ...at, isBuiltin: false, isAutoDiscovered: true, isCustomized: false, members: at.members || [] }
+      );
+    }
+
     for (const ct of app.user.customThemes || []) {
-      if (!ct || !ct.id || deleted.has(ct.id)) continue;
-      out.push({ ...ct, isBuiltin: false, isCustomized: true, members: Array.isArray(ct.members) ? ct.members : [] });
+      if (!ct || !ct.id || deleted.has(ct.id) || seen.has(ct.id)) continue;
+      seen.add(ct.id);
+      out.push({
+        ...ct,
+        isBuiltin: false,
+        isAutoDiscovered: false,
+        isCustomized: true,
+        members: Array.isArray(ct.members) ? ct.members : [],
+      });
     }
     return out;
   }
@@ -1577,9 +1617,11 @@
     }
 
     const categories = ["ALL", ...Array.from(new Set(allThemes.map((t) => t.category || "自訂題材")))];
+    const autoCount = allThemes.filter((t) => t.isAutoDiscovered).length;
     const visible = allThemes
-      .filter((t) => (app.themeCat === "ALL" || (t.category || "自訂題材") === app.themeCat))
-      .filter((t) => (!app.themeStarOnly || isStarred("starredThemes", t.id)))
+      .filter((t) => app.themeCat === "ALL" || (t.category || "自訂題材") === app.themeCat)
+      .filter((t) => !app.themeStarOnly || isStarred("starredThemes", t.id))
+      .filter((t) => !app.themeAutoOnly || t.isAutoDiscovered)
       .map((t) => ({
         theme: t,
         flow: getThemeFlowStats(t, "total"),
@@ -1587,9 +1629,61 @@
         hasNote: Boolean((app.user.themeNotes[t.id] || "").trim()),
       }));
 
-    const deletedBuiltins = (app.user.deletedThemes || []).filter((id) =>
-      (app.meta.builtin_themes || []).some((b) => b.id === id)
-    );
+    const deletedManaged = (app.user.deletedThemes || []).filter((id) => isManagedThemeId(id));
+
+    // Daily Auto News Discovery Status Banner
+    let autoBannerHtml = "";
+    if (app.autoThemes) {
+      const ad = app.autoThemes;
+      const latestLog = (ad.scan_history || [])[0];
+      const hotPills = (ad.hot_builtin || [])
+        .slice(0, 5)
+        .map(
+          (h) =>
+            `<button type="button" data-open-theme="${esc(h.id)}" class="px-2 py-0.5 rounded-full bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-[10px] text-rose-200 font-semibold cursor-pointer">🔥 ${esc(h.name)} (${h.hits}篇)</button>`
+        )
+        .join("");
+      const newAddedPills = (latestLog?.added || [])
+        .slice(0, 6)
+        .map((nm) => {
+          const found = allThemes.find((t) => t.name === nm);
+          return found
+            ? `<button type="button" data-open-theme="${esc(found.id)}" class="px-2 py-0.5 rounded-full bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/50 text-[10px] text-violet-200 font-bold cursor-pointer">✨ ${esc(nm)}</button>`
+            : "";
+        })
+        .join("");
+      const logDrawer = app.autoLogOpen
+        ? `<div class="pt-2 border-t border-violet-500/25 space-y-1.5 text-[11px] font-mono text-slate-300">
+            <div class="text-violet-200 font-bold">📋 近 14 日自動巡檢紀錄（GitHub Actions 週一～週日每日自動執行）</div>
+            ${(ad.scan_history || [])
+              .map(
+                (h) =>
+                  `<div class="flex flex-wrap items-center gap-2 text-slate-400">
+                    <span class="text-sky-300">${esc(h.date)}</span>
+                    <span>掃描 ${h.articles} 篇</span>
+                    ${h.added?.length ? `<span class="text-emerald-300">＋新收錄 ${h.added.length} 個：${esc(h.added.join("、"))}</span>` : `<span class="text-slate-500">無新增題材</span>`}
+                    ${h.updated?.length ? `<span class="text-amber-300">↻ 更新 ${h.updated.length} 個</span>` : ""}
+                  </div>`
+              )
+              .join("")}
+          </div>`
+        : "";
+      autoBannerHtml = `
+        <section class="rounded-2xl border border-violet-500/40 bg-violet-950/20 px-4 py-3 space-y-2 text-xs">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full bg-violet-500/25 border border-violet-400/60 text-violet-100 font-extrabold text-[11px]">🤖 每日新聞自動題材雷達</span>
+              <span class="text-slate-200">最近巡檢：<b class="font-mono text-sky-300">${esc(ad.last_scan_date || "--")}</b> · 掃描 <b>${ad.articles_scanned || 0}</b> 篇財經新聞 · 已自動收錄 <b class="text-violet-200">${autoCount}</b> 個新題材</span>
+            </div>
+            <button type="button" id="btn-toggle-autolog" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-violet-400/40 text-violet-200 font-semibold cursor-pointer self-start md:self-auto">
+              ${app.autoLogOpen ? "收合巡檢紀錄" : "📋 查看每日巡檢紀錄"}
+            </button>
+          </div>
+          ${hotPills ? `<div class="flex items-center gap-1.5 flex-wrap text-[11px]"><span class="text-slate-400">今日新聞熱度：</span>${hotPills}</div>` : ""}
+          ${newAddedPills ? `<div class="flex items-center gap-1.5 flex-wrap text-[11px]"><span class="text-violet-300 font-semibold">最近自動加入：</span>${newAddedPills}</div>` : ""}
+          ${logDrawer}
+        </section>`;
+    }
 
     let newsDrawerHtml = "";
     if (app.newsOpen) {
@@ -1638,6 +1732,7 @@
     }
 
     let html = `
+      ${autoBannerHtml}
       <section class="rounded-2xl border border-slate-700/80 bg-slate-900/80 p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
         <div class="flex items-center gap-1.5 flex-wrap">
           ${categories
@@ -1646,6 +1741,7 @@
                 `<button type="button" data-theme-cat="${esc(cat)}" class="px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer ${app.themeCat === cat ? "bg-sky-600 border-sky-500 text-white" : "bg-slate-950 border-slate-700 text-slate-300 hover:bg-slate-800"}">${cat === "ALL" ? "全部分類" : esc(cat)}</button>`
             )
             .join("")}
+          <button type="button" id="btn-theme-auto-only" class="px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer ${app.themeAutoOnly ? "bg-violet-500/30 border-violet-400 text-violet-100" : "bg-slate-950 border-slate-700 text-violet-300 hover:bg-slate-800"}">🤖 新聞自動收錄 (${autoCount})</button>
           <button type="button" id="btn-theme-star-only" class="px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer ${app.themeStarOnly ? "bg-amber-500/25 border-amber-400 text-amber-200" : "bg-slate-950 border-slate-700 text-slate-300"}">⭐ 星號題材 (${app.user.starredThemes.length})</button>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
@@ -1656,8 +1752,8 @@
             ➕ 新增自訂題材
           </button>
           ${
-            deletedBuiltins.length > 0
-              ? `<button type="button" id="btn-restore-themes" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 cursor-pointer">↺ 還原已刪除內建 (${deletedBuiltins.length})</button>`
+            deletedManaged.length > 0
+              ? `<button type="button" id="btn-restore-themes" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 cursor-pointer">↺ 還原已刪除題材 (${deletedManaged.length})</button>`
               : ""
           }
         </div>
@@ -1696,8 +1792,10 @@
                       <div class="flex items-start justify-between gap-2">
                         <div class="flex items-center gap-2 flex-wrap">
                           <h3 class="text-base font-extrabold text-white">${esc(theme.name)}</h3>
-                          ${!theme.isBuiltin ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-[10px] text-emerald-200 font-bold">自訂</span>` : ""}
-                          ${theme.isBuiltin && theme.isCustomized ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-[10px] text-sky-200">已編輯</span>` : ""}
+                          ${theme.isAutoDiscovered ? `<span class="px-1.5 py-0.5 rounded bg-violet-500/25 border border-violet-400/50 text-[10px] text-violet-200 font-bold">🤖 新聞收錄 · ${esc((theme.discoveredAt || "").slice(5))}</span>` : ""}
+                          ${theme.isAutoDiscovered && theme.hitCount ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-400/35 text-[10px] text-rose-200 font-mono">🔥${theme.hitCount}篇</span>` : ""}
+                          ${!theme.isBuiltin && !theme.isAutoDiscovered ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-[10px] text-emerald-200 font-bold">自訂</span>` : ""}
+                          ${(theme.isBuiltin || theme.isAutoDiscovered) && theme.isCustomized ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-[10px] text-sky-200">已編輯</span>` : ""}
                           ${hasNote ? `<span title="已有筆記">📝</span>` : ""}
                         </div>
                         <button type="button" data-star-theme="${esc(theme.id)}" class="text-base leading-none cursor-pointer px-1 ${starred ? "text-amber-400" : "text-slate-600 hover:text-amber-300"}">${starred ? "★" : "☆"}</button>
@@ -1755,12 +1853,33 @@
               <span class="px-2 py-0.5 rounded-full bg-slate-800 text-[11px] text-sky-300 font-semibold">${esc(theme.category || "自訂題材")}</span>
               <h1 class="text-xl font-extrabold text-white">${esc(theme.name)}</h1>
               <span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${qm.badge}">${qm.label} · ${qm.desc}</span>
+              ${
+                theme.isAutoDiscovered
+                  ? `<span class="px-2 py-0.5 rounded-full bg-violet-500/25 border border-violet-400/50 text-[11px] text-violet-200 font-bold">🤖 每日新聞自動收錄 · 首見 ${esc(theme.discoveredAt || "--")} · 近 7 日 ${theme.hitCount || 0} 篇</span>`
+                  : ""
+              }
             </div>
             <p class="text-xs font-semibold text-amber-200">${esc(theme.tagline || "")}</p>
             <p class="text-xs text-slate-300 leading-relaxed max-w-4xl">${esc(theme.description || "")}</p>
             ${
               srcUrl
                 ? `<div class="text-[11px] text-slate-400">參考來源：<a href="${esc(srcUrl)}" target="_blank" rel="noopener" class="text-sky-400 hover:underline">${esc(theme.source?.title || srcUrl)} (${esc(theme.source?.sourceName || "外部連結")}) ↗</a></div>`
+                : ""
+            }
+            ${
+              Array.isArray(theme.articles) && theme.articles.length > 0
+                ? `<div class="rounded-xl bg-slate-950 border border-violet-500/30 p-3 mt-2 space-y-1.5 text-[11px]">
+                    <div class="font-bold text-violet-200">📰 觸發自動收錄與近期相關財經新聞：</div>
+                    ${theme.articles
+                      .map(
+                        (art) =>
+                          `<div class="flex items-center justify-between gap-2 flex-wrap">
+                            <a href="${esc(safeUrl(art.url))}" target="_blank" rel="noopener" class="text-sky-300 hover:underline truncate max-w-2xl">${esc(art.title)} ↗</a>
+                            <span class="text-slate-500 font-mono shrink-0">${esc(art.sourceName)} · ${esc(art.date || "")}</span>
+                          </div>`
+                      )
+                      .join("")}
+                  </div>`
                 : ""
             }
           </div>
@@ -2942,10 +3061,10 @@
     const source = srcUrl ? { title: srcTitle || srcUrl, url: srcUrl, sourceName: "自訂來源" } : null;
 
     if (editId) {
-      const isBuiltin = (app.meta.builtin_themes || []).some((b) => b.id === editId);
+      const isManaged = isManagedThemeId(editId);
       const cur = getResolvedThemes().find((t) => t.id === editId);
       mutateUser((u) => {
-        if (isBuiltin) {
+        if (isManaged) {
           u.themeOverrides[editId] = {
             ...(u.themeOverrides[editId] || {}),
             name,
@@ -2986,12 +3105,12 @@
   }
 
   function mutateThemeMembers(themeId, fn) {
-    const isBuiltin = (app.meta.builtin_themes || []).some((b) => b.id === themeId);
+    const isManaged = isManagedThemeId(themeId);
     const cur = getResolvedThemes().find((t) => t.id === themeId);
     if (!cur) return;
     const nextMembers = fn([...(cur.members || [])]);
     mutateUser((u) => {
-      if (isBuiltin) {
+      if (isManaged) {
         u.themeOverrides[themeId] = { ...(u.themeOverrides[themeId] || {}), members: nextMembers };
       } else {
         const idx = u.customThemes.findIndex((t) => t.id === themeId);
@@ -3252,6 +3371,8 @@
       const thmCat = target.closest("[data-theme-cat]");
       if (thmCat) { app.themeCat = thmCat.getAttribute("data-theme-cat"); render(); return; }
       if (target.closest("#btn-theme-star-only")) { app.themeStarOnly = !app.themeStarOnly; render(); return; }
+      if (target.closest("#btn-theme-auto-only")) { app.themeAutoOnly = !app.themeAutoOnly; render(); return; }
+      if (target.closest("#btn-toggle-autolog")) { app.autoLogOpen = !app.autoLogOpen; render(); return; }
       if (target.closest("#btn-back-themes")) { setView("themes", { themeId: null }); return; }
       if (target.closest("#btn-new-theme")) { openThemeModal(null); return; }
       if (target.closest("#btn-toggle-news")) {
@@ -3273,10 +3394,9 @@
       const delThm = target.closest("[data-delete-theme]");
       if (delThm) {
         const tid = delThm.getAttribute("data-delete-theme");
-        if (!confirm("確定要刪除此題材？內建題材之後可一鍵還原。")) return;
+        if (!confirm("確定要刪除此題材？內建與新聞自動收錄題材之後皆可一鍵還原。")) return;
         mutateUser((u) => {
-          const isBuiltin = (app.meta.builtin_themes || []).some((b) => b.id === tid);
-          if (isBuiltin) {
+          if (isManagedThemeId(tid)) {
             if (!u.deletedThemes.includes(tid)) u.deletedThemes.push(tid);
           } else {
             u.customThemes = u.customThemes.filter((t) => t.id !== tid);
@@ -3547,15 +3667,23 @@
 
     try {
       const v = Date.now();
-      const [metaRes, flowRes] = await Promise.all([
+      const [metaRes, flowRes, autoRes] = await Promise.all([
         fetch(`./data/meta_companies.json?v=${v}`, { cache: "no-store" }),
         fetch(`./data/flow_20d.json?v=${v}`, { cache: "no-store" }),
+        fetch(`./data/auto_themes.json?v=${v}`, { cache: "no-store" }).catch(() => null),
       ]);
       if (!metaRes.ok || !flowRes.ok) {
         throw new Error(`靜態資料載入失敗 (meta:${metaRes.status}, flow:${flowRes.status})`);
       }
       app.meta = await metaRes.json();
       app.flow = await flowRes.json();
+      if (autoRes && autoRes.ok) {
+        try {
+          app.autoThemes = await autoRes.json();
+        } catch (_) {
+          app.autoThemes = null;
+        }
+      }
 
       // Index maps
       for (const ind of app.meta.industries) {

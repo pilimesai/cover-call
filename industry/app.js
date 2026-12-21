@@ -94,6 +94,8 @@
     intradaySelectedKey: null,
     intradayAuto: true,
     intradayAutoTimer: null,
+    intradayFetchedLocalAt: 0,
+    intradayRosterSynced: false,
     _stockPctCache: new Map(),
     // Company view state
     compFlowInv: "total",
@@ -689,8 +691,15 @@
     if (app.view === "company" && app.selectedCompany) {
       ensureCompanyFin(app.selectedCompany, false);
     }
-    if (app.view === "flow" && app.flowMode === "intraday" && !app.intraday && !app.intradayLoading) {
-      fetchIntradayData(false);
+    if (app.view === "flow" && app.flowMode === "intraday") {
+      const ageMs = Date.now() - (app.intradayFetchedLocalAt || 0);
+      if (!app.intraday || ageMs > 12_000) {
+        fetchIntradayData(false);
+      } else {
+        scheduleIntradayAuto();
+      }
+    } else {
+      clearTimeout(app.intradayAutoTimer);
     }
     try {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -727,37 +736,70 @@
     if (app.view === "company" && app.selectedCompany === code) render();
   }
 
+  function isTaiwanMarketWindowNow() {
+    const d = new Date(Date.now() + 8 * 3600_000);
+    const wd = d.getUTCDay();
+    if (wd < 1 || wd > 5) return false;
+    const hm = d.getUTCHours() * 100 + d.getUTCMinutes();
+    return hm >= 858 && hm <= 1336;
+  }
+
   async function fetchIntradayData(force = false) {
-    if (!app.meta) return;
+    if (!app.meta || app.intradayLoading) return;
     app.intradayLoading = true;
-    app.intradayError = null;
+    if (!app.intraday) app.intradayError = null;
     if (app.view === "flow" && app.flowMode === "intraday") render();
     try {
-      const companies = app.meta.companies.map((c) => [c.c, c.m, c.ic, c.n]);
-      const themes = getResolvedThemes().map((t) => ({ id: t.id, codes: (t.members || []).map((m) => m.code) }));
-      const url = `${API_BASE}/api/intraday${force ? "?force=1" : ""}`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ companies, themes }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.ok) throw new Error(json.error || `HTTP ${res.status}`);
+      const doPost = async () => {
+        const companies = app.meta.companies.map((c) => [c.c, c.m, c.ic, c.n]);
+        const themes = getResolvedThemes().map((t) => ({ id: t.id, codes: (t.members || []).map((m) => m.code) }));
+        const res = await fetch(`${API_BASE}/api/intraday${force ? "?force=1" : ""}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ companies, themes }),
+          cache: "no-store",
+        });
+        return { res, json: await res.json() };
+      };
+
+      let res, json;
+      if (!app.intradayRosterSynced || force) {
+        ({ res, json } = await doPost());
+        if (res.ok && json.ok) app.intradayRosterSynced = true;
+      } else {
+        // Lightweight 0-byte GET poll once Worker DO has cached the roster!
+        res = await fetch(`${API_BASE}/api/intraday`, { cache: "no-store" });
+        json = await res.json();
+        if (json && json.needRoster) {
+          ({ res, json } = await doPost());
+          if (res.ok && json.ok) app.intradayRosterSynced = true;
+        }
+      }
+      if (!res.ok || !json.ok) throw new Error(json?.error || `HTTP ${res.status}`);
       app.intraday = json;
-      app.intradaySnapIdx = null;
+      app.intradayError = null;
+      app.intradayFetchedLocalAt = Date.now();
       app.intradayLoading = false;
-      scheduleIntradayAuto();
+      scheduleIntradayAuto(15_000);
     } catch (err) {
       app.intradayLoading = false;
       app.intradayError = String(err.message || err);
+      // Auto-retry after transient error so polling never permanently dies!
+      scheduleIntradayAuto(20_000);
     }
     if (app.view === "flow" && app.flowMode === "intraday") render();
   }
 
-  function scheduleIntradayAuto() {
+  function scheduleIntradayAuto(delayMs = 15_000) {
     clearTimeout(app.intradayAutoTimer);
-    if (app.intradayAuto && app.intraday?.isLive && app.view === "flow" && app.flowMode === "intraday") {
-      app.intradayAutoTimer = setTimeout(() => fetchIntradayData(false), 60_000);
+    const shouldPoll =
+      app.intradayAuto &&
+      (app.intraday?.isLive || isTaiwanMarketWindowNow()) &&
+      app.view === "flow" &&
+      app.flowMode === "intraday" &&
+      (typeof document === "undefined" || document.visibilityState !== "hidden");
+    if (shouldPoll) {
+      app.intradayAutoTimer = setTimeout(() => fetchIntradayData(false), delayMs);
     }
   }
 
@@ -2693,7 +2735,7 @@
           ${
             app.flowMode === "eod"
               ? `資料區間：${esc(app.flow.dates[0])} ～ ${esc(app.flow.dates[app.flow.dates.length - 1])}（共 ${app.flow.dates.length} 交易日）`
-              : `盤中透過 Cloudflare Worker 掃描全市場 2,005 檔即時成交金額與漲跌家數（45 秒雲端快取）`
+              : `盤中透過 Cloudflare Worker 掃描全市場 2,005 檔即時成交（10 秒雲端快取 · 每 15 秒自動同步 · 09:00～13:35 背景每 3 分鐘自動留存軌跡）`
           }
         </div>
       </section>
@@ -3650,7 +3692,7 @@
       return `
         <section class="rounded-2xl border border-amber-500/40 bg-slate-900/90 p-10 text-center space-y-2 text-sm text-amber-200">
           <div>⚡ 正在透過 Cloudflare Worker 即時掃描全市場 2,005 檔 TWSE MIS 成交報價（約需 3～4 秒）...</div>
-          <div class="text-xs text-slate-400">完成後 45 秒內跨裝置共用雲端快取，盤中自動每 3 分鐘留存快照繪製資金移動軌跡</div>
+          <div class="text-xs text-slate-400">背景 Cron 已於 09:00～13:35 每 3 分鐘自動留存快照，頁面開著時每 15 秒自動靜默更新</div>
         </section>`;
     }
     if (app.intradayError && !app.intraday) {
@@ -3807,22 +3849,26 @@
         <div>
           <b>⚠️ 指標說明：</b>盤中無三大法人籌碼，此處以 TWSE MIS 即時 <b>金額加權漲跌幅 (X) × 資金集中度變化 (Y) × 成交金額 (泡泡面積)</b> 追蹤盤中資金移動方向。
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-bold ${d.isLive ? "bg-emerald-500/20 border border-emerald-400 text-emerald-200" : "bg-slate-800 border border-slate-600 text-slate-300"}">
             <span class="pulse-dot ${d.isLive ? "live" : "bg-slate-400"}"></span>
             ${esc(d.marketState)}
           </span>
+          <button type="button" id="btn-intraday-auto" class="px-2.5 py-1 rounded-lg border font-bold cursor-pointer ${app.intradayAuto ? "bg-emerald-600/20 border-emerald-400/60 text-emerald-200" : "bg-slate-800 border-slate-600 text-slate-400"}" title="盤中每 15 秒背景靜默更新，且雲端每 3 分鐘自動留存快照">
+            ${app.intradayAuto ? "⏱️ 自動15s：開" : "⏸ 自動15s：關"}
+          </button>
           <button type="button" id="btn-intraday-refresh" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer">
-            ${app.intradayLoading ? "⏳ 掃描中..." : "🔄 立即重掃"}
+            ${app.intradayLoading ? "⏳ 同步中..." : "🔄 立即重掃"}
           </button>
         </div>
       </section>
+      ${app.intradayError ? `<div class="rounded-xl border border-rose-500/40 bg-rose-950/25 px-3.5 py-2 text-[11px] text-rose-200">⚠️ 上次背景同步暫時失敗（${esc(app.intradayError)}），維持最新成功報價並將於 20 秒後自動重試。</div>` : ""}
 
       <section class="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-xs">
         <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
           <div class="text-slate-400 text-[11px]">報價日期 / 檢視時間</div>
           <div class="text-sm font-mono font-extrabold text-sky-300 mt-0.5">${esc(d.tradeDate)} ${esc(activeTimeLabel)}</div>
-          <div class="text-[10px] text-slate-500">${isReplayingOld ? "⏱️ 盤中快照回放中" : d.cached ? `快取 (${d.cachedAgeSec || 0}s前)` : "最新即時掃描"}</div>
+          <div class="text-[10px] text-slate-500">${isReplayingOld ? "⏱️ 盤中快照回放中" : d.cached ? `雲端快取 (${d.cachedAgeSec || 0}s前 · 10s TTL)` : `即時掃描${d.scanMs ? ` (${(d.scanMs / 1000).toFixed(1)}s)` : ""}`}</div>
         </div>
         <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
           <div class="text-slate-400 text-[11px]">全市場累計成交金額</div>
@@ -5009,6 +5055,13 @@
 
       // Intraday controls
       if (target.closest("#btn-intraday-refresh")) { fetchIntradayData(true); return; }
+      if (target.closest("#btn-intraday-auto")) {
+        app.intradayAuto = !app.intradayAuto;
+        if (app.intradayAuto) scheduleIntradayAuto(15_000);
+        else clearTimeout(app.intradayAutoTimer);
+        render();
+        return;
+      }
       const iScope = target.closest("[data-intra-scope]");
       if (iScope) {
         app.intradayScope = iScope.getAttribute("data-intra-scope");
@@ -5198,6 +5251,17 @@
         if (app.view === "flow" && app.flowMode === "intraday") {
           fetchIntradayData(Boolean(ev.data.force));
         }
+      }
+    });
+
+    // Browser tab return listener: immediately sync fresh intraday data if >12s stale
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && app.view === "flow" && app.flowMode === "intraday") {
+        const ageMs = Date.now() - (app.intradayFetchedLocalAt || 0);
+        if (!app.intraday || ageMs > 12_000) fetchIntradayData(false);
+        else scheduleIntradayAuto(15_000);
+      } else if (document.visibilityState === "hidden") {
+        clearTimeout(app.intradayAutoTimer);
       }
     });
   }

@@ -9,9 +9,12 @@ const CORS_HEADERS = {
 const BROWSER_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 
-const INTRADAY_CACHE_MS = 45_000;
+const INTRADAY_CACHE_MS = 10_000;
 const FIN_CACHE_TTL_MS = 3 * 24 * 3600_000;
 const NEWS_CACHE_TTL_MS = 30 * 60_000;
+const ROSTER_PERSIST_MS = 6 * 3600_000;
+const GH_META_URL = "https://pilimesai.github.io/cover-call/industry/data/meta_companies.json";
+const GH_AUTO_THEMES_URL = "https://pilimesai.github.io/cover-call/industry/data/auto_themes.json";
 
 function jsonResp(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -353,13 +356,50 @@ async function fetchFinanceThemeNews() {
   return items.slice(0, 36);
 }
 
+function firstBookPrice(raw) {
+  if (!raw) return 0;
+  const parts = String(raw).split("_");
+  for (const p of parts) {
+    const v = toNum(p);
+    if (v > 0) return v;
+  }
+  return 0;
+}
+
+async function fetchFallbackRosterFromPages() {
+  const [mRes, aRes] = await Promise.all([
+    fetch(GH_META_URL, { headers: { "User-Agent": BROWSER_UA }, signal: AbortSignal.timeout(12_000) }),
+    fetch(GH_AUTO_THEMES_URL, { headers: { "User-Agent": BROWSER_UA }, signal: AbortSignal.timeout(12_000) }).catch(() => null),
+  ]);
+  if (!mRes.ok) throw new Error(`GH meta HTTP ${mRes.status}`);
+  const meta = await mRes.json();
+  const auto = aRes && aRes.ok ? await aRes.json().catch(() => null) : null;
+  const companies = (meta.companies || []).map((c) => [c.c, c.m, c.ic, c.n]);
+  const builtinAdds = auto?.builtin_additions || {};
+  const themes = [];
+  for (const bt of meta.builtin_themes || []) {
+    const codes = new Set((bt.members || []).map((m) => m.code));
+    for (const am of builtinAdds[bt.id] || []) {
+      if (am?.code) codes.add(am.code);
+    }
+    themes.push({ id: bt.id, codes: [...codes] });
+  }
+  for (const at of auto?.themes || []) {
+    if (at?.id) themes.push({ id: at.id, codes: (at.members || []).map((m) => m.code) });
+  }
+  return { companies, themes };
+}
+
 export class IndustrySpaceDO extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.intradayCache = null;
     this.intradayFetchedAt = 0;
+    this.intradayInFlight = null;
     this.intradaySnaps = {}; // date -> [{time, ind:{code:[amt,share,wtd]}, thm:{id:[amt,share,wtd]}}]
     this.lastSnapPersistAt = 0;
+    this.rosterCache = null;
+    this.lastRosterPersistAt = 0;
     this.newsCache = null;
     this.newsFetchedAt = 0;
 
@@ -383,11 +423,20 @@ export class IndustrySpaceDO extends DurableObject {
             ts INTEGER NOT NULL
           );
         `);
-        const snapRows = this.ctx.storage.sql
-          .exec("SELECT v FROM kv_blob WHERE k = 'intraday_snaps'")
+        const kvRows = this.ctx.storage.sql
+          .exec("SELECT k, v, ts FROM kv_blob WHERE k IN ('intraday_snaps', 'intraday_roster', 'intraday_latest')")
           .toArray();
-        if (snapRows.length > 0) {
-          this.intradaySnaps = JSON.parse(snapRows[0].v) || {};
+        for (const r of kvRows) {
+          try {
+            if (r.k === "intraday_snaps") this.intradaySnaps = JSON.parse(r.v) || {};
+            else if (r.k === "intraday_roster") {
+              this.rosterCache = JSON.parse(r.v) || null;
+              this.lastRosterPersistAt = Number(r.ts) || 0;
+            } else if (r.k === "intraday_latest") {
+              this.intradayCache = JSON.parse(r.v) || null;
+              this.intradayFetchedAt = Number(r.ts) || 0;
+            }
+          } catch (_) {}
         }
       } catch (err) {
         console.log(JSON.stringify({ level: "error", op: "do_init", msg: String(err) }));
@@ -446,6 +495,24 @@ export class IndustrySpaceDO extends DurableObject {
 
   async getIntraday(body, force = false) {
     const now = Date.now();
+    // Accept roster update from POST and cache it for zero-body GET polls + background Cron!
+    if (Array.isArray(body?.companies) && body.companies.length >= 100) {
+      this.rosterCache = {
+        companies: body.companies,
+        themes: Array.isArray(body.themes) ? body.themes : [],
+      };
+      if (now - this.lastRosterPersistAt >= ROSTER_PERSIST_MS) {
+        this.lastRosterPersistAt = now;
+        try {
+          this.ctx.storage.sql.exec(
+            "INSERT OR REPLACE INTO kv_blob (k, v, ts) VALUES ('intraday_roster', ?, ?)",
+            JSON.stringify(this.rosterCache),
+            now
+          );
+        } catch (_) {}
+      }
+    }
+
     if (!force && this.intradayCache && now - this.intradayFetchedAt < INTRADAY_CACHE_MS) {
       return {
         ...this.intradayCache,
@@ -454,8 +521,39 @@ export class IndustrySpaceDO extends DurableObject {
       };
     }
 
-    const companies = Array.isArray(body?.companies) ? body.companies : [];
-    const themes = Array.isArray(body?.themes) ? body.themes : [];
+    // Deduplicate concurrent scans so multiple open tabs share one in-flight MIS scan
+    if (this.intradayInFlight) {
+      return this.intradayInFlight;
+    }
+
+    let companies = Array.isArray(body?.companies) && body.companies.length >= 100
+      ? body.companies
+      : this.rosterCache?.companies || [];
+    let themes = Array.isArray(body?.themes) && body.themes.length > 0
+      ? body.themes
+      : this.rosterCache?.themes || [];
+
+    if (companies.length < 100) {
+      try {
+        const fb = await fetchFallbackRosterFromPages();
+        if (fb.companies.length >= 100) {
+          this.rosterCache = fb;
+          companies = fb.companies;
+          themes = fb.themes;
+          this.lastRosterPersistAt = now;
+          try {
+            this.ctx.storage.sql.exec(
+              "INSERT OR REPLACE INTO kv_blob (k, v, ts) VALUES ('intraday_roster', ?, ?)",
+              JSON.stringify(this.rosterCache),
+              now
+            );
+          } catch (_) {}
+        }
+      } catch (err) {
+        console.log(JSON.stringify({ level: "warn", op: "roster_fallback", msg: String(err) }));
+      }
+    }
+
     if (companies.length < 100) {
       if (this.intradayCache) {
         return {
@@ -464,10 +562,39 @@ export class IndustrySpaceDO extends DurableObject {
           cachedAgeSec: Math.round((now - this.intradayFetchedAt) / 1000),
         };
       }
-      return { ok: false, error: "No company roster provided for intraday scan" };
+      return { ok: false, needRoster: true, error: "No company roster provided for intraday scan" };
     }
 
-    // Batch into 150-code chunks (14 subrequests for 2,005 stocks, well under 50 limit)
+    this.intradayInFlight = this._scanMisIntraday(companies, themes).finally(() => {
+      this.intradayInFlight = null;
+    });
+    return this.intradayInFlight;
+  }
+
+  async runScheduledIntraday() {
+    const tNow = taipeiNow();
+    const isWeekday = tNow.weekday >= 1 && tNow.weekday <= 5;
+    if (!isWeekday || tNow.time < "09:00:00" || tNow.time > "13:36:00") {
+      return { ok: true, skipped: true, reason: "outside_twse_hours", now: tNow };
+    }
+    const res = await this.getIntraday({}, true);
+    console.log(
+      JSON.stringify({
+        level: "info",
+        op: "cron_intraday",
+        ok: Boolean(res?.ok),
+        tradeDate: res?.tradeDate || "",
+        quoteTime: res?.quoteTime || "",
+        quoteCount: res?.quoteCount || 0,
+        snaps: (res?.snapshots || []).length,
+      })
+    );
+    return res;
+  }
+
+  async _scanMisIntraday(companies, themes) {
+    const now = Date.now();
+    // Batch into 150-code chunks (14 subrequests for 2,005 stocks) with 6 concurrent workers (~1.5-2s total!)
     const chunks = [];
     for (let i = 0; i < companies.length; i += 150) {
       chunks.push(companies.slice(i, i + 150));
@@ -475,7 +602,7 @@ export class IndustrySpaceDO extends DurableObject {
 
     const results = new Array(chunks.length);
     let nextIdx = 0;
-    const workers = Array.from({ length: Math.min(3, chunks.length) }, async () => {
+    const workers = Array.from({ length: Math.min(6, chunks.length) }, async () => {
       while (nextIdx < chunks.length) {
         const idx = nextIdx++;
         try {
@@ -515,9 +642,15 @@ export class IndustrySpaceDO extends DurableObject {
       for (const m of arr || []) {
         const code = String(m.c || "").trim();
         if (!code || !rosterSet.has(code)) continue;
-        const price = [m.z, m.oz, m.pz].map(toNum).find((v) => v > 0) || 0;
         const prevClose = toNum(m.y);
         const volumeLots = Math.round(toNum(m.v));
+        let price = [m.z, m.oz, m.pz].map(toNum).find((v) => v > 0) || 0;
+        if (price <= 0 && volumeLots > 0) {
+          const b1 = firstBookPrice(m.b);
+          const a1 = firstBookPrice(m.a);
+          if (b1 > 0 && a1 > 0) price = (b1 + a1) / 2;
+          else price = b1 || a1 || prevClose;
+        }
         const amount = Math.round(price * volumeLots * 1000);
         const rawDate = String(m.d || "").trim();
         const date = /^\d{8}$/.test(rawDate)
@@ -541,6 +674,7 @@ export class IndustrySpaceDO extends DurableObject {
         return {
           ...this.intradayCache,
           cached: true,
+          cachedAgeSec: Math.round((now - this.intradayFetchedAt) / 1000),
           staleWarn: `MIS 部分回應 (${quoteByCode.size} 筆)，先沿用快取`,
         };
       }
@@ -561,7 +695,8 @@ export class IndustrySpaceDO extends DurableObject {
       themesOut[th.id] = aggregateIntradayCodes(th.codes, quoteByCode, marketAmount, nameByCode);
     }
 
-    // Record intraday timeline point (3-min buckets = up to 90 buckets covering entire 09:00-13:30 session!)
+    const shouldPersist = now - this.lastSnapPersistAt >= 180_000;
+    // Record intraday timeline point (3-min buckets = up to 96 buckets covering entire 09:00-13:30 session!)
     if (tradeDate && quoteTime) {
       const hmParts = quoteTime.split(":");
       const hh = Number(hmParts[0]) || 0;
@@ -591,16 +726,6 @@ export class IndustrySpaceDO extends DurableObject {
       while (allD.length > 2) {
         delete this.intradaySnaps[allD.shift()];
       }
-      if (now - this.lastSnapPersistAt >= 180_000) {
-        this.lastSnapPersistAt = now;
-        try {
-          this.ctx.storage.sql.exec(
-            "INSERT OR REPLACE INTO kv_blob (k, v, ts) VALUES ('intraday_snaps', ?, ?)",
-            JSON.stringify(this.intradaySnaps),
-            now
-          );
-        } catch (_) {}
-      }
     }
 
     const payload = {
@@ -612,13 +737,31 @@ export class IndustrySpaceDO extends DurableObject {
       marketAmount,
       marketBreadth: { up: mUp, down: mDown, flat: mFlat },
       quoteCount: quoteByCode.size,
-      fetchedAt: new Date(now).toISOString(),
+      scanMs: Date.now() - now,
+      fetchedAt: new Date(Date.now()).toISOString(),
       industries,
       themes: themesOut,
       snapshots: (this.intradaySnaps[tradeDate] || []).slice(-96),
     };
     this.intradayCache = payload;
-    this.intradayFetchedAt = now;
+    this.intradayFetchedAt = Date.now();
+
+    if (shouldPersist) {
+      this.lastSnapPersistAt = this.intradayFetchedAt;
+      try {
+        this.ctx.storage.sql.exec(
+          "INSERT OR REPLACE INTO kv_blob (k, v, ts) VALUES ('intraday_snaps', ?, ?)",
+          JSON.stringify(this.intradaySnaps),
+          this.intradayFetchedAt
+        );
+        this.ctx.storage.sql.exec(
+          "INSERT OR REPLACE INTO kv_blob (k, v, ts) VALUES ('intraday_latest', ?, ?)",
+          JSON.stringify(payload),
+          this.intradayFetchedAt
+        );
+      } catch (_) {}
+    }
+
     return { ...payload, cached: false, cachedAgeSec: 0 };
   }
 
@@ -711,5 +854,14 @@ export default {
       console.log(JSON.stringify({ level: "error", path: url.pathname, msg: String(err) }));
       return jsonResp({ ok: false, error: String(err.message || err) }, 500);
     }
+  },
+
+  async scheduled(controller, env, ctx) {
+    const stub = env.INDUSTRY_SPACE.getByName("taiwan-industry-main");
+    ctx.waitUntil(
+      stub.runScheduledIntraday().catch((err) => {
+        console.log(JSON.stringify({ level: "error", op: "scheduled", msg: String(err) }));
+      })
+    );
   },
 };

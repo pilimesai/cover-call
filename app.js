@@ -2084,7 +2084,33 @@ function updateRecommendation() {
     };
 
     const ccLightMeta = computeCcLightStreak(hedgeMode);
-    const callK2Top = Math.round(effectiveRow.taiex * 1.02 / 100) * 100;
+    // Dynamic 10Y Red Light Collar Call: max(+2%, Delta 0.20) capped at +4.5% so Call still subsidizes -2% Put
+    const computeDynamicCollarCall = (spot, vol, dteDays) => {
+        const S = Number(spot) || 0;
+        const sigma = Math.max(0.10, Number(vol) || 0.20);
+        const T = Math.max(Number(dteDays) || 5, 1) / 365.0;
+        const r = 0.015;
+        const Z_DELTA20 = 0.8416212335729143; // -norm_ppf(0.20)
+        const kDelta20Raw = S * Math.exp((r + 0.5 * sigma * sigma) * T + Z_DELTA20 * sigma * Math.sqrt(T));
+        const delta20Pct = S > 0 ? ((kDelta20Raw / S) - 1) * 100 : 2.0;
+        const clampedPct = Math.min(4.5, Math.max(2.0, delta20Pct));
+        const strike = Math.round((S * (1 + clampedPct / 100)) / 100) * 100;
+        const actualPct = S > 0 ? ((strike / S) - 1) * 100 : clampedPct;
+        const isHighVolAdj = clampedPct > 2.05;
+        return {
+            strike,
+            pct: actualPct,
+            pctLabel: `+${actualPct.toFixed(1)}%`,
+            modeTag: isHighVolAdj ? `動態 Delta 0.20｜+${actualPct.toFixed(1)}%` : '+2.0%',
+            isHighVolAdj
+        };
+    };
+    const weeklyDteForCollar = effectiveRow && effectiveRow.date
+        ? Math.max(Math.round((new Date(getNextWeeklyExpiryDate(effectiveRow.date)) - new Date(effectiveRow.date)) / 86400000), 1)
+        : 5;
+    const collarCall = computeDynamicCollarCall(effectiveRow.taiex, effectiveRow.taiex_vol, weeklyDteForCollar);
+    const callK2Top = collarCall.strike;
+    const collarCallTag = collarCall.modeTag;
     const putK2Top = Math.round(effectiveRow.taiex * 0.98 / 100) * 100;
     const putK0Top = Math.round(effectiveRow.taiex / 100) * 100;
     const inlineTransHtml = ccLightMeta
@@ -2110,7 +2136,7 @@ function updateRecommendation() {
             hedgeModeDescEl.innerHTML = `
                 <div style="color:var(--text-main); font-weight:600; margin-bottom:4px;">📋 【${hedgeMode === 'b5_chip' ? 'B5 雙確認鎖' : 'B5 買進價外 2% Put'} ＋ 美債10Y領口】實戰操作 SOP ${statusTag}：</div>
                 <div><strong>① 開關一（B5 雙確認鎖｜8.5年回測省 37% 保費）：</strong>當 <strong>MA5 &lt; MA21 且 外資總淨多口數 ≤ 0</strong> 首次轉紅燈時，立即買進 <strong>${optionContracts} 口</strong> 台指周選價外 2% Put（今日對照：<strong style="color:var(--danger);">[${weeklyPutContract.shortCode}] ${putK2} Put</strong>，${weeklyPutContract.md}結算），並<strong>每週續滾直到紅燈解除</strong>；若外資仍淨多 &gt; 0，暫緩不追買天價 Put。</div>
-                <div style="margin-top:4px;"><strong>② 開關二（美債10Y 零成本領口｜30年/14年實測）：</strong>只要美債10Y 觸發紅燈（20日急升 ≥ +40bp、或超年線 ≥ +60bp 且 20日 ≥ +20bp、或 ≥ 5.0% 且 20日 ≥ +20bp），<strong>不論均線多空</strong>，直接將賣 Call 壓低至 <strong>+2%（${callK2Top} Call）</strong>並買進 <strong>-2% Put（${putK2} Put）</strong>組成零成本領口（Call 租金剛好支付 Put 保費），續滾至紅燈解除！</div>
+                <div style="margin-top:4px;"><strong>② 開關二（美債10Y 動態領口｜30年/14年實測）：</strong>只要美債10Y 觸發紅燈（20日急升 ≥ +40bp、或超年線 ≥ +60bp 且 20日 ≥ +20bp、或 ≥ 5.0% 且 20日 ≥ +20bp），<strong>不論均線多空</strong>，直接將賣 Call 調整為 <strong>max(+2%, Delta 0.20)（今日：${callK2Top} Call｜${collarCallTag}）</strong>並買進 <strong>-2% Put（${putK2} Put）</strong>（低波動維持 +2% 省保費，高波動自動退開防軋飛），續滾至紅燈解除！</div>
             `;
         } else if (hedgeMode === 'b3') {
             hedgeModeDescEl.innerHTML = `
@@ -2137,13 +2163,13 @@ function updateRecommendation() {
             const isBear = ma5 < ma21;
             const diffPct = ((ma5 - ma21) / ma21 * 100).toFixed(2);
             const u10WarnLine = is10yWarnNow
-                ? `<div style="margin-top:3px; color:#fcd34d;">🏦 <strong>美債10Y 警戒提醒（${u10Latest.yield.toFixed(2)}%｜20日 ${u10Dy20Txt}｜超年線 ${u10Over250Txt}）：</strong>已站上 5.0% 或急升警戒區；一旦 20日升幅達 +20bp（5%以上）或 +40bp 轉紅燈，立刻切換「賣 +2% Call（${callK2Top}C）＋ 買 -2% Put（${putK2Top}P）」零成本領口！</div>`
+                ? `<div style="margin-top:3px; color:#fcd34d;">🏦 <strong>美債10Y 警戒提醒（${u10Latest.yield.toFixed(2)}%｜20日 ${u10Dy20Txt}｜超年線 ${u10Over250Txt}）：</strong>已站上 5.0% 或急升警戒區；一旦 20日升幅達 +20bp（5%以上）或 +40bp 轉紅燈，立刻切換「賣 ${callK2Top}C (${collarCallTag}) ＋ 買 ${putK2Top}P (-2%)」動態領口！</div>`
                 : '';
 
             if (is10yRedNow) {
                 adviceHedgeStatus.innerHTML = `<span style="color:var(--danger); font-weight:700;">🔴 美債10Y 利率失控警示 (${u10Latest.yield.toFixed(2)}%｜20日 ${u10Dy20Txt}｜超年線 ${u10Over250Txt})</span>${inlineTransHtml}
                     <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(239,68,68,0.14); border-left:3px solid var(--danger); padding:5px 8px; border-radius:3px; line-height:1.45;">
-                        🛡️ <strong>啟動「零成本領口」防禦（10Y 紅燈${isBear && (!fHedge.hasData || fHedge.isBear) ? ' ＋ B5雙翻空' : ''}）：</strong>建議將賣 Call 壓低至 <strong>[${curContract.shortCode}] ${callK2Top} Call (+2%)</strong>，並以收到的權利金同步買進 <strong>[${weeklyPutContract.shortCode}] ${putK2Top} Put (-2%)</strong> × <strong>${optionContracts}</strong> 口（${weeklyPutContract.md}結算），零成本鎖住下檔並<strong>續滾至紅燈解除</strong>！
+                        🛡️ <strong>啟動「動態領口」防禦（10Y 紅燈${isBear && (!fHedge.hasData || fHedge.isBear) ? ' ＋ B5雙翻空' : ''}）：</strong>依當下波動率（HV20 ${curHv20Pct}%）將賣 Call 設在 <strong>[${curContract.shortCode}] ${callK2Top} Call (${collarCallTag})</strong>，並以收到的權利金同步買進 <strong>[${weeklyPutContract.shortCode}] ${putK2Top} Put (-2%)</strong> × <strong>${optionContracts}</strong> 口（${weeklyPutContract.md}結算），兼顧防暴跌與防高波動軋穿，<strong>續滾至紅燈解除</strong>！
                     </div>`;
             } else if (isBear) {
                 if (hedgeMode === 'b5' || hedgeMode === 'b5_chip') {
@@ -2188,7 +2214,7 @@ function updateRecommendation() {
             } else if (is10yWarnNow) {
                 adviceHedgeStatus.innerHTML = `<span style="color:var(--warning); font-weight:700;">🟡 多頭均線但美債10Y 達警戒 (${u10Latest.yield.toFixed(2)}%｜20日 ${u10Dy20Txt})</span>${inlineTransHtml}
                     <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(245,158,11,0.10); border-left:3px solid var(--warning); padding:5px 8px; border-radius:3px; line-height:1.45;">
-                        🏦 <strong>美債10Y 逼近紅線：</strong>目前大盤 MA5 ${Math.round(ma5)} &gt; MA21 ${Math.round(ma21)}（+${diffPct}%）先維持正常收租免買 Put；若 10Y 20日升幅衝破 +20bp 轉紅燈，請立即切換「賣 ${callK2Top}C ＋ 買 ${putK2Top}P」零成本領口！
+                        🏦 <strong>美債10Y 逼近紅線：</strong>目前大盤 MA5 ${Math.round(ma5)} &gt; MA21 ${Math.round(ma21)}（+${diffPct}%）先維持正常收租免買 Put；若 10Y 20日升幅衝破 +20bp 轉紅燈，請立即切換「賣 ${callK2Top}C (${collarCallTag}) ＋ 買 ${putK2Top}P (-2%)」動態領口！
                     </div>`;
             } else {
                 adviceHedgeStatus.innerHTML = `<span style="color:var(--success); font-weight:600;">✅ 多頭走勢 (MA5 ${Math.round(ma5)} &gt; MA21 ${Math.round(ma21)}，+${diffPct}%)｜${fCntBadge}</span>${inlineTransHtml}
@@ -2279,9 +2305,9 @@ function updateRecommendation() {
         if (is10yRedNow) {
             topTone = 'tone-red';
             mainStr = hedgeMode === 'none'
-                ? `🔴 紅燈・美債10Y 利率失控（${u10Latest.yield.toFixed(2)}%）：建議改切換「零成本領口」賣 ${callK2Top}C (+2%) ＋ 買 ${putK2Top}P (-2%) × ${optionContracts}口！`
-                : `🔴 紅燈・10Y 利率失控啟動「零成本領口」：改賣 [${curContract.shortCode}] ${callK2Top} Call (+2%) ＋ 加買 [${weeklyPutContract.shortCode}] ${putK2Top} Put (-2%) × ${optionContracts}口！`;
-            subStr = `美債10Y 達 ${u10Latest.yield.toFixed(2)}%（20日 ${u10Dy20Txt}、超年線 ${u10Over250Txt}）觸發紅線${isDualBearTop ? '＋均線外資雙翻空' : ''}；30年/14年實測壓低 Call 至 +2% 剛好支付 -2% 週 Put 保費，請每週續滾直到紅燈解除！`;
+                ? `🔴 紅燈・美債10Y 利率失控（${u10Latest.yield.toFixed(2)}%）：建議切換「動態領口」賣 ${callK2Top}C (${collarCall.pctLabel}) ＋ 買 ${putK2Top}P (-2%) × ${optionContracts}口！`
+                : `🔴 紅燈・10Y 利率失控啟動「動態領口」：改賣 [${curContract.shortCode}] ${callK2Top} Call (${collarCallTag}) ＋ 加買 [${weeklyPutContract.shortCode}] ${putK2Top} Put (-2%) × ${optionContracts}口！`;
+            subStr = `美債10Y 達 ${u10Latest.yield.toFixed(2)}%（20日 ${u10Dy20Txt}、超年線 ${u10Over250Txt}）觸發紅線${isDualBearTop ? '＋均線外資雙翻空' : ''}；Call 採 max(+2%, Delta 0.20)（現 HV20 ${curHv20Pct}% → ${collarCall.pctLabel}）補貼 -2% 週 Put 保費且防高波動打穿，請每週續滾至紅燈解除！`;
             bpPillTxt = `🛡️ ✅ 領口 ${callK2Top}C＋${putK2Top}P`;
             bpPillCls = 'cc-ts-pill is-red';
         } else if (!isBearTop && !is10yWarnNow) {
@@ -2293,7 +2319,7 @@ function updateRecommendation() {
         } else if (!isBearTop && is10yWarnNow) {
             topTone = 'tone-yellow';
             mainStr = `🟡 黃燈・美債10Y 達警戒（${u10Latest.yield.toFixed(2)}%）：先正常 ${callActTxt}，暫不用買 BP！`;
-            subStr = `大盤均線仍多頭，但美債10Y 處於警戒區（20日 ${u10Dy20Txt}、超年線 ${u10Over250Txt}）；一旦 20日升幅衝破 +20bp 轉紅燈，立刻切換「賣 ${callK2Top}C (+2%) ＋ 買 ${putK2Top}P (-2%)」零成本領口！（${tpShortTxt}）`;
+            subStr = `大盤均線仍多頭，但美債10Y 處於警戒區（20日 ${u10Dy20Txt}、超年線 ${u10Over250Txt}）；一旦 20日升幅衝破 +20bp 轉紅燈，立刻切換「賣 ${callK2Top}C (${collarCallTag}) ＋ 買 ${putK2Top}P (-2%)」動態領口！（${tpShortTxt}）`;
             bpPillTxt = '🛡️ ⏳ 暫免買 BP（盯10Y紅線）';
             bpPillCls = 'cc-ts-pill is-yellow';
         } else if (!isDualBearTop && (hedgeMode === 'b5' || hedgeMode === 'b5_chip' || hedgeMode === 'none')) {

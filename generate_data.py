@@ -353,6 +353,7 @@ def main():
     # Load existing data.json to preserve historical data
     existing_inst_map = {}
     existing_micro_map = {}
+    existing_us10y_map = {}
     if os.path.exists("data/data.json"):
         try:
             with open("data/data.json", "r", encoding="utf-8") as f:
@@ -362,7 +363,9 @@ def main():
                         existing_inst_map[item["date"]] = item["institutional_options"]
                     if item.get("options_micro"):
                         existing_micro_map[item["date"]] = item["options_micro"]
-            print(f"Loaded {len(existing_inst_map)} existing institutional_options & {len(existing_micro_map)} options_micro records for preservation.")
+                    if item.get("us10y"):
+                        existing_us10y_map[item["date"]] = item["us10y"]
+            print(f"Loaded {len(existing_inst_map)} existing institutional_options, {len(existing_micro_map)} options_micro & {len(existing_us10y_map)} us10y records for preservation.")
         except Exception as e:
             print(f"Notice: Could not load existing data.json: {e}")
 
@@ -667,6 +670,65 @@ def main():
         enrich_options_micro_signals(output_records)
     except Exception as e:
         print(f"Warning: Failed to compute TAIFEX options microstructure: {e}")
+
+    # Fetch US 10-Year Treasury Yield (^TNX) for Covered Call 10Y Zero-Cost Collar light
+    try:
+        tnx_start = (datetime.date.fromisoformat(start_date) - datetime.timedelta(days=430)).strftime("%Y-%m-%d")
+        tnx_raw = yf.download("^TNX", start=tnx_start, end=end_date, progress=False, auto_adjust=False)
+        if not tnx_raw.empty:
+            tnx_s = tnx_raw["Close"].iloc[:, 0] if isinstance(tnx_raw.columns, pd.MultiIndex) else tnx_raw["Close"]
+            tnx_s = tnx_s.dropna()
+            if getattr(tnx_s.index, "tz", None) is not None:
+                tnx_s.index = tnx_s.index.tz_localize(None)
+            tnx_df = pd.DataFrame({"y": tnx_s})
+            tnx_df["ma20"] = tnx_df["y"].rolling(20).mean()
+            tnx_df["ma250"] = tnx_df["y"].rolling(250).mean()
+            tnx_df["dy5_bp"] = (tnx_df["y"] - tnx_df["y"].shift(5)) * 100.0
+            tnx_df["dy20_bp"] = (tnx_df["y"] - tnx_df["y"].shift(20)) * 100.0
+            tnx_df["over250_bp"] = (tnx_df["y"] - tnx_df["ma250"]) * 100.0
+            tnx_dates = tnx_df.index
+            for r in output_records:
+                tw_ts = pd.Timestamp(r["date"])
+                # Strictly align to latest US close <= Taiwan date (and latest available row for today)
+                idx = int(tnx_dates.searchsorted(tw_ts, side="right")) - 1
+                if idx < 0:
+                    if r["date"] in existing_us10y_map:
+                        r["us10y"] = existing_us10y_map[r["date"]]
+                    continue
+                tr = tnx_df.iloc[idx]
+                yv = float(tr["y"])
+                ma20 = None if pd.isna(tr["ma20"]) else round(float(tr["ma20"]), 3)
+                ma250 = None if pd.isna(tr["ma250"]) else round(float(tr["ma250"]), 3)
+                dy5 = None if pd.isna(tr["dy5_bp"]) else round(float(tr["dy5_bp"]), 1)
+                dy20 = None if pd.isna(tr["dy20_bp"]) else round(float(tr["dy20_bp"]), 1)
+                over250 = None if pd.isna(tr["over250_bp"]) else round(float(tr["over250_bp"]), 1)
+                is_red = bool(
+                    (dy20 is not None and dy20 >= 40.0)
+                    or (over250 is not None and dy20 is not None and over250 >= 60.0 and dy20 >= 20.0)
+                    or (yv >= 5.0 and dy20 is not None and dy20 >= 20.0)
+                )
+                is_warn = (not is_red) and bool(yv >= 5.0 or (dy20 is not None and dy20 >= 25.0))
+                r["us10y"] = {
+                    "yield": round(yv, 3),
+                    "date": tnx_dates[idx].strftime("%Y-%m-%d"),
+                    "ma20": ma20,
+                    "ma250": ma250,
+                    "dy5_bp": dy5,
+                    "dy20_bp": dy20,
+                    "over250_bp": over250,
+                    "level": "red" if is_red else ("warn" if is_warn else "ok"),
+                    "alarm": is_red,
+                }
+            print(f"Attached US 10Y (^TNX) yield data to output records (latest: {output_records[-1].get('us10y')}).")
+        else:
+            for r in output_records:
+                if r["date"] in existing_us10y_map:
+                    r["us10y"] = existing_us10y_map[r["date"]]
+    except Exception as e:
+        print(f"Warning: Failed to fetch US 10Y (^TNX) data: {e}")
+        for r in output_records:
+            if r["date"] in existing_us10y_map:
+                r["us10y"] = existing_us10y_map[r["date"]]
 
     # Fetch TX near-month futures (regular session + latest after_market session) from Official TAIFEX OpenAPI & MIS
     try:

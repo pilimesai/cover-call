@@ -1694,6 +1694,7 @@ function updateRecommendation() {
         targetStrike: rawOptInfo.strike,
         targetOtmPct: currentOtmPct,
         benchPrice: effectiveClosePrice,
+        hv20Pct: Math.round(((effectiveRow && effectiveRow.taiex_vol) || 0.20) * 100),
         optionType,
         optionCycle,
         optionContracts,
@@ -4850,21 +4851,38 @@ window.addEventListener('DOMContentLoaded', () => {
     const RELAY_QUOTE_URL = 'https://mega-quote-relay.pilimesai.workers.dev/api/quote';
     let lastWrapCache = null;
 
-    function scoreNearTarget(x, targetStrike, targetOtmPct) {
-        // 以策略建議的 OTM 履約價為核心，綜合「貼近策略 OTM 程度 + 實拿金額/防穿價效率 + 流動性」評分
-        const baseScore = Number(x.cc_score || 0);
+    function scoreNearTarget(x, liveTargetStrike, targetOtmPct, isHighIv, dteCal) {
+        // 防穿價優先評分：高 IV 時嚴防被拉往近價（鎖定 Δ 5%~8% 甜蜜安全區），不再盲追 Delta 0.15~0.30 高點數
+        const d = x.delta;
+        let sDelta = 12;
+        if (d != null) {
+            if (isHighIv) {
+                if (d >= 0.045 && d <= 0.085) sDelta = 35;
+                else if (d > 0.085 && d <= 0.11) sDelta = 20 - (d - 0.085) / 0.025 * 14;
+                else if (d > 0.11) sDelta = -22 - (d - 0.11) * 120;
+                else sDelta = Math.max(8, 35 * (d / 0.045));
+            } else {
+                if (d >= 0.07 && d <= 0.15) sDelta = 35;
+                else if (d > 0.15 && d <= 0.22) sDelta = 28 - (d - 0.15) / 0.07 * 16;
+                else if (d > 0.22) sDelta = -12 - (d - 0.22) * 80;
+                else sDelta = Math.max(10, 35 * (d / 0.07));
+            }
+        }
+        const sEff = Math.min(30, Math.max(0, Number(x.eff_ratio || 0) * 18));
+        const sLiq = x.illiquid ? -30 : (x.bid1 >= 20 ? 10 : (x.bid1 >= 10 ? 7 : 2));
         let proxBonus = 0;
-        if (targetStrike) {
-            const distPct = Math.abs(x.strike - targetStrike) / targetStrike * 100.0;
-            // 越貼近策略 OTM 基準加分越多；若比基準更近（風險較高）輕微扣分
-            proxBonus = Math.max(-18, 20 - distPct * 9.0);
-            if (x.strike < targetStrike - 600) proxBonus -= 10;
+        if (liveTargetStrike) {
+            const distPct = Math.abs(x.strike - liveTargetStrike) / liveTargetStrike * 100.0;
+            proxBonus = Math.max(-16, 20 - distPct * 6.0);
+            // 滿週換倉（距結算 ≥3.5 天）時，嚴防高 IV 往比策略基準更近的履約價拉近
+            if (isHighIv && (dteCal == null || dteCal >= 3.5) && x.strike < liveTargetStrike - 200) {
+                proxBonus -= 22;
+            }
         } else if (targetOtmPct != null) {
             const diffOtm = Math.abs((x.otm_pct || 0) - targetOtmPct);
-            proxBonus = Math.max(-18, 20 - diffOtm * 8.0);
+            proxBonus = Math.max(-16, 20 - diffOtm * 6.0);
         }
-        const illiqPen = x.illiquid ? -25 : 0;
-        return Math.round(baseScore + proxBonus + illiqPen);
+        return Math.round((sDelta + sEff + sLiq + proxBonus) * 10) / 10;
     }
 
     function renderMegaCCCard(wrap) {
@@ -4872,7 +4890,7 @@ window.addEventListener('DOMContentLoaded', () => {
         const body = document.getElementById('advice-mega-cc-body');
         if (!badge || !body) return;
         const ctx = window.__ccTargetContext || {};
-        const targetStrike = ctx.targetStrike || null;
+        const fallbackTargetStrike = ctx.targetStrike || null;
         const targetOtmPct = ctx.targetOtmPct != null ? ctx.targetOtmPct : null;
         const contracts = Math.max(1, Number(ctx.optionContracts || 1));
 
@@ -4892,52 +4910,77 @@ window.addEventListener('DOMContentLoaded', () => {
             : `🟡 最後快照 ${updStr} (${cc.series_label || '--'})`;
         badge.style.color = isLive ? '#34d399' : '#fbbf24';
 
+        // 以兆豐即時大台價重算策略基準履約價（避免夜盤拉升後仍拿舊日盤收盤價比對）
+        const liveSpot = Number(cc.spot || 0);
+        const liveTargetStrike = (liveSpot > 0 && targetOtmPct != null && ctx.optionType !== 'tsmc')
+            ? Math.round((liveSpot * (1 + targetOtmPct / 100)) / 100) * 100
+            : fallbackTargetStrike;
+        const liveIvPct = Math.max(Number(cc.atm_iv || 0), Number(ctx.hv20Pct || 0));
+        const isHighIv = liveIvPct >= 30;
+        const dteCal = cc.dte_cal != null ? Number(cc.dte_cal) : null;
+
         const allCands = (cc.candidates || []).filter(x => x.bid1 > 0 && x.otm_pct >= 1.5);
         if (!allCands.length) {
-            const targetTxt = targetStrike ? `策略基準 <b>${targetStrike}</b>（OTM ${targetOtmPct ?? '--'}%）` : '策略價外區間';
+            const targetTxt = liveTargetStrike ? `策略基準 <b>${liveTargetStrike}</b>（OTM ${targetOtmPct ?? '--'}%）` : '策略價外區間';
             body.innerHTML = cc.mode !== 'cc_scan'
                 ? `<div style="color:#fbbf24;">⏳ 正在等待家裡電腦背景巡航抓取 ${targetTxt} 附近報價（每 60 秒自動更新一次，請稍候幾秒）。</div>`
                 : `目前 ${cc.series_label || '--'} 尚無價外 ≥ +1.5% 之有效即時買價（Bid1）。`;
             return;
         }
 
-        // 找出最貼近策略 OTM 基準的候選群（最多取 6 檔，並依貼近策略 + 價格效益選出最優化 1 檔）
+        // 先對全候選評分，再以防穿價安全池挑選最優化 1 檔
         const enriched = allCands.map(x => ({
             ...x,
-            opt_score: scoreNearTarget(x, targetStrike, targetOtmPct),
-            dist_from_target: targetStrike ? Math.abs(x.strike - targetStrike) : 0,
+            opt_score: scoreNearTarget(x, liveTargetStrike, targetOtmPct, isHighIv, dteCal),
+            dist_from_target: liveTargetStrike ? Math.abs(x.strike - liveTargetStrike) : 0,
         }));
 
+        const liquidAll = enriched.filter(x => !x.illiquid && x.bid1 >= 8);
+        let optPool = [];
+        if (isHighIv) {
+            // 高 IV 防穿優先：嚴鎖 Δ ≤ 8.5%，若無流動檔才逐階放寬至 10% -> 15%
+            optPool = liquidAll.filter(x => x.delta != null && x.delta <= 0.085);
+            if (!optPool.length) optPool = liquidAll.filter(x => x.delta != null && x.delta <= 0.105);
+            if (!optPool.length) optPool = liquidAll.filter(x => x.delta == null || x.delta <= 0.155);
+        } else {
+            optPool = liquidAll.filter(x => x.delta == null || x.delta <= 0.18);
+            if (!optPool.length) optPool = liquidAll.filter(x => x.delta == null || x.delta <= 0.25);
+        }
+        if (!optPool.length) optPool = liquidAll.length ? liquidAll : enriched;
+        const bestOpt = optPool.reduce((best, cur) => (!best || cur.opt_score > best.opt_score) ? cur : best, null);
+
+        // 顯示清單：以最優解為核心取 6 檔（確保最優與策略基準附近都在表內）
         let displayList = enriched.slice();
-        if (targetStrike && displayList.length > 6) {
-            displayList.sort((a, b) => a.dist_from_target - b.dist_from_target);
+        const anchorStrike = bestOpt ? bestOpt.strike : liveTargetStrike;
+        if (anchorStrike && displayList.length > 6) {
+            displayList.sort((a, b) => Math.abs(a.strike - anchorStrike) - Math.abs(b.strike - anchorStrike));
             displayList = displayList.slice(0, 6);
         }
         displayList.sort((a, b) => a.strike - b.strike);
 
-        const liquidDisp = displayList.filter(x => !x.illiquid && x.bid1 >= 5 && (x.delta == null || x.delta <= 0.35));
-        const optPool = liquidDisp.length ? liquidDisp : displayList;
-        const bestOpt = optPool.reduce((best, cur) => (!best || cur.opt_score > best.opt_score) ? cur : best, null);
-        const closestToTarget = targetStrike
+        const closestToTarget = liveTargetStrike
             ? displayList.reduce((best, cur) => (!best || cur.dist_from_target < best.dist_from_target) ? cur : best, null)
             : null;
+        const highIvGuardTag = isHighIv
+            ? ` <span style="background:rgba(245,158,11,0.22);color:#fde68a;border:1px solid rgba(251,191,36,0.45);padding:1px 6px;border-radius:999px;font-size:0.68rem;font-weight:700;">🛡️ 高波動防穿鎖 (IV ${Math.round(liveIvPct)}%｜限 Δ≤8%)</span>`
+            : '';
 
         const summaryHtml = bestOpt
             ? `<div style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.45); border-radius:8px; padding:8px 10px; margin-bottom:8px;">
-                <div style="font-weight:800; color:#6ee7b7; font-size:0.82rem;">
-                    🏆 綜合最優化 Sell Call：${bestOpt.strike} Call（價外 +${bestOpt.otm_pct}%｜即時買價 <span style="color:#fda4af;">${bestOpt.bid1} 點</span>）
+                <div style="font-weight:800; color:#6ee7b7; font-size:0.82rem; display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+                    <span>🏆 綜合最優化 Sell Call：${bestOpt.strike} Call（價外 +${bestOpt.otm_pct}%｜即時買價 <span style="color:#fda4af;">${bestOpt.bid1} 點</span>）</span>${highIvGuardTag}
                 </div>
                 <div style="font-size:0.74rem; color:#e2e8f0; margin-top:3px;">
                     賣出 ${contracts} 口實收約 <b style="color:#fde68a;">NT$ ${(bestOpt.prem_twd * contracts).toLocaleString()}</b>
                     （單口 $${bestOpt.prem_twd.toLocaleString()}）｜單期 <b>${bestOpt.yield_pct}%</b>（年化 ${bestOpt.ann_yield_pct}%）｜穿價率 Δ <b>${bestOpt.delta != null ? (bestOpt.delta * 100).toFixed(0) + '%' : '--'}</b>｜防穿價效率 <b>${bestOpt.eff_ratio ?? '--'}</b>
-                    ${targetStrike ? `｜對照策略基準 ${targetStrike}（差 ${bestOpt.strike - targetStrike >= 0 ? '+' : ''}${bestOpt.strike - targetStrike} 點）` : ''}
+                    ${liveTargetStrike ? `｜對照即時基準 ${liveTargetStrike}（差 ${bestOpt.strike - liveTargetStrike >= 0 ? '+' : ''}${bestOpt.strike - liveTargetStrike} 點）` : ''}
                 </div>
             </div>`
             : '';
 
         const rowsHtml = displayList.map(x => {
             const isBest = bestOpt && x.strike === bestOpt.strike;
-            const isBase = closestToTarget && x.strike === closestToTarget.strike && targetStrike && Math.abs(x.strike - targetStrike) <= 200;
+            const isBase = closestToTarget && x.strike === closestToTarget.strike && liveTargetStrike && Math.abs(x.strike - liveTargetStrike) <= 200;
             const rowBg = isBest ? 'rgba(16,185,129,0.14)' : 'transparent';
             const tags = (isBest ? ' <span style="background:rgba(16,185,129,0.28);color:#a7f3d0;padding:1px 5px;border-radius:4px;font-size:0.68rem;">🏆最優</span>' : '')
                 + (isBase ? ' <span style="background:rgba(56,189,248,0.22);color:#bae6fd;padding:1px 5px;border-radius:4px;font-size:0.68rem;">📌策略基準</span>' : '')
@@ -4971,7 +5014,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 </table>
             </div>
             <div style="margin-top:5px; font-size:0.71rem; color:#94a3b8;">
-                基準參考：策略目標 ${targetStrike ? targetStrike + ' C（OTM ' + (targetOtmPct ?? '--') + '%）' : '--'}｜目前即時合約：${cc.series_label || '--'}（距到期約 ${cc.dte_cal ?? '--'} 天，僅供對照參考、不覆寫下方欄位）
+                基準參考：即時滿週目標 ${liveTargetStrike ? liveTargetStrike + ' C（' + (liveSpot > 0 ? '即時 ' + Math.round(liveSpot).toLocaleString() + ' × ' : '') + 'OTM ' + (targetOtmPct ?? '--') + '%）' : '--'}｜目前合約：${cc.series_label || '--'}（距到期約 ${cc.dte_cal ?? '--'} 天，僅供對照參考、不覆寫下方欄位）
             </div>`;
     }
 

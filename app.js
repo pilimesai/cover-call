@@ -272,11 +272,18 @@ function applySerializedPortfolio(saved) {
     if (strategy) {
         if (strategy.optionType != null) optionTypeSelect.value = strategy.optionType;
         if (strategy.optionCycle != null) optionCycleSelect.value = strategy.optionCycle;
-        if (strategy.strikeRule != null) strikeRuleSelect.value = strategy.strikeRule;
+        if (strategy.strikeRule != null) {
+            const validStrike = ['AUTO_OTM', 'OTM_5'].includes(strategy.strikeRule) ? strategy.strikeRule : 'AUTO_OTM';
+            strikeRuleSelect.value = validStrike;
+        }
         if (strategy.customOtmValue != null) customOtmValueInput.value = strategy.customOtmValue;
         if (strategy.optionContracts != null) optionContractsInput.value = strategy.optionContracts;
-        if (strategy.hedgeMode != null && hedgeModeSelect) hedgeModeSelect.value = strategy.hedgeMode;
-        if (strategy.rollDefenseMode != null && rollDefenseModeSelect) rollDefenseModeSelect.value = strategy.rollDefenseMode;
+        if (strategy.hedgeMode != null && hedgeModeSelect) {
+            hedgeModeSelect.value = strategy.hedgeMode === 'none' ? 'none' : 'b5';
+        }
+        if (strategy.rollDefenseMode != null && rollDefenseModeSelect) {
+            rollDefenseModeSelect.value = strategy.rollDefenseMode === 'roll_up' ? 'roll_up' : 'smart_both';
+        }
         if (strategy.portfolioMode != null) portfolioModeSelect.value = strategy.portfolioMode;
         if (strategy.capitalMode != null) capitalModeSelect.value = strategy.capitalMode;
         if (strategy.capital != null) capitalInput.value = strategy.capital;
@@ -1480,14 +1487,8 @@ window.applyOtmBenchChoice = function (benchMode, otmPct) {
         otmBenchEl.value = benchMode;
     }
     if (typeof otmPct === 'number') {
-        if (otmPct === 5) {
-            strikeRuleSelect.value = 'OTM_5';
-            customOtmRow.classList.add('hidden');
-        } else {
-            strikeRuleSelect.value = 'CUSTOM_OTM';
-            customOtmRow.classList.remove('hidden');
-            customOtmValueInput.value = String(otmPct);
-        }
+        strikeRuleSelect.value = otmPct === 5 ? 'OTM_5' : 'AUTO_OTM';
+        if (customOtmRow) customOtmRow.classList.add('hidden');
     }
     updateRecommendation();
 };
@@ -1867,7 +1868,7 @@ function updateRecommendation() {
                 • <strong>Step 3 (依新合約 DTE 動態往上賣新 Call)</strong>：<br>
                   &nbsp;&nbsp;↳ <strong>當週剩 ≥3 天（週四／五）</strong>：若同週點數夠補平倉費，可留當週 <strong>[${curContract.shortCode}]</strong> 賣 <strong style="color:var(--primary);">${sameWeekRollStrike} Call</strong>（往上 +${sameWeekStep.toLocaleString()} 點 / +${sameWeekActualPct}%，依剩餘 ${curDteDays} 天動態計算）。<br>
                   &nbsp;&nbsp;↳ <strong>當週剩 ≤2 天（週一～三）或同週補不回點數（最推薦）</strong>：直接切下週 <strong>[${nextContract.shortCode}]</strong>（新合約剩 ${nextDteDays} 天）賣 <strong style="color:var(--primary);">${nextWeekRollStrike} Call</strong>（往上 +${nextWeekStep.toLocaleString()} 點 / +${nextWeekActualPct}%）。<br>
-                  &nbsp;&nbsp;↳ 🎯 <strong>零成本實戰口訣</strong>：打開下週 <strong>[${nextContract.shortCode}]</strong> 報價，直接挑<strong>「賣出點數 ≥ 剛買回舊 Call 成本」的最遠那一檔</strong>，不倒貼又把天花板推到最安全！</div>
+                  &nbsp;&nbsp;↳ ⚠️ <strong>實戰鐵律（別硬湊零成本）</strong>：舊 Call 乾脆認賠買回，下週嚴格退回上述安全價外（+${nextWeekActualPct}%）；<strong>絕不要為了「湊零成本」硬賣近價下週 Call</strong>（8.5 年實測硬湊零成本會連環被軋、倒虧 -40%）！</div>
                 <div style="color:var(--text-muted); font-size:0.75rem; background:rgba(59,130,246,0.08); padding:4px 7px; border-radius:4px;">💡 <strong>定心丸（忙著開會沒空轉倉會怎樣？）</strong>：完全不會爆倉！因為您底下有 100%+ 的多單保護，大盤漲到 ${touchTriggerPrice.toLocaleString()} 時多單已先大賺；轉倉只是幫多單多爭取 +${(preferNextNow ? nextWeekStep : sameWeekStep).toLocaleString()} 點上漲空間，沒空按放結算也一樣大賺！</div>
             </div>
         </details>
@@ -2167,8 +2168,8 @@ function updateRecommendation() {
             hedgeModeDescEl.innerHTML = `
                 <div style="color:var(--text-main); font-weight:600; margin-bottom:4px;">📋 【${hedgeMode === 'b5_chip' ? 'B5 雙確認鎖' : 'B5 買進價外 2% Put'} ＋ 美債10Y領口】實戰操作 SOP ${statusTag}：</div>
                 <div><strong>① 開關一（B5 雙確認鎖｜8.5年回測省 37% 保費）：</strong>當 <strong>MA5 &lt; MA21 且 外資總淨多口數 ≤ 0</strong> 首次轉紅燈時，立即買進 <strong>${optionContracts} 口</strong> 台指周選價外 2% Put（今日對照：<strong style="color:var(--danger);">[${weeklyPutContract.shortCode}] ${putK2} Put</strong>，${weeklyPutContract.md}結算），並<strong>每週續滾直到紅燈解除</strong>；若外資仍淨多 &gt; 0，暫緩不追買天價 Put。</div>
-                <div style="margin-top:4px;"><strong>② 開關二（美債10Y 動態領口｜30年/14年實測）：</strong>只要美債10Y 觸發紅燈（20日急升 ≥ +40bp、或超年線 ≥ +60bp 且 20日 ≥ +20bp、或 ≥ 5.0% 且 20日 ≥ +20bp），<strong>不論均線多空</strong>，直接將賣 Call 調整為 <strong>max(+2%, Delta 0.20)（今日：${callK2Top} Call｜${collarCallTag}）</strong>並買進 <strong>-2% Put（${putK2} Put）</strong>（低波動維持 +2% 省保費，高波動自動退開防軋飛），續滾至紅燈解除！</div>
-                <div style="margin-top:4px; color:var(--text-muted); font-size:0.78rem;">📅 <strong>週中翻燈＆下單原則：</strong>原則每週三換倉調整；週四/五剛翻紅可只加買「當週」Put、週一/二忍到週三，週中絕不重賣舊 Call；持 Put 遇週四～一紅轉綠可提前賣回殘值（單式單分開下即可）。<button type="button" class="cc-ts-sop-btn" style="margin-left:6px;" onclick="openCcSopModal()">📖 完整 SOP</button></div>
+                <div style="margin-top:4px;"><strong>② 開關二（美債10Y 動態領口｜8.5年冠軍版 +315%）：</strong>只要美債10Y 觸發嚴格紅燈（20日急升 ≥ +40bp、或 ≥ 5.0% 且 20日 ≥ +20bp），<strong>不論均線多空</strong>，直接將賣 Call 調整為 <strong>max(+2%, Delta 0.20)（今日：${callK2Top} Call｜${collarCallTag}）</strong>並買進 <strong>-2% Put（${putK2} Put）</strong>（低波動守 +2% 省保費，高波動退開防軋飛），續滾至紅燈解除！</div>
+                <div style="margin-top:4px; color:var(--text-muted); font-size:0.78rem;">📅 <strong>週中翻燈原則：</strong>週中翻紅忍到週三換倉買 Put 最穩、絕不向下重賣舊 Call；持 Put 遇週四～一紅轉綠（距結算≥2天）立即賣回回收殘值。<button type="button" class="cc-ts-sop-btn" style="margin-left:6px;" onclick="openCcSopModal()">📖 完整 SOP</button></div>
             `;
         } else if (hedgeMode === 'b3') {
             hedgeModeDescEl.innerHTML = `
@@ -2324,7 +2325,7 @@ function updateRecommendation() {
                     ccPill10y.textContent = `🏦 美債10Y ${u10Latest.yield.toFixed(2)}% (20日${u10Dy20Txt})`;
                     ccPill10y.className = 'cc-ts-pill is-green';
                 }
-                ccPill10y.title = `美債10Y (${u10Latest.date})：${u10Latest.yield.toFixed(3)}%｜MA20 ${u10Latest.ma20 != null ? u10Latest.ma20.toFixed(2) + '%' : '--'}｜年線MA250 ${u10Latest.ma250 != null ? u10Latest.ma250.toFixed(2) + '%' : '--'} (${u10Over250Txt})｜5日 ${u10Dy5Txt}｜20日 ${u10Dy20Txt}｜紅燈門檻：20日≥+40bp 或 超年線≥+60bp且20日≥+20bp 或 ≥5.0%且20日≥+20bp`;
+                ccPill10y.title = `美債10Y (${u10Latest.date})：${u10Latest.yield.toFixed(3)}%｜MA20 ${u10Latest.ma20 != null ? u10Latest.ma20.toFixed(2) + '%' : '--'}｜年線MA250 ${u10Latest.ma250 != null ? u10Latest.ma250.toFixed(2) + '%' : '--'} (${u10Over250Txt})｜5日 ${u10Dy5Txt}｜20日 ${u10Dy20Txt}｜紅燈門檻：20日≥+40bp 或 ≥5.0%且20日≥+20bp`;
             }
         }
 
@@ -2398,10 +2399,8 @@ function updateRecommendation() {
             if (ccLightMeta.tone === 'red') {
                 if (dow === 3) {
                     subStr += '｜📅 今日週三換倉日，直接照上方配置進場';
-                } else if (dow === 4 || dow === 5) {
-                    subStr += `｜📅 週中翻紅：舊 Call 不動，僅加買「當週」${putK2Top}P 補半週缺口`;
-                } else if (dow === 1 || dow === 2) {
-                    subStr += '｜📅 週一／二翻紅：舊 Call 不動，建議忍到週三換倉再買 Put（免追貴 IV）';
+                } else {
+                    subStr += '｜📅 週中翻紅：舊 Call 不動，實測忍到週三換倉再買 Put 績效最穩（免追高 IV）';
                 }
             } else if (ccLightMeta.tone === 'green' && ccLightMeta.prevTone === 'red') {
                 if (dow === 4 || dow === 5 || dow === 1) {
@@ -2669,25 +2668,23 @@ function runBacktest() {
                     optionCyclesCount++;
                     rollUpCount++;
 
-                    // Roll to higher strike (and next cycle expiry if <= 2 days left)
+                    // Roll to dynamic DTE & volatility safe OTM strike (and next cycle expiry if <= 2.5 days left)
                     let newExpiry = activeOption.expiry_date;
                     if (remDays <= 2.5) {
                         newExpiry = optionCycle === 'weekly' ? getNextWeeklyExpiryDate(activeOption.expiry_date) : getNextMonthlyExpiryDate(activeOption.expiry_date);
                     }
-                    let newOptInfo;
-                    if (strikeRule === 'AUTO_OTM') {
-                        const smart = getSmartAutoOtmDecision(i);
-                        newOptInfo = getCustomOtmOption(row, optionType, optionCycle, smart.pct);
-                    } else if (strikeRule === 'CUSTOM_OTM') {
-                        const customOtmPct = parseFloat(customOtmValueInput.value) || 0;
-                        newOptInfo = getCustomOtmOption(row, optionType, optionCycle, customOtmPct);
-                    } else {
-                        newOptInfo = row.options[optionType][optionCycle][strikeRule];
-                    }
-                    const minStep = optionType === 'taiex' ? 300 : 20;
-                    const newStrike = Math.max(newOptInfo.strike, activeOption.strike + minStep);
-                    const newT = Math.max(1.0, (new Date(newExpiry) - new Date(dateStr)) / (1000 * 60 * 60 * 24)) / 365.0;
-                    const newPrem = Math.max(blackScholesCall(currentUnderlyingPrice, newStrike, newT, 0.015, vol), optionCycle === 'weekly' ? 8.0 : 15.0);
+                    const newDte = Math.max(2.0, (new Date(newExpiry) - new Date(dateStr)) / (1000 * 60 * 60 * 24));
+                    const btRollVol = Math.max(0.10, vol || 0.20);
+                    const btZ = btRollVol >= 0.30 ? 1.405 : 1.2816;
+                    const maxCapPct = remDays <= 2.5 ? (optionCycle === 'weekly' ? 7.5 : 12.0) : (optionCycle === 'weekly' ? 5.0 : 8.0);
+                    const minFloorPct = remDays <= 2.5 ? 3.0 : 1.5;
+                    const dynRollPct = Math.min(maxCapPct, Math.max(minFloorPct, btZ * btRollVol * Math.sqrt(newDte / 365.0) * 100.0));
+                    const stepUnit = optionType === 'taiex' ? 100 : 10;
+                    const minStep = optionType === 'taiex' ? (remDays <= 2.5 ? 500 : 300) : 20;
+                    const dynStrike = Math.round((activeOption.strike * (1 + dynRollPct / 100.0)) / stepUnit) * stepUnit;
+                    const newStrike = Math.max(dynStrike, activeOption.strike + minStep);
+                    const newT = newDte / 365.0;
+                    const newPrem = Math.max(blackScholesCall(currentUnderlyingPrice, newStrike, newT, 0.015, btRollVol), optionCycle === 'weekly' ? 5.0 : 12.0);
                     const openFee = calcOptionFriction(newPrem, multiplier, optionContracts, true);
                     cash += (newPrem * multiplier * optionContracts - openFee);
                     totalPremiumIncome += newPrem * multiplier * optionContracts;
@@ -2702,9 +2699,10 @@ function runBacktest() {
             }
         }
 
-        // Check MA5 vs MA21 (+ optional Foreign Net OI lock for b5_chip) using i - 1 to prevent look-ahead bias
+        // Check MA5 vs MA21 + Foreign Net OI lock + US 10Y Strict Red Light (using i - 1 to prevent look-ahead bias)
         let isBearSignal = false;
         let isForeignBearSignal = true;
+        let is10yRedSignal = false;
         if (i > startIdx) {
             const m5 = getTaiexMA(rawData, i - 1, 5);
             const m21 = getTaiexMA(rawData, i - 1, 21);
@@ -2719,8 +2717,15 @@ function runBacktest() {
                     : (((prevInst.foreign_sp_amt || 0) - (prevInst.foreign_bp_amt || 0)) + ((prevInst.foreign_bc_amt || 0) - (prevInst.foreign_sc_amt || 0)));
                 isForeignBearSignal = fNet <= 0;
             }
+            const prev10y = rawData[i - 1] && rawData[i - 1].us10y;
+            if (prev10y && (prev10y.alarm || prev10y.level === 'red')) {
+                is10yRedSignal = true;
+            }
         }
-        const isPutHedgeSignal = (hedgeMode === 'b5_chip') ? (isBearSignal && isForeignBearSignal) : isBearSignal;
+        const isDualBearSignal = isBearSignal && isForeignBearSignal;
+        const isPutHedgeSignal = (hedgeMode === 'b5' || hedgeMode === 'b5_chip')
+            ? (isDualBearSignal || is10yRedSignal)
+            : (hedgeMode === 'b3' ? isBearSignal : false);
 
         // 1.1 Put expiration / close-out
         if (activePut && (dateStr >= activePut.expiry_date || i === endIdx)) {
@@ -2770,7 +2775,13 @@ function runBacktest() {
 
         if (canOpenNewOption) {
             let optInfo;
-            if (strikeRule === 'AUTO_OTM') {
+            if ((hedgeMode === 'b5' || hedgeMode === 'b5_chip') && is10yRedSignal && optionType === 'taiex') {
+                // 10Y 紅燈切換動態領口 Call：clamp(Delta 0.20, +2%, +4.5%)
+                const hvCollar = Math.max(0.10, row.taiex_vol || 0.20);
+                const d20Pct = (Math.exp(0.84162123 * hvCollar * Math.sqrt(7 / 365.0)) - 1) * 100.0;
+                const collarPct = Math.min(4.5, Math.max(2.0, d20Pct));
+                optInfo = getCustomOtmOption(row, optionType, optionCycle, collarPct);
+            } else if (strikeRule === 'AUTO_OTM') {
                 optInfo = getCustomOtmOption(row, optionType, optionCycle, smartAtBar.pct);
             } else if (strikeRule === 'CUSTOM_OTM') {
                 const customOtmPct = parseFloat(customOtmValueInput.value) || 0;
@@ -2875,9 +2886,9 @@ function runBacktest() {
             currentScaleMultiplier = targetScale;
         }
 
-        // 2.1 Put Hedging Overlay (B5 / B5_chip / B3)
+        // 2.1 Put Hedging Overlay (冠軍雙開關：週三換倉買 -2% Put ＋ 週中紅轉綠距結算 ≥2 天提早賣回殘值)
         if ((hedgeMode === 'b5' || hedgeMode === 'b5_chip' || hedgeMode === 'b3') && i < endIdx) {
-            if (isPutHedgeSignal && !activePut) {
+            if (isPutHedgeSignal && !activePut && (canOpenNewOption || i === startIdx)) {
                 const putKRate = (hedgeMode === 'b5' || hedgeMode === 'b5_chip') ? 0.98 : 1.0;
                 const putStrike = Math.round(price_taiex * putKRate / 100) * 100;
                 const putExpiryDate = getNextWeeklyExpiryDate(dateStr);
@@ -2897,18 +2908,21 @@ function runBacktest() {
                     expiry_date: putExpiryDate,
                     contracts: putQty
                 };
-            } else if (!isPutHedgeSignal && activePut) {
+            } else if (!isPutHedgeSignal && !isBearSignal && activePut) {
                 const todayDate = new Date(dateStr);
                 const expDate = new Date(activePut.expiry_date);
-                const T_put = Math.max(0, (expDate - todayDate) / (1000 * 60 * 60 * 24)) / 365.0;
-                const vol_taiex = row.taiex_vol || 0.20;
-                const putCurVal = blackScholesPut(price_taiex, activePut.strike, T_put, 0.015, vol_taiex);
-                const closeVal = putCurVal * 50 * activePut.contracts;
-                const putCloseFee = calcOptionFriction(putCurVal, 50, activePut.contracts, true);
-                cash += (closeVal - putCloseFee);
-                putNetProfitTotal += (closeVal - putCloseFee);
-                totalFrictionCost += putCloseFee;
-                activePut = null;
+                const remPutDays = (expDate - todayDate) / (1000 * 60 * 60 * 24);
+                if (remPutDays >= 1.5) {
+                    const T_put = remPutDays / 365.0;
+                    const vol_taiex = row.taiex_vol || 0.20;
+                    const putCurVal = blackScholesPut(price_taiex, activePut.strike, T_put, 0.015, vol_taiex);
+                    const closeVal = putCurVal * 50 * activePut.contracts;
+                    const putCloseFee = calcOptionFriction(putCurVal, 50, activePut.contracts, true);
+                    cash += (closeVal - putCloseFee);
+                    putNetProfitTotal += (closeVal - putCloseFee);
+                    totalFrictionCost += putCloseFee;
+                    activePut = null;
+                }
             }
         }
 

@@ -704,7 +704,6 @@ def main():
                 over250 = None if pd.isna(tr["over250_bp"]) else round(float(tr["over250_bp"]), 1)
                 is_red = bool(
                     (dy20 is not None and dy20 >= 40.0)
-                    or (over250 is not None and dy20 is not None and over250 >= 60.0 and dy20 >= 20.0)
                     or (yv >= 5.0 and dy20 is not None and dy20 >= 20.0)
                 )
                 is_warn = (not is_red) and bool(yv >= 5.0 or (dy20 is not None and dy20 >= 25.0))

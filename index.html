@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=58">
     <link rel="manifest" href="manifest.json?v=58">
     <meta name="theme-color" content="#121826">
-    <meta name="app-version" content="175">
+    <meta name="app-version" content="176">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="槓桿收租術">
@@ -160,15 +160,8 @@
                     <div class="input-group half">
                         <label for="strike-rule">履約價規則</label>
                         <select id="strike-rule">
-                            <option value="AUTO_OTM" selected>🤖 智慧動態 (5%/7%)</option>
-                            <option value="ATM">ATM (等價平值)</option>
-                            <option value="OTM_2">OTM 2%</option>
-                            <option value="OTM_5">OTM 5% (收租甜點區)</option>
-                            <option value="OTM_10">OTM 10%</option>
-                            <option value="CUSTOM_OTM">自定義 OTM %</option>
-                            <option value="DELTA_3">Delta 0.30</option>
-                            <option value="DELTA_2">Delta 0.20</option>
-                            <option value="DELTA_1">Delta 0.10</option>
+                            <option value="AUTO_OTM" selected>🏆 智慧動態 (平時+5%／高波動+7%)</option>
+                            <option value="OTM_5">💰 固定 OTM 5% (收租甜點區)</option>
                         </select>
                     </div>
                     <div class="input-group half">
@@ -188,14 +181,11 @@
 
                 <div class="form-row">
                     <div class="input-group">
-                        <label for="hedge-mode">🛡️ 下跌避險策略 (MA5 &lt; MA21)</label>
+                        <label for="hedge-mode">🛡️ 下跌避險策略 (雙開關)</label>
                         <select id="hedge-mode"
                             style="border-color: rgba(59, 130, 246, 0.4); background-color: #0f1b2e; color: #f8fafc; font-weight: 600;">
-                            <option value="none">不避險 (原始 Covered Call)</option>
-                            <option value="b5" selected>🔥 [推薦 B5] 買進價外 2% 台指周選 Put</option>
-                            <option value="b5_chip">👑 [B5 雙鎖] MA5&lt;MA21 且 外資翻空買 2% Put</option>
-                            <option value="b3">[B3] 買進價平 (ATM) 台指周選 Put</option>
-                            <option value="a1">[A1] 降低多單部位至 50%</option>
+                            <option value="b5" selected>🏆 [冠軍雙開關] B5 雙鎖 ＋ 美債10Y動態領口</option>
+                            <option value="none">不避險 (純 Covered Call 收租)</option>
                         </select>
                     </div>
                 </div>
@@ -269,10 +259,8 @@
                                 <label for="roll-defense-mode">⚡ 停利與防穿價轉倉機制</label>
                                 <select id="roll-defense-mode"
                                     style="border-color: rgba(16, 185, 129, 0.4); background-color: #0d1f1c; color: #f8fafc; font-weight: 600;">
-                                    <option value="smart_both" selected>🔥 [實戰推薦] 85% 提前停利 + 觸價向上轉倉</option>
-                                    <option value="take_profit">僅啟用 85% 提前停利</option>
-                                    <option value="roll_up">僅啟用防穿價向上轉倉</option>
-                                    <option value="hold_expiry">傳統抱到結算日</option>
+                                    <option value="smart_both" selected>🏆 [冠軍推薦] 85% 提前停利 ＋ 動態防穿價轉倉</option>
+                                    <option value="roll_up">⚡ 僅動態防穿價轉倉 (抱到結算省滑價)</option>
                                 </select>
                                 <div id="roll-defense-desc" class="help-text" style="color: var(--text-muted); font-size: 0.74rem; margin-top: 4px;"></div>
                                 <div id="hedge-mode-desc" class="help-text" style="color: var(--text-muted); font-size: 0.74rem; margin-top: 4px;"></div>
@@ -860,19 +848,18 @@
                         <li><strong class="sop-yellow">🟡 黃燈（單均線翻空或 10Y 逼近 5%）</strong>：照常賣 Call，<strong>暫緩不追買貴 Put</strong>，盯緊翻紅門檻。</li>
                         <li><strong class="sop-red">🔴 紅燈（OR 雙開關任一觸發）</strong>：
                             <br>• <strong>開關一（B5 雙鎖：MA5 &lt; MA21 且外資淨多 ≤ 0）</strong>：原賣 Call ＋ 加買 <code>-2%</code> 週 Put。
-                            <br>• <strong>開關二（美債 10Y 失控：20日≥+40bp / 超年線≥+60bp且20日≥+20bp / ≥5%且20日≥+20bp）</strong>：不論均線多空，改切<strong>動態領口</strong>「賣 <code>max(+2%, Delta 0.20)</code> Call（上限 +4.5%）＋ 買 <code>-2%</code> 週 Put」。
-                            <br>• <strong>關鍵紀律</strong>：看到 <code>🆕 剛轉紅燈</code> 第 1 週立刻上線，且 <code>🔒 紅燈持續</code> 期間<strong>每週續滾，絕不中途拆氣囊</strong>，直到翻綠／黃解除。
+                            <br>• <strong>開關二（美債 10Y 急衝失控：20日≥+40bp 或 ≥5.0%且20日≥+20bp）</strong>：不論均線多空，改切<strong>動態領口</strong>「賣 <code>max(+2%, Delta 0.20)</code> Call（上限 +4.5%）＋ 買 <code>-2%</code> 週 Put」。
+                            <br>• <strong>關鍵紀律</strong>：看到 <code>🆕 剛轉紅燈</code> 第 1 週立刻啟動，且 <code>🔒 紅燈持續</code> 期間<strong>每週續滾，絕不中途拆氣囊</strong>，直到翻綠／黃解除。
                         </li>
                     </ul>
                 </div>
                 <div class="cc-sop-sec">
-                    <h4>📅 2. 還沒到週三就翻燈怎麼辦？（8.5 年每日真實回測結論）</h4>
+                    <h4>📅 2. 還沒到週三就翻燈／快穿價怎麼辦？（8.5 年冠軍實測 +315% 結論）</h4>
                     <ul>
-                        <li><strong>平常心原則</strong>：每週三換倉調整一次最穩（8.5 年報酬 <code>+242.4%</code>，優於週中盲目追買）。</li>
-                        <li><strong>週四／週五剛翻紅（距結算 3～4 天）</strong>：若遇突發急殺擔心撐不到週三，<strong>只加買「當週 -2% Put」</strong>補半週空窗（長期近乎零成本，曾擋下 2018/10、2021/05 週中閃崩）。</li>
-                        <li><strong>週一尾盤／週二才翻紅（剩 1～2 天）</strong>：<strong>忍到週三換倉再買</strong>，切忌週二高 IV 時提早買下週貴 Put。</li>
-                        <li><strong>週中絕不動舊 Call（鐵律）</strong>：原本賣的 Call 放著歸零或觸發 85% 停利即可，<strong>千萬別週中平倉舊 Call 重賣近價領口</strong>（回測多吃兩次滑價倒虧 <code>-17.6%</code>），領口 Call 一律等週三切換。</li>
-                        <li><strong>週中紅轉綠（週四～週一、距結算 ≥ 2 天）</strong>：手上若有 Put，<strong>直接賣出回收殘值</strong>（8.5 年累計多賺 <code>+10.1%</code>）；週二剩 1 天殘值極低則放著歸零。</li>
+                        <li><strong>週中翻紅 → 忍到週三再買 Put 最穩</strong>：實測週中追買高 IV Put 反而拖累報酬且擴大回撤，一律等每週三換倉調整最省事、績效最高。</li>
+                        <li><strong>週中紅轉綠（週四～週一、距結算 ≥ 2 天）</strong>：手上若有 Put，<strong>直接賣出回收殘值</strong>（8.5 年累計多賺 <code>+12.4%</code>、MDD 再降 <code>1.5%</code>）；週二剩 1 天殘值極低則放著歸零。</li>
+                        <li><strong>週中絕不向下重賣舊 Call</strong>：跌市翻紅時別平倉舊 Call 去重賣近價領口（實測倒虧 <code>-17.6%</code>），領口 Call 一律等週三切換。</li>
+                        <li><strong>大漲快穿價（觸及履約價 ×99.8%）→ 動態安全價外轉倉</strong>：乾脆認賠買回舊 Call，改依剩餘天數與波動率退回下週安全價外（<code>+5%～+7.5%</code>）；<strong>絕不為了「湊零成本」硬賣近價下週 Call</strong>（實測硬湊零成本反而倒虧 <code>-40%</code>）。</li>
                     </ul>
                 </div>
                 <div class="cc-sop-sec">
@@ -886,7 +873,7 @@
         </div>
     </div>
     <script src="calendar-spread/engine.js?v=156"></script>
-    <script src="app.js?v=175"></script>
+    <script src="app.js?v=176"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

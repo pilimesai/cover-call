@@ -1815,32 +1815,60 @@ function updateRecommendation() {
     }
     advicePremium.innerHTML = premHtml;
 
-    // 動態更新「選擇權停利與防穿價轉倉機制」實戰操作說明 (含今日精確點位、期交所合法跳動點與合約代號對照)
+    // 動態更新「選擇權停利與防穿價轉倉機制」實戰操作說明 (依當下指數 × 波動率 × 新合約實際剩餘天數動態計算轉倉履約價)
     const rollDefenseMode = rollDefenseModeSelect ? rollDefenseModeSelect.value : 'smart_both';
     const rollDefenseDescEl = document.getElementById('roll-defense-desc');
     const adviceRollSopEl = document.getElementById('advice-roll-sop');
     const tpTargetPts = roundToTaifexOptionTick(optInfo.premium * 0.15);
     const touchTriggerPrice = optionType === 'taiex' ? Math.round(optInfo.strike * 0.998) : +(optInfo.strike * 0.998).toFixed(1);
-    const rollStep = optionType === 'taiex' ? 300 : 20;
-    const nextRollStrike = optInfo.strike + rollStep;
     const undLabel = optionType === 'taiex' ? '加權指數' : '台積電';
+
+    const rollVol = Math.max(0.10, Number(optionType === 'taiex' ? effectiveRow.taiex_vol : effectiveRow.tsmc_vol) || 0.20);
+    const curExpStr = optionCycle === 'weekly'
+        ? (effectiveRow.date ? getNextWeeklyExpiryDate(effectiveRow.date) : null)
+        : (effectiveRow.date ? getNextMonthlyExpiryDate(effectiveRow.date) : null);
+    const curDteDays = (curExpStr && effectiveRow.date)
+        ? Math.max(1, Math.round((new Date(curExpStr) - new Date(effectiveRow.date)) / 86400000))
+        : (optionCycle === 'weekly' ? 5 : 21);
+    const nextDteDays = curDteDays + (optionCycle === 'weekly' ? 7 : 30);
+    const rollZ = rollVol >= 0.30 ? 1.405 : 1.2816; // 高波動鎖 Δ≈8%，正常波動鎖 Δ≈10%
+    const roundRollStrike = (val) => optionType === 'taiex' ? Math.round(val / 100) * 100 : Math.round(val / 10) * 10;
+    const minRollUnit = optionType === 'taiex' ? 300 : 20;
+    const minNextBump = optionType === 'taiex' ? 200 : 10;
+
+    const sameWeekRawPct = rollZ * rollVol * Math.sqrt(Math.max(curDteDays, 2) / 365.0) * 100.0;
+    const sameWeekOtmPct = Math.min(optionCycle === 'weekly' ? 5.0 : 8.0, Math.max(1.5, sameWeekRawPct));
+    const sameWeekRollStrike = Math.max(optInfo.strike + minRollUnit, roundRollStrike(optInfo.strike * (1 + sameWeekOtmPct / 100.0)));
+    const sameWeekStep = Math.round((sameWeekRollStrike - optInfo.strike) * 10) / 10;
+    const sameWeekActualPct = ((sameWeekRollStrike / optInfo.strike - 1) * 100).toFixed(1);
+
+    const nextWeekRawPct = rollZ * rollVol * Math.sqrt(nextDteDays / 365.0) * 100.0;
+    const nextWeekOtmPct = Math.min(optionCycle === 'weekly' ? 7.5 : 12.0, Math.max(3.0, nextWeekRawPct));
+    const nextWeekRollStrike = Math.max(sameWeekRollStrike + minNextBump, roundRollStrike(optInfo.strike * (1 + nextWeekOtmPct / 100.0)));
+    const nextWeekStep = Math.round((nextWeekRollStrike - optInfo.strike) * 10) / 10;
+    const nextWeekActualPct = ((nextWeekRollStrike / optInfo.strike - 1) * 100).toFixed(1);
+    const preferNextNow = optionCycle === 'weekly' && curDteDays <= 2;
+    const primaryRollTargetHtml = preferNextNow
+        ? `直接轉下週 <strong>[${nextContract.shortCode}]</strong> <span style="color:var(--primary);">${nextWeekRollStrike} Call</span>（距下週結算 ${nextDteDays} 天｜+${nextWeekActualPct}%）`
+        : `當週 <strong>[${curContract.shortCode}]</strong> <span style="color:var(--primary);">${sameWeekRollStrike} Call</span>（+${sameWeekActualPct}%），或點數補不回則直接轉下週 <strong>[${nextContract.shortCode}]</strong> <span style="color:var(--primary);">${nextWeekRollStrike} Call</span>（+${nextWeekActualPct}%）`;
 
     let rollDescHtml = '';
     let rollSopHtml = '';
     const rollUpStepGuideHtml = `
         <details style="margin-top:6px; background:rgba(15,23,42,0.55); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:6px 8px; font-size:0.78rem; line-height:1.55;">
-            <summary style="cursor:pointer; color:var(--secondary); font-weight:600; user-select:none;">📱 點此展開【券商 APP 停利掛單 ＆ 觸價轉倉 3 步驟實戰教學】</summary>
+            <summary style="cursor:pointer; color:var(--secondary); font-weight:600; user-select:none;">📱 點此展開【券商 APP 停利掛單 ＆ 觸價動態轉倉 3 步驟】</summary>
             <div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.1); color:var(--text-main);">
                 <div style="margin-bottom:6px;"><strong style="color:var(--success);">🟢 動作 ①：建倉後怎麼掛「${tpTargetPts} 點提前停利單」？</strong><br>
                 • 到 APP「<strong>未平倉部位/庫存</strong>」點選剛賣出的 <strong>[${curContract.shortCode}] ${optInfo.strike} Call (${optionContracts}口)</strong> ➔ 按「<strong>平倉</strong>」。<br>
-                • 確認面板為：<strong>商品=${optInfo.strike} Call (同履約價)｜買賣=買進｜倉別=平倉｜口數=${optionContracts}口｜價格填 <span style="color:var(--success); font-weight:700;">${tpTargetPts}</span> 點 (限價 ROD)</strong>。</div>
-                <div style="margin-bottom:6px;"><strong style="color:var(--warning);">🟡 動作 ②：萬一${undLabel}暴漲觸及「${touchTriggerPrice.toLocaleString()}」鬧鐘響起，APP 怎麼按？（30秒 3步驟）</strong><br>
+                • 確認面板為：<strong>商品=${optInfo.strike} Call (同履約價)｜買賣=買進｜倉別=平倉｜口數=${optionContracts}口｜價格填 <span style="color:var(--success); font-weight:700;">${tpTargetPts}</span> 點 (限價 ROD)</strong>（成交入袋後空手等到週三結算再賣新倉）。</div>
+                <div style="margin-bottom:6px;"><strong style="color:var(--warning);">🟡 動作 ②：萬一${undLabel}暴漲觸及「${touchTriggerPrice.toLocaleString()}」鬧鐘響起，依「新合約剩餘天數＋HV20 ${(rollVol * 100).toFixed(0)}%」動態轉倉：</strong><br>
                 • <strong>Step 1 (刪舊單)</strong>：到「委託查詢」把原本掛在 ${tpTargetPts} 點的停利單<strong>刪單</strong>。<br>
                 • <strong>Step 2 (買回舊 Call 平倉)</strong>：到「庫存」點 <strong>[${curContract.shortCode}] ${optInfo.strike} Call</strong> ➔ 按「<strong>買進平倉 (${optionContracts}口，範圍市價/限價)</strong>」把舊天花板拆掉。<br>
-                • <strong>Step 3 (向上賣新 Call)</strong>：<br>
-                  &nbsp;&nbsp;↳ 若在<strong>週四/週五/週一</strong>觸價（距結算 ≥3 天）：留在當週 <strong>[${curContract.shortCode}]</strong> 改賣出新倉 <strong style="color:var(--primary);">${nextRollStrike} Call (${optionContracts}口)</strong>。<br>
-                  &nbsp;&nbsp;↳ 若在<strong>週二/週三</strong>觸價（距結算 ≤2 天）：直接切換到下週 <strong>[${nextContract.shortCode}]</strong> 往上賣出新倉 <strong style="color:var(--primary);">${nextRollStrike} 或 ${nextRollStrike + rollStep} Call (${optionContracts}口)</strong>，用下週肥美的時間價值補回平倉成本！</div>
-                <div style="color:var(--text-muted); font-size:0.75rem; background:rgba(59,130,246,0.08); padding:4px 7px; border-radius:4px;">💡 <strong>定心丸（忙著開會沒空轉倉會怎樣？）</strong>：完全不會爆倉！因為您底下有 100%+ 的多單（小台/ETF）保護，大盤漲到 ${touchTriggerPrice.toLocaleString()} 時您的多單已大賺逾 20 萬；轉倉只是為了幫多單再多爭取 +${rollStep} 點上漲空間，就算沒空按、直接抱到 ${curContract.md}(週三) 自動結算也一樣是大賺！</div>
+                • <strong>Step 3 (依新合約 DTE 動態往上賣新 Call)</strong>：<br>
+                  &nbsp;&nbsp;↳ <strong>當週剩 ≥3 天（週四／五）</strong>：若同週點數夠補平倉費，可留當週 <strong>[${curContract.shortCode}]</strong> 賣 <strong style="color:var(--primary);">${sameWeekRollStrike} Call</strong>（往上 +${sameWeekStep.toLocaleString()} 點 / +${sameWeekActualPct}%，依剩餘 ${curDteDays} 天動態計算）。<br>
+                  &nbsp;&nbsp;↳ <strong>當週剩 ≤2 天（週一～三）或同週補不回點數（最推薦）</strong>：直接切下週 <strong>[${nextContract.shortCode}]</strong>（新合約剩 ${nextDteDays} 天）賣 <strong style="color:var(--primary);">${nextWeekRollStrike} Call</strong>（往上 +${nextWeekStep.toLocaleString()} 點 / +${nextWeekActualPct}%）。<br>
+                  &nbsp;&nbsp;↳ 🎯 <strong>零成本實戰口訣</strong>：打開下週 <strong>[${nextContract.shortCode}]</strong> 報價，直接挑<strong>「賣出點數 ≥ 剛買回舊 Call 成本」的最遠那一檔</strong>，不倒貼又把天花板推到最安全！</div>
+                <div style="color:var(--text-muted); font-size:0.75rem; background:rgba(59,130,246,0.08); padding:4px 7px; border-radius:4px;">💡 <strong>定心丸（忙著開會沒空轉倉會怎樣？）</strong>：完全不會爆倉！因為您底下有 100%+ 的多單保護，大盤漲到 ${touchTriggerPrice.toLocaleString()} 時多單已先大賺；轉倉只是幫多單多爭取 +${(preferNextNow ? nextWeekStep : sameWeekStep).toLocaleString()} 點上漲空間，沒空按放結算也一樣大賺！</div>
             </div>
         </details>
     `;
@@ -1850,15 +1878,15 @@ function updateRecommendation() {
             ? `建倉賣出 <strong>[${curContract.shortCode}] ${optInfo.strike} Call</strong> (收 <strong>${optInfo.premium} 點</strong>) 後，立即在券商 APP 庫存點平倉掛「<strong style="color:var(--success);">買進平倉限價單 ${tpTargetPts} 點</strong> (同履約價 ${optInfo.strike} Call，殘值 15%)」。成交即入袋 85% 獲利並釋放保證金，空手至原結算日(${curContract.md} 週三)再賣新倉。`
             : `目前 <strong>[${curContract.shortCode}] ${optInfo.strike} Call</strong> 初始權利金 <strong>${optInfo.premium} 點</strong> (&lt;15點)，不掛提前停利單，直接抱到 ${curContract.md}(週三) 結算自動歸零以省下平倉手續費。`;
         rollDescHtml = `
-            <div style="color:var(--text-main); font-weight:600; margin-bottom:4px;">📋 【實戰推薦：85% 提前停利 + 觸價轉倉】操作 SOP（本週期合約：<span style="color:var(--secondary);">${curContract.badgeText}</span>）：</div>
+            <div style="color:var(--text-main); font-weight:600; margin-bottom:4px;">📋 【實戰推薦：85% 提前停利 + 動態觸價轉倉】操作 SOP（本週期合約：<span style="color:var(--secondary);">${curContract.badgeText}</span>｜剩 ${curDteDays} 天）：</div>
             <div><strong>① 提前停利掛單：</strong>${tpRuleText}</div>
-            <div style="margin-top:4px;"><strong>② 防穿價向上轉倉 (Roll Up)：</strong>設定${undLabel}觸價通知 <strong style="color:var(--warning);">${touchTriggerPrice.toLocaleString()}</strong> (履約價 ×99.8%)。一旦急漲觸及：<strong>(1)刪掉 ${tpTargetPts} 點停利單 ➔ (2)買回平倉 [${curContract.shortCode}] ${optInfo.strike} Call ➔ (3)向上賣出新倉 ${nextRollStrike} Call</strong> (若週二/週三觸價則直接改賣下週 <strong>[${nextContract.shortCode}]</strong> 合約)。</div>
+            <div style="margin-top:4px;"><strong>② 防穿價動態轉倉 (Roll Up &amp; Out)：</strong>設${undLabel}鬧鐘 <strong style="color:var(--warning);">${touchTriggerPrice.toLocaleString()}</strong> (履約價 ×99.8%)；觸及時：<strong>刪停利單 ➔ 買回 [${curContract.shortCode}] ${optInfo.strike} Call ➔ 賣新倉 ${primaryRollTargetHtml}</strong>。</div>
             ${rollUpStepGuideHtml}
         `;
         rollSopHtml = `
             <div style="font-size:0.82rem; line-height:1.5; background:rgba(16,185,129,0.08); border-left:3px solid var(--success); padding:6px 8px; border-radius:3px;">
                 🎯 <strong>① 停利掛單 (${curContract.shortCode})：</strong>${optInfo.premium >= 15 ? `於 APP 庫存點 [${optInfo.strike} Call] 按平倉，預掛「<strong style="color:var(--success);">買進平倉 ${tpTargetPts} 點</strong>」(賺 85% 釋放保證金)` : `點數偏小 (&lt;15點)，免掛停利單抱到 ${curContract.md} 結算歸零`}<br>
-                🛡️ <strong>② 防穿價轉倉：</strong>設${undLabel}鬧鐘 <strong style="color:var(--warning);">${touchTriggerPrice.toLocaleString()}</strong>；觸及時：<strong>刪停利單 ➔ 買回平倉 [${curContract.shortCode}] ${optInfo.strike} Call ➔ 向上賣新倉 <span style="color:var(--primary);">${nextRollStrike} Call</span></strong> (週二/三觸價則改賣下週 <strong>${nextContract.shortCode}</strong>)
+                🛡️ <strong>② 動態防穿價轉倉 (HV ${(rollVol * 100).toFixed(0)}%｜剩 ${curDteDays} 天)：</strong>設${undLabel}鬧鐘 <strong style="color:var(--warning);">${touchTriggerPrice.toLocaleString()}</strong>；觸及時買回 <strong>${optInfo.strike}C</strong> ➔ 賣 ${primaryRollTargetHtml}
                 ${rollUpStepGuideHtml}
             </div>
         `;
@@ -1878,13 +1906,15 @@ function updateRecommendation() {
         `;
     } else if (rollDefenseMode === 'roll_up') {
         rollDescHtml = `
-            <div style="color:var(--text-main); font-weight:600; margin-bottom:4px;">📋 【僅啟用防穿價向上轉倉】實戰操作 SOP（合約：<span style="color:var(--secondary);">${curContract.badgeText}</span>）：</div>
+            <div style="color:var(--text-main); font-weight:600; margin-bottom:4px;">📋 【僅啟用動態防穿價轉倉】實戰操作 SOP（合約：<span style="color:var(--secondary);">${curContract.badgeText}</span>｜剩 ${curDteDays} 天）：</div>
             <div><strong>① 平常抱到結算：</strong>賣出 <strong>[${curContract.shortCode}] ${optInfo.strike} Call</strong> 後不掛提前停利單，若未觸價則抱到 ${curContract.md}(週三) 13:30 結算歸零（賺取 100% 權利金並省平倉手續費）。</div>
-            <div style="margin-top:4px;"><strong>② 防穿價向上轉倉 (Roll Up)：</strong>設定${undLabel}觸價通知 <strong style="color:var(--warning);">${touchTriggerPrice.toLocaleString()}</strong>。一旦盤中急漲摸到該價位，立即「<strong>買回平倉 [${curContract.shortCode}] ${optInfo.strike} Call</strong>」並同步「<strong style="color:var(--primary);">向上轉賣 ${nextRollStrike} Call</strong>」。</div>
+            <div style="margin-top:4px;"><strong>② 防穿價動態轉倉 (Roll Up &amp; Out)：</strong>設${undLabel}鬧鐘 <strong style="color:var(--warning);">${touchTriggerPrice.toLocaleString()}</strong>；觸及時買回 <strong>[${curContract.shortCode}] ${optInfo.strike} Call</strong> ➔ 賣 ${primaryRollTargetHtml}。</div>
+            ${rollUpStepGuideHtml}
         `;
         rollSopHtml = `
             <div style="font-size:0.82rem; line-height:1.5; background:rgba(245,158,11,0.08); border-left:3px solid var(--warning); padding:5px 8px; border-radius:3px;">
-                🛡️ <strong>防穿價轉倉 (${curContract.shortCode})：</strong>${undLabel}觸及 <strong style="color:var(--warning);">${touchTriggerPrice.toLocaleString()}</strong> 時，買回 ${optInfo.strike} Call 並轉賣 <strong style="color:var(--primary);">${nextRollStrike} Call</strong>（未觸價則抱到 ${curContract.md} 結算）
+                🛡️ <strong>動態防穿價轉倉 (${curContract.shortCode}｜剩 ${curDteDays} 天)：</strong>${undLabel}觸及 <strong style="color:var(--warning);">${touchTriggerPrice.toLocaleString()}</strong> 時，買回 ${optInfo.strike}C ➔ 賣 ${primaryRollTargetHtml}
+                ${rollUpStepGuideHtml}
             </div>
         `;
     } else {

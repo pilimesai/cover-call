@@ -2137,6 +2137,7 @@ function updateRecommendation() {
                 <div style="color:var(--text-main); font-weight:600; margin-bottom:4px;">📋 【${hedgeMode === 'b5_chip' ? 'B5 雙確認鎖' : 'B5 買進價外 2% Put'} ＋ 美債10Y領口】實戰操作 SOP ${statusTag}：</div>
                 <div><strong>① 開關一（B5 雙確認鎖｜8.5年回測省 37% 保費）：</strong>當 <strong>MA5 &lt; MA21 且 外資總淨多口數 ≤ 0</strong> 首次轉紅燈時，立即買進 <strong>${optionContracts} 口</strong> 台指周選價外 2% Put（今日對照：<strong style="color:var(--danger);">[${weeklyPutContract.shortCode}] ${putK2} Put</strong>，${weeklyPutContract.md}結算），並<strong>每週續滾直到紅燈解除</strong>；若外資仍淨多 &gt; 0，暫緩不追買天價 Put。</div>
                 <div style="margin-top:4px;"><strong>② 開關二（美債10Y 動態領口｜30年/14年實測）：</strong>只要美債10Y 觸發紅燈（20日急升 ≥ +40bp、或超年線 ≥ +60bp 且 20日 ≥ +20bp、或 ≥ 5.0% 且 20日 ≥ +20bp），<strong>不論均線多空</strong>，直接將賣 Call 調整為 <strong>max(+2%, Delta 0.20)（今日：${callK2Top} Call｜${collarCallTag}）</strong>並買進 <strong>-2% Put（${putK2} Put）</strong>（低波動維持 +2% 省保費，高波動自動退開防軋飛），續滾至紅燈解除！</div>
+                <div style="margin-top:4px; color:var(--text-muted); font-size:0.78rem;">📅 <strong>週中翻燈＆下單原則：</strong>原則每週三換倉調整；週四/五剛翻紅可只加買「當週」Put、週一/二忍到週三，週中絕不重賣舊 Call；持 Put 遇週四～一紅轉綠可提前賣回殘值（單式單分開下即可）。<button type="button" class="cc-ts-sop-btn" style="margin-left:6px;" onclick="openCcSopModal()">📖 完整 SOP</button></div>
             `;
         } else if (hedgeMode === 'b3') {
             hedgeModeDescEl.innerHTML = `
@@ -2358,6 +2359,26 @@ function updateRecommendation() {
             subStr = `均線與外資雙翻空，但你目前選擇「不避險」；建議可切換為「B5 雙鎖」保護大幅回撤。`;
             bpPillTxt = '🛡️ 未啟用避險';
             bpPillCls = 'cc-ts-pill is-yellow';
+        }
+
+        // Concise weekday-aware mid-week flip hint (ONLY shown during fresh flip Day 1~3, zero extra clutter)
+        if (ccLightMeta && ccLightMeta.isFreshFlip && effectiveRow && effectiveRow.date) {
+            const dow = new Date(`${effectiveRow.date}T12:00:00`).getDay();
+            if (ccLightMeta.tone === 'red') {
+                if (dow === 3) {
+                    subStr += '｜📅 今日週三換倉日，直接照上方配置進場';
+                } else if (dow === 4 || dow === 5) {
+                    subStr += `｜📅 週中翻紅：舊 Call 不動，僅加買「當週」${putK2Top}P 補半週缺口`;
+                } else if (dow === 1 || dow === 2) {
+                    subStr += '｜📅 週一／二翻紅：舊 Call 不動，建議忍到週三換倉再買 Put（免追貴 IV）';
+                }
+            } else if (ccLightMeta.tone === 'green' && ccLightMeta.prevTone === 'red') {
+                if (dow === 4 || dow === 5 || dow === 1) {
+                    subStr += '｜📅 距結算 ≥2 天：手上有 Put 可趁早賣回回收殘值';
+                } else if (dow === 2 || dow === 3) {
+                    subStr += '｜📅 臨近週三結算：剩餘 Put 殘值低可放著歸零';
+                }
+            }
         }
 
         ccBanner.className = `cc-top-signal-banner ${topTone}${ccLightMeta && ccLightMeta.isFreshFlip ? ' is-fresh-flip' : ''}`;
@@ -5115,3 +5136,20 @@ window.addEventListener('DOMContentLoaded', () => {
         window.pollMegaLiveCC();
     }, 5000);
 })();
+
+window.openCcSopModal = function () {
+    const m = document.getElementById('cc-sop-modal');
+    if (m) m.classList.add('is-open');
+};
+
+window.closeCcSopModal = function () {
+    const m = document.getElementById('cc-sop-modal');
+    if (m) m.classList.remove('is-open');
+};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const m = document.getElementById('cc-sop-modal');
+        if (m && m.classList.contains('is-open')) m.classList.remove('is-open');
+    }
+});

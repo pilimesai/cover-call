@@ -10,13 +10,13 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=58">
     <link rel="manifest" href="manifest.json?v=58">
     <meta name="theme-color" content="#121826">
-    <meta name="app-version" content="172">
+    <meta name="app-version" content="173">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="槓桿收租術">
     <meta property="og:title" content="槓桿收租術 | 融資 × Covered Call 雙重奏">
     <meta property="og:image" content="assets/app-banner.jpg?v=58">
-    <link rel="stylesheet" href="index.css?v=155">
+    <link rel="stylesheet" href="index.css?v=156">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,6 +117,7 @@
                 <div class="cc-ts-kicker">
                     <span>🚦 Covered Call 當下燈號 ＆ 推薦操作（看這排就好）</span>
                     <span id="cc-ts-transition" class="cc-ts-transition hidden"></span>
+                    <button type="button" id="btn-cc-sop-modal" class="cc-ts-sop-btn" onclick="openCcSopModal()" title="查看三燈切換、週中翻燈處置與下單保證金速查">📖 操作 SOP</button>
                 </div>
                 <div class="cc-ts-main" id="cc-ts-main">⏳ 正在計算 Covered Call 最新燈號與操作建議...</div>
                 <div class="cc-ts-sub" id="cc-ts-sub">自動整合均線（MA5 vs MA21）、外資選擇權籌碼、美債10Y殖利率與最佳賣出履約價</div>
@@ -845,8 +846,47 @@
     <div id="hero-banner-modal" class="hero-banner-modal" onclick="this.style.display='none'">
         <img src="assets/app-banner.jpg?v=58" alt="槓桿收租術：融資 × Covered Call 雙重奏">
     </div>
+    <div id="cc-sop-modal" class="cc-sop-modal" role="dialog" aria-modal="true" aria-labelledby="cc-sop-modal-title" onclick="if(event.target===this) closeCcSopModal()">
+        <div class="cc-sop-dialog">
+            <div class="cc-sop-header">
+                <h3 id="cc-sop-modal-title">📖 Covered Call 燈號換倉 ＆ 週中翻燈實戰 SOP</h3>
+                <button type="button" class="cc-sop-close" onclick="closeCcSopModal()" aria-label="關閉">✕</button>
+            </div>
+            <div class="cc-sop-body">
+                <div class="cc-sop-sec">
+                    <h4>🚦 1. 三燈標準動作（每週三換倉基準）</h4>
+                    <ul>
+                        <li><strong class="sop-green">🟢 綠燈（正常收租）</strong>：維持多單 ＋ 賣出預設價外 Call（約 <code>+5%</code>），<strong>免買 Put</strong>。</li>
+                        <li><strong class="sop-yellow">🟡 黃燈（單均線翻空或 10Y 逼近 5%）</strong>：照常賣 Call，<strong>暫緩不追買貴 Put</strong>，盯緊翻紅門檻。</li>
+                        <li><strong class="sop-red">🔴 紅燈（OR 雙開關任一觸發）</strong>：
+                            <br>• <strong>開關一（B5 雙鎖：MA5 &lt; MA21 且外資淨多 ≤ 0）</strong>：原賣 Call ＋ 加買 <code>-2%</code> 週 Put。
+                            <br>• <strong>開關二（美債 10Y 失控：20日≥+40bp / 超年線≥+60bp且20日≥+20bp / ≥5%且20日≥+20bp）</strong>：不論均線多空，改切<strong>動態領口</strong>「賣 <code>max(+2%, Delta 0.20)</code> Call（上限 +4.5%）＋ 買 <code>-2%</code> 週 Put」。
+                            <br>• <strong>關鍵紀律</strong>：看到 <code>🆕 剛轉紅燈</code> 第 1 週立刻上線，且 <code>🔒 紅燈持續</code> 期間<strong>每週續滾，絕不中途拆氣囊</strong>，直到翻綠／黃解除。
+                        </li>
+                    </ul>
+                </div>
+                <div class="cc-sop-sec">
+                    <h4>📅 2. 還沒到週三就翻燈怎麼辦？（8.5 年每日真實回測結論）</h4>
+                    <ul>
+                        <li><strong>平常心原則</strong>：每週三換倉調整一次最穩（8.5 年報酬 <code>+242.4%</code>，優於週中盲目追買）。</li>
+                        <li><strong>週四／週五剛翻紅（距結算 3～4 天）</strong>：若遇突發急殺擔心撐不到週三，<strong>只加買「當週 -2% Put」</strong>補半週空窗（長期近乎零成本，曾擋下 2018/10、2021/05 週中閃崩）。</li>
+                        <li><strong>週一尾盤／週二才翻紅（剩 1～2 天）</strong>：<strong>忍到週三換倉再買</strong>，切忌週二高 IV 時提早買下週貴 Put。</li>
+                        <li><strong>週中絕不動舊 Call（鐵律）</strong>：原本賣的 Call 放著歸零或觸發 85% 停利即可，<strong>千萬別週中平倉舊 Call 重賣近價領口</strong>（回測多吃兩次滑價倒虧 <code>-17.6%</code>），領口 Call 一律等週三切換。</li>
+                        <li><strong>週中紅轉綠（週四～週一、距結算 ≥ 2 天）</strong>：手上若有 Put，<strong>直接賣出回收殘值</strong>（8.5 年累計多賺 <code>+10.1%</code>）；週二剩 1 天殘值極低則放著歸零。</li>
+                    </ul>
+                </div>
+                <div class="cc-sop-sec">
+                    <h4>🧾 3. 下單方式 ＆ 省保證金技巧（免用選擇權組合單）</h4>
+                    <ul>
+                        <li><strong>分兩筆單式單（ROD）</strong>：期交所複式單不支援不同履約價「賣 Call ＋ 買 Put」且只能掛 IOC；拆單 <strong>① 先掛 ROD 賣 Call</strong> → 成交後 <strong>② 再買 Put</strong>，滑價小、週中提前平單腳也免做部位拆解。</li>
+                        <li><strong>期貨多單省保證金</strong>：底層若為同帳號大／小／微台期貨多單，成交後執行<strong>「期貨多單 ＋ 賣 Call」部位組合</strong>（1 大台配 1～4 口 TXO、1 小台配 1 口、5 微台配 1 口），賣 Call 直接免收 A/B 值保證金；若底層是現股 ETF（0050／00981A），賣 Call 須於期貨戶留足保證金。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
     <script src="calendar-spread/engine.js?v=156"></script>
-    <script src="app.js?v=172"></script>
+    <script src="app.js?v=173"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

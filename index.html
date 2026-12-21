@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=58">
     <link rel="manifest" href="manifest.json?v=58">
     <meta name="theme-color" content="#121826">
-    <meta name="app-version" content="176">
+    <meta name="app-version" content="177">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="槓桿收租術">
@@ -78,7 +78,7 @@
                 🎣 連續 IOC 釣魚 (程式交易)
             </button>
             <button type="button" role="tab" aria-selected="false" id="main-tab-btn-txs" class="main-tab-btn" onclick="switchMainTab('txspread')">
-                ⚖️ 大小微台收斂 (程式交易)
+                🚨 大小微台 7/3 警報
             </button>
             <button type="button" role="tab" aria-selected="false" id="main-tab-btn-ssf" class="main-tab-btn" onclick="switchMainTab('ssfarb')">
                 💎 個股期正價差
@@ -775,9 +775,9 @@
 
     <div id="tab-pane-txspread" class="arb-tab-pane hidden">
         <div class="arb-toolbar">
-            <span class="arb-toolbar-title">⚖️ 大小微台收斂 (程式交易)：雙段開盤黃金視窗（試撮 ＋ 開盤後 60 秒 ＋ 09:00 現貨）× 兆豐即時監控</span>
+            <span class="arb-toolbar-title">🚨 大小微台 7/3 異常脫鉤警報：五檔實鎖 ≥ 25 點且持續 ≥ 3 秒（手動部位互抵）× 兆豐即時監控</span>
         </div>
-        <iframe id="txspread-frame" data-src="./tx-spread/index.html?v=169" title="大小微台收斂 (程式交易)" class="arb-iframe"></iframe>
+        <iframe id="txspread-frame" data-src="./tx-spread/index.html?v=177" title="大小微台 7/3 異常脫鉤警報" class="arb-iframe"></iframe>
     </div>
 
     <div id="tab-pane-ssfarb" class="arb-tab-pane hidden">

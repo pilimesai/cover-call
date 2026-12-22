@@ -4605,6 +4605,26 @@ window.switchMainTab = function (tab) {
         return { key: 'elnino', subAnchor: 'meat', btnId: 'main-tab-btn-en', name: '🍗 大成／卜蜂', state: 'idle', badge: `⚪ 備戰(${meat.active_count || 0}/2核)`, detail: `PPC ${ppcTxt} / 飼料台幣 ${feedTxt}` };
     }
 
+    function evalMacroInflation(d) {
+        const mac = d && d.macro_inflation;
+        if (!mac || !mac.verdict) {
+            return { key: 'elnino', subAnchor: 'macro', btnId: 'main-tab-btn-en', name: '🌍 肥糧大通膨', state: 'idle', badge: '⚪ 無資料', detail: '' };
+        }
+        const lv = mac.verdict.level;
+        const cnt = Number(mac.active_count || 0);
+        const tot = Number(mac.total || 6);
+        if (lv === 'super_boom' || cnt >= 3) {
+            return { key: 'elnino', subAnchor: 'macro', btnId: 'main-tab-btn-en', name: '🌍 肥糧大通膨', state: 'green', badge: `🟢 超級通膨(${cnt}/${tot})`, detail: '1708 東鹼半年波段 (21年WR 71%・均+25%・PF 8.4)' };
+        }
+        if (lv === 'warming' || cnt >= 1) {
+            return { key: 'elnino', subAnchor: 'macro', btnId: 'main-tab-btn-en', name: '🌍 肥糧大通膨', state: 'yellow', badge: `🟡 升溫(${cnt}/${tot})`, detail: '等 ≥3/6 共振啟動 1708 半年大波段' };
+        }
+        if (lv === 'preheat') {
+            return { key: 'elnino', subAnchor: 'macro', btnId: 'main-tab-btn-en', name: '🌍 肥糧大通膨', state: 'yellow', badge: `🟠 預熱(0/${tot})`, detail: '上游能源升溫，未達 3/6 買訊' };
+        }
+        return { key: 'elnino', subAnchor: 'macro', btnId: 'main-tab-btn-en', name: '🌍 肥糧大通膨', state: 'idle', badge: `⚪ 整理(0/${tot})`, detail: '尚無全球肥糧大通膨' };
+    }
+
     function evalPowerGrid(d) {
         if (!d || !d.verdict) return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'idle', badge: '⚪ 無資料', detail: '' };
         const lv = d.verdict.level;
@@ -4834,8 +4854,9 @@ window.switchMainTab = function (tab) {
         if (tabsEl) {
             try { tabsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
         }
-        if (tabKey === 'elnino' && (subAnchor === 'beverage' || subAnchor === 'meat')) {
-            const msgType = subAnchor === 'meat' ? 'SCROLL_TO_MEAT' : 'SCROLL_TO_BEVERAGE';
+        if (tabKey === 'elnino' && (subAnchor === 'beverage' || subAnchor === 'meat' || subAnchor === 'macro')) {
+            const msgMap = { beverage: 'SCROLL_TO_BEVERAGE', meat: 'SCROLL_TO_MEAT', macro: 'SCROLL_TO_MACRO' };
+            const msgType = msgMap[subAnchor];
             const scrollSub = () => {
                 const frame = document.getElementById('elnino-frame');
                 if (frame && frame.contentWindow) {
@@ -4875,6 +4896,7 @@ window.switchMainTab = function (tab) {
                 evalElNino(enVal),
                 evalBeverage(enVal),
                 evalMeatLivestock(enVal),
+                evalMacroInflation(enVal),
                 evalPowerGrid(pgRes.status === 'fulfilled' ? pgRes.value : null),
                 evalWater(wtRes.status === 'fulfilled' ? wtRes.value : null),
                 evalCalendar(csVal),

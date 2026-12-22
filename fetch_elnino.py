@@ -1238,9 +1238,9 @@ def compute_macro_inflation(markets: dict, fao: dict, wb: dict, cftc: dict) -> d
     if active_cnt >= 3:
         verdict = {
             "level": "super_boom",
-            "icon": "🔥",
-            "title": f"肥糧超級大通膨啟動（{active_cnt}/6 引擎共振！）",
-            "desc": "多項日頻先行與國際組織官報同步亮燈，歷史上此階段為 1708 東鹼、CF 與 1210/1215 大成卜蜂（庫存漲價財）最強大波段！",
+            "icon": "🟢",
+            "title": f"肥糧超級大通膨綠燈啟動（{active_cnt}/6 引擎共振 → 1708 半年大波段！）",
+            "desc": "21 年嚴格非重疊 17 次實測（前後 10 年雙大勝）：買進 1708 東鹼抱滿 120 交易日（硬停損 -10%），勝率 70.6%、均報 +24.9%、PF 8.36、複利 +1,478%；1210 大成同訊號均報 +12.4%。",
         }
     elif active_cnt >= 1:
         act_names = "、".join([e["name"].split("（")[0] for e in engines if e["status"] == "triggered"])

@@ -1058,19 +1058,19 @@
       const pill = document.getElementById('macro-action-pill');
       const sec = document.getElementById('macro-inflation-section');
       const pillStyles = {
-        super_boom: 'bg-rose-500/30 text-rose-200 border-rose-400/90',
+        super_boom: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/90',
         warming:    'bg-amber-500/25 text-amber-200 border-amber-400/80',
         preheat:    'bg-orange-500/25 text-orange-200 border-orange-400/80',
         calm:       'bg-slate-800 text-slate-300 border-slate-600',
       };
       const secBorder = {
-        super_boom: 'border-rose-500/70',
+        super_boom: 'border-emerald-500/70',
         warming:    'border-amber-500/50',
         preheat:    'border-orange-500/45',
         calm:       'border-[var(--border)]',
       };
       const labelMap = {
-        super_boom: `🔥 超級通膨 (${macro.active_count}/${macro.total})`,
+        super_boom: `🟢 超級通膨買訊 (${macro.active_count}/${macro.total})`,
         warming:    `🟡 局部升溫 (${macro.active_count}/${macro.total})`,
         preheat:    `🟠 上游預熱 (0/${macro.total})`,
         calm:       `⚪ 整理期 (0/${macro.total})`,
@@ -1257,6 +1257,9 @@
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else if (ev && ev.data && ev.data.type === 'SCROLL_TO_MEAT') {
         const el = document.getElementById('meat-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (ev && ev.data && ev.data.type === 'SCROLL_TO_MACRO') {
+        const el = document.getElementById('macro-inflation-section');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else if (ev && ev.data && ev.data.type === 'AUTO_REFRESH_DATA') {
         autoRefresh(!!ev.data.force);

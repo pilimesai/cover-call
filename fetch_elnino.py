@@ -4,7 +4,8 @@ fetch_elnino.py (Zero-Noise Production Version)
 Tracks:
 1) Backtest-validated leading indicators & filters for 1708.TW (東鹼)
 2) 21-year backtest-validated El Niño Summer Beverage stocks (1216 統一 / 2912 統一超 / 1217 愛之味)
-3) TWSE official monthly revenue YoY and NOAA CPC ENSO climate index.
+3) 21-year backtest-validated Meat Shortage & Feed-Inflation Livestock radar (1210 大成 / 1215 卜蜂)
+4) TWSE official monthly revenue YoY and NOAA CPC ENSO climate index.
 Outputs data/elnino_tracker.json.
 """
 
@@ -42,6 +43,18 @@ TICKER_GROUPS = {
         {"symbol": "1216.TW", "name": "統一 (1216)",   "sub": "酷夏主帥：飲料＋除息（21年 4/1→7/31 勝率 86%～90%）", "unit": "TWD", "role": "bev_king"},
         {"symbol": "2912.TW", "name": "統一超 (2912)", "sub": "超商龍頭：強聖嬰隔夏 3～7 月 3/3 全勝 (+18.6%)",    "unit": "TWD", "role": "bev_core"},
         {"symbol": "1217.TW", "name": "愛之味 (1217)", "sub": "聖嬰奇兵：僅限聖嬰隔年 5～7 月（勝率 86%、均報 +22%）", "unit": "TWD", "role": "bev_elnino"},
+    ],
+    "livestock_tw": [
+        {"symbol": "1210.TW", "name": "大成 (1210)", "sub": "飼料＋白肉雞雙龍頭（21年雙核 WR 83.3%、60日 +9.9%、PF 15.0）", "unit": "TWD", "role": "meat_core"},
+        {"symbol": "1215.TW", "name": "卜蜂 (1215)", "sub": "高彈性白肉雞／飼料同業（同雙核訊號 60日均報 +12.3%）",          "unit": "TWD", "role": "meat_peer"},
+    ],
+    "livestock_us": [
+        {"symbol": "PPC",   "name": "Pilgrim's Pride", "sub": "美股白肉雞龍頭（燈1缺肉先行｜3M ≥ +10% 觸發）",      "unit": "USD", "role": "meat_lead"},
+        {"symbol": "ZC=F",  "name": "CBOT 玉米期貨",    "sub": "飼料主原料（與豆粉＋台幣構成燈2台幣飼料成本）",      "unit": "USc", "role": "feed_lead"},
+        {"symbol": "ZM=F",  "name": "CBOT 豆粉期貨",    "sub": "高蛋白飼料主原料（成本加成＋低價庫存紅利核心）",      "unit": "USD", "role": "feed_lead"},
+        {"symbol": "ZS=F",  "name": "CBOT 黃豆期貨",    "sub": "黃豆基準對照（2016 漲庫存 vs 2024 跌價損）",        "unit": "USc", "role": "feed_ref"},
+        {"symbol": "TWD=X", "name": "美元／台幣",       "sub": "進口穀物匯率因子（台幣貶值推升本土飼料報價）",       "unit": "TWD", "role": "fx_ref"},
+        {"symbol": "HE=F",  "name": "CME 瘦豬期貨",     "sub": "美豬參考（台豬封閉內需，領先度遠低於白肉雞 PPC）",   "unit": "USc", "role": "meat_ref"},
     ],
 }
 
@@ -164,7 +177,7 @@ def fetch_markets() -> dict:
 
     tw_codes = {
         item["symbol"].replace(".TW", "")
-        for grp_name in ("core_tw", "beverage_tw")
+        for grp_name in ("core_tw", "beverage_tw", "livestock_tw")
         for item in TICKER_GROUPS[grp_name]
     }
     tw_rev_map = fetch_twse_revenues(tw_codes)
@@ -619,19 +632,275 @@ def compute_beverage_summer(markets: dict, enso: dict) -> dict:
     }
 
 
+def compute_meat_livestock(markets: dict, enso: dict) -> dict:
+    """
+    21-year (2005-2026, 5,401 trading days) backtest-validated Meat Shortage & Feed-Inflation
+    dual-core strategy for 1210.TW (大成) & 1215.TW (卜蜂):
+    - Core Light 1: PPC (US broiler chicken leader) 3M >= +10.0%
+    - Core Light 2: Feed_TWD_3M = 0.5*ZC=F_3M + 0.5*ZM=F_3M + TWD=X_3M >= 0.0%
+      (Counter-intuitive: DaChan >50% revenue is cost-plus feed with 2-3M low-cost inventory ->
+       feed inflation boosts gross margin; feed deflation <= -12% drops WR to 40.7% / PF 0.59!)
+    - Dual-Core (42 non-overlapping 60d trades, 21 H1 + 21 H2):
+      1210 大成 WR 83.3%, avg +9.9%, worst -7.5%, Alpha +4.5%, PF 15.00;
+      1215 卜蜂 avg +12.3% on the exact same signal.
+    - Seasonality: 4-7M golden window (WR 76.2%, +13.2%; with Feed_TWD>=0% -> 83.3%);
+      avoid fresh entries in Aug (-0.88%) & Oct (-2.27%, WR 40.9%).
+    """
+    now = datetime.now(TZ_TW)
+    yr, mon = now.year, now.month
+
+    by_sym = {x["symbol"]: x for grp in markets.values() for x in grp}
+
+    def get_3m(sym):
+        it = by_sym.get(sym)
+        return it["ret_3m"] if (it and it.get("ret_3m") is not None) else None
+
+    ppc_3m = get_3m("PPC")
+    zc_3m = get_3m("ZC=F")
+    zm_3m = get_3m("ZM=F")
+    zs_3m = get_3m("ZS=F")
+    twd_3m = get_3m("TWD=X")
+    he_3m = get_3m("HE=F")
+
+    soy_proxy = zm_3m if zm_3m is not None else zs_3m
+    if zc_3m is not None and soy_proxy is not None and twd_3m is not None:
+        feed_twd_3m = round(0.5 * zc_3m + 0.5 * soy_proxy + twd_3m, 2)
+    else:
+        feed_twd_3m = None
+
+    # Core Light 1: PPC 3M >= +10%
+    if ppc_3m is not None and ppc_3m >= 10.0:
+        ppc_st = "triggered"
+    elif ppc_3m is not None and ppc_3m >= 5.0:
+        ppc_st = "near"
+    else:
+        ppc_st = "idle"
+
+    # Core Light 2: Feed_TWD_3M >= 0%
+    if feed_twd_3m is not None and feed_twd_3m >= 0.0:
+        feed_st = "triggered"
+    elif feed_twd_3m is not None and feed_twd_3m >= -3.0:
+        feed_st = "near"
+    else:
+        feed_st = "idle"
+
+    ppc_str = f"{ppc_3m:+.1f}%" if ppc_3m is not None else "--"
+    feed_str = f"{feed_twd_3m:+.1f}%" if feed_twd_3m is not None else "--"
+    he_str = f"{he_3m:+.1f}%" if he_3m is not None else "--"
+    zc_str = f"{zc_3m:+.1f}%" if zc_3m is not None else "--"
+    zm_str = f"{zm_3m:+.1f}%" if zm_3m is not None else "--"
+    twd_str = f"{twd_3m:+.1f}%" if twd_3m is not None else "--"
+
+    triggers = [
+        {
+            "id": "ppc_lead",
+            "symbol": "PPC",
+            "name": "🍗 燈1：美股白肉雞龍頭 (PPC) 3M ≥ +10%",
+            "status": ppc_st,
+            "current": ppc_str,
+            "threshold": "≥ +10.0%",
+            "detail": f"Pilgrim's Pride 3M {ppc_str}（對照：CME 瘦豬 HE=F 3M {he_str}）",
+            "backtest": "21年回測證明台灣白肉雞種雞仰賴美國進口，PPC 遠比美豬更能領先大成／卜蜂獲利週期",
+        },
+        {
+            "id": "feed_twd",
+            "symbol": "FEED_TWD",
+            "name": "🌽 燈2：台幣飼料成本指數 3M ≥ 0%",
+            "status": feed_st,
+            "current": feed_str,
+            "threshold": "≥ 0.0%",
+            "detail": f"玉米 {zc_str} × 0.5 ＋ 豆粉 {zm_str} × 0.5 ＋ 美元台幣 {twd_str}",
+            "backtest": "大成逾半營收為飼料（成本加成＋2～3月低價庫存）；飼料漲 ≥+15% 勝率 67.7% / PF 3.56；大跌 ≤-12% 勝率僅 40.7% / PF 0.59",
+        },
+    ]
+
+    # Climate boost from NOAA ONI (same zero-lookahead winter peak as beverage_summer)
+    oni_hist = (enso or {}).get("oni_history") or []
+    target_summer_year = yr if mon <= 8 else (yr + 1)
+    winter_vals = []
+    for row in oni_hist:
+        ry, rs, ra = row.get("year"), row.get("season"), row.get("anom")
+        if ra is None:
+            continue
+        if (ry == target_summer_year - 1 and rs in ("SON", "OND", "NDJ")) or (ry == target_summer_year and rs == "DJF"):
+            winter_vals.append((ra, f"{ry} {rs}"))
+
+    if winter_vals:
+        winter_peak_oni, winter_peak_label = max(winter_vals, key=lambda x: x[0])
+    else:
+        lat = (enso or {}).get("latest_oni") or {}
+        winter_peak_oni = float(lat.get("anom") or 0.0)
+        winter_peak_label = lat.get("label") or "--"
+
+    if winter_peak_oni >= 1.5:
+        climate_tier = "super_elnino"
+        climate_badge = f"🔥 超級聖嬰 ({winter_peak_oni:+.2f}°C)｜利多 {target_summer_year} 酷夏缺肉"
+        climate_short = f"目前處超級聖嬰 ({winter_peak_label} {winter_peak_oni:+.2f}°C)，歷史上聖嬰隔夏（5～8月）大成均報 +15.8%／卜蜂 +21.0%，但須等飼料止跌翻正才具爆發力。"
+    elif winter_peak_oni >= 0.5:
+        climate_tier = "elnino"
+        climate_badge = f"☀️ 聖嬰氣候 ({winter_peak_oni:+.2f}°C)｜{target_summer_year} 夏季加分"
+        climate_short = f"聖嬰背景 ({winter_peak_label} {winter_peak_oni:+.2f}°C) 對 {target_summer_year} 酷夏肉價有利，留意 4～7 月雙核是否亮燈。"
+    elif winter_peak_oni <= -0.5:
+        climate_tier = "lanina"
+        climate_badge = f"❄️ 反聖嬰 ({winter_peak_oni:+.2f}°C)｜利多 11～3 月寒冬"
+        climate_short = f"反聖嬰寒冬背景 ({winter_peak_label} {winter_peak_oni:+.2f}°C) 歷史 11～3 月大成 WR 72.7% (+11.7%)、卜蜂 WR 81.8% (+13.7%)。"
+    else:
+        climate_tier = "neutral"
+        climate_badge = f"🌤️ 中性氣候 ({winter_peak_oni:+.2f}°C)"
+        climate_short = "中性氣候下完全依雙核燈號（PPC 缺肉 ＋ 台幣飼料翻正）紀律操作。"
+
+    # Seasonality filter
+    if mon in (4, 5, 6, 7):
+        season_type = "golden"
+        season_badge = f"🌟 旺季黃金窗（{mon}月｜21年 4→7月 WR 76.2%、大成 +13.2%）"
+    elif mon in (8, 10):
+        season_type = "off_season"
+        season_badge = f"🔴 季節死穴（{mon}月勿追新倉｜10月 WR 僅 40.9%）"
+    elif mon in (11, 12, 1, 2, 3):
+        season_type = "winter"
+        season_badge = f"❄️ 冬春備貨期（{mon}月｜4月旺季前哨）"
+    else:
+        season_type = "neutral"
+        season_badge = f"🟡 過渡月份（{mon}月｜待雙核或 11 月）"
+
+    active_cnt = sum(1 for t in triggers if t["status"] == "triggered")
+    near_cnt = sum(1 for t in triggers if t["status"] == "near")
+    dual_triggered = (ppc_st == "triggered" and feed_st == "triggered")
+    is_golden_feed = (season_type == "golden" and mon in (4, 5, 6) and feed_st == "triggered")
+
+    if dual_triggered and season_type == "off_season":
+        verdict = {
+            "level": "off_season_block",
+            "icon": "🔴",
+            "title": f"雙核雖亮但正值 {mon} 月歷史淡季死穴，暫緩新進場",
+            "desc": "21 年實測 8 月（-0.88%）與 10 月（-2.27%、WR 40.9%）為大成最弱月份，除息貼息與中秋後拉回風險高，建議觀望待 11 月或隔年 4 月。",
+        }
+    elif dual_triggered:
+        verdict = {
+            "level": "dual_buy",
+            "icon": "🟢",
+            "title": "雙核買進觸發：美股白肉雞 (PPC) ＋ 台幣飼料成本雙亮燈！",
+            "desc": "21 年非重疊 42 次實測（前後 10 年各 21 次皆穩賺）：1210 大成 60 日勝率 83.3%、均報 +9.9%、最差 -7.5%、PF 15.0；1215 卜蜂同訊號均報 +12.3%。抱滿 60 交易日、硬停損守 -8%。",
+        }
+    elif is_golden_feed:
+        verdict = {
+            "level": "single_watch",
+            "icon": "🟡",
+            "title": f"旺季飼料翻正觀察（{mon}月黃金窗 ＋ 飼料台幣 {feed_str} ≥ 0%）",
+            "desc": "21 年實測 4～6 月搭配飼料台幣 ≥ 0% 勝率 83.3%（均報 +9.6%、Alpha +7.0%）；可先列優先觀察或輕倉試單，待 PPC 3M 破 +10% 升級雙核綠燈。",
+        }
+    elif active_cnt == 1:
+        act_name = "PPC 白肉雞" if ppc_st == "triggered" else "台幣飼料成本"
+        wait_name = "台幣飼料 3M ≥ 0%" if ppc_st == "triggered" else "PPC 3M ≥ +10%"
+        verdict = {
+            "level": "single_watch",
+            "icon": "🟡",
+            "title": f"單核亮燈觀察（僅 {act_name} 達標，等 {wait_name} 共振）",
+            "desc": f"目前 PPC 3M {ppc_str}、飼料台幣 3M {feed_str}。單核訊號容易遇假反彈，建議等兩燈共振（WR 83.3% / PF 15.0）再重倉出手。",
+        }
+    elif near_cnt >= 1:
+        verdict = {
+            "level": "watch",
+            "icon": "👀",
+            "title": "預備觀察：缺肉或飼料指標逼近觸發門檻",
+            "desc": f"目前 PPC 3M {ppc_str}、飼料台幣 3M {feed_str}。{climate_short}",
+        }
+    else:
+        verdict = {
+            "level": "idle",
+            "icon": "⚪",
+            "title": "觀望備戰中（0/2 核亮燈）：等 PPC 3M ≥ +10% ＋ 飼料台幣 3M 翻正",
+            "desc": f"目前 PPC 3M {ppc_str}、飼料台幣 3M {feed_str}。{climate_short}切記飼料報價大跌期（≤ -12%）易提庫存跌價損失，不提前搶跑。",
+        }
+
+    # Stock cards (1210 & 1215)
+    cards = []
+    stock_defs = [
+        (
+            "1210.TW",
+            "🏆 穩健主帥（飼料＋白肉雞一條龍）",
+            "雙核共振 WR 83.3%｜60日均報 +9.9%｜最差 -7.5%｜PF 15.0（H1 +12.3% / H2 +7.5%）",
+            "4→7月黃金窗 21年 WR 76.2% (+13.2%)；聖嬰隔夏 5→8月 +15.8%",
+        ),
+        (
+            "1215.TW",
+            "🚀 高彈副帥（白肉雞＆飼料高 Beta）",
+            "同雙核訊號 60日均報 +12.3%（波動與爆發力均高於大成）",
+            "4→7月黃金窗 21年 +18.1%；聖嬰隔夏 5→8月 +21.0%｜反聖嬰冬 WR 81.8%",
+        ),
+    ]
+    for sym, role_title, stats_dual, stats_season in stock_defs:
+        it = by_sym.get(sym)
+        if not it:
+            continue
+        above = bool(it.get("above_ma60"))
+        if verdict["level"] == "off_season_block":
+            c_st, c_badge = "block", f"🔴 {mon}月淡季避開"
+        elif verdict["level"] == "dual_buy":
+            c_st, c_badge = "buy", ("🟢 雙核買進(季線上)" if above else "🟢 雙核買進(季線下)")
+        elif verdict["level"] in ("single_watch", "watch"):
+            c_st, c_badge = "watch", ("🟡 觀察(站季線)" if above else "🟡 觀察(季線下)")
+        else:
+            c_st, c_badge = "idle", ("⚪ 備戰(站季線)" if above else "⚪ 備戰(季線下)")
+
+        cards.append({
+            "symbol": sym,
+            "name": it["name"],
+            "role_title": role_title,
+            "status": c_st,
+            "badge": c_badge,
+            "price": it.get("price"),
+            "ma60": it.get("ma60"),
+            "bias_ma60": it.get("bias_ma60"),
+            "above_ma60": above,
+            "ret_1m": it.get("ret_1m"),
+            "ret_3m": it.get("ret_3m"),
+            "rev_ym": it.get("rev_ym"),
+            "rev_yoy": it.get("rev_yoy"),
+            "rev_cum_yoy": it.get("rev_cum_yoy"),
+            "stats_dual": stats_dual,
+            "stats_season": stats_season,
+        })
+
+    return {
+        "ppc_3m": ppc_3m,
+        "feed_twd_3m": feed_twd_3m,
+        "zc_3m": zc_3m,
+        "zm_3m": zm_3m,
+        "zs_3m": zs_3m,
+        "twd_3m": twd_3m,
+        "he_3m": he_3m,
+        "active_count": active_cnt,
+        "near_count": near_cnt,
+        "total": len(triggers),
+        "dual_triggered": dual_triggered,
+        "climate_tier": climate_tier,
+        "climate_badge": climate_badge,
+        "winter_peak_oni": round(winter_peak_oni, 2),
+        "winter_peak_label": winter_peak_label,
+        "season_type": season_type,
+        "season_badge": season_badge,
+        "verdict": verdict,
+        "triggers": triggers,
+        "cards": cards,
+    }
+
+
 def main():
     print("Fetching NOAA ENSO background index...")
     enso = fetch_noaa_enso()
-    print("Fetching 12 core tickers (US/TW 1708 + Beverage trio) + TWSE monthly revenues...")
+    print("Fetching 20 core tickers (US/TW 1708 + Beverage trio + Meat/Feed livestock) + TWSE monthly revenues...")
     markets = fetch_markets()
     leading_1708 = compute_leading_1708(markets)
     beverage_summer = compute_beverage_summer(markets, enso)
+    meat_livestock = compute_meat_livestock(markets, enso)
 
     payload = {
         "updated_at": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M:%S +08:00"),
-        "version": "zero-noise-v103",
+        "version": "zero-noise-v104",
         "leading_1708": leading_1708,
         "beverage_summer": beverage_summer,
+        "meat_livestock": meat_livestock,
         "markets": markets,
         "enso": enso,
     }
@@ -644,6 +913,7 @@ def main():
     print(f"  1708 Verdict: {leading_1708['verdict']['title']}")
     print(f"  Lights:  {leading_1708['active_count']} active, {leading_1708['near_count']} near | Filters: {leading_1708['filter_pass_count']}/{leading_1708['filter_total']}")
     print(f"  Beverage: {beverage_summer['verdict']['title']} | Winter ONI: {beverage_summer['winter_peak_oni']:+.2f} ({beverage_summer['winter_peak_label']})")
+    print(f"  Meat/Feed: {meat_livestock['verdict']['title']} | PPC 3M: {meat_livestock['ppc_3m']} | Feed_TWD 3M: {meat_livestock['feed_twd_3m']}")
 
 
 if __name__ == "__main__":

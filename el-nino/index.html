@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>聖嬰雙引擎雷達｜1708 東鹼 × 酷夏飲料三雄</title>
+  <title>聖嬰三引擎雷達｜1708 東鹼 × 酷夏飲料 × 1210 大成畜牧</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -238,6 +238,117 @@
       </div>
     </section>
 
+    <!-- 3.6 Meat Shortage & Feed-Inflation Livestock Radar (21-Year Backtest Validated: 1210 / 1215) -->
+    <section id="meat-section" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="meat-action-pill" class="px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide border bg-slate-800 text-slate-300 border-slate-600 shrink-0">⚪ 備戰中</span>
+            <h2 class="text-sm font-bold flex items-center gap-1.5 flex-wrap">
+              <span>🍗 缺肉＆飼料畜牧雙核雷達（1210 大成 ／ 1215 卜蜂・21 年實測）</span>
+            </h2>
+          </div>
+          <p id="meat-verdict-desc" class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">--</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <span id="meat-climate-badge" class="text-[11px] px-2.5 py-1 rounded-full font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40">--</span>
+          <span id="meat-season-badge" class="text-[11px] px-2.5 py-1 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-600">--</span>
+        </div>
+      </div>
+
+      <!-- 2 Core Dual Triggers: PPC Broiler + Feed TWD -->
+      <div id="meat-triggers" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+      <!-- 2 Stock Cards: 1210 DaChan & 1215 Charoen Pokphand -->
+      <div id="meat-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+      <!-- Collapsible Quote Details & Concise SOP (closed by default to keep UI uncluttered) -->
+      <details class="rounded-lg border border-slate-700/80 bg-[var(--background)]/60 p-3 group">
+        <summary class="cursor-pointer flex items-center justify-between gap-2 text-xs font-semibold text-slate-300 select-none">
+          <span>📊 展開：畜牧＆美股穀物明細表（8 檔）＋ 實戰操作 SOP</span>
+          <span class="text-[11px] text-sky-400 group-open:hidden">▼ 展開</span>
+          <span class="text-[11px] text-slate-400 hidden group-open:inline">▲ 收合</span>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-700/70 space-y-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-slate-200">🇹🇼 台股畜牧雙雄 × TWSE 月營收</div>
+              <span id="meat-tw-summary" class="text-xs font-mono text-slate-400"></span>
+            </div>
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-xs text-left border-collapse min-w-[760px]">
+                <thead>
+                  <tr class="border-b border-slate-700 text-[var(--muted-foreground)]">
+                    <th class="py-2 px-2">標的</th>
+                    <th class="py-2 px-2 text-right">收盤價</th>
+                    <th class="py-2 px-2 text-right">最新月營收 YoY</th>
+                    <th class="py-2 px-2 text-right">1D</th>
+                    <th class="py-2 px-2 text-right">1W</th>
+                    <th class="py-2 px-2 text-right">1M</th>
+                    <th class="py-2 px-2 text-right">3M</th>
+                    <th class="py-2 px-2 text-right">YTD</th>
+                    <th class="py-2 px-2 text-right">季線 (60MA)</th>
+                    <th class="py-2 px-2 text-center">60日走勢</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-meat-tw" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-slate-200">🇺🇸 美股白肉雞 × 穀物期貨 × 台幣匯率先行因子</div>
+              <span id="meat-us-summary" class="text-xs font-mono text-slate-400"></span>
+            </div>
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-xs text-left border-collapse min-w-[720px]">
+                <thead>
+                  <tr class="border-b border-slate-700 text-[var(--muted-foreground)]">
+                    <th class="py-2 px-2">標的</th>
+                    <th class="py-2 px-2 text-right">最新價</th>
+                    <th class="py-2 px-2 text-right">1D</th>
+                    <th class="py-2 px-2 text-right">1W</th>
+                    <th class="py-2 px-2 text-right">1M</th>
+                    <th class="py-2 px-2 text-right">3M</th>
+                    <th class="py-2 px-2 text-right">YTD</th>
+                    <th class="py-2 px-2 text-right">季線 (60MA)</th>
+                    <th class="py-2 px-2 text-center">60日走勢</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-meat-us" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px] leading-relaxed">
+            <div class="rounded-lg border border-emerald-500/35 bg-emerald-950/15 p-3 space-y-1">
+              <div class="font-bold text-emerald-300">🟢 雙核買進紀律（抱 60 日）</div>
+              <ul class="list-disc pl-4 text-slate-300 space-y-0.5">
+                <li><strong>PPC 3M ≥ +10%</strong> ＋ <strong>飼料台幣 3M ≥ 0%</strong> 同時亮燈 → 買 1210 大成（穩）或 1215 卜蜂（衝）。</li>
+                <li>21 年非重疊 42 次（前後 10 年各 21 次）皆穩健：大成勝率 <strong>83.3%</strong>、均報 <strong>+9.9%</strong>、PF <strong>15.0</strong>；卜蜂均報 <strong>+12.3%</strong>。</li>
+                <li>持有滿 <strong>60 交易日</strong> 落袋，硬停損守 <strong>-8%</strong>。</li>
+              </ul>
+            </div>
+            <div class="rounded-lg border border-sky-500/35 bg-sky-950/15 p-3 space-y-1">
+              <div class="font-bold text-sky-300">🌽 反直覺鐵律（別被直覺騙了）</div>
+              <ul class="list-disc pl-4 text-slate-300 space-y-0.5">
+                <li>大成逾半營收來自飼料（成本加成＋2～3 月低價庫存）：<strong>飼料漲反而賺庫存紅利</strong>，飼料大跌（≤ -12%）易提跌價損失、勝率跌到 <strong>40.7%</strong>。</li>
+                <li>台灣白肉雞種雞高度仰賴美國進口，看美股 <strong>PPC</strong> 遠比看 CME 瘦豬期貨準確。</li>
+              </ul>
+            </div>
+            <div class="rounded-lg border border-rose-500/35 bg-rose-950/15 p-3 space-y-1">
+              <div class="font-bold text-rose-300">🗓️ 季節與氣候加分／避雷</div>
+              <ul class="list-disc pl-4 text-slate-300 space-y-0.5">
+                <li><strong>黃金旺季 4～7 月</strong>：21 年勝率 76.2%（+13.2%）；聖嬰隔夏（5～8 月）大成均報 +15.8%、反聖嬰寒冬（11～3 月）WR 72.7%。</li>
+                <li><strong>避開 8 月與 10 月</strong>新開倉（10 月 WR 僅 40.9%，易遇除息後貼息與淡季修正）。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </details>
+    </section>
+
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
         <div>
@@ -372,6 +483,13 @@
         bev_king:   '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">酷夏主帥</span>',
         bev_core:   '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35">強聖嬰爆發</span>',
         bev_elnino: '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35">限聖嬰年</span>',
+        meat_core:  '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">畜牧主帥</span>',
+        meat_peer:  '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35">高彈同業</span>',
+        meat_lead:  '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35">燈1缺肉先行</span>',
+        feed_lead:  '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/35">燈2飼料核心</span>',
+        feed_ref:   '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-700/60 text-slate-300 border border-slate-600/60">穀物對照</span>',
+        fx_ref:     '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">匯率因子</span>',
+        meat_ref:   '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-700/60 text-slate-400 border border-slate-600/60">美豬參考</span>',
         core_lead:  '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35">燈1主引擎</span>',
         shipping:   '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/35">燈2散裝先行</span>',
         energy:     '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">成本基準</span>',
@@ -710,14 +828,140 @@
       }
     }
 
+    function renderMeatLivestock(meat) {
+      if (!meat) return;
+      const v = meat.verdict || {};
+      const pill = document.getElementById('meat-action-pill');
+      const sec = document.getElementById('meat-section');
+      const pillStyles = {
+        dual_buy:         'bg-emerald-500/25 text-emerald-200 border-emerald-400/80',
+        single_watch:     'bg-amber-500/25 text-amber-200 border-amber-400/80',
+        watch:            'bg-amber-500/25 text-amber-200 border-amber-400/80',
+        off_season_block: 'bg-rose-500/30 text-rose-200 border-rose-400/90',
+        idle:             'bg-slate-800 text-slate-300 border-slate-600',
+      };
+      const secBorder = {
+        dual_buy:         'border-emerald-500/60',
+        single_watch:     'border-amber-500/45',
+        watch:            'border-amber-500/45',
+        off_season_block: 'border-rose-500/70',
+        idle:             'border-[var(--border)]',
+      };
+      const labelMap = {
+        dual_buy:         '🟢 雙核買進',
+        single_watch:     '🟡 單核觀察',
+        watch:            '🟡 接近門檻',
+        off_season_block: '🔴 淡季避開',
+        idle:             `⚪ 備戰 (${meat.active_count || 0}/${meat.total || 2}核)`,
+      };
+      const lv = v.level || 'idle';
+      if (pill) {
+        pill.textContent = labelMap[lv] || '⚪ 備戰中';
+        pill.className = `px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide border shrink-0 ${pillStyles[lv] || pillStyles.idle}`;
+      }
+      if (sec) {
+        sec.className = `bg-[var(--card)] border rounded-xl p-4 space-y-4 ${secBorder[lv] || secBorder.idle}`;
+      }
+      const descEl = document.getElementById('meat-verdict-desc');
+      if (descEl) descEl.textContent = `${v.title || ''} — ${v.desc || ''}`;
+
+      const cliBadge = document.getElementById('meat-climate-badge');
+      if (cliBadge) {
+        cliBadge.textContent = meat.climate_badge || '--';
+        cliBadge.className = meat.climate_tier === 'super_elnino'
+          ? 'text-[11px] px-2.5 py-1 rounded-full font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/45'
+          : (meat.climate_tier === 'elnino'
+            ? 'text-[11px] px-2.5 py-1 rounded-full font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40'
+            : (meat.climate_tier === 'lanina'
+              ? 'text-[11px] px-2.5 py-1 rounded-full font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/40'
+              : 'text-[11px] px-2.5 py-1 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-600'));
+      }
+      const seaBadge = document.getElementById('meat-season-badge');
+      if (seaBadge) {
+        seaBadge.textContent = meat.season_badge || '--';
+        seaBadge.className = meat.season_type === 'golden'
+          ? 'text-[11px] px-2.5 py-1 rounded-full font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
+          : (meat.season_type === 'off_season'
+            ? 'text-[11px] px-2.5 py-1 rounded-full font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/45'
+            : 'text-[11px] px-2.5 py-1 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-600');
+      }
+
+      const stMap = {
+        triggered: { border: 'border-emerald-500/55 bg-emerald-950/20', pill: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', label: '🟢 已亮燈' },
+        near:      { border: 'border-amber-500/45 bg-amber-950/15',     pill: 'bg-amber-500/20 text-amber-300 border-amber-500/40',       label: '🟡 接近門檻' },
+        idle:      { border: 'border-slate-700/80 bg-[var(--background)]', pill: 'bg-slate-800 text-slate-400 border-slate-600',          label: '⚪ 未觸發' },
+      };
+      const trigEl = document.getElementById('meat-triggers');
+      if (trigEl) {
+        trigEl.innerHTML = (meat.triggers || []).map(t => {
+          const s = stMap[t.status] || stMap.idle;
+          return `
+            <div class="rounded-xl border p-3 space-y-1.5 ${s.border}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold text-slate-100">${t.name}</div>
+                <span class="text-[11px] px-2 py-0.5 rounded-full border font-semibold shrink-0 ${s.pill}">${s.label}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[11px] font-mono flex-wrap">
+                <span class="text-slate-300">目前：<strong class="text-slate-100">${t.current}</strong> <span class="text-slate-500">(門檻 ${t.threshold})</span></span>
+              </div>
+              <div class="text-[10px] font-mono text-slate-300">${t.detail || ''}</div>
+              <div class="text-[10px] text-slate-400 leading-snug">${t.backtest || ''}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const cardStyle = {
+        buy:   { box: 'border-emerald-500/60 bg-emerald-950/20', pill: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/60' },
+        watch: { box: 'border-amber-500/45 bg-amber-950/15',     pill: 'bg-amber-500/20 text-amber-200 border-amber-400/50' },
+        block: { box: 'border-rose-500/60 bg-rose-950/20',       pill: 'bg-rose-500/25 text-rose-200 border-rose-400/60' },
+        idle:  { box: 'border-slate-700/80 bg-[var(--background)]', pill: 'bg-slate-800 text-slate-300 border-slate-600' },
+      };
+      const cardsEl = document.getElementById('meat-cards');
+      if (cardsEl) {
+        cardsEl.innerHTML = (meat.cards || []).map(c => {
+          const cs = cardStyle[c.status] || cardStyle.idle;
+          const maTag = c.above_ma60
+            ? `<span class="text-emerald-300 font-semibold">站上季線 (${c.bias_ma60 >= 0 ? '+' : ''}${c.bias_ma60}%)</span>`
+            : `<span class="text-rose-300 font-semibold">季線下 (${c.bias_ma60}%)</span>`;
+          const revTxt = c.rev_yoy != null
+            ? `<span class="${c.rev_yoy >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-mono">${c.rev_yoy >= 0 ? '+' : ''}${c.rev_yoy}%</span> <span class="text-slate-500">(累計 ${c.rev_cum_yoy != null ? (c.rev_cum_yoy >= 0 ? '+' : '') + c.rev_cum_yoy + '%' : '--'}｜${c.rev_ym || ''})</span>`
+            : '<span class="text-slate-500">--</span>';
+          return `
+            <div class="rounded-xl border p-3 space-y-2 ${cs.box}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-slate-100">${c.name}</div>
+                  <div class="text-[10px] text-slate-400">${c.role_title}</div>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded-full border font-bold shrink-0 ${cs.pill}">${c.badge}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[11px] font-mono bg-slate-900/55 rounded-lg px-2.5 py-1.5 border border-slate-800 flex-wrap">
+                <span>收 <strong class="text-slate-100">${c.price != null ? c.price.toFixed(2) : '--'}</strong> ｜ 3M ${fmtPct(c.ret_3m)}</span>
+                <span class="font-sans text-[10px]">${maTag}</span>
+              </div>
+              <div class="text-[10px] text-slate-300 space-y-0.5 leading-snug">
+                <div><span class="text-slate-400">月營收 YoY：</span>${revTxt}</div>
+                <div class="text-emerald-300/90">${c.stats_dual}</div>
+                <div class="text-amber-300/90">${c.stats_season}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
     function renderAll(data) {
       globalData = data;
       document.getElementById('updated-at').textContent = (data.updated_at || '--').replace(' +08:00', '');
 
       renderLeading1708(data.leading_1708);
       renderBeverageSummer(data.beverage_summer);
+      renderMeatLivestock(data.meat_livestock);
       renderTable('tbody-tw', 'tw-summary', data.markets?.core_tw || [], true);
       renderTable('tbody-bev', 'bev-summary', data.markets?.beverage_tw || [], true);
+      renderTable('tbody-meat-tw', 'meat-tw-summary', data.markets?.livestock_tw || [], true);
+      renderTable('tbody-meat-us', 'meat-us-summary', data.markets?.livestock_us || [], false);
       renderTable('tbody-us', 'us-summary', data.markets?.core_us || [], false);
 
       // NOAA background summary
@@ -778,6 +1022,9 @@
     window.addEventListener('message', (ev) => {
       if (ev && ev.data && ev.data.type === 'SCROLL_TO_BEVERAGE') {
         const el = document.getElementById('beverage-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (ev && ev.data && ev.data.type === 'SCROLL_TO_MEAT') {
+        const el = document.getElementById('meat-section');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else if (ev && ev.data && ev.data.type === 'AUTO_REFRESH_DATA') {
         autoRefresh(!!ev.data.force);

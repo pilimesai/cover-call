@@ -4582,6 +4582,29 @@ window.switchMainTab = function (tab) {
         return { key: 'elnino', subAnchor: 'beverage', btnId: 'main-tab-btn-en', name: '🥤 酷夏飲料', state: 'idle', badge: `⚪ ${tag}`, detail: `距 ${bev.target_summer_year}/4/1 開倉 ${bev.days_to_apr1} 天` };
     }
 
+    function evalMeatLivestock(d) {
+        const meat = d && d.meat_livestock;
+        if (!meat || !meat.verdict) {
+            return { key: 'elnino', subAnchor: 'meat', btnId: 'main-tab-btn-en', name: '🍗 大成／卜蜂', state: 'idle', badge: '⚪ 無資料', detail: '' };
+        }
+        const lv = meat.verdict.level;
+        const ppcTxt = meat.ppc_3m != null ? `${meat.ppc_3m >= 0 ? '+' : ''}${meat.ppc_3m.toFixed(1)}%` : '--';
+        const feedTxt = meat.feed_twd_3m != null ? `${meat.feed_twd_3m >= 0 ? '+' : ''}${meat.feed_twd_3m.toFixed(1)}%` : '--';
+        if (lv === 'dual_buy') {
+            return { key: 'elnino', subAnchor: 'meat', btnId: 'main-tab-btn-en', name: '🍗 大成／卜蜂', state: 'green', badge: '🟢 雙核買進', detail: `PPC ${ppcTxt} ＋ 飼料台幣 ${feedTxt} → 1210/1215 抱60日 (WR 83%)` };
+        }
+        if (lv === 'off_season_block') {
+            return { key: 'elnino', subAnchor: 'meat', btnId: 'main-tab-btn-en', name: '🍗 大成／卜蜂', state: 'red', badge: '🔴 淡季避開', detail: '8/10月歷史最弱，暫緩新進場' };
+        }
+        if (lv === 'single_watch') {
+            return { key: 'elnino', subAnchor: 'meat', btnId: 'main-tab-btn-en', name: '🍗 大成／卜蜂', state: 'yellow', badge: '🟡 單核觀察', detail: `PPC ${ppcTxt} / 飼料 ${feedTxt}，等雙核共振` };
+        }
+        if (lv === 'watch') {
+            return { key: 'elnino', subAnchor: 'meat', btnId: 'main-tab-btn-en', name: '🍗 大成／卜蜂', state: 'yellow', badge: '🟡 接近門檻', detail: `PPC ${ppcTxt} / 飼料 ${feedTxt}` };
+        }
+        return { key: 'elnino', subAnchor: 'meat', btnId: 'main-tab-btn-en', name: '🍗 大成／卜蜂', state: 'idle', badge: `⚪ 備戰(${meat.active_count || 0}/2核)`, detail: `PPC ${ppcTxt} / 飼料台幣 ${feedTxt}` };
+    }
+
     function evalPowerGrid(d) {
         if (!d || !d.verdict) return { key: 'powergrid', btnId: 'main-tab-btn-pg', name: '⚡ 缺電／重電', state: 'idle', badge: '⚪ 無資料', detail: '' };
         const lv = d.verdict.level;
@@ -4811,15 +4834,16 @@ window.switchMainTab = function (tab) {
         if (tabsEl) {
             try { tabsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
         }
-        if (tabKey === 'elnino' && subAnchor === 'beverage') {
-            const scrollBeverage = () => {
+        if (tabKey === 'elnino' && (subAnchor === 'beverage' || subAnchor === 'meat')) {
+            const msgType = subAnchor === 'meat' ? 'SCROLL_TO_MEAT' : 'SCROLL_TO_BEVERAGE';
+            const scrollSub = () => {
                 const frame = document.getElementById('elnino-frame');
                 if (frame && frame.contentWindow) {
-                    try { frame.contentWindow.postMessage({ type: 'SCROLL_TO_BEVERAGE' }, '*'); } catch (e) { }
+                    try { frame.contentWindow.postMessage({ type: msgType }, '*'); } catch (e) { }
                 }
             };
-            setTimeout(scrollBeverage, 250);
-            setTimeout(scrollBeverage, 900);
+            setTimeout(scrollSub, 250);
+            setTimeout(scrollSub, 900);
         }
     };
 
@@ -4850,6 +4874,7 @@ window.switchMainTab = function (tab) {
             const results = [
                 evalElNino(enVal),
                 evalBeverage(enVal),
+                evalMeatLivestock(enVal),
                 evalPowerGrid(pgRes.status === 'fulfilled' ? pgRes.value : null),
                 evalWater(wtRes.status === 'fulfilled' ? wtRes.value : null),
                 evalCalendar(csVal),

@@ -9,14 +9,23 @@ Tracks:
 Outputs data/elnino_tracker.json.
 """
 
+import io
 import json
 import os
+import re
 import urllib.request
 from datetime import datetime, timezone, timedelta
 
 import numpy as np
 import pandas as pd
+import requests
 import yfinance as yf
+
+try:
+    import certifi
+    SSL_VERIFY = certifi.where()
+except Exception:
+    SSL_VERIFY = True
 
 TZ_TW = timezone(timedelta(hours=8))
 OUT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "elnino_tracker.json")
@@ -24,6 +33,11 @@ OUT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "eln
 NOAA_ONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"
 NOAA_SST_URL = "https://www.cpc.ncep.noaa.gov/data/indices/sstoi.indices"
 TWSE_REV_URL = "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+FAO_PAGE_URL = "https://www.fao.org/worldfoodsituation/foodpricesindex/en/"
+WB_PAGE_URL = "https://www.worldbank.org/en/research/commodity-markets"
+WB_FALLBACK_XLSX = "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx"
+CFTC_DISAGG_URL = "https://publicreporting.cftc.gov/resource/72hh-3qpy.json"
+HTTP_HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
 TICKER_GROUPS = {
     "core_us": [
@@ -55,6 +69,12 @@ TICKER_GROUPS = {
         {"symbol": "ZS=F",  "name": "CBOT 黃豆期貨",    "sub": "黃豆基準對照（2016 漲庫存 vs 2024 跌價損）",        "unit": "USc", "role": "feed_ref"},
         {"symbol": "TWD=X", "name": "美元／台幣",       "sub": "進口穀物匯率因子（台幣貶值推升本土飼料報價）",       "unit": "TWD", "role": "fx_ref"},
         {"symbol": "HE=F",  "name": "CME 瘦豬期貨",     "sub": "美豬參考（台豬封閉內需，領先度遠低於白肉雞 PPC）",   "unit": "USc", "role": "meat_ref"},
+    ],
+    "macro_inflation": [
+        {"symbol": "DE",    "name": "Deere & Co (強鹿)", "sub": "全球農機龍頭（農民資本支出先行｜3M ≥ +10%）",  "unit": "USD", "role": "macro_lead"},
+        {"symbol": "DBC",   "name": "綜合大宗商品 ETF",  "sub": "能源＋金屬＋農糧綜合動能（3M ≥ +8%）",         "unit": "USD", "role": "macro_lead"},
+        {"symbol": "TTF=F", "name": "歐洲天然氣 TTF",    "sub": "合成氨／尿素上游總開關（3M ≥ +35%）",          "unit": "EUR", "role": "energy"},
+        {"symbol": "HG=F",  "name": "COMEX 銅期貨",      "sub": "全球實體通膨博士（3M ≥ +15%｜1708 WR 81%）",   "unit": "USD", "role": "macro_lead"},
     ],
 }
 
@@ -191,6 +211,8 @@ def fetch_markets() -> dict:
             if sym not in close_df.columns:
                 continue
             s = close_df[sym].dropna()
+            if sym == "TWD=X":
+                s = s[(s >= 22.0) & (s <= 40.0)]
             if len(s) < 5:
                 continue
 
@@ -886,21 +908,415 @@ def compute_meat_livestock(markets: dict, enso: dict) -> dict:
     }
 
 
+def fetch_fao_ffpi() -> dict:
+    """Fetch official UN FAO Food Price Index monthly CSV (free, zero API key)."""
+    try:
+        r_page = requests.get(FAO_PAGE_URL, headers=HTTP_HEADERS, timeout=15, verify=SSL_VERIFY)
+        links = re.findall(r'(?:https?://[^\s"\'<>]+|/[^\s"\'<>]+)food_price_indices[^\s"\'<>]+\.csv[^\s"\'<>]*', r_page.text, flags=re.I)
+        cand_urls = []
+        for lk in links:
+            lk = lk.replace("&amp;", "&")
+            if lk.startswith("http"):
+                cand_urls.append(lk)
+            elif lk.startswith("//"):
+                cand_urls.append("https:" + lk)
+            else:
+                cand_urls.append("https://www.fao.org" + lk)
+        cand_urls.append("https://www.fao.org/media/docs/worldfoodsituationlibraries/wfs-library/food_price_indices_data.csv?download=true")
+
+        for u in cand_urls:
+            try:
+                r = requests.get(u, headers=HTTP_HEADERS, timeout=15, verify=SSL_VERIFY)
+                if r.status_code != 200 or b"Date" not in r.content[:600]:
+                    continue
+                lines = r.content.decode("utf-8", errors="ignore").splitlines()
+                h_idx = next((i for i, ln in enumerate(lines) if ln.startswith("Date")), 0)
+                df = pd.read_csv(io.StringIO("\n".join(lines[h_idx:])))
+                df = df.dropna(subset=[df.columns[0]])
+                df = df[df.iloc[:, 0].astype(str).str.match(r"^\d{4}-\d{2}")]
+                df["date"] = pd.to_datetime(df.iloc[:, 0].astype(str).str[:7] + "-01")
+                df = df.set_index("date").sort_index()
+                if len(df) < 14:
+                    continue
+
+                latest_ym = df.index[-1].strftime("%Y-%m")
+                items = {}
+                col_map = [
+                    ("food", "Food Price Index", "糧食總指數"),
+                    ("cereals", "Cereals", "穀物指數"),
+                    ("oils", "Oils", "植物油"),
+                    ("meat", "Meat", "肉類指數"),
+                    ("sugar", "Sugar", "糖價指數"),
+                ]
+                for key, col_kw, zh_name in col_map:
+                    matched = [c for c in df.columns if col_kw.lower() in str(c).lower()]
+                    if not matched:
+                        continue
+                    s = pd.to_numeric(df[matched[0]], errors="coerce").dropna()
+                    if len(s) < 13:
+                        continue
+                    v0, v3, v12 = float(s.iloc[-1]), float(s.iloc[-4]), float(s.iloc[-13])
+                    items[key] = {
+                        "name": zh_name,
+                        "value": round(v0, 1),
+                        "ret_3m": round((v0 / v3 - 1.0) * 100.0, 1) if v3 else None,
+                        "yoy": round((v0 / v12 - 1.0) * 100.0, 1) if v12 else None,
+                    }
+                if items:
+                    return {"ok": True, "latest_ym": latest_ym, "items": items}
+            except Exception:
+                continue
+    except Exception as e:
+        print(f"[WARN] FAO FFPI fetch failed: {e}")
+    return {"ok": False, "latest_ym": None, "items": {}}
+
+
+def fetch_world_bank_pink_sheet() -> dict:
+    """Fetch official World Bank Commodity Markets Pink Sheet Excel (free, zero API key)."""
+    cand_urls = []
+    try:
+        r_page = requests.get(WB_PAGE_URL, headers=HTTP_HEADERS, timeout=15, verify=SSL_VERIFY)
+        links = re.findall(r'https?://[^\s"\'<>]+CMO-Historical-Data-Monthly\.xlsx[^\s"\'<>]*', r_page.text, flags=re.I)
+        cand_urls.extend(links)
+    except Exception:
+        pass
+    cand_urls.append(WB_FALLBACK_XLSX)
+
+    for u in cand_urls:
+        try:
+            r = requests.get(u, headers=HTTP_HEADERS, timeout=20, verify=SSL_VERIFY)
+            if r.status_code != 200 or len(r.content) < 50000:
+                continue
+            wb_raw = pd.read_excel(io.BytesIO(r.content), sheet_name="Monthly Prices", skiprows=4)
+            wb = wb_raw.iloc[2:].copy()
+            wb = wb[wb.iloc[:, 0].astype(str).str.match(r"^\d{4}M\d{2}$")]
+            wb["date"] = pd.to_datetime(wb.iloc[:, 0].astype(str).str.replace("M", "-") + "-01")
+            wb = wb.set_index("date").sort_index()
+            if len(wb) < 14:
+                continue
+
+            latest_ym = wb.index[-1].strftime("%Y-%m")
+            items = {}
+            specs = [
+                ("urea", "urea", "全球尿素 (Urea)", "USD/mt"),
+                ("dap", "dap", "磷酸二銨 (DAP)", "USD/mt"),
+                ("potash", "potassium chloride", "氯化鉀 (MOP)", "USD/mt"),
+                ("eu_gas", "natural gas, europe", "歐洲天然氣", "USD/mmbtu"),
+                ("maize", "maize", "全球玉米", "USD/mt"),
+                ("soybeans", "soybeans", "全球黃豆", "USD/mt"),
+                ("chicken", "chicken", "全球肉雞", "USD/kg"),
+            ]
+            for key, kw, zh_name, unit in specs:
+                matched = [c for c in wb.columns if kw in str(c).lower()]
+                if not matched:
+                    continue
+                s = pd.to_numeric(wb[matched[0]], errors="coerce").dropna()
+                if len(s) < 13:
+                    continue
+                v0, v3, v12 = float(s.iloc[-1]), float(s.iloc[-4]), float(s.iloc[-13])
+                items[key] = {
+                    "name": zh_name,
+                    "unit": unit,
+                    "value": round(v0, 2),
+                    "ret_3m": round((v0 / v3 - 1.0) * 100.0, 1) if v3 else None,
+                    "yoy": round((v0 / v12 - 1.0) * 100.0, 1) if v12 else None,
+                }
+            if items:
+                return {"ok": True, "latest_ym": latest_ym, "items": items}
+        except Exception as e:
+            print(f"[WARN] World Bank Pink Sheet attempt failed: {e}")
+    return {"ok": False, "latest_ym": None, "items": {}}
+
+
+def fetch_cftc_grain_cot() -> dict:
+    """Fetch official CFTC Disaggregated COT for Corn (002602) & Soybeans (005602) via free Socrata API."""
+    out = {}
+    latest_date = None
+    for key, code, zh_name in [("corn", "002602", "CBOT 玉米"), ("soy", "005602", "CBOT 黃豆")]:
+        try:
+            params = {
+                "cftc_contract_market_code": code,
+                "$select": "report_date_as_yyyy_mm_dd,open_interest_all,prod_merc_positions_long,prod_merc_positions_short,m_money_positions_long_all,m_money_positions_short_all",
+                "$limit": "160",
+                "$order": "report_date_as_yyyy_mm_dd DESC",
+            }
+            r = requests.get(CFTC_DISAGG_URL, params=params, headers=HTTP_HEADERS, timeout=15, verify=SSL_VERIFY)
+            if r.status_code != 200:
+                continue
+            rows = r.json()
+            if len(rows) < 10:
+                continue
+            df = pd.DataFrame(rows)
+            df["date"] = pd.to_datetime(df["report_date_as_yyyy_mm_dd"])
+            for c in ["open_interest_all", "prod_merc_positions_long", "prod_merc_positions_short", "m_money_positions_long_all", "m_money_positions_short_all"]:
+                df[c] = pd.to_numeric(df[c], errors="coerce")
+            df = df.sort_values("date").reset_index(drop=True)
+            df["mm_net_pct"] = (df["m_money_positions_long_all"] - df["m_money_positions_short_all"]) / df["open_interest_all"] * 100.0
+            df["prod_net_pct"] = (df["prod_merc_positions_long"] - df["prod_merc_positions_short"]) / df["open_interest_all"] * 100.0
+
+            mm_now = float(df["mm_net_pct"].iloc[-1])
+            mm_4w = float(df["mm_net_pct"].iloc[-5])
+            pmin, pmax = float(df["prod_net_pct"].min()), float(df["prod_net_pct"].max())
+            prod_idx = (float(df["prod_net_pct"].iloc[-1]) - pmin) / (pmax - pmin + 1e-9) * 100.0
+            dt_str = df["date"].iloc[-1].strftime("%Y-%m-%d")
+            latest_date = dt_str
+            out[key] = {
+                "name": zh_name,
+                "date": dt_str,
+                "mm_net_pct": round(mm_now, 1),
+                "mm_chg_4w": round(mm_now - mm_4w, 1),
+                "prod_cot_idx": round(prod_idx, 0),
+            }
+        except Exception as e:
+            print(f"[WARN] CFTC COT {key} fetch failed: {e}")
+
+    if "corn" in out and "soy" in out:
+        avg_chg4w = round((out["corn"]["mm_chg_4w"] + out["soy"]["mm_chg_4w"]) / 2.0, 1)
+    elif "corn" in out:
+        avg_chg4w = out["corn"]["mm_chg_4w"]
+    elif "soy" in out:
+        avg_chg4w = out["soy"]["mm_chg_4w"]
+    else:
+        avg_chg4w = None
+
+    return {"ok": bool(out), "latest_date": latest_date, "grain_mm_chg_4w": avg_chg4w, "items": out}
+
+
+def compute_macro_inflation(markets: dict, fao: dict, wb: dict, cftc: dict) -> dict:
+    """
+    21-year (2005-2026) backtest-validated Global Fertilizer & Grain Super-Inflation Radar:
+    6 Verified Engines (4 Fast Market/CFTC + 2 Authoritative Global Org Monthly Reports) + FX 2x2 Quadrant.
+    """
+    by_sym = {x["symbol"]: x for grp in markets.values() for x in grp}
+
+    def g3m(sym):
+        it = by_sym.get(sym)
+        return it["ret_3m"] if (it and it.get("ret_3m") is not None) else None
+
+    def gma(sym):
+        it = by_sym.get(sym)
+        return bool(it["above_ma60"]) if it else None
+
+    de_3m = g3m("DE")
+    dbc_3m = g3m("DBC")
+    ttf_3m = g3m("TTF=F")
+    hg_3m = g3m("HG=F")
+    dxy_3m = g3m("DX-Y.NYB")
+    dxy_above = gma("DX-Y.NYB")
+    dxy_weak = (dxy_above is False)
+    twd_3m = g3m("TWD=X")
+    twd_above = gma("TWD=X")
+    twd_weak = (twd_above is True)
+
+    # FX 2x2 Quadrant (20Y verified: Q2 Weak USD + Weak TWD is strongest across all 4 stocks)
+    if (not dxy_weak) and twd_weak:
+        fx_q = {
+            "code": "Q1",
+            "tone": "warn",
+            "label": "Q1 強美元 ＋ 弱台幣（外資偏保守）",
+            "desc": f"DXY 季線上 ({dxy_3m:+.1f}%) 且 USD/TWD 季線上 ({twd_3m:+.1f}%)：壓抑 1708 東鹼，但幫 1210/1215 飼料台幣蓄力，統一最抗跌。" if (dxy_3m is not None and twd_3m is not None) else "--",
+        }
+    elif dxy_weak and twd_weak:
+        fx_q = {
+            "code": "Q2",
+            "tone": "good",
+            "label": "🏆 Q2 弱美元 ＋ 弱台幣（純台幣獨弱・最佳）",
+            "desc": f"DXY 季線下 ({dxy_3m:+.1f}%) 且 USD/TWD 季線上 ({twd_3m:+.1f}%)：20年全場最強象限！1708(+6.1%)、1210(+6.3%)、1215(+7.4%) 雙吃原物料＋匯兌順風。" if (dxy_3m is not None and twd_3m is not None) else "--",
+        }
+    elif dxy_weak and (not twd_weak):
+        fx_q = {
+            "code": "Q3",
+            "tone": "good",
+            "label": "Q3 弱美元 ＋ 強台幣（熱錢匯入・原物料順風）",
+            "desc": f"DXY 季線下 ({dxy_3m:+.1f}%) 且 USD/TWD 季線下 ({twd_3m:+.1f}%)：1708 東鹼(+5.5%, α+3.7%) 與 1210 大成(+4.7%, WR 72%) 皆處順風。" if (dxy_3m is not None and twd_3m is not None) else "--",
+        }
+    else:
+        fx_q = {
+            "code": "Q4",
+            "tone": "neutral",
+            "label": "Q4 強美元 ＋ 強台幣（台幣抗貶）",
+            "desc": f"DXY 季線上 ({dxy_3m:+.1f}%) 且 USD/TWD 季線下 ({twd_3m:+.1f}%)：中性偏保守，原物料受強美元壓抑。" if (dxy_3m is not None and twd_3m is not None) else "--",
+        }
+
+    # 6 Verified Super-Inflation Engines
+    engines = []
+
+    # 1. DE + DBC + Weak USD (21Y Champion, 3/3 historic booms)
+    e1_trig = (de_3m is not None and de_3m >= 10.0) and (dbc_3m is not None and dbc_3m >= 8.0) and dxy_weak
+    e1_near = (not e1_trig) and sum([
+        1 if (de_3m is not None and de_3m >= 5.0) else 0,
+        1 if (dbc_3m is not None and dbc_3m >= 4.0) else 0,
+        1 if dxy_weak else 0,
+    ]) >= 2
+    engines.append({
+        "id": "de_dbc_dxy",
+        "kind": "fast",
+        "name": "🥇 強鹿農機 DE ＋ 大宗 DBC ＋ 弱美元",
+        "status": "triggered" if e1_trig else ("near" if e1_near else "idle"),
+        "current": f"DE {de_3m:+.1f}%｜DBC {dbc_3m:+.1f}%｜DXY {'季線下' if dxy_weak else '季線上'}" if (de_3m is not None and dbc_3m is not None) else "--",
+        "threshold": "DE ≥+10% ∧ DBC ≥+8% ∧ DXY<60MA",
+        "backtest": "21年25次 PF 6.1｜60日肥糧 +8.5% / 1708 +11.2% / 1210 +6.5%；3/3 提前命中 06/10/20 三大通膨",
+    })
+
+    # 2. European Natural Gas TTF=F (and WB EU Gas reference)
+    wb_eugas = (wb.get("items") or {}).get("eu_gas") or {}
+    wb_eugas_3m = wb_eugas.get("ret_3m")
+    e2_trig = (ttf_3m is not None and ttf_3m >= 35.0)
+    e2_near = (not e2_trig) and ((ttf_3m is not None and ttf_3m >= 20.0) or (wb_eugas_3m is not None and wb_eugas_3m >= 25.0))
+    wb_gas_note = f"｜世銀歐洲氣 {wb_eugas_3m:+.1f}% (YoY {wb_eugas.get('yoy', 0):+.0f}%)" if wb_eugas_3m is not None else ""
+    engines.append({
+        "id": "ttf_gas",
+        "kind": "fast",
+        "name": "🔥 歐洲天然氣 TTF（化肥能源上游總開關）",
+        "status": "triggered" if e2_trig else ("near" if e2_near else "idle"),
+        "current": f"TTF=F 3M {ttf_3m:+.1f}%{wb_gas_note}" if ttf_3m is not None else "--",
+        "threshold": "TTF=F 3M ≥ +35%",
+        "backtest": "2017-26 實測：120日 CF +19.9%(73%)、1708 +19.9%(67%)、玉米 +11.8%；早俄烏開戰 1.5 年亮燈",
+    })
+
+    # 3. CFTC Managed Money 4W Flip + Weak USD
+    mm_chg = cftc.get("grain_mm_chg_4w")
+    corn_mm = ((cftc.get("items") or {}).get("corn") or {}).get("mm_net_pct")
+    e3_trig = (mm_chg is not None and mm_chg >= 8.0) and dxy_weak
+    e3_near = (not e3_trig) and (mm_chg is not None and mm_chg >= 4.0)
+    engines.append({
+        "id": "cftc_mm",
+        "kind": "fast",
+        "name": "🏦 CFTC 穀物基金 4 週急翻多 ＋ 弱美元",
+        "status": "triggered" if e3_trig else ("near" if e3_near else "idle"),
+        "current": f"基金 4W {mm_chg:+.1f}%｜玉米淨倉 {corn_mm:+.1f}% ({cftc.get('latest_date') or '--'})" if (mm_chg is not None and corn_mm is not None) else "--",
+        "threshold": "MM 4W ≥ +8% ∧ DXY<60MA",
+        "backtest": "20年17次 PF 4.8｜120日 CF +23.0%(76%)、1210 +18.7%(WR 82%)（避開農商左側抄底地雷）",
+    })
+
+    # 4. Copper HG=F (Dr. Copper)
+    e4_trig = (hg_3m is not None and hg_3m >= 15.0)
+    e4_near = (not e4_trig) and (hg_3m is not None and hg_3m >= 8.0)
+    engines.append({
+        "id": "copper_hg",
+        "kind": "fast",
+        "name": "🥉 銅期貨 HG=F（全球實體通膨博士）",
+        "status": "triggered" if e4_trig else ("near" if e4_near else "idle"),
+        "current": f"銅 3M {hg_3m:+.1f}%" if hg_3m is not None else "--",
+        "threshold": "3M ≥ +15%",
+        "backtest": "21年31次（前後10年穩健）｜60日 1708 +12.1%(WR 81%)、1210 +6.9%(WR 71%)",
+    })
+
+    # 5. UN FAO Cereals Price Index (Official Monthly CSV)
+    fao_cer = (fao.get("items") or {}).get("cereals") or {}
+    fao_cer_3m = fao_cer.get("ret_3m")
+    e5_trig = (fao_cer_3m is not None and fao_cer_3m >= 5.0)
+    e5_near = (not e5_trig) and (fao_cer_3m is not None and fao_cer_3m >= 2.0)
+    engines.append({
+        "id": "fao_cereals",
+        "kind": "org",
+        "name": "🌾 聯合國 FAO 穀物價格指數（官報月更）",
+        "status": "triggered" if e5_trig else ("near" if e5_near else "idle"),
+        "current": f"{fao_cer.get('value', '--')}｜3M {fao_cer_3m:+.1f}%｜YoY {fao_cer.get('yoy', 0):+.1f}% ({fao.get('latest_ym') or '--'})" if fao_cer_3m is not None else "--",
+        "threshold": "3M ≥ +5.0%（避開落後的 FAO Meat）",
+        "backtest": "21年20次（+38天延遲零未來函數）：領先 1708 達 1～3 月；120日肥糧 +14.3% / 1708 +16.4% / 1210 +13.2%",
+    })
+
+    # 6. World Bank Pink Sheet Urea (Official Monthly Excel)
+    wb_urea = (wb.get("items") or {}).get("urea") or {}
+    wb_urea_3m = wb_urea.get("ret_3m")
+    e6_trig = (wb_urea_3m is not None and wb_urea_3m >= 20.0)
+    e6_near = (not e6_trig) and (wb_urea_3m is not None and wb_urea_3m >= 10.0)
+    engines.append({
+        "id": "wb_urea",
+        "kind": "org",
+        "name": "🧪 世界銀行全球尿素現貨（Pink Sheet 月更）",
+        "status": "triggered" if e6_trig else ("near" if e6_near else "idle"),
+        "current": f"${wb_urea.get('value', '--')}/mt｜3M {wb_urea_3m:+.1f}%｜YoY {wb_urea.get('yoy', 0):+.1f}% ({wb.get('latest_ym') or '--'})" if wb_urea_3m is not None else "--",
+        "threshold": "3M ≥ +20.0%（避開落後的氯化鉀）",
+        "backtest": "21年19次（+35天延遲）：120日肥糧 +11.6%(WR 79%, PF 4.9, 前後10年 +12%/+11%)、CF +16.0%、1708 +12.9%",
+    })
+
+    active_cnt = sum(1 for e in engines if e["status"] == "triggered")
+    near_cnt = sum(1 for e in engines if e["status"] == "near")
+
+    if active_cnt >= 3:
+        verdict = {
+            "level": "super_boom",
+            "icon": "🔥",
+            "title": f"肥糧超級大通膨啟動（{active_cnt}/6 引擎共振！）",
+            "desc": "多項日頻先行與國際組織官報同步亮燈，歷史上此階段為 1708 東鹼、CF 與 1210/1215 大成卜蜂（庫存漲價財）最強大波段！",
+        }
+    elif active_cnt >= 1:
+        act_names = "、".join([e["name"].split("（")[0] for e in engines if e["status"] == "triggered"])
+        verdict = {
+            "level": "warming",
+            "icon": "🟡",
+            "title": f"肥糧通膨局部升溫（{active_cnt}/6 引擎亮燈：{act_names}）",
+            "desc": "已出現單一或多項先行點火，密切觀察是否擴散至強鹿×大宗×弱美元或 FAO 穀物／世銀尿素全面共振。",
+        }
+    elif near_cnt >= 1:
+        near_names = "、".join([e["name"].split("（")[0] for e in engines if e["status"] == "near"])
+        verdict = {
+            "level": "preheat",
+            "icon": "🟠",
+            "title": f"上游暗流預熱（0/6 正式亮燈，{near_names} 逼近警戒）",
+            "desc": "全球玉米／小麥現貨庫存仍在緩衝區、尚未爆發全面缺糧，但上游能源／軟商品已升溫，搭配 2027 超級聖嬰緊盯後續擴散。",
+        }
+    else:
+        verdict = {
+            "level": "calm",
+            "icon": "⚪",
+            "title": "全球原物料整理期（0/6 引擎亮燈，尚無肥糧大通膨）",
+            "desc": "強鹿農機、綜合大宗、FAO 穀物與世銀尿素皆未達爆發門檻，依上方各個股專屬燈號（1708 / 飲料 / 大成）紀律操作即可。",
+        }
+
+    return {
+        "active_count": active_cnt,
+        "near_count": near_cnt,
+        "total": len(engines),
+        "verdict": verdict,
+        "fx_quadrant": fx_q,
+        "engines": engines,
+        "fao": fao,
+        "world_bank": wb,
+        "cftc": cftc,
+    }
+
+
 def main():
+    # Load previous JSON for graceful fallback if an external org API hiccups
+    prev_payload = {}
+    if os.path.exists(OUT_PATH):
+        try:
+            with open(OUT_PATH, "r", encoding="utf-8") as f:
+                prev_payload = json.load(f)
+        except Exception:
+            prev_payload = {}
+    prev_macro = prev_payload.get("macro_inflation") or {}
+
     print("Fetching NOAA ENSO background index...")
     enso = fetch_noaa_enso()
-    print("Fetching 20 core tickers (US/TW 1708 + Beverage trio + Meat/Feed livestock) + TWSE monthly revenues...")
+    print("Fetching 24 core tickers (1708 + Beverage + Meat/Feed + Global Inflation) + TWSE monthly revenues...")
     markets = fetch_markets()
+    print("Fetching UN FAO FFPI, World Bank Pink Sheet, and CFTC Grain COT...")
+    fao = fetch_fao_ffpi()
+    if not fao.get("ok") and (prev_macro.get("fao") or {}).get("ok"):
+        fao = prev_macro["fao"]
+    wb = fetch_world_bank_pink_sheet()
+    if not wb.get("ok") and (prev_macro.get("world_bank") or {}).get("ok"):
+        wb = prev_macro["world_bank"]
+    cftc = fetch_cftc_grain_cot()
+    if not cftc.get("ok") and (prev_macro.get("cftc") or {}).get("ok"):
+        cftc = prev_macro["cftc"]
+
     leading_1708 = compute_leading_1708(markets)
     beverage_summer = compute_beverage_summer(markets, enso)
     meat_livestock = compute_meat_livestock(markets, enso)
+    macro_inflation = compute_macro_inflation(markets, fao, wb, cftc)
 
     payload = {
         "updated_at": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M:%S +08:00"),
-        "version": "zero-noise-v104",
+        "version": "zero-noise-v105",
         "leading_1708": leading_1708,
         "beverage_summer": beverage_summer,
         "meat_livestock": meat_livestock,
+        "macro_inflation": macro_inflation,
         "markets": markets,
         "enso": enso,
     }
@@ -914,6 +1330,7 @@ def main():
     print(f"  Lights:  {leading_1708['active_count']} active, {leading_1708['near_count']} near | Filters: {leading_1708['filter_pass_count']}/{leading_1708['filter_total']}")
     print(f"  Beverage: {beverage_summer['verdict']['title']} | Winter ONI: {beverage_summer['winter_peak_oni']:+.2f} ({beverage_summer['winter_peak_label']})")
     print(f"  Meat/Feed: {meat_livestock['verdict']['title']} | PPC 3M: {meat_livestock['ppc_3m']} | Feed_TWD 3M: {meat_livestock['feed_twd_3m']}")
+    print(f"  Macro Inflation: {macro_inflation['verdict']['title']} | FX: {macro_inflation['fx_quadrant']['code']} | FAO:{fao.get('latest_ym')} | WB:{wb.get('latest_ym')} | CFTC:{cftc.get('latest_date')}")
 
 
 if __name__ == "__main__":

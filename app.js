@@ -5318,8 +5318,9 @@ window.addEventListener('DOMContentLoaded', () => {
         const enforceFloorSkip = (ctx.optionType !== 'tsmc' && !is10yRed && isFullWeek && targetOtmPct != null && targetOtmPct >= 4.5);
         const floorMinOtm = enforceFloorSkip ? (targetOtmPct - 0.25) : null;
         const floorMaxOtm = enforceFloorSkip ? (targetOtmPct + 4.5) : null;
-        // 無量綱休兵門檻：max(12 點, 指數 × 0.04%) — 目前 37,500 點約 15 點，跨年代指數變動不失真
-        const minSkipBid = liveSpot > 0 ? Math.round(Math.max(12, liveSpot * 0.0004)) : 12;
+        // 休兵門檻 3 點（僅在扣滑價＋手續費後幾乎無肉時才休兵）：14Y 門檻掃描 0/3/5/8/12/15 點中 3 點最佳
+        // （14Y +421.0% vs 15點 +410.6%；8.5Y 完整系統 +363.7% vs +356.5%）— 薄利照收、絕不往近價貼靠
+        const minSkipBid = 3;
 
         let bestOpt = null;
         let isSmartSkip = false;
@@ -5418,11 +5419,11 @@ window.addEventListener('DOMContentLoaded', () => {
         const summaryHtml = isSmartSkip
             ? `<div style="background:rgba(148,163,184,0.12); border:1px solid rgba(148,163,184,0.45); border-radius:8px; padding:8px 10px; margin-bottom:8px;">
                 <div style="font-weight:800; color:#e2e8f0; font-size:0.82rem; display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
-                    <span>⚪ 本週安全價位權利金偏薄・建議休兵免賣 Call</span>${floorLockTag}
+                    <span>⚪ 本週安全價位幾乎無買盤・休兵免賣 Call</span>${floorLockTag}
                 </div>
                 <div style="font-size:0.74rem; color:#cbd5e1; margin-top:3px; line-height:1.5;">
-                    安全區 <b>≥ +${targetOtmPct}%</b>（約 <b>${liveTargetStrike ? liveTargetStrike.toLocaleString() + 'C' : '--'}</b> 以上）目前最高即時買價僅 <b style="color:#fde68a;">${maxSafeBid > 0 ? maxSafeBid + ' 點' : '0 點（尚無買盤）'}</b>，低於無量綱門檻 <b>${minSkipBid} 點</b>（max(12點, 0.04% 指數)）${wallInfo ? `｜🧱 Call牆 <b>${wallInfo.strike}</b> ${wallMetaTag}` : ''}。<br>
-                    <span style="color:#94a3b8;">14 年全週期（含 2015／2018／2022 空頭年）實證：安全區權利金太薄時絕不往近價貼靠硬賣，寧願休兵抱多單（空頭由 B5 雙空買 Put／10Y 領口防守）。</span>
+                    安全區 <b>≥ +${targetOtmPct}%</b>（約 <b>${liveTargetStrike ? liveTargetStrike.toLocaleString() + 'C' : '--'}</b> 以上）目前最高即時買價僅 <b style="color:#fde68a;">${maxSafeBid > 0 ? maxSafeBid + ' 點' : '0 點（尚無買盤）'}</b>，低於 <b>${minSkipBid} 點</b>（扣滑價＋手續費後幾乎無肉）${wallInfo ? `｜🧱 Call牆 <b>${wallInfo.strike}</b> ${wallMetaTag}` : ''}。<br>
+                    <span style="color:#94a3b8;">14 年實證：只要安全區有 ≥3 點就照賣收租；絕不為了多收租往近價貼靠（近價 14 年 Call 淨虧 -22%）。</span>
                 </div>
             </div>`
             : (bestOpt

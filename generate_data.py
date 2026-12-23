@@ -349,23 +349,79 @@ def get_weekly_expiration(current_date):
     days_ahead = (2 - current_date.weekday()) % 7
     return current_date + datetime.timedelta(days=days_ahead)
 
+def fetch_twse_official_taiex(months_back=2):
+    """
+    Fetch official TWSE daily TAIEX closing prices (FMTQIK) for recent months.
+    Guards against Yahoo Finance randomly dropping a ^TWII date (e.g. 2026-12-22)
+    or returning stale intraday/open values.
+    """
+    twse_map = {}
+    today = datetime.date.today()
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+    for m_off in range(months_back):
+        yr = today.year
+        mo = today.month - m_off
+        while mo <= 0:
+            mo += 12
+            yr -= 1
+        q_date = f"{yr:04d}{mo:02d}01"
+        try:
+            resp = requests.get(
+                f"https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?date={q_date}&response=json",
+                headers=headers,
+                timeout=15,
+            )
+            if resp.status_code != 200:
+                continue
+            payload = resp.json()
+            for row in payload.get("data") or []:
+                if len(row) < 5:
+                    continue
+                parts = str(row[0]).strip().split("/")
+                if len(parts) != 3 or not parts[0].isdigit():
+                    continue
+                d_iso = f"{int(parts[0]) + 1911:04d}-{int(parts[1]):02d}-{int(parts[2]):02d}"
+                try:
+                    val = float(str(row[4]).replace(",", "").strip())
+                    if val > 1000:
+                        twse_map[d_iso] = val
+                except ValueError:
+                    continue
+        except Exception as e:
+            print(f"Warning: TWSE FMTQIK fetch failed for {q_date}: {e}")
+    if twse_map:
+        print(f"Fetched {len(twse_map)} official TWSE FMTQIK TAIEX closes (latest: {max(twse_map)} = {twse_map[max(twse_map)]}).")
+    return twse_map
+
+
 def main():
-    # Load existing data.json to preserve historical data
+    # Load existing data.json to preserve historical data (including prices if Yahoo drops a date)
     existing_inst_map = {}
     existing_micro_map = {}
     existing_us10y_map = {}
+    existing_price_map = {}
     if os.path.exists("data/data.json"):
         try:
             with open("data/data.json", "r", encoding="utf-8") as f:
                 old_records = json.load(f)
                 for item in old_records:
+                    d_iso = item.get("date")
+                    if not d_iso:
+                        continue
+                    existing_price_map[d_iso] = {
+                        "taiex": item.get("taiex"),
+                        "tsmc": item.get("tsmc"),
+                        "etf_0050": item.get("etf_0050"),
+                        "etf_981": item.get("etf_981"),
+                        "etf_991": item.get("etf_991"),
+                    }
                     if item.get("institutional_options"):
-                        existing_inst_map[item["date"]] = item["institutional_options"]
+                        existing_inst_map[d_iso] = item["institutional_options"]
                     if item.get("options_micro"):
-                        existing_micro_map[item["date"]] = item["options_micro"]
+                        existing_micro_map[d_iso] = item["options_micro"]
                     if item.get("us10y"):
-                        existing_us10y_map[item["date"]] = item["us10y"]
-            print(f"Loaded {len(existing_inst_map)} existing institutional_options, {len(existing_micro_map)} options_micro & {len(existing_us10y_map)} us10y records for preservation.")
+                        existing_us10y_map[d_iso] = item["us10y"]
+            print(f"Loaded {len(existing_price_map)} existing price rows, {len(existing_inst_map)} institutional_options, {len(existing_micro_map)} options_micro & {len(existing_us10y_map)} us10y records for preservation.")
         except Exception as e:
             print(f"Notice: Could not load existing data.json: {e}")
 
@@ -405,8 +461,30 @@ def main():
             dfs[name] = df["Adj Close"] # Spot assets (TSMC, ETFs) include all dividends (還原收盤價)
 
     df_aligned = pd.DataFrame(dfs)
-    df_aligned = df_aligned.dropna(subset=["taiex", "tsmc"])
+    if getattr(df_aligned.index, "tz", None) is not None:
+        df_aligned.index = df_aligned.index.tz_localize(None)
+
+    # Layer 1: Preserve historical prices from existing data.json if Yahoo drops a date/symbol
+    if existing_price_map:
+        old_px_df = pd.DataFrame.from_dict(existing_price_map, orient="index")
+        old_px_df.index = pd.to_datetime(old_px_df.index)
+        for col in ["taiex", "tsmc", "etf_0050", "etf_981", "etf_991"]:
+            if col in old_px_df.columns:
+                old_px_df[col] = pd.to_numeric(old_px_df[col], errors="coerce")
+        df_aligned = df_aligned.combine_first(old_px_df)
+
+    # Layer 2: Backfill & authoritatively update recent TAIEX closes from Official TWSE FMTQIK
+    twse_taiex_map = fetch_twse_official_taiex(months_back=2)
+    if twse_taiex_map:
+        for d_iso, val in twse_taiex_map.items():
+            ts = pd.Timestamp(d_iso)
+            if ts in df_aligned.index:
+                df_aligned.loc[ts, "taiex"] = val
+            else:
+                df_aligned.loc[ts, "taiex"] = val
+
     df_aligned = df_aligned.sort_index()
+    df_aligned = df_aligned.dropna(subset=["taiex", "tsmc"])
     
     df_aligned["etf_0050"] = df_aligned["etf_0050"].ffill()
     df_aligned["etf_981"] = df_aligned["etf_981"].ffill()

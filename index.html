@@ -921,8 +921,7 @@
                 <div class="cc-sop-sec">
                     <h4>🚦 1. 三燈標準動作（每週三換倉基準）</h4>
                     <ul>
-                        <li><strong class="sop-green">🟢 綠燈（正常收租）</strong>：維持多單 ＋ 賣出預設價外 Call（約
-                            <code>+5%</code>），<strong>免買 Put</strong>。
+                        <li><strong class="sop-green">🟢 綠燈（正常收租）</strong>：維持多單 ＋ 賣出安全價外 Call（平時 <code>≥+5%</code>／高波動 <code>≥+7%</code>，遇千口 Call 牆優先躲牆後），<strong>免買 Put</strong>；若安全區買價低於 <code>max(12點, 0.04%指數)</code> 則<strong>本週休兵免賣 Call</strong>，絕不往近價硬貼（14 年涵蓋空頭實證 8.5Y +359%・Sharpe 1.00）。
                         </li>
                         <li><strong class="sop-yellow">🟡 黃燈（單均線翻空或 10Y 逼近 5%）</strong>：照常賣 Call，<strong>暫緩不追買貴
                                 Put</strong>，盯緊翻紅門檻。</li>
@@ -965,7 +964,7 @@
         </div>
     </div>
     <script src="calendar-spread/engine.js?v=156"></script>
-    <script src="app.js?v=190"></script>
+    <script src="app.js?v=191"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

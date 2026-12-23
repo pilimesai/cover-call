@@ -1929,24 +1929,30 @@ function updateRecommendation() {
     if (rollDefenseDescEl) rollDefenseDescEl.innerHTML = rollDescHtml;
     if (adviceRollSopEl) adviceRollSopEl.innerHTML = rollSopHtml;
 
-    // Helper: Foreign total net-long contracts (SP-BP)+(BC-SC) with amount fallback & high-BP check
+    // Helper: Foreign total net-long contracts (SP-BP)+(BC-SC) with amount fallback & dimensionless high-BP check
     const getForeignNetStatus = (rec) => {
         const inst = rec && rec.institutional_options;
-        if (!inst) return { hasData: false, netCnt: null, netAmt: null, bpAmt: 0, putNetAmt: 0, isHighBpCallHedged: false, isBear: false };
+        if (!inst) return { hasData: false, netCnt: null, netAmt: null, bpAmt: 0, spAmt: 0, bpSpRatio: 0, putNetAmt: 0, isHighBpCallHedged: false, isBear: false };
+        const spAmt = inst.foreign_sp_amt || 0;
         const bpAmt = inst.foreign_bp_amt || 0;
-        const putNetAmt = (inst.foreign_sp_amt || 0) - bpAmt;
+        const putNetAmt = spAmt - bpAmt;
         const netAmt = putNetAmt + ((inst.foreign_bc_amt || 0) - (inst.foreign_sc_amt || 0));
         const hasCnt = inst.foreign_bp_cnt != null && inst.foreign_sp_cnt != null && inst.foreign_bc_cnt != null && inst.foreign_sc_cnt != null;
         const netCnt = hasCnt
             ? ((inst.foreign_sp_cnt - inst.foreign_bp_cnt) + (inst.foreign_bc_cnt - inst.foreign_sc_cnt))
             : null;
+        const bpCntGtSp = !hasCnt || (inst.foreign_bp_cnt > inst.foreign_sp_cnt);
+        const bpSpRatio = spAmt > 0 ? (bpAmt / spAmt) : (bpAmt > 0 ? 9.9 : 0);
         return {
             hasData: true,
             netCnt,
             netAmt,
             bpAmt,
+            spAmt,
+            bpSpRatio,
             putNetAmt,
-            isHighBpCallHedged: netAmt > 0 && putNetAmt <= 0 && bpAmt >= 2500000,
+            // 8.5Y 無量綱實測 (H1 +2.10% / H2 +1.00%): BP/SP 金額比 >= 1.5x 且 BP口數 > SP口數，完全免疫指數通膨
+            isHighBpCallHedged: netAmt > 0 && putNetAmt <= 0 && bpAmt > 0 && bpAmt >= spAmt * 1.5 && bpCntGtSp,
             isBear: netCnt !== null ? netCnt <= 0 : netAmt <= 0
         };
     };
@@ -2300,7 +2306,7 @@ function updateRecommendation() {
                 ccPillChip.textContent = `🔴 ${chipFresh ? '🆕 ' : ''}${fCntBadge}`;
                 ccPillChip.className = 'cc-ts-pill is-red';
             } else if (fHedge.isHighBpCallHedged) {
-                ccPillChip.textContent = `🟡 ${chipFresh ? '🆕 ' : ''}買Call(BP高 ${(fHedge.bpAmt / 100000).toFixed(1)}億｜${fCntBadge})`;
+                ccPillChip.textContent = `🟡 ${chipFresh ? '🆕 ' : ''}買Call(BP/SP ${fHedge.bpSpRatio.toFixed(1)}x｜${fCntBadge})`;
                 ccPillChip.className = 'cc-ts-pill is-yellow';
             } else {
                 ccPillChip.textContent = `👑 ${chipFresh ? '🆕 ' : ''}${fCntBadge}`;
@@ -3247,7 +3253,8 @@ function renderInstitutionalOptionsTable() {
         const fBpCnt = lInst.foreign_bp_cnt || 0;
         const fPutNet = fSpAmt - fBpAmt;
         const netForeignOptBias = fPutNet + (fBcAmt - fScAmt);
-        const isCallHedgedBull = netForeignOptBias > 0 && fPutNet <= 0 && fBpAmt >= 2500000;
+        const fBpSpRatio = fSpAmt > 0 ? (fBpAmt / fSpAmt) : (fBpAmt > 0 ? 9.9 : 0);
+        const isCallHedgedBull = netForeignOptBias > 0 && fPutNet <= 0 && fBpAmt > 0 && fBpAmt >= fSpAmt * 1.5 && (fBpCnt === 0 || fSpCnt === 0 || fBpCnt > fSpCnt);
         const isTrueForeignBull = netForeignOptBias > 0 && fPutNet > 0;
         const fSpUnitWan = fSpCnt > 0 ? (fSpAmt / fSpCnt / 10) : 0;
         const fBpUnitWan = fBpCnt > 0 ? (fBpAmt / fBpCnt / 10) : 0;
@@ -3265,7 +3272,7 @@ function renderInstitutionalOptionsTable() {
             const bpStructTag = isBullPutStruct ? `｜Bull Put 結構（SP均 ${fSpUnitWan.toFixed(1)}萬 &gt; BP均 ${fBpUnitWan.toFixed(1)}萬）` : '';
             signals.push(`<span style="color:var(--success);">👑 外資 TXO 真多雙正 (+2分)：<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（SP ${(fSpAmt / 100000).toFixed(1)}億 &gt; BP ${(fBpAmt / 100000).toFixed(1)}億${bpStructTag}）</span>`);
         } else if (isCallHedgedBull) {
-            signals.push(`<span style="color:var(--warning);">🟡 外資買Call偏多但 BP 高掛 (0分)：<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（靠 BC ${(fBcAmt / 100000).toFixed(1)}億撐正，但 Put 端仍 BP ${(fBpAmt / 100000).toFixed(1)}億 ≥ SP，防短線急殺）</span>`);
+            signals.push(`<span style="color:var(--warning);">🟡 外資買Call偏多但 BP 偏重 (0分)：<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（靠 BC ${(fBcAmt / 100000).toFixed(1)}億撐正，但 Put 端 BP/SP 達 ${fBpSpRatio.toFixed(1)}x 且 BP口數 &gt; SP口數，防短線急殺）</span>`);
         } else if (netForeignOptBias > 0) {
             score += 1;
             signals.push(`<span style="color:var(--success);">🟢 外資 TXO 偏多 (+1分)：<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（BP 避險水位正常）</span>`);
@@ -3405,12 +3412,15 @@ function renderInstitutionalOptionsTable() {
     }
 
     // Latest Foreign Net Total & Dealer SP-BP KPI cards
-    const lFPutNet = (lInst.foreign_sp_amt || 0) - (lInst.foreign_bp_amt || 0);
+    const lFSpAmt = lInst.foreign_sp_amt || 0;
     const lFBpAmt = lInst.foreign_bp_amt || 0;
+    const lFPutNet = lFSpAmt - lFBpAmt;
     const lFNetAmt = lFPutNet + ((lInst.foreign_bc_amt || 0) - (lInst.foreign_sc_amt || 0));
-    const lFCallHedged = lFNetAmt > 0 && lFPutNet <= 0 && lFBpAmt >= 2500000;
-    const lFTrueBull = lFNetAmt > 0 && lFPutNet > 0;
     const lHasFCnt = lInst.foreign_bp_cnt != null && lInst.foreign_sp_cnt != null && lInst.foreign_bc_cnt != null && lInst.foreign_sc_cnt != null;
+    const lFBpCntGtSp = !lHasFCnt || (lInst.foreign_bp_cnt > lInst.foreign_sp_cnt);
+    const lFBpSpRatio = lFSpAmt > 0 ? (lFBpAmt / lFSpAmt) : (lFBpAmt > 0 ? 9.9 : 0);
+    const lFCallHedged = lFNetAmt > 0 && lFPutNet <= 0 && lFBpAmt > 0 && lFBpAmt >= lFSpAmt * 1.5 && lFBpCntGtSp;
+    const lFTrueBull = lFNetAmt > 0 && lFPutNet > 0;
     const lFNetCnt = lHasFCnt
         ? ((lInst.foreign_sp_cnt - lInst.foreign_bp_cnt) + (lInst.foreign_bc_cnt - lInst.foreign_sc_cnt))
         : null;
@@ -3428,7 +3438,7 @@ function renderInstitutionalOptionsTable() {
             kpiFNetSub.textContent = lFTrueBull
                 ? '👑 外資真多（Put 端 SP > BP，連跌都不怕）'
                 : (lFCallHedged
-                    ? `🟡 買Call撐正但 BP 高達 ${(lFBpAmt / 100000).toFixed(1)}億（防短線急殺）`
+                    ? `🟡 買Call撐正但 Put 端 BP/SP 達 ${lFBpSpRatio.toFixed(1)}x 且口數偏空（防短線急殺）`
                     : (lFNetAmt > 0
                         ? '🟢 外資溫和偏多（BP 避險正常）'
                         : '❌ 外資淨空（需看自營 SP−BP 防雙空雷區）'));
@@ -3515,8 +3525,9 @@ function renderInstitutionalOptionsTable() {
         }
 
         // Core Backtested Signals: Foreign Net Total (True Bull vs Call-Hedged High BP) & Dealer SP-BP
+        const rowSpAmt = inst.foreign_sp_amt || 0;
         const rowBpAmt = inst.foreign_bp_amt || 0;
-        const rowFPutNet = (inst.foreign_sp_amt || 0) - rowBpAmt;
+        const rowFPutNet = rowSpAmt - rowBpAmt;
         const fNetAmt = rowFPutNet + ((inst.foreign_bc_amt || 0) - (inst.foreign_sc_amt || 0));
         const hasRowFCnt = inst.foreign_bp_cnt != null && inst.foreign_sp_cnt != null && inst.foreign_bc_cnt != null && inst.foreign_sc_cnt != null;
         const fNetCnt = hasRowFCnt
@@ -3524,7 +3535,7 @@ function renderInstitutionalOptionsTable() {
             : null;
         const fPass = fNetAmt > 0;
         const fTrueBull = fPass && rowFPutNet > 0;
-        const fCallHedged = fPass && rowFPutNet <= 0 && rowBpAmt >= 2500000;
+        const fCallHedged = fPass && rowFPutNet <= 0 && rowBpAmt > 0 && rowBpAmt >= rowSpAmt * 1.5 && (!hasRowFCnt || inst.foreign_bp_cnt > inst.foreign_sp_cnt);
         const dPutNet = (inst.dealer_sp_amt || 0) - (inst.dealer_bp_amt || 0);
         const dPass = dPutNet > 0;
 
@@ -4751,7 +4762,7 @@ window.switchMainTab = function (tab) {
             const dPutNet = (inst.dealer_sp_amt || 0) - (inst.dealer_bp_amt || 0);
             fPass = fNetAmt > 0;
             fTrueBull = fPass && fPutNet > 0;
-            fCallHedged = fPass && fPutNet <= 0 && fBpA >= 2500000;
+            fCallHedged = fPass && fPutNet <= 0 && fBpA > 0 && fBpA >= fSpA * 1.5 && (fBpC === 0 || fSpC === 0 || fBpC > fSpC);
             dPass = dPutNet > 0;
             const rCnt = fBpC > 0 ? (fSpC / fBpC) : 0;
             fBullPutStruct = fTrueBull && fSpC > 0 && fBpC > 0 && (fSpA / fSpC > fBpA / fBpC) && rCnt >= 0.65 && rCnt <= 1.5;

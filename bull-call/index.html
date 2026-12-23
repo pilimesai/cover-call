@@ -905,7 +905,10 @@
       const fPutNet = fSpAmt - fBpAmt;
       const fNetAmt = fPutNet + (fBcAmt - fScAmt);
       const fTrueBull = fNetAmt > 0 && fPutNet > 0;
-      const fCallHedged = fNetAmt > 0 && fPutNet <= 0 && fBpAmt >= 2500000;
+      const fBpSpRatio = fSpAmt > 0 ? (fBpAmt / fSpAmt) : (fBpAmt > 0 ? 9.9 : 0);
+      const fBpCntGtSp = fBpCnt == null || fSpCnt == null || fBpCnt > fSpCnt;
+      // 8.5Y 無量綱實測: 改用 BP/SP 金額比 >= 1.5x 且 BP口數 > SP口數，取代寫死 25億（免疫高指數通膨）
+      const fCallHedged = fNetAmt > 0 && fPutNet <= 0 && fBpAmt > 0 && fBpAmt >= fSpAmt * 1.5 && fBpCntGtSp;
       const fSpUnitWan = (fSpCnt && fSpCnt > 0) ? (fSpAmt / fSpCnt / 10) : 0;
       const fBpUnitWan = (fBpCnt && fBpCnt > 0) ? (fBpAmt / fBpCnt / 10) : 0;
       const fPutCntRatio = (fBpCnt && fBpCnt > 0 && fSpCnt) ? (fSpCnt / fBpCnt) : 0;
@@ -922,7 +925,7 @@
       return {
         date: dateStr || '--',
         source: sourceTag || 'data.json',
-        fNetAmt, fPutNet, fNetCnt, fSpAmt, fBpAmt, fBcAmt, fScAmt, fSpCnt, fBpCnt,
+        fNetAmt, fPutNet, fNetCnt, fSpAmt, fBpAmt, fBcAmt, fScAmt, fSpCnt, fBpCnt, fBpSpRatio,
         fSpUnitWan, fBpUnitWan, fBullPutStruct,
         dSpAmt, dBpAmt, dPutNet, dSpCnt, dBpCnt,
         fPass: fNetAmt > 0,
@@ -1062,7 +1065,7 @@
         if (fSub) {
           const putWarn = isCrashTrueBullBC
             ? `🏆 ${bpStructNote}｜8.5年回檔外資真多 9波段 20日勝率100%（⚠️隔日+1d易甩尾僅20%，限次月價差）`
-            : (chip.fCallHedged ? `⚠️ Put端仍 BP>SP (${bpYiTxt}億避險，防隔日急殺)` : '8.5年判多 20日勝率 78.7%（波段指標，非隔日必漲）');
+            : (chip.fCallHedged ? `⚠️ Put端 BP/SP 達 ${(chip.fBpSpRatio || 0).toFixed(1)}x 且 BP口數>SP口數（重度避險，防隔日急殺）` : '8.5年判多 20日勝率 78.7%（波段指標，非隔日必漲）');
           fSub.textContent = `BC ${toYi(chip.fBcAmt)}億 / SC ${toYi(chip.fScAmt)}億 ｜ SP ${toYi(chip.fSpAmt)}億 / BP ${bpYiTxt}億｜${putWarn}`;
         }
         if (fBadge) {
@@ -1073,7 +1076,7 @@
             fBadge.textContent = fBothPos ? '👑 外資真多(雙正)' : '👑 外資真多';
             fBadge.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-200';
           } else if (chip.fCallHedged) {
-            fBadge.textContent = `🟡 買Call(BP${bpYiTxt}億)`;
+            fBadge.textContent = `🟡 買Call(BP/SP ${(chip.fBpSpRatio || 0).toFixed(1)}x)`;
             fBadge.className = 'shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/25 border border-amber-400/50 text-amber-200';
           } else if (chip.fPass) {
             fBadge.textContent = '🟢 外資偏多';

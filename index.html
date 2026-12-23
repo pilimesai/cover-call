@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=58">
     <link rel="manifest" href="manifest.json?v=58">
     <meta name="theme-color" content="#121826">
-    <meta name="app-version" content="184">
+    <meta name="app-version" content="185">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="槓桿收租術">
@@ -720,23 +720,24 @@
                         style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:0.75rem; margin-top:0.75rem; margin-bottom:0.95rem;">
                         <div class="inst-kpi-card"
                             style="background:rgba(16,185,129,0.10); border:1px solid rgba(16,185,129,0.45); border-radius:8px; padding:0.8rem 0.95rem;">
-                            <div style="font-size:0.75rem; color:#6ee7b7; font-weight:700;">👑 外資總淨多（主指標）</div>
+                            <div style="font-size:0.75rem; color:#6ee7b7; font-weight:700;">👑 外資總淨多（口為主 / 億）</div>
                             <div id="kpi-foreign-net-total"
-                                style="font-size:1.18rem; font-weight:700; color:var(--success); margin-top:4px;">-- 億 /
-                                -- 口</div>
+                                style="font-size:1.18rem; font-weight:700; color:var(--success); margin-top:4px;">-- 口 /
+                                -- 億</div>
                             <div id="kpi-foreign-net-sub"
                                 style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">
-                                (SP−BP)+(BC−SC) &gt; 0 偏多</div>
+                                (SP−BP)+(BC−SC) 口數為主・防跌日金額失真</div>
                         </div>
                         <div class="inst-kpi-card"
                             style="background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:0.8rem 0.95rem;">
-                            <div style="font-size:0.75rem; color:#7dd3fc; font-weight:700;">🛡️ 自營商 SP−BP（避雷）</div>
+                            <div style="font-size:0.75rem; color:#7dd3fc; font-weight:700;">🛡️ 自營商 SP−BP（口 / 億）</div>
                             <div id="kpi-dealer-put-net"
-                                style="font-size:1.18rem; font-weight:700; color:var(--warning); margin-top:4px;">-- 億
+                                style="font-size:1.18rem; font-weight:700; color:var(--warning); margin-top:4px;">-- 口 /
+                                -- 億
                             </div>
                             <div id="kpi-dealer-put-sub"
                                 style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">
-                                外資空時防雙空雷區</div>
+                                外資雙空時防雙空雷區</div>
                         </div>
                         <div class="inst-kpi-card"
                             style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.35); border-radius:8px; padding:0.8rem 0.95rem;">
@@ -768,11 +769,12 @@
                         </div>
                         <div class="inst-kpi-card"
                             style="background:rgba(168,85,247,0.08); border:1px solid rgba(168,85,247,0.3); border-radius:8px; padding:0.8rem 0.95rem;">
-                            <div style="font-size:0.75rem; color:var(--text-muted);">🎯 外資 BC / SC 未平倉</div>
+                            <div style="font-size:0.75rem; color:var(--text-muted);">🎯 外資 BC / SC 未平倉（口）</div>
                             <div id="kpi-foreign-bc-amt"
-                                style="font-size:1.15rem; font-weight:700; color:#c084fc; margin-top:4px;">-- 億 / -- 億
+                                style="font-size:1.15rem; font-weight:700; color:#c084fc; margin-top:4px;">-- / -- 口
                             </div>
-                            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">買 Call vs 賣 Call 淨結構
+                            <div id="kpi-foreign-bc-sub"
+                                style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">買 Call vs 賣 Call 口數與金額
                             </div>
                         </div>
                     </div>
@@ -780,20 +782,10 @@
                     <!-- 📖 籌碼多空判定公式與實戰解讀 -->
                     <div id="inst-rules-legend"
                         style="margin-bottom:0.9rem; background:rgba(15,23,42,0.62); border:1px solid rgba(148,163,184,0.22); border-radius:8px; padding:0.75rem 0.95rem; font-size:0.76rem; line-height:1.55; color:var(--text-muted);">
-                        <div style="font-weight:700; color:var(--text-main); margin-bottom:4px;">📖 怎麼判斷「外資真多 /
-                            買Call(BP高)」與「籌碼判定」？（屬 1～4 週波段機率，非明天必漲！）</div>
-                        <div>• <strong style="color:#6ee7b7;">👑 主指標 ① 外資總淨多 ＝ (SP − BP) ＋ (BC − SC)</strong>（2025–2026
-                            判多未來 20 日均 <strong>+5.61%</strong> vs 判空 <strong>-0.31%</strong>）：再細分為 <strong
-                                style="color:#6ee7b7;">👑 外資真多</strong>（總淨多 &gt; 0 且 Put 端 <code>SP &gt; BP</code>，連 Put
-                            都敢賣、最穩）、<strong style="color:#fcd34d;">🟡 買Call(BP高)</strong>（總淨多 &gt; 0 但 Put 端
-                            <code>BP/SP 金額比 ≥ 1.5x</code> 且 <code>BP口數 &gt; SP口數</code>，無量綱設計免疫高指數通膨，多為防軋空買
-                            Call、<strong>下檔仍有重度避險防急殺</strong>）、<strong style="color:#6ee7b7;">🟢 外資偏多</strong>（溫和偏多、BP/SP
-                            &lt; 1.5x）。
+                        <div style="font-weight:700; color:var(--text-main); margin-bottom:4px;">📖 籌碼判定規則（8.5 年實證：總方向看口數為主、Put 端看金額比、下表皆以「口數為主 / 金額為輔」並列）</div>
+                        <div>• <strong style="color:#6ee7b7;">👑 外資總淨多 ＝ (SP − BP) ＋ (BC − SC)</strong>：整體多空以<strong>口數為主</strong>（免疫大跌日 Put 權利金膨脹失真）—— <strong style="color:#6ee7b7;">👑 外資真多</strong>（口數&gt;0 且 Put 端金額 <code>SP&gt;BP</code>）、<strong style="color:#6ee7b7;">🟢 口數偏多</strong>（口數&gt;0、BP 正常）、<strong style="color:#fcd34d;">🟡 買Call(BP高)</strong>（金額&gt;0 但 <code>BP/SP 金額比 ≥ 1.5x</code> 且 <code>BP口數&gt;SP口數</code>）、<strong style="color:#fcd34d;">🟡 口數分歧</strong>（口數≤0 但金額&gt;0，屬中性未雙空）。
                         </div>
-                        <div>• <strong style="color:#7dd3fc;">🛡️ 輔助避雷 ② 自營商 SP − BP</strong>：僅在「外資總淨多 ≤ 0」時用來抓雷區——自營
-                            <code>SP &gt; BP</code> 判 <strong style="color:#fbbf24;">🛡️ 自營撐</strong>（恐慌日勝率
-                            <strong>87.5%</strong>）；若連自營也 <code>BP ≥ SP</code> 則判 <strong style="color:#fca5a5;">🔴
-                                雙空雷</strong>（Bull Call 勝率掉到 <strong>38%～44%</strong>，勿重倉接刀）。
+                        <div>• <strong style="color:#7dd3fc;">🛡️ 外資雙空（口數 ≤ 0 且 金額 ≤ 0）＋ 自營避雷</strong>：僅當外資<strong>口數與金額雙翻負</strong>才屬真偏空——自營 <code>SP&gt;BP</code> 判 <strong style="color:#fbbf24;">🛡️ 自營撐</strong>；若自營也 <code>BP≥SP</code> 判 <strong style="color:#fca5a5;">🔴 雙空雷</strong>。
                         </div>
                     </div>
 
@@ -804,14 +796,14 @@
                                 <tr>
                                     <th style="text-align:center;">日期</th>
                                     <th>加權</th>
-                                    <th style="background:rgba(16,185,129,0.16); color:#6ee7b7;">👑 外資總淨多</th>
+                                    <th style="background:rgba(16,185,129,0.16); color:#6ee7b7;">👑 外資總淨多 (口/億)</th>
                                     <th style="background:rgba(56,189,248,0.14); color:#7dd3fc; text-align:center;">🧭
                                         判定</th>
                                     <th style="background:rgba(245,158,11,0.14); color:#fde68a;">P/C 比</th>
-                                    <th style="background:rgba(239,68,68,0.12); color:#fca5a5;">外資 BP</th>
-                                    <th style="background:rgba(59,130,246,0.12); color:#93c5fd;">外資 SP</th>
-                                    <th>外資 BC/SC</th>
-                                    <th style="background:rgba(56,189,248,0.14); color:#7dd3fc;">🛡️ 自營 SP−BP</th>
+                                    <th style="background:rgba(239,68,68,0.12); color:#fca5a5;">外資 BP (口/億)</th>
+                                    <th style="background:rgba(59,130,246,0.12); color:#93c5fd;">外資 SP (口/億)</th>
+                                    <th>外資 BC/SC (口/億)</th>
+                                    <th style="background:rgba(56,189,248,0.14); color:#7dd3fc;">🛡️ 自營 SP−BP (口/億)</th>
                                 </tr>
                             </thead>
                             <tbody id="inst-table-tbody">
@@ -974,7 +966,7 @@
         </div>
     </div>
     <script src="calendar-spread/engine.js?v=156"></script>
-    <script src="app.js?v=184"></script>
+    <script src="app.js?v=185"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

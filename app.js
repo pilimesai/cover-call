@@ -3408,34 +3408,46 @@ function renderInstitutionalOptionsTable() {
 
     const kpiFNetTotal = document.getElementById('kpi-foreign-net-total');
     const kpiFNetSub = document.getElementById('kpi-foreign-net-sub');
+    const lFCountBull = lFNetCnt !== null ? (lFNetCnt > 0) : (lFNetAmt > 0);
+    const lFDualBear = (lFNetCnt === null || lFNetCnt <= 0) && lFNetAmt <= 0;
+    const lFDiverge = lFNetCnt !== null && lFNetCnt <= 0 && lFNetAmt > 0;
     if (kpiFNetTotal) {
         const netYi = (lFNetAmt / 100000).toFixed(2);
-        const sign = lFNetAmt > 0 ? '+' : '';
-        const cntPart = lFNetCnt !== null ? ` / ${lFNetCnt >= 0 ? '+' : ''}${lFNetCnt.toLocaleString()} 口` : '';
-        kpiFNetTotal.textContent = `${sign}${netYi} 億${cntPart}`;
-        kpiFNetTotal.style.color = lFCallHedged ? 'var(--warning)' : (lFNetAmt > 0 ? 'var(--success)' : 'var(--danger)');
+        const amtSign = lFNetAmt > 0 ? '+' : '';
+        const cntMain = lFNetCnt !== null ? `${lFNetCnt >= 0 ? '+' : ''}${lFNetCnt.toLocaleString()} 口 / ` : '';
+        kpiFNetTotal.textContent = `${cntMain}${amtSign}${netYi} 億`;
+        kpiFNetTotal.style.color = (lFCallHedged || lFDiverge) ? 'var(--warning)' : (lFCountBull ? 'var(--success)' : 'var(--danger)');
         if (kpiFNetSub) {
-            kpiFNetSub.textContent = lFTrueBull
-                ? '👑 外資真多（Put 端 SP > BP，連跌都不怕）'
+            kpiFNetSub.textContent = (lFTrueBull && lFCountBull)
+                ? '👑 外資真多雙正（口數>0 且 Put 端 SP > BP）'
                 : (lFCallHedged
-                    ? `🟡 買Call撐正但 Put 端 BP/SP 達 ${lFBpSpRatio.toFixed(1)}x 且口數偏空（防短線急殺）`
-                    : (lFNetAmt > 0
-                        ? '🟢 外資溫和偏多（BP 避險正常）'
-                        : '❌ 外資淨空（需看自營 SP−BP 防雙空雷區）'));
+                    ? `🟡 買Call但 BP 偏重（BP/SP ${lFBpSpRatio.toFixed(1)}x 且 BP口數>SP口數）`
+                    : (lFCountBull
+                        ? (lFNetAmt <= 0 ? '🟢 外資口數偏多（排除跌日 Put 權利金膨脹失真）' : '🟢 外資口數偏多（BP 避險正常）')
+                        : (lFDiverge
+                            ? '🟡 口數轉空但金額尚正（中性分歧，未達雙空）'
+                            : '🔴 外資雙空（口數與金額同步翻負，看自營防雙空雷）')));
         }
     }
+    const lDPutCnt = (lInst.dealer_sp_cnt != null && lInst.dealer_bp_cnt != null)
+        ? (lInst.dealer_sp_cnt - lInst.dealer_bp_cnt)
+        : null;
     const kpiDPutNet = document.getElementById('kpi-dealer-put-net');
     const kpiDPutSub = document.getElementById('kpi-dealer-put-sub');
     if (kpiDPutNet) {
         const dYi = (lDPutNet / 100000).toFixed(2);
-        kpiDPutNet.textContent = `${lDPutNet > 0 ? '+' : ''}${dYi} 億`;
-        kpiDPutNet.style.color = lDPutNet > 0 ? 'var(--success)' : (lFNetAmt > 0 ? 'var(--text-muted)' : 'var(--danger)');
+        const dCntPrefix = lDPutCnt !== null ? `${lDPutCnt >= 0 ? '+' : ''}${lDPutCnt.toLocaleString()} 口 / ` : '';
+        kpiDPutNet.textContent = `${dCntPrefix}${lDPutNet > 0 ? '+' : ''}${dYi} 億`;
+        kpiDPutNet.style.color = lDPutNet > 0 ? 'var(--success)' : (!lFDualBear ? 'var(--text-muted)' : 'var(--danger)');
         if (kpiDPutSub) {
             const dSpY = ((lInst.dealer_sp_amt || 0) / 100000).toFixed(1);
             const dBpY = ((lInst.dealer_bp_amt || 0) / 100000).toFixed(1);
+            const dCntInfo = lInst.dealer_sp_cnt != null && lInst.dealer_bp_cnt != null
+                ? `SP ${lInst.dealer_sp_cnt.toLocaleString()}口 / BP ${lInst.dealer_bp_cnt.toLocaleString()}口`
+                : `SP ${dSpY}億 / BP ${dBpY}億`;
             kpiDPutSub.textContent = lDPutNet > 0
-                ? `🛡️ 自營撐盤（SP ${dSpY}億 ＞ BP ${dBpY}億）`
-                : (lFNetAmt > 0 ? `⚪ 外資已主導（SP ${dSpY}億 / BP ${dBpY}億）` : `🔴 雙空雷區（SP ${dSpY}億 ≤ BP ${dBpY}億）`);
+                ? `🛡️ 自營撐盤（${dCntInfo}）`
+                : (!lFDualBear ? `⚪ 外資未雙空（${dCntInfo}）` : `🔴 雙空雷區（${dCntInfo}）`);
         }
     }
 
@@ -3458,7 +3470,14 @@ function renderInstitutionalOptionsTable() {
     if (kpiForeignBcAmt) {
         const bcYi = ((lInst.foreign_bc_amt || 0) / 100000).toFixed(1);
         const scYi = ((lInst.foreign_sc_amt || 0) / 100000).toFixed(1);
-        kpiForeignBcAmt.textContent = `${bcYi} 億 / ${scYi} 億`;
+        const hasCallCnt = lInst.foreign_bc_cnt != null && lInst.foreign_sc_cnt != null;
+        if (hasCallCnt) {
+            kpiForeignBcAmt.textContent = `${lInst.foreign_bc_cnt.toLocaleString()} / ${lInst.foreign_sc_cnt.toLocaleString()} 口`;
+            const bcSubEl = document.getElementById('kpi-foreign-bc-sub');
+            if (bcSubEl) bcSubEl.textContent = `金額 BC ${bcYi} 億 / SC ${scYi} 億`;
+        } else {
+            kpiForeignBcAmt.textContent = `${bcYi} 億 / ${scYi} 億`;
+        }
     }
 
     // Select row limit
@@ -3504,7 +3523,7 @@ function renderInstitutionalOptionsTable() {
             changeText = diffSign;
         }
 
-        // Core Backtested Signals: Foreign Net Total (True Bull vs Call-Hedged High BP) & Dealer SP-BP
+        // Core Backtested Signals (v183): Count-Led Direction + Amount Put-End True-Bull + Dimensionless BP/SP>=1.5x + Dual-Bear Lock
         const rowSpAmt = inst.foreign_sp_amt || 0;
         const rowBpAmt = inst.foreign_bp_amt || 0;
         const rowFPutNet = rowSpAmt - rowBpAmt;
@@ -3513,16 +3532,20 @@ function renderInstitutionalOptionsTable() {
         const fNetCnt = hasRowFCnt
             ? ((inst.foreign_sp_cnt - inst.foreign_bp_cnt) + (inst.foreign_bc_cnt - inst.foreign_sc_cnt))
             : null;
-        const fPass = fNetAmt > 0;
-        const fTrueBull = fPass && rowFPutNet > 0;
-        const fCallHedged = fPass && rowFPutNet <= 0 && rowBpAmt > 0 && rowBpAmt >= rowSpAmt * 1.5 && (!hasRowFCnt || inst.foreign_bp_cnt > inst.foreign_sp_cnt);
+        const fCountBull = hasRowFCnt ? (fNetCnt > 0) : (fNetAmt > 0);
+        const fDualBear = (!hasRowFCnt || fNetCnt <= 0) && fNetAmt <= 0;
+        const fDiverge = hasRowFCnt && fNetCnt <= 0 && fNetAmt > 0;
+        const fTrueBull = fNetAmt > 0 && rowFPutNet > 0 && fCountBull;
+        const fCallHedged = fNetAmt > 0 && rowFPutNet <= 0 && rowBpAmt > 0 && rowBpAmt >= rowSpAmt * 1.5 && (!hasRowFCnt || inst.foreign_bp_cnt > inst.foreign_sp_cnt);
         const dPutNet = (inst.dealer_sp_amt || 0) - (inst.dealer_bp_amt || 0);
+        const hasRowDCnt = inst.dealer_sp_cnt != null && inst.dealer_bp_cnt != null;
+        const dPutCnt = hasRowDCnt ? (inst.dealer_sp_cnt - inst.dealer_bp_cnt) : null;
         const dPass = dPutNet > 0;
 
         const fNetAmtStr = toSignedYi(fNetAmt);
-        const fNetCntStr = fNetCnt !== null ? fmtCntShort(fNetCnt) + '口' : '';
-        const fNetBg = fCallHedged ? 'rgba(245, 158, 11, 0.14)' : (fPass ? 'rgba(16, 185, 129, 0.16)' : 'rgba(239, 68, 68, 0.12)');
-        const fNetColor = fCallHedged ? '#fcd34d' : (fPass ? '#6ee7b7' : '#fca5a5');
+        const fNetCntExact = fNetCnt !== null ? `${fNetCnt > 0 ? '+' : ''}${fNetCnt.toLocaleString()}口` : '';
+        const fNetBg = (fCallHedged || fDiverge) ? 'rgba(245, 158, 11, 0.14)' : (fCountBull ? 'rgba(16, 185, 129, 0.16)' : 'rgba(239, 68, 68, 0.12)');
+        const fNetColor = (fCallHedged || fDiverge) ? '#fcd34d' : (fCountBull ? '#6ee7b7' : '#fca5a5');
 
         let verdictTag, verdictStyle;
         if (fTrueBull && dPass) {
@@ -3534,9 +3557,12 @@ function renderInstitutionalOptionsTable() {
         } else if (fCallHedged) {
             verdictTag = '🟡 買Call(BP高)';
             verdictStyle = 'background:rgba(245,158,11,0.18); color:#fcd34d; border:1px solid rgba(245,158,11,0.45);';
-        } else if (fPass) {
-            verdictTag = dPass ? '🟢 偏多共振' : '🟢 外資偏多';
+        } else if (fCountBull) {
+            verdictTag = dPass ? '🟢 口數共振' : '🟢 口數偏多';
             verdictStyle = 'background:rgba(16,185,129,0.14); color:#6ee7b7; border:1px solid rgba(16,185,129,0.35);';
+        } else if (fDiverge) {
+            verdictTag = '🟡 口數分歧';
+            verdictStyle = 'background:rgba(245,158,11,0.16); color:#fcd34d; border:1px solid rgba(245,158,11,0.4);';
         } else if (dPass) {
             verdictTag = '🛡️ 自營撐';
             verdictStyle = 'background:rgba(245,158,11,0.16); color:#fcd34d; border:1px solid rgba(245,158,11,0.4);';
@@ -3545,39 +3571,43 @@ function renderInstitutionalOptionsTable() {
             verdictStyle = 'background:rgba(239,68,68,0.18); color:#fca5a5; border:1px solid rgba(239,68,68,0.45);';
         }
 
-        // 1. Foreign BP 口數與金額
+        // 1. Foreign BP 口數與金額（無量綱 BP/SP 比例高亮，取代寫死金額門檻）
         const bpAmt = inst.foreign_bp_amt || 0;
         const bpCntRaw = inst.foreign_bp_cnt;
-        const bpCntShort = bpCntRaw != null
-            ? (bpCntRaw >= 10000 ? `${(bpCntRaw / 10000).toFixed(2)}萬口 / ` : `${bpCntRaw.toLocaleString()}口 / `)
-            : '';
+        const bpCntExact = bpCntRaw != null ? `${bpCntRaw.toLocaleString()}口` : '';
+        const rowBpSpRatio = rowSpAmt > 0 ? (bpAmt / rowSpAmt) : (bpAmt > 0 ? 9.9 : 0);
+        const bpCntGtSpRow = bpCntRaw == null || inst.foreign_sp_cnt == null || bpCntRaw > inst.foreign_sp_cnt;
         let bpBg = 'transparent';
         let bpColor = 'inherit';
         let bpWeight = 'normal';
-        if (bpAmt >= 3000000) {
-            bpBg = 'rgba(239, 68, 68, 0.30)';
-            bpColor = '#fff';
+        if (rowBpSpRatio >= 1.5 && bpCntGtSpRow) {
+            bpBg = 'rgba(239, 68, 68, 0.26)';
+            bpColor = '#fca5a5';
             bpWeight = '700';
-        } else if (bpAmt >= 1500000) {
-            bpBg = 'rgba(239, 68, 68, 0.18)';
+        } else if (rowBpSpRatio >= 1.2 && bpCntGtSpRow) {
+            bpBg = 'rgba(239, 68, 68, 0.12)';
             bpColor = '#fca5a5';
             bpWeight = '600';
-        } else if (bpAmt >= 800000) {
-            bpBg = 'rgba(239, 68, 68, 0.08)';
         }
 
         // 2. Foreign SP 口數與金額
         const spCntRaw = inst.foreign_sp_cnt || 0;
-        const spCntShort = spCntRaw >= 10000 ? `${(spCntRaw / 10000).toFixed(2)}萬` : spCntRaw.toLocaleString();
+        const spCntExact = inst.foreign_sp_cnt != null ? `${spCntRaw.toLocaleString()}口` : '';
         const spYi = toYi(inst.foreign_sp_amt);
         const spBg = spCntRaw >= 20000 ? 'rgba(59, 130, 246, 0.14)' : 'transparent';
 
-        // 3. Dealer SP - BP
-        const dPutStr = toSignedYi(dPutNet);
-        const dPutColor = dPass ? '#6ee7b7' : (fPass ? 'var(--text-muted)' : '#fca5a5');
-        const dPutBg = dPass ? 'rgba(16, 185, 129, 0.12)' : (!fPass ? 'rgba(239, 68, 68, 0.10)' : 'transparent');
+        // 3. Foreign BC / SC 口數與金額
+        const fmtK = (n) => n == null ? '' : (n >= 10000 ? `${(n / 10000).toFixed(2)}萬` : n.toLocaleString());
+        const hasCallCntRow = inst.foreign_bc_cnt != null && inst.foreign_sc_cnt != null;
+        const callCntMain = hasCallCntRow ? `${fmtK(inst.foreign_bc_cnt)}/${fmtK(inst.foreign_sc_cnt)}口` : '';
 
-        // 4. Put/Call Ratio (優先顯示期交所官方全市場未平倉口數 P/C；若當日尚未公布則退回外資口數 P/C，避免結算前 Call 歸零導致金額比爆表)
+        // 4. Dealer SP - BP 口數與金額
+        const dPutStr = toSignedYi(dPutNet);
+        const dPutCntStr = dPutCnt !== null ? `${dPutCnt > 0 ? '+' : ''}${dPutCnt.toLocaleString()}口` : '';
+        const dPutColor = dPass ? '#6ee7b7' : (!fDualBear ? 'var(--text-muted)' : '#fca5a5');
+        const dPutBg = dPass ? 'rgba(16, 185, 129, 0.12)' : (fDualBear ? 'rgba(239, 68, 68, 0.10)' : 'transparent');
+
+        // 5. Put/Call Ratio (優先顯示期交所官方全市場未平倉口數 P/C；若當日尚未公布則退回外資口數 P/C，避免結算前 Call 歸零導致金額比爆表)
         const rowPcr = inst.pc_oi_ratio > 0 ? inst.pc_oi_ratio : null;
         const fCallCntRow = (inst.foreign_bc_cnt || 0) + (inst.foreign_sc_cnt || 0);
         const fPutCntRow = (inst.foreign_sp_cnt || 0) + (inst.foreign_bp_cnt || 0);
@@ -3600,25 +3630,18 @@ function renderInstitutionalOptionsTable() {
         const bpYi = toYi(bpAmt);
         const bcYi = toYi(inst.foreign_bc_amt);
         const scYi = toYi(inst.foreign_sc_amt);
-        const dBpYi = toYi(inst.dealer_bp_amt);
-        const dSpYi = toYi(inst.dealer_sp_amt);
-
-        const bpCntCompact = bpCntRaw != null
-            ? (bpCntRaw >= 10000 ? `${(bpCntRaw / 10000).toFixed(2)}萬` : `${bpCntRaw.toLocaleString()}`)
-            : '';
-        const fNetCntCompact = fNetCnt !== null ? fmtCntShort(fNetCnt) : '';
 
         rowsHtml += `
             <tr>
                 <td style="text-align:center; font-family:monospace; font-weight:600;">${dShort}</td>
                 <td><strong>${taiex}</strong><span class="inst-sub" style="${changeStyle} font-weight:600;">${changeText}</span></td>
-                <td style="background:${fNetBg}; color:${fNetColor}; font-weight:700;">${fNetAmtStr}${fNetCntCompact ? `<span class="inst-sub" style="color:${fNetColor}; opacity:0.86;">${fNetCntCompact}</span>` : ''}</td>
+                <td style="background:${fNetBg}; color:${fNetColor}; font-weight:700;">${fNetCntExact || fNetAmtStr}${fNetCntExact ? `<span class="inst-sub" style="color:${fNetColor}; opacity:0.86;">${fNetAmtStr}</span>` : ''}</td>
                 <td style="text-align:center;"><span style="display:inline-block; padding:2px 6px; border-radius:4px; font-size:0.7rem; font-weight:700; white-space:nowrap; ${verdictStyle}">${verdictTag}</span></td>
                 <td style="text-align:center; font-weight:700; color:${pcrColor};">${pcrText}</td>
-                <td style="background:${bpBg}; color:${bpColor}; font-weight:${bpWeight};"><strong>${bpYi}</strong>${bpCntCompact ? `<span class="inst-sub" style="color:${bpColor}; opacity:0.82;">${bpCntCompact}</span>` : ''}</td>
-                <td style="background:${spBg};"><strong>${spYi}</strong><span class="inst-sub">${spCntShort}</span></td>
-                <td style="text-align:center;"><strong>${(Number(inst.foreign_bc_amt || 0) / 100000).toFixed(1)}</strong><span class="inst-sub">/ ${scYi}</span></td>
-                <td style="background:${dPutBg}; color:${dPutColor}; font-weight:700;">${dPutStr}<span class="inst-sub">${(Number(inst.dealer_sp_amt || 0) / 100000).toFixed(1)}/${(Number(inst.dealer_bp_amt || 0) / 100000).toFixed(1)}</span></td>
+                <td style="background:${bpBg}; color:${bpColor}; font-weight:${bpWeight};"><strong>${bpCntExact || bpYi}</strong>${bpCntExact ? `<span class="inst-sub" style="color:${bpColor}; opacity:0.82;">${bpYi}</span>` : ''}</td>
+                <td style="background:${spBg};"><strong>${spCntExact || spYi}</strong>${spCntExact ? `<span class="inst-sub">${spYi}</span>` : ''}</td>
+                <td style="text-align:center;"><strong>${callCntMain || `${(Number(inst.foreign_bc_amt || 0) / 100000).toFixed(1)}/${scYi}`}</strong>${callCntMain ? `<span class="inst-sub">${(Number(inst.foreign_bc_amt || 0) / 100000).toFixed(1)}/${scYi}</span>` : ''}</td>
+                <td style="background:${dPutBg}; color:${dPutColor}; font-weight:700;">${dPutCntStr || dPutStr}${dPutCntStr ? `<span class="inst-sub">${dPutStr}</span>` : ''}</td>
             </tr>
         `;
 
@@ -3630,11 +3653,11 @@ function renderInstitutionalOptionsTable() {
                     <span style="padding:2px 6px; border-radius:4px; font-size:0.72rem; font-weight:700; ${verdictStyle}">${verdictTag}</span>
                 </div>
                 <div class="inst-m-grid">
-                    <div><span>👑 外資總淨多</span><strong style="color:${fNetColor};">${fNetAmtStr}${fNetCntStr ? ' / ' + fNetCntStr : ''}</strong></div>
-                    <div><span>🛡️ 自營 SP−BP</span><strong style="color:${dPutColor};">${dPutStr}</strong></div>
-                    <div><span>外資 BP</span><strong style="color:${bpAmt >= 1500000 ? '#fca5a5' : 'var(--text-main)'};">${bpCntShort}${bpYi}</strong></div>
-                    <div><span>外資 SP</span><strong>${spCntShort}口 / ${spYi}</strong></div>
-                    <div><span>外資 BC / SC</span><strong>${bcYi} / ${scYi}</strong></div>
+                    <div><span>👑 外資總淨多</span><strong style="color:${fNetColor};">${fNetCntExact ? `${fNetCntExact} / ${fNetAmtStr}` : fNetAmtStr}</strong></div>
+                    <div><span>🛡️ 自營 SP−BP</span><strong style="color:${dPutColor};">${dPutCntStr ? `${dPutCntStr} / ${dPutStr}` : dPutStr}</strong></div>
+                    <div><span>外資 BP</span><strong style="color:${rowBpSpRatio >= 1.5 && bpCntGtSpRow ? '#fca5a5' : 'var(--text-main)'};">${bpCntExact ? `${bpCntExact} / ${bpYi}` : bpYi}</strong></div>
+                    <div><span>外資 SP</span><strong>${spCntExact ? `${spCntExact} / ${spYi}` : spYi}</strong></div>
+                    <div><span>外資 BC / SC</span><strong>${callCntMain ? `${callCntMain} (${bcYi}/${scYi})` : `${bcYi} / ${scYi}`}</strong></div>
                     <div><span>P/C 比</span><strong style="color:${pcrColor};">${pcrText}</strong></div>
                 </div>
             </div>

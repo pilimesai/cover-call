@@ -1690,6 +1690,37 @@ function updateRecommendation() {
     if (actualStrikeEl) actualStrikeEl.placeholder = String(rawOptInfo.strike);
     if (actualPremEl) actualPremEl.placeholder = String(calibratedPrem);
 
+    // 計算最近一次週三結算基準錨點（供「週三沒賣 → 週四／五反彈補賣原價位」對照，與當下即時基準分開顯示）
+    let wedAnchor = null;
+    if (optionType === 'taiex' && Array.isArray(rawData) && rawData.length > 0) {
+        let wedIdx = -1;
+        for (let i = rawData.length - 1; i >= Math.max(0, rawData.length - 10); i--) {
+            const r = rawData[i];
+            if (r && r.date && new Date(`${r.date}T12:00:00`).getDay() === 3) {
+                wedIdx = i;
+                break;
+            }
+        }
+        if (wedIdx < 0) wedIdx = rawData.length - 1;
+        const wr = rawData[wedIdx];
+        const wedClose = Math.round(Number((wr && wr.taiex) || 0));
+        const wedOtmPct = strikeRule === 'AUTO_OTM'
+            ? getSmartAutoOtmDecision(wedIdx).pct
+            : currentOtmPct;
+        const wedStrike = (wedClose > 0 && wedOtmPct != null)
+            ? Math.round((wedClose * (1 + wedOtmPct / 100)) / 100) * 100
+            : null;
+        if (wedStrike) {
+            wedAnchor = {
+                date: wr.date,
+                md: wr.date.slice(5).replace('-', '/'),
+                close: wedClose,
+                otmPct: wedOtmPct,
+                strike: wedStrike
+            };
+        }
+    }
+
     // 同步目前 Covered Call 策略基準 OTM 點位給「兆豐即時報價最優化對照」使用
     window.__ccTargetContext = {
         targetStrike: rawOptInfo.strike,
@@ -1699,6 +1730,7 @@ function updateRecommendation() {
         optionType,
         optionCycle,
         optionContracts,
+        wedAnchor,
     };
     if (typeof window.rerenderMegaLiveCC === 'function') {
         window.rerenderMegaLiveCC();
@@ -5445,17 +5477,52 @@ window.addEventListener('DOMContentLoaded', () => {
             </div>`
                 : '');
 
+        const wedAnchor = (ctx.optionType !== 'tsmc' && ctx.wedAnchor && ctx.wedAnchor.strike) ? ctx.wedAnchor : null;
+        let dualRefHtml = '';
+        if (ctx.optionType !== 'tsmc' && (wedAnchor || liveTargetStrike)) {
+            let wedBlockHtml = '';
+            if (wedAnchor) {
+                const wedCand = enriched.find(x => !x.anomaly && Math.abs(x.strike - wedAnchor.strike) <= 50) || null;
+                const wedDistPct = liveSpot > 0 ? ((wedAnchor.strike / liveSpot - 1) * 100) : null;
+                const wedRebPct = (liveSpot > 0 && wedAnchor.close > 0) ? ((liveSpot / wedAnchor.close - 1) * 100) : null;
+                const wedAlarm = Math.round(wedAnchor.strike * 0.998);
+                let wedStatusHtml = '';
+                if (wedDistPct != null && wedDistPct < 2.0) {
+                    wedStatusHtml = `<span style="color:#f87171;font-weight:700;">⚠️ 已貼近/逼近 99.8% 線・放棄舊錨點</span>`;
+                } else if (wedRebPct != null && wedRebPct >= 0.5) {
+                    wedStatusHtml = `<span style="color:#6ee7b7;font-weight:700;">✅ 反彈 +${wedRebPct.toFixed(1)}% 可補賣${wedCand ? ` (Bid1 ${wedCand.bid1}點)` : ''}｜鬧鐘 ${wedAlarm.toLocaleString()}</span>`;
+                } else {
+                    wedStatusHtml = `<span style="color:#cbd5e1;">距現價 ${wedDistPct != null ? '+' + wedDistPct.toFixed(1) + '%' : '--'}${wedCand ? `｜Bid1 ${wedCand.bid1}點` : ''}｜週三未賣等反彈用</span>`;
+                }
+                wedBlockHtml = `<div style="flex:1; min-width:210px; background:rgba(139,92,246,0.10); border:1px solid rgba(167,139,250,0.32); border-radius:7px; padding:6px 8px;">
+                    <div style="font-size:0.70rem; color:#c4b5fd; font-weight:700;">📌 週三結算錨點（沒賣等反彈補賣用）</div>
+                    <div style="font-size:0.76rem; color:#f8fafc; font-weight:700; margin-top:2px;">${wedAnchor.strike.toLocaleString()} C <span style="font-weight:400; color:#94a3b8; font-size:0.70rem;">(${wedAnchor.md} 收 ${wedAnchor.close.toLocaleString()} × +${wedAnchor.otmPct}%)</span></div>
+                    <div style="font-size:0.70rem; margin-top:2px;">${wedStatusHtml}</div>
+                </div>`;
+            }
+            const liveBlockHtml = liveTargetStrike
+                ? `<div style="flex:1; min-width:210px; background:rgba(14,165,233,0.10); border:1px solid rgba(56,189,248,0.32); border-radius:7px; padding:6px 8px;">
+                    <div style="font-size:0.70rem; color:#7dd3fc; font-weight:700;">⚡ 當下即時基準（新倉／快穿價提前轉倉用）</div>
+                    <div style="font-size:0.76rem; color:#f8fafc; font-weight:700; margin-top:2px;">${liveTargetStrike.toLocaleString()} C <span style="font-weight:400; color:#94a3b8; font-size:0.70rem;">(即時 ${liveSpot > 0 ? Math.round(liveSpot).toLocaleString() : '--'} × +${targetOtmPct ?? '--'}%)</span></div>
+                    <div style="font-size:0.70rem; color:#cbd5e1; margin-top:2px;">${cc.series_label || '--'}｜距到期 ${cc.dte_cal ?? '--'} 天｜觸 99.8% 轉倉對照</div>
+                </div>`
+                : '';
+            dualRefHtml = `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">${wedBlockHtml}${liveBlockHtml}</div>`;
+        }
+
         const rowsHtml = displayList.map(x => {
             const isBest = bestOpt && x.strike === bestOpt.strike;
             const isBelowFloor = enforceFloorSkip && x.otm_pct < floorMinOtm;
             const isBase = closestToTarget && x.strike === closestToTarget.strike && liveTargetStrike && Math.abs(x.strike - liveTargetStrike) <= 200;
+            const isWedAnchor = wedAnchor && Math.abs(x.strike - wedAnchor.strike) <= 50;
             const isWall = callWallStrike != null && Math.abs(x.strike - callWallStrike) <= 50;
             const rowBg = isBest ? 'rgba(16,185,129,0.14)' : 'transparent';
             const rowOpacity = isBelowFloor ? 'opacity:0.65;' : '';
             const tags = (isBest ? ' <span style="background:rgba(16,185,129,0.28);color:#a7f3d0;padding:1px 5px;border-radius:4px;font-size:0.68rem;">🏆最優</span>' : '')
-                + (isBelowFloor ? ' <span style="background:rgba(148,163,184,0.22);color:#cbd5e1;padding:1px 5px;border-radius:4px;font-size:0.68rem;">⛔低於下限</span>' : '')
+                + (isWedAnchor ? ' <span style="background:rgba(139,92,246,0.28);color:#ddd6fe;padding:1px 5px;border-radius:4px;font-size:0.68rem;">📌週三錨點</span>' : '')
+                + (isBase ? ' <span style="background:rgba(56,189,248,0.22);color:#bae6fd;padding:1px 5px;border-radius:4px;font-size:0.68rem;">⚡即時基準</span>' : '')
                 + (isWall ? ' <span style="background:rgba(245,158,11,0.24);color:#fde68a;padding:1px 5px;border-radius:4px;font-size:0.68rem;">🧱Call牆</span>' : '')
-                + (isBase ? ' <span style="background:rgba(56,189,248,0.22);color:#bae6fd;padding:1px 5px;border-radius:4px;font-size:0.68rem;">📌策略基準</span>' : '')
+                + (isBelowFloor ? ' <span style="background:rgba(148,163,184,0.22);color:#cbd5e1;padding:1px 5px;border-radius:4px;font-size:0.68rem;">⛔低於下限</span>' : '')
                 + (x.anomaly ? ' <span style="background:rgba(244,63,94,0.22);color:#fda4af;padding:1px 5px;border-radius:4px;font-size:0.68rem;">❓報價異常</span>' : '')
                 + (x.illiquid ? ' <span style="background:rgba(244,63,94,0.22);color:#fda4af;padding:1px 5px;border-radius:4px;font-size:0.68rem;">⚠️滑價</span>' : '');
             return `<tr style="background:${rowBg}; ${rowOpacity} border-top:1px solid rgba(148,163,184,0.14);">
@@ -5469,7 +5536,7 @@ window.addEventListener('DOMContentLoaded', () => {
             </tr>`;
         }).join('');
 
-        body.innerHTML = `${summaryHtml}
+        body.innerHTML = `${summaryHtml}${dualRefHtml}
             <div style="overflow-x:auto;">
                 <table style="width:100%; border-collapse:collapse; font-size:0.74rem; min-width:520px;">
                     <thead>

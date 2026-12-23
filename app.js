@@ -5251,8 +5251,23 @@ window.addEventListener('DOMContentLoaded', () => {
         const updStr = cc.updated_at || d.now || '--';
         badge.textContent = isLive
             ? `🟢 ${cc.auto_sweep ? '全自動巡航' : '即時'} (${updStr}｜${cc.series_label || '--'})`
-            : `🟡 最後快照 ${updStr} (${cc.series_label || '--'})`;
-        badge.style.color = isLive ? '#34d399' : '#fbbf24';
+            : `🔴 已離線・舊快照 (${updStr}｜${cc.series_label || '--'})`;
+        badge.style.color = isLive ? '#34d399' : '#f87171';
+
+        // 防誤下舊單保護：若兆豐監控已離線 (!isLive)，絕不顯示綠色「🏆 綜合最優化」舊合約價位！
+        if (!isLive) {
+            window.__megaBestSellCall = null;
+            if (typeof window.applyCcTopBannerAction === 'function') window.applyCcTopBannerAction();
+            const offWall = resolveCallWallInfo(null, null, ctx.benchPrice || 0);
+            const wallHint = offWall
+                ? `<div style="margin-top:6px; padding:6px 8px; border-radius:6px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28); color:#e2e8f0; font-size:0.74rem;">🧱 <strong>最新期交所大牆 [${offWall.cmShort || offWall.cm}]：</strong>Call 牆 <b>${offWall.strike.toLocaleString()}</b>${offWall.oi ? ` (${offWall.oi.toLocaleString()}口)` : ''}${offWall.pw ? `｜Put 牆 <b>${offWall.pw.toLocaleString()}</b>${offWall.pwOi ? ` (${offWall.pwOi.toLocaleString()}口)` : ''}` : ''}${fallbackTargetStrike ? (fallbackTargetStrike >= offWall.strike ? '｜策略價位 <b>✅ 躲牆後</b>' : '｜策略價位 <b>⚠️ 擋牆前</b>') : ''}</div>`
+                : '';
+            body.innerHTML = `<div style="background:rgba(239,68,68,0.12); border:1px solid rgba(248,113,113,0.45); border-radius:8px; padding:8px 10px; color:#fecaca; font-size:0.78rem; line-height:1.5;">
+                <strong>⚠️ 兆豐即時監控離線中（停在 ${updStr}｜${cc.series_label || '--'} 舊快照，已自動隱藏舊價防誤下單！）</strong><br>
+                <span style="color:#e2e8f0; font-size:0.74rem;">請先參考最上方「🚦 Covered Call 現在動作」的最新期別價位（${fallbackTargetStrike ? `<b>${fallbackTargetStrike}C</b>` : '最新基準'}），待家裡電腦重啟監控連線後即會自動恢復即時報價優化。</span>
+            </div>${wallHint}`;
+            return;
+        }
 
         // 以兆豐即時大台價重算策略基準履約價（避免夜盤拉升後仍拿舊日盤收盤價比對）
         const liveSpot = Number(cc.spot || 0);

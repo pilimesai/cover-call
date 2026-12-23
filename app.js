@@ -1929,7 +1929,7 @@ function updateRecommendation() {
     if (rollDefenseDescEl) rollDefenseDescEl.innerHTML = rollDescHtml;
     if (adviceRollSopEl) adviceRollSopEl.innerHTML = rollSopHtml;
 
-    // Helper: Foreign total net-long contracts (SP-BP)+(BC-SC) with amount fallback & dimensionless high-BP check
+    // Helper: Foreign total net-long contracts (SP-BP)+(BC-SC) + Dual-Bear Lock (口數<=0 且 金額<=0) & dimensionless high-BP check
     const getForeignNetStatus = (rec) => {
         const inst = rec && rec.institutional_options;
         if (!inst) return { hasData: false, netCnt: null, netAmt: null, bpAmt: 0, spAmt: 0, bpSpRatio: 0, putNetAmt: 0, isHighBpCallHedged: false, isBear: false };
@@ -1953,7 +1953,8 @@ function updateRecommendation() {
             putNetAmt,
             // 8.5Y 無量綱實測 (H1 +2.10% / H2 +1.00%): BP/SP 金額比 >= 1.5x 且 BP口數 > SP口數，完全免疫指數通膨
             isHighBpCallHedged: netAmt > 0 && putNetAmt <= 0 && bpAmt > 0 && bpAmt >= spAmt * 1.5 && bpCntGtSp,
-            isBear: netCnt !== null ? netCnt <= 0 : netAmt <= 0
+            // 8.5Y B5 雙空鎖實測 (+513.1% / MDD -19.5% / Sharpe 1.36 / Put勝率 24.4%，前後半雙贏): 必須口數<=0 且 金額<=0 才觸發
+            isBear: netCnt !== null ? (netCnt <= 0 && netAmt <= 0) : (netAmt <= 0)
         };
     };
 
@@ -1974,7 +1975,7 @@ function updateRecommendation() {
 
     const fCntBadge = fHedge.hasData
         ? (fHedge.netCnt !== null
-            ? `外資淨多 ${fHedge.netCnt >= 0 ? '+' : ''}${fHedge.netCnt.toLocaleString()} 口`
+            ? `外資 ${fHedge.netCnt >= 0 ? '+' : ''}${fHedge.netCnt.toLocaleString()}口 / ${fHedge.netAmt >= 0 ? '+' : ''}${(fHedge.netAmt / 100000).toFixed(1)}億`
             : `外資淨多 ${fHedge.netAmt >= 0 ? '+' : ''}${(fHedge.netAmt / 100000).toFixed(1)} 億`)
         : '無籌碼資料';
     const curHv20Pct = Math.round(((effectiveRow && effectiveRow.taiex_vol) || 0) * 100);
@@ -2173,7 +2174,7 @@ function updateRecommendation() {
         if (hedgeMode === 'b5' || hedgeMode === 'b5_chip') {
             hedgeModeDescEl.innerHTML = `
                 <div style="color:var(--text-main); font-weight:600; margin-bottom:4px;">📋 【${hedgeMode === 'b5_chip' ? 'B5 雙確認鎖' : 'B5 買進價外 2% Put'} ＋ 美債10Y領口】實戰操作 SOP ${statusTag}：</div>
-                <div><strong>① 開關一（B5 雙確認鎖｜8.5年回測省 37% 保費）：</strong>當 <strong>MA5 &lt; MA21 且 外資總淨多口數 ≤ 0</strong> 首次轉紅燈時，立即買進 <strong>${optionContracts} 口</strong> 台指周選價外 2% Put（今日對照：<strong style="color:var(--danger);">[${weeklyPutContract.shortCode}] ${putK2} Put</strong>，${weeklyPutContract.md}結算），並<strong>每週續滾直到紅燈解除</strong>；若外資仍淨多 &gt; 0，暫緩不追買天價 Put。</div>
+                <div><strong>① 開關一（B5 雙空確認鎖｜8.5年回測 +513%・Sharpe 1.36）：</strong>當 <strong>MA5 &lt; MA21 且 外資雙空（總淨多口數 ≤ 0 且 金額 ≤ 0）</strong> 首次轉紅燈時，立即買進 <strong>${optionContracts} 口</strong> 台指周選價外 2% Put（今日對照：<strong style="color:var(--danger);">[${weeklyPutContract.shortCode}] ${putK2} Put</strong>，${weeklyPutContract.md}結算），並<strong>每週續滾直到紅燈解除</strong>；只要外資口數或金額任一仍為正，暫緩不追買天價 Put。</div>
                 <div style="margin-top:4px;"><strong>② 開關二（美債10Y 動態領口｜8.5年冠軍版 +315%）：</strong>只要美債10Y 觸發嚴格紅燈（20日急升 ≥ +40bp、或 ≥ 5.0% 且 20日 ≥ +20bp），<strong>不論均線多空</strong>，直接將賣 Call 調整為 <strong>max(+2%, Delta 0.20)（今日：${callK2Top} Call｜${collarCallTag}）</strong>並買進 <strong>-2% Put（${putK2} Put）</strong>（低波動守 +2% 省保費，高波動退開防軋飛），續滾至紅燈解除！</div>
                 <div style="margin-top:4px; color:var(--text-muted); font-size:0.78rem;">📅 <strong>週中翻燈原則：</strong>週中翻紅忍到週三換倉買 Put 最穩、絕不向下重賣舊 Call；持 Put 遇週四～一紅轉綠（距結算≥2天）立即賣回回收殘值。<button type="button" class="cc-ts-sop-btn" style="margin-left:6px;" onclick="openCcSopModal()">📖 完整 SOP</button></div>
             `;
@@ -2227,10 +2228,10 @@ function updateRecommendation() {
                             ? `<div style="margin-top:3px; color:#fcd34d;">⚠️ <strong>高 BP／高波動提醒（HV20 ${curHv20Pct}%）：</strong>此時週 Put 保費極貴，8.5年實測追買 Put 反虧保費，<strong>切勿高價追買週 Put</strong>；若擔心續殺，直接適度微降多單口數比買天價 Put 划算！</div>`
                             : '';
                         const actionLine = hedgeMode === 'b5_chip'
-                            ? `建議 <strong>暫緩不買 Put 省保費</strong>（8.5年回測：雙確認省 37% 保費），待外資淨多口數 ≤ 0 再全力買進 <strong>${optionContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>。`
+                            ? `建議 <strong>暫緩不買 Put 省保費</strong>（8.5年回測 B5 雙空鎖：+513%・Sharpe 1.36），待外資<strong>口數 ≤ 0 且 金額 ≤ 0（雙空）</strong>再全力買進 <strong>${optionContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>。`
                             : (isExpensivePutEnv
-                                ? `目前外資口數仍為正且處高波動區，建議 <strong>暫緩不買 Put 省下昂貴保費</strong>，待外資淨多口數轉負（≤ 0）再全力啟動 <strong>${optionContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>！`
-                                : `8.5年回測外資仍淨多時買全額週 Put 多屬白繳保費，建議 <strong>暫緩省保費</strong>（或保守防急殺僅<strong>減半買 ${halfContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>），待外資淨多口數轉負（≤ 0）再全力啟動 <strong>${optionContracts} 口</strong>！`);
+                                ? `目前外資尚未雙空且處高波動區，建議 <strong>暫緩不買 Put 省下昂貴保費</strong>，待外資<strong>口數 ≤ 0 且 金額 ≤ 0（雙空）</strong>再全力啟動 <strong>${optionContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>！`
+                                : `8.5年回測外資未雙空時買全額週 Put 多屬白繳保費，建議 <strong>暫緩省保費</strong>（或保守防急殺僅<strong>減半買 ${halfContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>），待外資<strong>口數 ≤ 0 且 金額 ≤ 0（雙空）</strong>再全力啟動 <strong>${optionContracts} 口</strong>！`);
                         adviceHedgeStatus.innerHTML = `<span style="color:var(--warning); font-weight:700;">${headerLabel}</span>${inlineTransHtml}
                             <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(245,158,11,0.10); border-left:3px solid var(--warning); padding:5px 8px; border-radius:3px; line-height:1.45;">
                                 💰 <strong>B5 雙確認鎖提示：</strong>${actionLine}${highIvWarn}${u10WarnLine}
@@ -2366,7 +2367,7 @@ function updateRecommendation() {
             mainStr = `🟡 黃燈・只要 Sell Call，不用加買 BP！→ ${callActTxt}`;
             const hiVolReason = isExpensivePutEnv
                 ? `目前處高波動恐慌盤（HV20 ${curHv20Pct}%），週 Put 保費貴 4～5 倍、8.5 年實測追買反虧保費；若擔心續殺，直接少抱一點期貨多單比買天價 BP 划算！`
-                : `均線雖翻空但外資總口數仍為正，8.5 年實測暫緩買 Put 可省 37% 保費；等外資淨多口數翻負（≤0）再買 BP。`;
+                : `均線雖翻空但外資尚未雙空（口數或金額仍有正值），8.5 年實測雙空鎖（+513%・Sharpe 1.36）可濾除假破底保費；待外資口數與金額雙翻負再買 BP。`;
             const warn10yNote = is10yWarnNow
                 ? `｜⚠️ 美債10Y 已達 ${u10Latest.yield.toFixed(2)}%（20日 ${u10Dy20Txt}），若 20日升幅達 +20bp 轉紅燈將觸發零成本領口`
                 : '';
@@ -2376,7 +2377,7 @@ function updateRecommendation() {
         } else if (hedgeMode === 'b5' || hedgeMode === 'b5_chip') {
             topTone = 'tone-red';
             mainStr = `🔴 紅燈・雙翻空啟動避險：${callActTxt} ＋ 加買 [${weeklyPutContract.shortCode}] ${putK2Top} Put × ${optionContracts}口！`;
-            subStr = `MA5 < MA21 且外資總淨多口數翻負（觸發 B5 雙確認鎖），立即買進價外 2% 週 Put 對沖多單下跌風險；請每週續滾直到紅燈解除再平倉 Put。`;
+            subStr = `MA5 < MA21 且外資口數與金額雙翻負（觸發 B5 雙空鎖），立即買進價外 2% 週 Put 對沖多單下跌風險；請每週續滾直到紅燈解除再平倉 Put。`;
             bpPillTxt = `🛡️ ✅ 加買 ${optionContracts}口 ${putK2Top}P`;
             bpPillCls = 'cc-ts-pill is-red';
         } else if (hedgeMode === 'b3') {
@@ -2718,10 +2719,12 @@ function runBacktest() {
             const prevInst = rawData[i - 1] && rawData[i - 1].institutional_options;
             if (prevInst) {
                 const hasCnt = prevInst.foreign_bp_cnt != null && prevInst.foreign_sp_cnt != null && prevInst.foreign_bc_cnt != null && prevInst.foreign_sc_cnt != null;
-                const fNet = hasCnt
+                const fNetAmt = ((prevInst.foreign_sp_amt || 0) - (prevInst.foreign_bp_amt || 0)) + ((prevInst.foreign_bc_amt || 0) - (prevInst.foreign_sc_amt || 0));
+                const fNetCnt = hasCnt
                     ? ((prevInst.foreign_sp_cnt - prevInst.foreign_bp_cnt) + (prevInst.foreign_bc_cnt - prevInst.foreign_sc_cnt))
-                    : (((prevInst.foreign_sp_amt || 0) - (prevInst.foreign_bp_amt || 0)) + ((prevInst.foreign_bc_amt || 0) - (prevInst.foreign_sc_amt || 0)));
-                isForeignBearSignal = fNet <= 0;
+                    : null;
+                // B5 Dual-Bear Lock (口數 <= 0 且 金額 <= 0)
+                isForeignBearSignal = hasCnt ? (fNetCnt <= 0 && fNetAmt <= 0) : (fNetAmt <= 0);
             }
             const prev10y = rawData[i - 1] && rawData[i - 1].us10y;
             if (prev10y && (prev10y.alarm || prev10y.level === 'red')) {
@@ -3244,7 +3247,7 @@ function renderInstitutionalOptionsTable() {
         let score = 0;
         const signals = [];
 
-        // 1. 外資 TXO 主軸（±2 分：真多雙正 +2、偏多無重BP +1、買Call高BP 0、雙空 -2）
+        // 1. 外資 TXO 主軸（±2 分｜8.5Y 口數主導＋無量綱高BP＋雙空罰則：真多雙正 +2、口數偏多 +1、買Call高BP 0、口數偏空 -1、雙空 -2）
         const fSpAmt = lInst.foreign_sp_amt || 0;
         const fBpAmt = lInst.foreign_bp_amt || 0;
         const fBcAmt = lInst.foreign_bc_amt || 0;
@@ -3266,6 +3269,8 @@ function renderInstitutionalOptionsTable() {
             ? ((lInst.foreign_sp_cnt - lInst.foreign_bp_cnt) + (lInst.foreign_bc_cnt - lInst.foreign_sc_cnt))
             : null;
         const netCntTxt = netForeignOptCnt !== null ? ` / 淨多 ${netForeignOptCnt >= 0 ? '+' : ''}${netForeignOptCnt.toLocaleString()} 口` : '';
+        const isCountBull = netForeignOptCnt !== null ? netForeignOptCnt > 0 : netForeignOptBias > 0;
+        const isDualBearOpt = (netForeignOptCnt === null || netForeignOptCnt <= 0) && netForeignOptBias <= 0;
 
         if (isTrueForeignBull && (netForeignOptCnt === null || netForeignOptCnt > 0)) {
             score += 2;
@@ -3273,15 +3278,18 @@ function renderInstitutionalOptionsTable() {
             signals.push(`<span style="color:var(--success);">👑 外資 TXO 真多雙正 (+2分)：<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（SP ${(fSpAmt / 100000).toFixed(1)}億 &gt; BP ${(fBpAmt / 100000).toFixed(1)}億${bpStructTag}）</span>`);
         } else if (isCallHedgedBull) {
             signals.push(`<span style="color:var(--warning);">🟡 外資買Call偏多但 BP 偏重 (0分)：<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（靠 BC ${(fBcAmt / 100000).toFixed(1)}億撐正，但 Put 端 BP/SP 達 ${fBpSpRatio.toFixed(1)}x 且 BP口數 &gt; SP口數，防短線急殺）</span>`);
-        } else if (netForeignOptBias > 0) {
+        } else if (isCountBull) {
             score += 1;
-            signals.push(`<span style="color:var(--success);">🟢 外資 TXO 偏多 (+1分)：<strong>+${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（BP 避險水位正常）</span>`);
-        } else if (netForeignOptCnt === null || netForeignOptCnt <= 0) {
+            const amtDiffNote = netForeignOptBias <= 0
+                ? '口數仍為淨多，自動排除急跌日 Put 權利金膨脹失真（8.5Y 20日勝率 80.1%）'
+                : '口數與金額偏多、BP 避險水位正常';
+            signals.push(`<span style="color:var(--success);">🟢 外資 TXO 口數偏多 (+1分)：<strong>${netForeignOptBias >= 0 ? '+' : ''}${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（${amtDiffNote}）</span>`);
+        } else if (isDualBearOpt) {
             score -= 2;
-            signals.push(`<span style="color:var(--danger);">🔴 外資 TXO 全面偏空 (-2分)：<strong>${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（金額與口數同步偏空）</span>`);
+            signals.push(`<span style="color:var(--danger);">🔴 外資 TXO 雙空 (-2分)：<strong>${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（口數與金額同步翻空，8.5Y 唯一 20日均報酬轉負區間）</span>`);
         } else {
             score -= 1;
-            signals.push(`<span style="color:var(--danger);">🔴 外資 TXO 金額偏空 (-1分)：<strong>${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong></span>`);
+            signals.push(`<span style="color:var(--danger);">🔴 外資 TXO 口數偏空 (-1分)：<strong>${netForeignOptBias >= 0 ? '+' : ''}${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（口數已翻空、金額尚正，短線籌碼轉弱）</span>`);
         }
 
         // 2. 外資 TXO 單日淨口數變化（±1 分，取代雜訊單日金額差，8.5Y t=+2.69 驗證）
@@ -4731,85 +4739,177 @@ window.switchMainTab = function (tab) {
         if (!lat || lat.ex_etf_maint_ratio == null) {
             return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'idle', badge: '⚪ 無資料', detail: '' };
         }
-        const maint = Number(lat.ex_etf_maint_ratio);
-        const chgPct = Number(lat.ex_etf_lots_chg_pct || 0);
-        const below130 = Number(lat.below_130_stocks || 0);
-
-        // Extract latest institutional options, 5d return & 20d drawdown from rawData / data.json
         const srcArr = (Array.isArray(window.rawData) && window.rawData.length > 0) ? window.rawData : (Array.isArray(dataArr) ? dataArr : []);
-        let ret5Pct = 0;
-        let dd20Pct = 0;
-        if (srcArr.length > 5) {
-            const a = srcArr[srcArr.length - 1];
-            const b = srcArr[srcArr.length - 6];
-            if (a && b && a.taiex > 0 && b.taiex > 0) ret5Pct = ((a.taiex / b.taiex) - 1) * 100;
-            const win20 = srcArr.slice(-20);
-            const hi20 = Math.max(...win20.map(r => Number((r && r.taiex) || 0)));
-            if (a && a.taiex > 0 && hi20 > 0) dd20Pct = ((a.taiex / hi20) - 1) * 100;
-        }
-        const instRec = [...srcArr].reverse().find(r => r && r.institutional_options) || null;
-        const inst = instRec ? instRec.institutional_options : null;
 
-        let hasChip = false, fPass = false, fTrueBull = false, fCallHedged = false, dPass = false, fBullPutStruct = false;
-        if (inst) {
-            hasChip = true;
-            const fSpA = inst.foreign_sp_amt || 0;
-            const fBpA = inst.foreign_bp_amt || 0;
-            const fSpC = inst.foreign_sp_cnt || 0;
-            const fBpC = inst.foreign_bp_cnt || 0;
-            const fPutNet = fSpA - fBpA;
-            const fNetAmt = fPutNet + ((inst.foreign_bc_amt || 0) - (inst.foreign_sc_amt || 0));
-            const dPutNet = (inst.dealer_sp_amt || 0) - (inst.dealer_bp_amt || 0);
-            fPass = fNetAmt > 0;
-            fTrueBull = fPass && fPutNet > 0;
-            fCallHedged = fPass && fPutNet <= 0 && fBpA > 0 && fBpA >= fSpA * 1.5 && (fBpC === 0 || fSpC === 0 || fBpC > fSpC);
-            dPass = dPutNet > 0;
-            const rCnt = fBpC > 0 ? (fSpC / fBpC) : 0;
-            fBullPutStruct = fTrueBull && fSpC > 0 && fBpC > 0 && (fSpA / fSpC > fBpA / fBpC) && rCnt >= 0.65 && rCnt <= 1.5;
-        }
-
-        const isPullback = ret5Pct <= -3.0 || dd20Pct <= -5.0;
-        const isDeepCrash = ret5Pct <= -5.0 || dd20Pct <= -8.0;
-        const isCrashTrueBull = hasChip && fTrueBull && isPullback;
-        const isPanicZone = maint < 142 || chgPct <= -2.0 || below130 >= 150 || ret5Pct <= -7.0;
-
-        if (maint < 130) {
-            if (!hasChip || fPass) {
-                const tag = hasChip ? (isCrashTrueBull ? (fBullPutStruct ? ' 👑外資BullPut築底' : ' 👑外資真多築底') : (fTrueBull ? ' 外資真多' : (fCallHedged ? ' 買Call/BP高' : ' 外資多'))) : '';
-                const det = isCrashTrueBull
-                    ? '破130%＋急殺逆勢賣Put（8.5年20日勝率100%）！分2批啟動次月價差'
-                    : '破130%＋外資主指標偏多！分2批啟動次月價差';
-                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 強力買訊 ${maint.toFixed(1)}%${tag}`, detail: det };
-            }
-            if (dPass) {
-                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 斷頭買訊 ${maint.toFixed(1)}% 自營撐`, detail: '破130%＋自營SP>BP補位，先進1/2~2/3次月價差' };
-            }
-            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 斷頭防續殺 ${maint.toFixed(1)}% 雙空`, detail: '破130%但雙法人皆避險，最多1/3輕倉試單' };
-        }
-        if (isPanicZone) {
-            if (hasChip && fPass && !fCallHedged) {
-                if (isCrashTrueBull) {
-                    const tag = isDeepCrash
-                        ? (fBullPutStruct ? '👑深殺BullPut·8.5年20日100%' : '👑深殺賣Put·8.5年20日100%')
-                        : (fBullPutStruct ? '👑回檔BullPut·5日83%/20日94%' : '👑回檔賣Put·20日100%');
-                    return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 ${maint.toFixed(1)}% (${tag})`, detail: '急殺中外資逆勢SP>BP築底（⚠️隔日易甩尾），先試1/2次月價差' };
+        // Core single-day evaluator (shared across latest day & wave-day historical scan — zero look-ahead)
+        const evalDayCore = (mRec, dIdx) => {
+            const maint = Number(mRec.ex_etf_maint_ratio);
+            const chgPct = Number(mRec.ex_etf_lots_chg_pct || 0);
+            const below130 = Number(mRec.below_130_stocks || 0);
+            let ret5Pct = 0, dd20Pct = 0, offLo5Pct = 0;
+            let inst = null;
+            if (dIdx >= 0 && dIdx < srcArr.length) {
+                const a = srcArr[dIdx];
+                if (dIdx >= 5) {
+                    const b = srcArr[dIdx - 5];
+                    if (a && b && a.taiex > 0 && b.taiex > 0) ret5Pct = ((a.taiex / b.taiex) - 1) * 100;
                 }
-                const tag = fTrueBull ? '外資真多' : (dPass ? '雙共振' : '外資偏多');
-                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 外資領先 ${maint.toFixed(1)}% (${tag})`, detail: '洗盤中＋外資真多(無重度BP避險)，先試1/2次月價差' };
+                const win20 = srcArr.slice(Math.max(0, dIdx - 19), dIdx + 1);
+                const hi20 = Math.max(...win20.map(r => Number((r && r.taiex) || 0)));
+                if (a && a.taiex > 0 && hi20 > 0) dd20Pct = ((a.taiex / hi20) - 1) * 100;
+                const win5 = srcArr.slice(Math.max(0, dIdx - 4), dIdx + 1).map(r => Number((r && r.taiex) || 0)).filter(v => v > 0);
+                const lo5 = win5.length ? Math.min(...win5) : 0;
+                if (a && a.taiex > 0 && lo5 > 0) offLo5Pct = ((a.taiex / lo5) - 1) * 100;
+                for (let k = dIdx; k >= Math.max(0, dIdx - 5); k--) {
+                    if (srcArr[k] && srcArr[k].institutional_options) { inst = srcArr[k].institutional_options; break; }
+                }
             }
-            if (hasChip && fCallHedged) {
-                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 警戒試單 ${maint.toFixed(1)}% (買Call/BP高)`, detail: '靠買Call撐正但BP仍重度避險，最多試1/3防續殺' };
+            let hasChip = false, fPass = false, fTrueBull = false, fCallHedged = false, dPass = false, fBullPutStruct = false;
+            if (inst) {
+                hasChip = true;
+                const fSpA = inst.foreign_sp_amt || 0;
+                const fBpA = inst.foreign_bp_amt || 0;
+                const fSpC = inst.foreign_sp_cnt || 0;
+                const fBpC = inst.foreign_bp_cnt || 0;
+                const fPutNet = fSpA - fBpA;
+                const fNetAmt = fPutNet + ((inst.foreign_bc_amt || 0) - (inst.foreign_sc_amt || 0));
+                const dPutNet = (inst.dealer_sp_amt || 0) - (inst.dealer_bp_amt || 0);
+                fPass = fNetAmt > 0;
+                fTrueBull = fPass && fPutNet > 0;
+                fCallHedged = fPass && fPutNet <= 0 && fBpA > 0 && fBpA >= fSpA * 1.5 && (fBpC === 0 || fSpC === 0 || fBpC > fSpC);
+                dPass = dPutNet > 0;
+                const rCnt = fBpC > 0 ? (fSpC / fBpC) : 0;
+                fBullPutStruct = fTrueBull && fSpC > 0 && fBpC > 0 && (fSpA / fSpC > fBpA / fBpC) && rCnt >= 0.65 && rCnt <= 1.5;
             }
-            if (!hasChip || dPass) {
-                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 警戒試單 ${maint.toFixed(1)}%${hasChip ? ' 自營撐' : ''}`, detail: '外資未翻多但自營撐盤，先試1/3輕倉' };
+            const isBelow130 = maint < 130;
+            const isPullback = ret5Pct <= -3.0 || dd20Pct <= -5.0;
+            const isDeepCrash = ret5Pct <= -5.0 || dd20Pct <= -8.0;
+            const isCrashTrueBull = hasChip && fTrueBull && isPullback;
+            // Guard 2 (防提早接飛刀): 區分深恐慌 (maint<142 或 5日<=-7%) vs 淺警戒 (僅靠單日減幅或破130檔數觸發)
+            const isDeepPanic = !isBelow130 && (maint < 142 || ret5Pct <= -7.0);
+            const isMildPanic = !isBelow130 && !isDeepPanic && (chgPct <= -2.0 || below130 >= 150);
+            const isPanicZone = isDeepPanic || isMildPanic;
+            // Raw green eligibility (Guard 2 already excludes MildPanic unless CrashTrueBull)
+            const rawGreen = isBelow130
+                ? (!hasChip || fPass || dPass)
+                : ((isDeepPanic && hasChip && fPass && !fCallHedged) || isCrashTrueBull);
+            // Guard 1 (防追高): 離5日低點已反彈逾 +3.5% 強制降為黃燈（破130%真斷頭除外）
+            const isAlreadyBounced = !isBelow130 && offLo5Pct > 3.5;
+            const isValidGreen = rawGreen && !isAlreadyBounced;
+            return {
+                maint, chgPct, below130, ret5Pct, dd20Pct, offLo5Pct,
+                hasChip, fPass, fTrueBull, fCallHedged, dPass, fBullPutStruct,
+                isBelow130, isPullback, isDeepCrash, isCrashTrueBull,
+                isDeepPanic, isMildPanic, isPanicZone, rawGreen, isAlreadyBounced, isValidGreen
+            };
+        };
+
+        const lastDataIdx = srcArr.length - 1;
+        const cur = evalDayCore(lat, lastDataIdx);
+
+        // Guard 3 (波段計數器・防每天重複開倉): 掃描近期歷史有效綠燈，間隔 > 10 交易日視為新波段
+        let waveDay = cur.isValidGreen ? 1 : 0;
+        let waveStartDate = cur.isValidGreen ? (lat.date || '') : '';
+        if (cur.isValidGreen && Array.isArray(d.history) && d.history.length > 0 && srcArr.length > 0) {
+            const dateToIdx = new Map();
+            for (let j = 0; j < srcArr.length; j++) {
+                if (srcArr[j] && srcArr[j].date) dateToIdx.set(srcArr[j].date, j);
             }
-            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'red', badge: `🔴 暫別接刀 ${maint.toFixed(1)}% 雙空`, detail: '洗盤中且外資＋自營雙空避險，先觀望' };
+            const recentHist = d.history.slice(-40);
+            let cnt = 0;
+            let startDt = '';
+            let lastGreenIdx = null;
+            for (let k = 0; k < recentHist.length; k++) {
+                const h = recentHist[k];
+                if (!h || h.ex_etf_maint_ratio == null) continue;
+                const isLastEntry = (k === recentHist.length - 1 && h.date === lat.date);
+                const idx = isLastEntry ? lastDataIdx : dateToIdx.get(h.date);
+                if (idx == null) continue;
+                const ev = isLastEntry ? cur : evalDayCore(h, idx);
+                if (ev.isValidGreen) {
+                    if (lastGreenIdx !== null && (idx - lastGreenIdx) > 10) {
+                        cnt = 1;
+                        startDt = h.date;
+                    } else {
+                        cnt += 1;
+                        if (cnt === 1) startDt = h.date;
+                    }
+                    lastGreenIdx = idx;
+                }
+            }
+            // If lat.date wasn't in history tail, include today explicitly
+            const tailH = recentHist[recentHist.length - 1];
+            if (!tailH || tailH.date !== lat.date) {
+                if (lastGreenIdx !== null && (lastDataIdx - lastGreenIdx) > 10) {
+                    cnt = 1;
+                    startDt = lat.date || '';
+                } else {
+                    cnt += 1;
+                    if (cnt === 1) startDt = lat.date || '';
+                }
+            }
+            waveDay = Math.max(1, cnt);
+            waveStartDate = startDt || lat.date || '';
         }
-        if (isCrashTrueBull) {
-            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 回檔賣Put築底 ${maint.toFixed(1)}% (20日100%)`, detail: '大盤回檔中外資仍敢SP>BP（8.5年獨立9波段20日100%），可先試1/3~1/2次月價差' };
+
+        const waveMmdd = waveStartDate ? waveStartDate.slice(5).replace('-', '/') : '';
+        const waveTag = waveDay <= 1 ? ' 🆕首日' : ` 🔒波段第${waveDay}天`;
+        const waveDetailPrefix = waveDay <= 1
+            ? '🆕 新波段第1天（可進第1批1/2倉）：'
+            : `🔒 自${waveMmdd}起同波段第${waveDay}天（已有單續抱勿加碼；空手可趁低進場）：`;
+
+        if (cur.isBelow130) {
+            if (!cur.hasChip || cur.fPass) {
+                const tag = cur.hasChip ? (cur.isCrashTrueBull ? (cur.fBullPutStruct ? ' 👑外資BullPut築底' : ' 👑外資真多築底') : (cur.fTrueBull ? ' 外資真多' : (cur.fCallHedged ? ' 買Call/BP高' : ' 外資多'))) : '';
+                const det = cur.isCrashTrueBull
+                    ? `${waveDetailPrefix}破130%＋急殺逆勢賣Put（8.5年20日勝率100%）！分2批啟動次月價差`
+                    : `${waveDetailPrefix}破130%＋外資主指標偏多！分2批啟動次月價差`;
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 強力買訊 ${cur.maint.toFixed(1)}%${tag}${waveTag}`, detail: det };
+            }
+            if (cur.dPass) {
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 斷頭買訊 ${cur.maint.toFixed(1)}% 自營撐${waveTag}`, detail: `${waveDetailPrefix}破130%＋自營SP>BP補位，先進1/2~2/3次月價差` };
+            }
+            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 斷頭防續殺 ${cur.maint.toFixed(1)}% 雙空`, detail: '破130%但雙法人皆避險，最多1/3輕倉試單' };
         }
-        const idleTag = hasChip ? (fTrueBull ? ' 外資真多' : (fCallHedged ? ' 買Call/BP高' : (fPass ? ' 外資偏多' : (dPass ? ' 自營撐' : ' 雙空')))) : '';
-        return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'idle', badge: `⚪ ${maint.toFixed(1)}%${idleTag}`, detail: '常態區 (>142%)' };
+        // Guard 1: 已離5日低點反彈 > +3.5% → 強制降黃燈防追高
+        if (cur.rawGreen && cur.isAlreadyBounced) {
+            return {
+                key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow',
+                badge: `🟡 已反彈勿追(+${cur.offLo5Pct.toFixed(1)}%)`,
+                detail: `已離5日低點反彈 +${cur.offLo5Pct.toFixed(1)}%（逾+3.5%門檻）：同波段有單續抱、空手等回測勿追高`
+            };
+        }
+        if (cur.isDeepPanic) {
+            if (cur.hasChip && cur.fPass && !cur.fCallHedged) {
+                if (cur.isCrashTrueBull) {
+                    const tag = cur.isDeepCrash
+                        ? (cur.fBullPutStruct ? '👑深殺BullPut·8.5年20日100%' : '👑深殺賣Put·8.5年20日100%')
+                        : (cur.fBullPutStruct ? '👑回檔BullPut·5日83%/20日94%' : '👑回檔賣Put·20日100%');
+                    return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 ${cur.maint.toFixed(1)}% (${tag})${waveTag}`, detail: `${waveDetailPrefix}急殺中外資逆勢SP>BP築底（⚠️隔日易甩尾），限次月價差` };
+                }
+                const tag = cur.fTrueBull ? '外資真多' : (cur.dPass ? '雙共振' : '外資偏多');
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 外資領先 ${cur.maint.toFixed(1)}% (${tag})${waveTag}`, detail: `${waveDetailPrefix}洗盤中＋外資真多(無重度BP避險)，限次月價差` };
+            }
+            if (cur.hasChip && cur.fCallHedged) {
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 警戒試單 ${cur.maint.toFixed(1)}% (買Call/BP高)`, detail: '靠買Call撐正但BP仍重度避險，最多試1/3防續殺' };
+            }
+            if (!cur.hasChip || cur.dPass) {
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 警戒試單 ${cur.maint.toFixed(1)}%${cur.hasChip ? ' 自營撐' : ''}`, detail: '外資未翻多但自營撐盤，先試1/3輕倉' };
+            }
+            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'red', badge: `🔴 暫別接刀 ${cur.maint.toFixed(1)}% 雙空`, detail: '洗盤中且外資＋自營雙空避險，先觀望' };
+        }
+        if (cur.isCrashTrueBull) {
+            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'green', badge: `🟢 回檔賣Put築底 ${cur.maint.toFixed(1)}% (20日100%)${waveTag}`, detail: `${waveDetailPrefix}大盤回檔中外資仍敢SP>BP（8.5年獨立9波段20日100%），限次月價差` };
+        }
+        // Guard 2: 維持率 >= 142% 且 5日跌幅 > -7% 且外資未真多(SP<BP)，不得亮綠燈防提早接飛刀
+        if (cur.isMildPanic) {
+            if (cur.hasChip && !cur.fPass && !cur.dPass) {
+                return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'red', badge: `🔴 暫別接刀 ${cur.maint.toFixed(1)}% 雙空`, detail: '融資急減／個股破130但雙法人避險，先空手觀望' };
+            }
+            return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'yellow', badge: `🟡 警戒觀察 ${cur.maint.toFixed(1)}%`, detail: '維持率仍在142%以上且外資未真多(SP<BP)，防提早接飛刀、等破142%或外資賣Put築底' };
+        }
+        const idleTag = cur.hasChip ? (cur.fTrueBull ? ' 外資真多' : (cur.fCallHedged ? ' 買Call/BP高' : (cur.fPass ? ' 外資偏多' : (cur.dPass ? ' 自營撐' : ' 雙空')))) : '';
+        return { key: 'bullcall', btnId: 'main-tab-btn-bc', name: '🔥 斷頭搶反彈', state: 'idle', badge: `⚪ ${cur.maint.toFixed(1)}%${idleTag}`, detail: '常態區 (>142%)' };
     }
 
     function renderStrategyRadar(items) {

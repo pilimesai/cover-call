@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=58">
     <link rel="manifest" href="manifest.json?v=58">
     <meta name="theme-color" content="#121826">
-    <meta name="app-version" content="181">
+    <meta name="app-version" content="182">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="槓桿收租術">
@@ -837,7 +837,7 @@
         <div class="arb-toolbar">
             <span class="arb-toolbar-title">🔥 斷頭搶反彈：大盤扣除 ETF 融資維持率 (&lt;130% 警戒) × Bull Call 價差試算</span>
         </div>
-        <iframe id="bullcall-frame" data-src="./bull-call/index.html?v=181" title="斷頭搶反彈 Bull Call / Bull Put 價差計算機"
+        <iframe id="bullcall-frame" data-src="./bull-call/index.html?v=182" title="斷頭搶反彈 Bull Call / Bull Put 價差計算機"
             class="arb-iframe"></iframe>
     </div>
 
@@ -936,8 +936,8 @@
                         <li><strong class="sop-yellow">🟡 黃燈（單均線翻空或 10Y 逼近 5%）</strong>：照常賣 Call，<strong>暫緩不追買貴
                                 Put</strong>，盯緊翻紅門檻。</li>
                         <li><strong class="sop-red">🔴 紅燈（OR 雙開關任一觸發）</strong>：
-                            <br>• <strong>開關一（B5 雙鎖：MA5 &lt; MA21 且外資淨多 ≤ 0）</strong>：原賣 Call ＋ 加買 <code>-2%</code> 週
-                            Put。
+                            <br>• <strong>開關一（B5 雙空鎖：MA5 &lt; MA21 且外資口數 ≤ 0 且 金額 ≤ 0）</strong>：原賣 Call ＋ 加買 <code>-2%</code> 週
+                            Put（8.5 年實測 +513%・Sharpe 1.36）。
                             <br>• <strong>開關二（美債 10Y 急衝失控：20日≥+40bp 或
                                 ≥5.0%且20日≥+20bp）</strong>：不論均線多空，改切<strong>動態領口</strong>「賣
                             <code>max(+2%, Delta 0.20)</code> Call（上限 +4.5%）＋ 買 <code>-2%</code> 週 Put」。
@@ -974,7 +974,7 @@
         </div>
     </div>
     <script src="calendar-spread/engine.js?v=156"></script>
-    <script src="app.js?v=181"></script>
+    <script src="app.js?v=182"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

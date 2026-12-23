@@ -137,6 +137,7 @@ def fetch_taifex_options_microstructure(start_date, end_date, spot_map):
         "Referer": "https://www.taifex.com.tw/cht/3/optDailyMarketReport",
     }
     by_day_cm = {}
+    oi_by_day_cm = {}
     if end_date.weekday() == 5:
         end_date = end_date - datetime.timedelta(days=1)
     elif end_date.weekday() == 6:
@@ -163,8 +164,6 @@ def fetch_taifex_options_microstructure(start_date, end_date, spot_map):
                     if len(r) < 18 or r[1].strip() != "TXO" or r[17].strip() != "一般":
                         continue
                     cm = r[2].strip()
-                    if len(cm) != 6 or not cm.isdigit():
-                        continue
                     parts = r[0].strip().replace("/", "-").split("-")
                     if len(parts) != 3:
                         continue
@@ -174,6 +173,17 @@ def fetch_taifex_options_microstructure(start_date, end_date, spot_map):
                     except ValueError:
                         continue
                     cp = "C" if ("買" in r[4] or "call" in r[4].lower()) else "P"
+                    # Capture exact strike-level OI for ALL TXO contracts (weekly W/F & monthly) for Call/Put Wall
+                    try:
+                        oi_val = int(r[11].strip().replace(",", ""))
+                    except (ValueError, IndexError):
+                        oi_val = 0
+                    if oi_val > 0:
+                        oi_cm = oi_by_day_cm.setdefault(d_iso, {}).setdefault(cm, {"C": {}, "P": {}})
+                        if oi_val > oi_cm[cp].get(k_val, 0):
+                            oi_cm[cp][k_val] = oi_val
+                    if len(cm) != 6 or not cm.isdigit():
+                        continue
                     px = None
                     for col_i in (8, 10):
                         raw_v = r[col_i].strip()
@@ -244,12 +254,33 @@ def fetch_taifex_options_microstructure(start_date, end_date, spot_map):
         f_iv, f_skew, f_basis = _analyze_cm(d_dict[avail[0][1]], S, avail[0][0])
         b_iv = _analyze_cm(d_dict[avail[1][1]], S, avail[1][0])[0] if len(avail) >= 2 else None
         tr = (f_iv / b_iv) if (f_iv is not None and b_iv is not None and b_iv > 5) else None
+        # Compute OTM Call Wall (K >= S, <= S*1.12) & Put Wall (K <= S, >= S*0.88) per contract
+        walls_by_cm = {}
+        day_oi = oi_by_day_cm.get(d_iso, {})
+        for cm_code in sorted(day_oi.keys()):
+            c_map = day_oi[cm_code]["C"]
+            p_map = day_oi[cm_code]["P"]
+            otm_c = [(k, v) for k, v in c_map.items() if S <= k <= S * 1.12]
+            otm_p = [(k, v) for k, v in p_map.items() if S * 0.88 <= k <= S]
+            if not otm_c and not otm_p:
+                continue
+            cw_k, cw_v = max(otm_c, key=lambda kv: kv[1]) if otm_c else (None, 0)
+            pw_k, pw_v = max(otm_p, key=lambda kv: kv[1]) if otm_p else (None, 0)
+            if cw_v < 150 and pw_v < 150:
+                continue
+            walls_by_cm[cm_code] = {
+                "cw": int(round(cw_k)) if cw_k is not None else None,
+                "cw_oi": int(cw_v),
+                "pw": int(round(pw_k)) if pw_k is not None else None,
+                "pw_oi": int(pw_v),
+            }
         out[d_iso] = {
             "atm_iv": round(f_iv, 2) if f_iv is not None else None,
             "back_iv": round(b_iv, 2) if b_iv is not None else None,
             "term_ratio": round(tr, 3) if tr is not None else None,
             "skew": round(f_skew, 2) if f_skew is not None else None,
             "basis_pct": round(f_basis, 3) if f_basis is not None else None,
+            "oi_walls": walls_by_cm if walls_by_cm else None,
         }
     print(f"Computed TAIFEX options microstructure for {len(out)} dates.")
     return out

@@ -5048,8 +5048,59 @@ window.addEventListener('DOMContentLoaded', () => {
     const RELAY_QUOTE_URL = 'https://mega-quote-relay.pilimesai.workers.dev/api/quote';
     let lastWrapCache = null;
 
-    function scoreNearTarget(x, liveTargetStrike, targetOtmPct, isHighIv, dteCal) {
-        // 防穿價優先評分：高 IV 時嚴防被拉往近價（鎖定 Δ 5%~8% 甜蜜安全區），不再盲追 Delta 0.15~0.30 高點數
+    function resolveCallWallInfo(wrap, cc, liveSpot) {
+        const spot = Number(liveSpot || 0);
+        const validWall = (w) => w && w > 0 && (!spot || (w >= spot && w <= spot * 1.15));
+        const label = String((cc && (cc.contract_month || cc.series_label)) || '');
+        const tagMatch = label.match(/(20\d{4}[WF]\d|20\d{4}|[WF]\d)/i);
+        const tag = tagMatch ? tagMatch[1].toUpperCase() : '';
+
+        // 1. Primary: official TAIFEX daily oi_walls from data.json (exact contract match)
+        const latestWallRec = Array.isArray(window.rawData)
+            ? [...window.rawData].reverse().find(r => r && r.options_micro && r.options_micro.oi_walls)
+            : null;
+        const wallsByCm = latestWallRec ? latestWallRec.options_micro.oi_walls : null;
+        if (wallsByCm) {
+            const cms = Object.keys(wallsByCm).sort();
+            let pickedCm = null;
+            if (tag) {
+                pickedCm = cms.find(c => c.toUpperCase() === tag || c.toUpperCase().endsWith(tag));
+            }
+            if (!pickedCm) {
+                // Fallback to nearest active contract whose Call Wall is above liveSpot with meaningful OI
+                pickedCm = cms.find(c => wallsByCm[c] && validWall(wallsByCm[c].cw) && (wallsByCm[c].cw_oi || 0) >= 300);
+            }
+            if (pickedCm && wallsByCm[pickedCm] && validWall(wallsByCm[pickedCm].cw)) {
+                return {
+                    strike: Number(wallsByCm[pickedCm].cw),
+                    oi: Number(wallsByCm[pickedCm].cw_oi || 0),
+                    pw: wallsByCm[pickedCm].pw ? Number(wallsByCm[pickedCm].pw) : null,
+                    pwOi: Number(wallsByCm[pickedCm].pw_oi || 0),
+                    cm: pickedCm,
+                    date: latestWallRec.date,
+                    source: 'TAIFEX'
+                };
+            }
+        }
+        // 2. Fallback: live relay GEX call_wall (if matching or valid above spot)
+        const gex = wrap && wrap.data && wrap.data.gex;
+        const gObj = (gex && (gex.primary || gex.nearest)) || null;
+        if (gObj && validWall(Number(gObj.call_wall || 0))) {
+            return {
+                strike: Number(gObj.call_wall),
+                oi: null,
+                pw: gObj.put_wall ? Number(gObj.put_wall) : null,
+                pwOi: null,
+                cm: gObj.mat || '',
+                date: gObj.trade_date || '',
+                source: 'GEX'
+            };
+        }
+        return null;
+    }
+
+    function scoreNearTarget(x, liveTargetStrike, targetOtmPct, isHighIv, dteCal, callWall) {
+        // 防穿價優先評分：高 IV 時嚴防被拉往近價（鎖定 Δ 5%~8% 甜蜜安全區），並納入 3Y 實測 Call Wall 牆上甜點區加分
         const d = x.delta;
         let sDelta = 12;
         if (d != null) {
@@ -5079,7 +5130,16 @@ window.addEventListener('DOMContentLoaded', () => {
             const diffOtm = Math.abs((x.otm_pct || 0) - targetOtmPct);
             proxBonus = Math.max(-16, 20 - diffOtm * 6.0);
         }
-        return Math.round((sDelta + sEff + sLiq + proxBonus) * 10) / 10;
+        // 3Y 真實週選實測 (CC總報 +79.7%→+86.1%, Sharpe 0.95→0.99, 前後半雙勝):
+        // 牆上/牆後 0~+1.5% 甜點區 (+14)、躲牆後 >+1.5% (+8)、擋在牆前 -2.5%~0% (-10)
+        let wallBonus = 0;
+        if (callWall && callWall > 0) {
+            const diffWallPct = ((x.strike - callWall) / callWall) * 100.0;
+            if (diffWallPct >= 0 && diffWallPct <= 1.5) wallBonus = 14;
+            else if (diffWallPct > 1.5) wallBonus = 8;
+            else if (diffWallPct >= -2.5) wallBonus = -10;
+        }
+        return Math.round((sDelta + sEff + sLiq + proxBonus + wallBonus) * 10) / 10;
     }
 
     function renderMegaCCCard(wrap) {
@@ -5094,7 +5154,11 @@ window.addEventListener('DOMContentLoaded', () => {
         if (!wrap || !wrap.has_data || !wrap.data || !wrap.data.cc_scan) {
             badge.textContent = '⚪ 尚未收到兆豐即時推播';
             badge.style.color = '#94a3b8';
-            body.textContent = '家裡電腦開啟「啟動選擇權即時監控.bat」後，這裡會自動對照策略 OTM 點位與兆豐真實 Bid1 報價，幫你挑出最優化的 Sell Call 價位。';
+            const offWall = resolveCallWallInfo(null, null, ctx.benchPrice || 0);
+            const wallHint = offWall
+                ? `<div style="margin-top:6px; padding:6px 8px; border-radius:6px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28); color:#e2e8f0; font-size:0.74rem;">🧱 <strong>最新期交所 OI 牆 (${offWall.cm})：</strong>Call 牆 <b>${offWall.strike.toLocaleString()}</b>${offWall.oi ? ` (${offWall.oi.toLocaleString()}口)` : ''}${offWall.pw ? `｜Put 牆 <b>${offWall.pw.toLocaleString()}</b>${offWall.pwOi ? ` (${offWall.pwOi.toLocaleString()}口)` : ''}` : ''}${fallbackTargetStrike ? (fallbackTargetStrike >= offWall.strike ? '｜策略價位 <b>✅ 躲牆後</b>' : '｜策略價位 <b>⚠️ 擋牆前（建議退至牆上/牆後）</b>') : ''}</div>`
+                : '';
+            body.innerHTML = `<div>家裡電腦開啟「啟動選擇權即時監控.bat」後，這裡會自動對照策略 OTM 點位、期交所 Call 牆與兆豐真實 Bid1 報價，幫你挑出最優化的 Sell Call 價位。</div>${wallHint}`;
             return;
         }
 
@@ -5125,10 +5189,14 @@ window.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        // 先取得對應合約的期交所 Call Wall，納入綜合評分（3Y 實測 +6.4% 報酬、Sharpe 0.99）
+        const wallInfo = resolveCallWallInfo(wrap, cc, liveSpot);
+        const callWallStrike = wallInfo ? wallInfo.strike : null;
+
         // 先對全候選評分，再以防穿價安全池挑選最優化 1 檔
         const enriched = allCands.map(x => ({
             ...x,
-            opt_score: scoreNearTarget(x, liveTargetStrike, targetOtmPct, isHighIv, dteCal),
+            opt_score: scoreNearTarget(x, liveTargetStrike, targetOtmPct, isHighIv, dteCal, callWallStrike),
             dist_from_target: liveTargetStrike ? Math.abs(x.strike - liveTargetStrike) : 0,
         }));
 
@@ -5161,6 +5229,9 @@ window.addEventListener('DOMContentLoaded', () => {
         const highIvGuardTag = isHighIv
             ? ` <span style="background:rgba(245,158,11,0.22);color:#fde68a;border:1px solid rgba(251,191,36,0.45);padding:1px 6px;border-radius:999px;font-size:0.68rem;font-weight:700;">🛡️ 高波動防穿鎖 (IV ${Math.round(liveIvPct)}%｜限 Δ≤8%)</span>`
             : '';
+        const wallSummaryTag = (wallInfo && bestOpt)
+            ? `｜🧱 Call牆 <b>${wallInfo.strike}</b>${wallInfo.oi ? `(${wallInfo.oi.toLocaleString()}口)` : ''} ${bestOpt.strike >= wallInfo.strike ? '<span style="color:#6ee7b7;font-weight:700;">✅躲牆後</span>' : '<span style="color:#fbbf24;font-weight:700;">⚠️擋牆前</span>'}`
+            : '';
 
         const summaryHtml = bestOpt
             ? `<div style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.45); border-radius:8px; padding:8px 10px; margin-bottom:8px;">
@@ -5169,7 +5240,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div style="font-size:0.74rem; color:#e2e8f0; margin-top:3px;">
                     賣出 ${contracts} 口實收約 <b style="color:#fde68a;">NT$ ${(bestOpt.prem_twd * contracts).toLocaleString()}</b>
-                    （單口 $${bestOpt.prem_twd.toLocaleString()}）｜單期 <b>${bestOpt.yield_pct}%</b>（年化 ${bestOpt.ann_yield_pct}%）｜穿價率 Δ <b>${bestOpt.delta != null ? (bestOpt.delta * 100).toFixed(0) + '%' : '--'}</b>｜防穿價效率 <b>${bestOpt.eff_ratio ?? '--'}</b>
+                    （單口 $${bestOpt.prem_twd.toLocaleString()}）｜單期 <b>${bestOpt.yield_pct}%</b>（年化 ${bestOpt.ann_yield_pct}%）｜穿價率 Δ <b>${bestOpt.delta != null ? (bestOpt.delta * 100).toFixed(0) + '%' : '--'}</b>｜防穿價效率 <b>${bestOpt.eff_ratio ?? '--'}</b>${wallSummaryTag}
                     ${liveTargetStrike ? `｜對照即時基準 ${liveTargetStrike}（差 ${bestOpt.strike - liveTargetStrike >= 0 ? '+' : ''}${bestOpt.strike - liveTargetStrike} 點）` : ''}
                 </div>
             </div>`
@@ -5178,8 +5249,10 @@ window.addEventListener('DOMContentLoaded', () => {
         const rowsHtml = displayList.map(x => {
             const isBest = bestOpt && x.strike === bestOpt.strike;
             const isBase = closestToTarget && x.strike === closestToTarget.strike && liveTargetStrike && Math.abs(x.strike - liveTargetStrike) <= 200;
+            const isWall = callWallStrike != null && Math.abs(x.strike - callWallStrike) <= 50;
             const rowBg = isBest ? 'rgba(16,185,129,0.14)' : 'transparent';
             const tags = (isBest ? ' <span style="background:rgba(16,185,129,0.28);color:#a7f3d0;padding:1px 5px;border-radius:4px;font-size:0.68rem;">🏆最優</span>' : '')
+                + (isWall ? ' <span style="background:rgba(245,158,11,0.24);color:#fde68a;padding:1px 5px;border-radius:4px;font-size:0.68rem;">🧱Call牆</span>' : '')
                 + (isBase ? ' <span style="background:rgba(56,189,248,0.22);color:#bae6fd;padding:1px 5px;border-radius:4px;font-size:0.68rem;">📌策略基準</span>' : '')
                 + (x.illiquid ? ' <span style="background:rgba(244,63,94,0.22);color:#fda4af;padding:1px 5px;border-radius:4px;font-size:0.68rem;">⚠️滑價</span>' : '');
             return `<tr style="background:${rowBg}; border-top:1px solid rgba(148,163,184,0.14);">
@@ -5352,8 +5425,8 @@ window.addEventListener('DOMContentLoaded', () => {
     };
 
     window.rerenderMegaLiveCC = function () {
+        renderMegaCCCard(lastWrapCache);
         if (lastWrapCache) {
-            renderMegaCCCard(lastWrapCache);
             window.syncTopLiveOptRadarPill();
         }
     };

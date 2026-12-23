@@ -9,7 +9,8 @@ const CORS_HEADERS = {
 const BROWSER_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 
-const INTRADAY_CACHE_MS = 10_000;
+const INTRADAY_CACHE_MS = 4_000;
+const INTRADAY_SWR_MS = 25_000;
 const FIN_CACHE_TTL_MS = 3 * 24 * 3600_000;
 const NEWS_CACHE_TTL_MS = 30 * 60_000;
 const ROSTER_PERSIST_MS = 6 * 3600_000;
@@ -513,17 +514,13 @@ export class IndustrySpaceDO extends DurableObject {
       }
     }
 
-    if (!force && this.intradayCache && now - this.intradayFetchedAt < INTRADAY_CACHE_MS) {
+    const cacheAge = this.intradayCache ? now - this.intradayFetchedAt : Infinity;
+    if (!force && this.intradayCache && cacheAge < INTRADAY_CACHE_MS) {
       return {
         ...this.intradayCache,
         cached: true,
-        cachedAgeSec: Math.round((now - this.intradayFetchedAt) / 1000),
+        cachedAgeSec: Math.round(cacheAge / 1000),
       };
-    }
-
-    // Deduplicate concurrent scans so multiple open tabs share one in-flight MIS scan
-    if (this.intradayInFlight) {
-      return this.intradayInFlight;
     }
 
     let companies = Array.isArray(body?.companies) && body.companies.length >= 100
@@ -559,10 +556,32 @@ export class IndustrySpaceDO extends DurableObject {
         return {
           ...this.intradayCache,
           cached: true,
-          cachedAgeSec: Math.round((now - this.intradayFetchedAt) / 1000),
+          cachedAgeSec: Math.round(cacheAge / 1000),
         };
       }
       return { ok: false, needRoster: true, error: "No company roster provided for intraday scan" };
+    }
+
+    // Stale-While-Revalidate (4s~25s): return instantly (<150ms) and refresh TWSE MIS in background via waitUntil
+    if (!force && this.intradayCache && cacheAge < INTRADAY_SWR_MS) {
+      if (!this.intradayInFlight) {
+        const bg = this._scanMisIntraday(companies, themes).finally(() => {
+          this.intradayInFlight = null;
+        });
+        this.intradayInFlight = bg;
+        this.ctx.waitUntil(bg.catch(() => {}));
+      }
+      return {
+        ...this.intradayCache,
+        cached: true,
+        refreshing: true,
+        cachedAgeSec: Math.round(cacheAge / 1000),
+      };
+    }
+
+    // Deduplicate concurrent scans so multiple open tabs share one in-flight MIS scan
+    if (this.intradayInFlight) {
+      return this.intradayInFlight;
     }
 
     this.intradayInFlight = this._scanMisIntraday(companies, themes).finally(() => {
@@ -695,13 +714,13 @@ export class IndustrySpaceDO extends DurableObject {
       themesOut[th.id] = aggregateIntradayCodes(th.codes, quoteByCode, marketAmount, nameByCode);
     }
 
-    const shouldPersist = now - this.lastSnapPersistAt >= 180_000;
-    // Record intraday timeline point (3-min buckets = up to 96 buckets covering entire 09:00-13:30 session!)
+    const shouldPersist = now - this.lastSnapPersistAt >= 120_000;
+    // Record intraday timeline point (2-min buckets = up to 140 buckets covering entire 09:00-13:35 session)
     if (tradeDate && quoteTime) {
       const hmParts = quoteTime.split(":");
       const hh = Number(hmParts[0]) || 0;
       const mm = Number(hmParts[1]) || 0;
-      const bucketMin = Math.floor(mm / 3) * 3;
+      const bucketMin = Math.floor(mm / 2) * 2;
       const bucketHm = `${String(hh).padStart(2, "0")}:${String(bucketMin).padStart(2, "0")}`;
       const list = this.intradaySnaps[tradeDate] || [];
       const indSnap = {};
@@ -716,7 +735,7 @@ export class IndustrySpaceDO extends DurableObject {
       const last = list[list.length - 1];
       if (!last || last.time !== bucketHm) {
         list.push(snapPoint);
-        if (list.length > 96) list.splice(0, list.length - 96);
+        if (list.length > 140) list.splice(0, list.length - 140);
       } else {
         list[list.length - 1] = snapPoint;
       }
@@ -741,7 +760,7 @@ export class IndustrySpaceDO extends DurableObject {
       fetchedAt: new Date(Date.now()).toISOString(),
       industries,
       themes: themesOut,
-      snapshots: (this.intradaySnaps[tradeDate] || []).slice(-96),
+      snapshots: (this.intradaySnaps[tradeDate] || []).slice(-140),
     };
     this.intradayCache = payload;
     this.intradayFetchedAt = Date.now();

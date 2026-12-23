@@ -693,10 +693,10 @@
     }
     if (app.view === "flow" && app.flowMode === "intraday") {
       const ageMs = Date.now() - (app.intradayFetchedLocalAt || 0);
-      if (!app.intraday || ageMs > 12_000) {
+      if (!app.intraday || ageMs > 4_000) {
         fetchIntradayData(false);
       } else {
-        scheduleIntradayAuto();
+        scheduleIntradayAuto(5_000);
       }
     } else {
       clearTimeout(app.intradayAutoTimer);
@@ -746,9 +746,16 @@
 
   async function fetchIntradayData(force = false) {
     if (!app.meta || app.intradayLoading) return;
+    const hadData = Boolean(app.intraday);
+    const prevFetchedAt = app.intraday?.fetchedAt || "";
     app.intradayLoading = true;
-    if (!app.intraday) app.intradayError = null;
-    if (app.view === "flow" && app.flowMode === "intraday") render();
+    if (!hadData) {
+      app.intradayError = null;
+      if (app.view === "flow" && app.flowMode === "intraday") render();
+    } else if (force && app.view === "flow" && app.flowMode === "intraday") {
+      render();
+    }
+    let changed = true;
     try {
       const doPost = async () => {
         const companies = app.meta.companies.map((c) => [c.c, c.m, c.ic, c.n]);
@@ -776,21 +783,23 @@
         }
       }
       if (!res.ok || !json.ok) throw new Error(json?.error || `HTTP ${res.status}`);
+      changed = !hadData || force || json.fetchedAt !== prevFetchedAt;
       app.intraday = json;
       app.intradayError = null;
       app.intradayFetchedLocalAt = Date.now();
       app.intradayLoading = false;
-      scheduleIntradayAuto(15_000);
+      // If SWR triggered a background refresh on Worker, re-poll quickly in 2.5s to pick up the fresh scan; otherwise 5s!
+      scheduleIntradayAuto(json.refreshing ? 2_500 : 5_000);
     } catch (err) {
       app.intradayLoading = false;
       app.intradayError = String(err.message || err);
       // Auto-retry after transient error so polling never permanently dies!
-      scheduleIntradayAuto(20_000);
+      scheduleIntradayAuto(10_000);
     }
-    if (app.view === "flow" && app.flowMode === "intraday") render();
+    if (changed && app.view === "flow" && app.flowMode === "intraday") render();
   }
 
-  function scheduleIntradayAuto(delayMs = 15_000) {
+  function scheduleIntradayAuto(delayMs = 5_000) {
     clearTimeout(app.intradayAutoTimer);
     const shouldPoll =
       app.intradayAuto &&
@@ -2735,7 +2744,7 @@
           ${
             app.flowMode === "eod"
               ? `資料區間：${esc(app.flow.dates[0])} ～ ${esc(app.flow.dates[app.flow.dates.length - 1])}（共 ${app.flow.dates.length} 交易日）`
-              : `盤中透過 Cloudflare Worker 掃描全市場 2,005 檔即時成交（10 秒雲端快取 · 每 15 秒自動同步 · 09:00～13:35 背景每 3 分鐘自動留存軌跡）`
+              : `盤中透過 Cloudflare Worker 掃描全市場 2,005 檔即時成交（4 秒 SWR 零等待背景刷新 · 每 5 秒靜默同步 · 09:00～13:35 背景每 1 分鐘自動留存軌跡）`
           }
         </div>
       </section>
@@ -3692,7 +3701,7 @@
       return `
         <section class="rounded-2xl border border-amber-500/40 bg-slate-900/90 p-10 text-center space-y-2 text-sm text-amber-200">
           <div>⚡ 正在透過 Cloudflare Worker 即時掃描全市場 2,005 檔 TWSE MIS 成交報價（約需 3～4 秒）...</div>
-          <div class="text-xs text-slate-400">背景 Cron 已於 09:00～13:35 每 3 分鐘自動留存快照，頁面開著時每 15 秒自動靜默更新</div>
+          <div class="text-xs text-slate-400">背景 Cron 已於 09:00～13:35 每 1 分鐘自動留存快照，頁面開著時每 5 秒靜默無閃爍更新</div>
         </section>`;
     }
     if (app.intradayError && !app.intraday) {
@@ -3855,7 +3864,7 @@
             ${esc(d.marketState)}
           </span>
           <button type="button" id="btn-intraday-auto" class="px-2.5 py-1 rounded-lg border font-bold cursor-pointer ${app.intradayAuto ? "bg-emerald-600/20 border-emerald-400/60 text-emerald-200" : "bg-slate-800 border-slate-600 text-slate-400"}" title="盤中每 15 秒背景靜默更新，且雲端每 3 分鐘自動留存快照">
-            ${app.intradayAuto ? "⏱️ 自動15s：開" : "⏸ 自動15s：關"}
+            ${app.intradayAuto ? "⏱️ 自動5s：開" : "⏸ 自動5s：關"}
           </button>
           <button type="button" id="btn-intraday-refresh" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer">
             ${app.intradayLoading ? "⏳ 同步中..." : "🔄 立即重掃"}
@@ -5057,7 +5066,7 @@
       if (target.closest("#btn-intraday-refresh")) { fetchIntradayData(true); return; }
       if (target.closest("#btn-intraday-auto")) {
         app.intradayAuto = !app.intradayAuto;
-        if (app.intradayAuto) scheduleIntradayAuto(15_000);
+        if (app.intradayAuto) scheduleIntradayAuto(5_000);
         else clearTimeout(app.intradayAutoTimer);
         render();
         return;
@@ -5258,8 +5267,8 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && app.view === "flow" && app.flowMode === "intraday") {
         const ageMs = Date.now() - (app.intradayFetchedLocalAt || 0);
-        if (!app.intraday || ageMs > 12_000) fetchIntradayData(false);
-        else scheduleIntradayAuto(15_000);
+        if (!app.intraday || ageMs > 4_000) fetchIntradayData(false);
+        else scheduleIntradayAuto(5_000);
       } else if (document.visibilityState === "hidden") {
         clearTimeout(app.intradayAutoTimer);
       }

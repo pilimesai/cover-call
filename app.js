@@ -3247,7 +3247,7 @@ function renderInstitutionalOptionsTable() {
         let score = 0;
         const signals = [];
 
-        // 1. 外資 TXO 主軸（±2 分｜8.5Y 口數主導＋無量綱高BP＋雙空罰則：真多雙正 +2、口數偏多 +1、買Call高BP 0、口數偏空 -1、雙空 -2）
+        // 1. 外資 TXO 主軸（±2 分｜8.5Y 口數主導＋無量綱高BP＋雙空罰則：真多雙正 +2、口數偏多 +1、買Call高BP/籌碼分歧 0、雙空 -2）
         const fSpAmt = lInst.foreign_sp_amt || 0;
         const fBpAmt = lInst.foreign_bp_amt || 0;
         const fBcAmt = lInst.foreign_bc_amt || 0;
@@ -3288,8 +3288,7 @@ function renderInstitutionalOptionsTable() {
             score -= 2;
             signals.push(`<span style="color:var(--danger);">🔴 外資 TXO 雙空 (-2分)：<strong>${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（口數與金額同步翻空，8.5Y 唯一 20日均報酬轉負區間）</span>`);
         } else {
-            score -= 1;
-            signals.push(`<span style="color:var(--danger);">🔴 外資 TXO 口數偏空 (-1分)：<strong>${netForeignOptBias >= 0 ? '+' : ''}${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（口數已翻空、金額尚正，短線籌碼轉弱）</span>`);
+            signals.push(`<span style="color:var(--warning);">🟡 外資 TXO 金額口數分歧 (0分)：<strong>${netForeignOptBias >= 0 ? '+' : ''}${(netForeignOptBias / 100000).toFixed(2)} 億${netCntTxt}</strong>（口數轉空但金額尚正，未達雙空門檻、8.5Y 20日均+2.52% 暫列中性）</span>`);
         }
 
         // 2. 外資 TXO 單日淨口數變化（±1 分，取代雜訊單日金額差，8.5Y t=+2.69 驗證）
@@ -4807,7 +4806,7 @@ window.switchMainTab = function (tab) {
         const lastDataIdx = srcArr.length - 1;
         const cur = evalDayCore(lat, lastDataIdx);
 
-        // Guard 3 (波段計數器・防每天重複開倉): 掃描近期歷史有效綠燈，間隔 > 10 交易日視為新波段
+        // Guard 3 (波段計數器・防每天重複開倉): 掃描近期歷史有效綠燈，間隔 > 20 交易日視為新波段（30Y 實測 MDD -20.8%→-12.9%）
         let waveDay = cur.isValidGreen ? 1 : 0;
         let waveStartDate = cur.isValidGreen ? (lat.date || '') : '';
         if (cur.isValidGreen && Array.isArray(d.history) && d.history.length > 0 && srcArr.length > 0) {
@@ -4815,7 +4814,7 @@ window.switchMainTab = function (tab) {
             for (let j = 0; j < srcArr.length; j++) {
                 if (srcArr[j] && srcArr[j].date) dateToIdx.set(srcArr[j].date, j);
             }
-            const recentHist = d.history.slice(-40);
+            const recentHist = d.history.slice(-60);
             let cnt = 0;
             let startDt = '';
             let lastGreenIdx = null;
@@ -4827,7 +4826,7 @@ window.switchMainTab = function (tab) {
                 if (idx == null) continue;
                 const ev = isLastEntry ? cur : evalDayCore(h, idx);
                 if (ev.isValidGreen) {
-                    if (lastGreenIdx !== null && (idx - lastGreenIdx) > 10) {
+                    if (lastGreenIdx !== null && (idx - lastGreenIdx) > 20) {
                         cnt = 1;
                         startDt = h.date;
                     } else {
@@ -4840,7 +4839,7 @@ window.switchMainTab = function (tab) {
             // If lat.date wasn't in history tail, include today explicitly
             const tailH = recentHist[recentHist.length - 1];
             if (!tailH || tailH.date !== lat.date) {
-                if (lastGreenIdx !== null && (lastDataIdx - lastGreenIdx) > 10) {
+                if (lastGreenIdx !== null && (lastDataIdx - lastGreenIdx) > 20) {
                     cnt = 1;
                     startDt = lat.date || '';
                 } else {

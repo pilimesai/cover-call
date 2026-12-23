@@ -1038,7 +1038,7 @@
       for (let j = 0; j < latestDataArrBC.length; j++) {
         if (latestDataArrBC[j] && latestDataArrBC[j].date) dateToIdx.set(latestDataArrBC[j].date, j);
       }
-      const recentHist = (Array.isArray(marginHistoryBC) ? marginHistoryBC : []).slice(-40);
+      const recentHist = (Array.isArray(marginHistoryBC) ? marginHistoryBC : []).slice(-60);
       let cnt = 0;
       let startDt = '';
       let lastGreenIdx = null;
@@ -1050,7 +1050,7 @@
         if (idx == null) continue;
         const ev = isLastEntry ? curEval : evalPanicGuardsDayBC(h, idx, null);
         if (ev.isValidGreen) {
-          if (lastGreenIdx !== null && (idx - lastGreenIdx) > 10) {
+          if (lastGreenIdx !== null && (idx - lastGreenIdx) > 20) {
             cnt = 1;
             startDt = h.date;
           } else {
@@ -1062,7 +1062,7 @@
       }
       const tailH = recentHist[recentHist.length - 1];
       if (!tailH || tailH.date !== lat.date) {
-        if (lastGreenIdx !== null && (lastDataIdx - lastGreenIdx) > 10) {
+        if (lastGreenIdx !== null && (lastDataIdx - lastGreenIdx) > 20) {
           cnt = 1;
           startDt = lat.date || '';
         } else {

@@ -2356,7 +2356,9 @@ function updateRecommendation() {
             const tpBriefTxt = usePrem >= 15 ? `停利：掛 ${useTp} 點買回` : `停利：抱到 ${st.curContract.md} 結算`;
             const rollBriefTxt = `轉倉鬧鐘：${useAlarm.toLocaleString()}`;
             const wallBriefTxt = (megaBest && megaBest.callWall)
-                ? (megaBest.wallOk ? `｜🧱 躲牆後(${megaBest.callWall})` : `｜🧱 Call牆 ${megaBest.callWall}`)
+                ? (megaBest.wallOk
+                    ? `｜🧱 躲牆後(${megaBest.callWall}${megaBest.wallCm ? '·' + megaBest.wallCm : ''})`
+                    : `｜🧱 Call牆 ${megaBest.callWall}${megaBest.wallCm ? '·' + megaBest.wallCm : ''}`)
                 : '';
 
             let topTone = 'tone-green';
@@ -5093,21 +5095,57 @@ window.addEventListener('DOMContentLoaded', () => {
         const label = String((cc && (cc.contract_month || cc.series_label)) || '');
         const tagMatch = label.match(/(20\d{4}[WF]\d|20\d{4}|[WF]\d)/i);
         const tag = tagMatch ? tagMatch[1].toUpperCase() : '';
+        const fmtCmShort = (cm) => {
+            const s = String(cm || '').trim().toUpperCase();
+            if (/^\d{6}[WF]\d$/.test(s)) return s.slice(6); // e.g. 202612F4 -> F4, 202612W5 -> W5
+            if (/^\d{6}$/.test(s)) return `${s.slice(4)}月`; // e.g. 202701 -> 01月
+            return s;
+        };
+        // Rank contracts chronologically (nearest first, skipping clearly earlier week if scanning W5)
+        const cmRank = (cm) => {
+            const s = String(cm || '').toUpperCase();
+            const ym = parseInt(s.slice(0, 6), 10) || 999999;
+            const wk = s.length > 6 ? parseInt(s.slice(7), 10) || 5 : 3;
+            const kindOff = s.includes('F') ? 0.5 : (s.includes('W') ? 0.0 : 0.2);
+            return ym * 10 + wk + kindOff;
+        };
 
-        // 1. Primary: official TAIFEX daily oi_walls from data.json (exact contract match)
+        // 1. Primary (3Y strict T-1 champion #5: CC +91.7% / Sharpe 1.03):
+        // 優先用正在掃描之同合約達 ≥1,000 口大牆；若新合約尚不足千口（如週三晚 W5 僅 322 口），自動承接最近一期 ≥1,000 口大牆（F 週五選或近月選）
         const latestWallRec = Array.isArray(window.rawData)
             ? [...window.rawData].reverse().find(r => r && r.options_micro && r.options_micro.oi_walls)
             : null;
         const wallsByCm = latestWallRec ? latestWallRec.options_micro.oi_walls : null;
         if (wallsByCm) {
-            const cms = Object.keys(wallsByCm).sort();
+            const cms = Object.keys(wallsByCm).sort((a, b) => cmRank(a) - cmRank(b));
+            const exactCm = tag ? cms.find(c => c.toUpperCase() === tag || c.toUpperCase().endsWith(tag)) : null;
+            const exactObj = exactCm ? wallsByCm[exactCm] : null;
+            const THICK_MIN_OI = 1000;
+
             let pickedCm = null;
-            if (tag) {
-                pickedCm = cms.find(c => c.toUpperCase() === tag || c.toUpperCase().endsWith(tag));
+            // (a) Exact scanning contract with thick wall (>= 1,000 OI)
+            if (exactCm && exactObj && validWall(exactObj.cw) && (exactObj.cw_oi || 0) >= THICK_MIN_OI) {
+                pickedCm = exactCm;
             }
+            // (b) Otherwise, nearest thick wall (>= 1,000 OI) excluding prior already-expired week before exactCm
             if (!pickedCm) {
-                // Fallback to nearest active contract whose Call Wall is above liveSpot with meaningful OI
-                pickedCm = cms.find(c => wallsByCm[c] && validWall(wallsByCm[c].cw) && (wallsByCm[c].cw_oi || 0) >= 300);
+                const exactRank = exactCm ? cmRank(exactCm) : -1;
+                // Note: allow same-week Friday (e.g. F4 right before W5) while skipping prior expired W4
+                const isPriorWedExpired = (c) => {
+                    if (!exactCm) return false;
+                    return c.toUpperCase().includes('W') && cmRank(c) < exactRank;
+                };
+                pickedCm = cms.find(c => !isPriorWedExpired(c) && wallsByCm[c] && validWall(wallsByCm[c].cw) && (wallsByCm[c].cw_oi || 0) >= THICK_MIN_OI) || null;
+            }
+            // (c) Final TAIFEX fallback if no contract >= 1,000 OI: exact contract or nearest monthly
+            if (!pickedCm) {
+                if (exactCm && exactObj && validWall(exactObj.cw)) {
+                    pickedCm = exactCm;
+                } else {
+                    pickedCm = cms.find(c => /^\d{6}$/.test(c) && wallsByCm[c] && validWall(wallsByCm[c].cw))
+                        || cms.find(c => wallsByCm[c] && validWall(wallsByCm[c].cw) && (wallsByCm[c].cw_oi || 0) >= 300)
+                        || null;
+                }
             }
             if (pickedCm && wallsByCm[pickedCm] && validWall(wallsByCm[pickedCm].cw)) {
                 return {
@@ -5116,6 +5154,8 @@ window.addEventListener('DOMContentLoaded', () => {
                     pw: wallsByCm[pickedCm].pw ? Number(wallsByCm[pickedCm].pw) : null,
                     pwOi: Number(wallsByCm[pickedCm].pw_oi || 0),
                     cm: pickedCm,
+                    cmShort: fmtCmShort(pickedCm),
+                    isFallbackThick: Boolean(exactCm && pickedCm !== exactCm),
                     date: latestWallRec.date,
                     source: 'TAIFEX'
                 };
@@ -5131,6 +5171,8 @@ window.addEventListener('DOMContentLoaded', () => {
                 pw: gObj.put_wall ? Number(gObj.put_wall) : null,
                 pwOi: null,
                 cm: gObj.mat || '',
+                cmShort: fmtCmShort(gObj.mat || 'GEX'),
+                isFallbackThick: false,
                 date: gObj.trade_date || '',
                 source: 'GEX'
             };
@@ -5197,7 +5239,7 @@ window.addEventListener('DOMContentLoaded', () => {
             badge.style.color = '#94a3b8';
             const offWall = resolveCallWallInfo(null, null, ctx.benchPrice || 0);
             const wallHint = offWall
-                ? `<div style="margin-top:6px; padding:6px 8px; border-radius:6px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28); color:#e2e8f0; font-size:0.74rem;">🧱 <strong>最新期交所 OI 牆 (${offWall.cm})：</strong>Call 牆 <b>${offWall.strike.toLocaleString()}</b>${offWall.oi ? ` (${offWall.oi.toLocaleString()}口)` : ''}${offWall.pw ? `｜Put 牆 <b>${offWall.pw.toLocaleString()}</b>${offWall.pwOi ? ` (${offWall.pwOi.toLocaleString()}口)` : ''}` : ''}${fallbackTargetStrike ? (fallbackTargetStrike >= offWall.strike ? '｜策略價位 <b>✅ 躲牆後</b>' : '｜策略價位 <b>⚠️ 擋牆前（建議退至牆上/牆後）</b>') : ''}</div>`
+                ? `<div style="margin-top:6px; padding:6px 8px; border-radius:6px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28); color:#e2e8f0; font-size:0.74rem;">🧱 <strong>最新期交所大牆 [${offWall.cmShort || offWall.cm}]：</strong>Call 牆 <b>${offWall.strike.toLocaleString()}</b>${offWall.oi ? ` (${offWall.oi.toLocaleString()}口)` : ''}${offWall.pw ? `｜Put 牆 <b>${offWall.pw.toLocaleString()}</b>${offWall.pwOi ? ` (${offWall.pwOi.toLocaleString()}口)` : ''}` : ''}${fallbackTargetStrike ? (fallbackTargetStrike >= offWall.strike ? '｜策略價位 <b>✅ 躲牆後</b>' : '｜策略價位 <b>⚠️ 擋牆前（建議退至牆上/牆後）</b>') : ''}</div>`
                 : '';
             body.innerHTML = `<div>家裡電腦開啟「啟動選擇權即時監控.bat」後，這裡會自動對照策略 OTM 點位、期交所 Call 牆與兆豐真實 Bid1 報價，幫你挑出最優化的 Sell Call 價位。</div>${wallHint}`;
             return;
@@ -5264,6 +5306,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 shortCode: seriesCode,
                 otmPct: bestOpt.otm_pct,
                 callWall: callWallStrike,
+                wallCm: wallInfo ? (wallInfo.cmShort || wallInfo.cm || '') : '',
                 wallOk: callWallStrike != null ? bestOpt.strike >= callWallStrike : null,
                 isLive: true
             };
@@ -5289,8 +5332,11 @@ window.addEventListener('DOMContentLoaded', () => {
         const highIvGuardTag = isHighIv
             ? ` <span style="background:rgba(245,158,11,0.22);color:#fde68a;border:1px solid rgba(251,191,36,0.45);padding:1px 6px;border-radius:999px;font-size:0.68rem;font-weight:700;">🛡️ 高波動防穿鎖 (IV ${Math.round(liveIvPct)}%｜限 Δ≤8%)</span>`
             : '';
+        const wallMetaTag = wallInfo
+            ? `[${wallInfo.cmShort || wallInfo.cm}${wallInfo.oi ? `·${wallInfo.oi.toLocaleString()}口` : ''}]`
+            : '';
         const wallSummaryTag = (wallInfo && bestOpt)
-            ? `｜🧱 Call牆 <b>${wallInfo.strike}</b>${wallInfo.oi ? `(${wallInfo.oi.toLocaleString()}口)` : ''} ${bestOpt.strike >= wallInfo.strike ? '<span style="color:#6ee7b7;font-weight:700;">✅躲牆後</span>' : '<span style="color:#fbbf24;font-weight:700;">⚠️擋牆前</span>'}`
+            ? `｜🧱 Call牆 <b>${wallInfo.strike}</b> ${wallMetaTag} ${bestOpt.strike >= wallInfo.strike ? '<span style="color:#6ee7b7;font-weight:700;">✅躲牆後</span>' : '<span style="color:#fbbf24;font-weight:700;">⚠️擋牆前</span>'}`
             : '';
 
         const summaryHtml = bestOpt

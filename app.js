@@ -2322,82 +2322,121 @@ function updateRecommendation() {
             }
         }
 
-        let topTone = 'tone-green';
-        let mainStr = '';
-        let subStr = '';
-        let bpPillTxt = '🛡️ 不買 Put';
-        let bpPillCls = 'cc-ts-pill is-green';
+        // Save top banner state so live Mega optimal Sell Call can sync directly into #cc-ts-main/#cc-ts-sub
+        window.__ccTopBannerState = {
+            optionType, optionContracts, hedgeMode, curContract, weeklyPutContract,
+            optInfo, tpTargetPts, touchTriggerPrice,
+            is10yRedNow, is10yWarnNow, isBearTop, isDualBearTop, isExpensivePutEnv,
+            curHv20Pct, u10Latest, callK2Top, collarCall, putK2Top, putK0Top,
+            ccLightMeta, effectiveRow
+        };
 
-        if (is10yRedNow) {
-            topTone = 'tone-red';
-            mainStr = `🔴 動態領口：賣 [${curContract.shortCode}] ${callK2Top}C (${collarCall.pctLabel}) ＋ 買 [${weeklyPutContract.shortCode}] ${putK2Top}P × ${optionContracts}口`;
-            subStr = `美債10Y失控 (${u10Latest.yield.toFixed(2)}%)｜每週續滾至紅燈解除｜${rollBriefTxt}`;
-            bpPillTxt = `🛡️ 領口 ${callK2Top}C＋${putK2Top}P`;
-            bpPillCls = 'cc-ts-pill is-red';
-        } else if (!isBearTop && !is10yWarnNow) {
-            topTone = 'tone-green';
-            mainStr = `🟢 抱多單 ＋ ${callShortTxt}｜不買 Put`;
-            subStr = `${tpBriefTxt}｜${rollBriefTxt}｜多頭免避險`;
-            bpPillTxt = '🛡️ 不買 Put';
-            bpPillCls = 'cc-ts-pill is-green';
-        } else if (!isBearTop && is10yWarnNow) {
-            topTone = 'tone-yellow';
-            mainStr = `🟡 抱多單 ＋ ${callShortTxt}｜暫不買 Put`;
-            subStr = `${tpBriefTxt}｜${rollBriefTxt}｜美債10Y 達 ${u10Latest.yield.toFixed(2)}% 警戒，轉紅才切領口`;
-            bpPillTxt = '🛡️ 暫不買 Put';
-            bpPillCls = 'cc-ts-pill is-yellow';
-        } else if (!isDualBearTop && (hedgeMode === 'b5' || hedgeMode === 'b5_chip' || hedgeMode === 'none')) {
-            topTone = 'tone-yellow';
-            mainStr = `🟡 抱多單 ＋ ${callShortTxt}｜不買 Put`;
-            const whyNoPut = isExpensivePutEnv
-                ? `高波動 (HV20 ${curHv20Pct}%) 不追貴 Put`
-                : '外資未雙空，等口數與金額雙負再買 Put';
-            subStr = `${tpBriefTxt}｜${rollBriefTxt}｜${whyNoPut}`;
-            bpPillTxt = '🛡️ 不買 Put';
-            bpPillCls = 'cc-ts-pill is-yellow';
-        } else if (hedgeMode === 'b5' || hedgeMode === 'b5_chip') {
-            topTone = 'tone-red';
-            mainStr = `🔴 ${callShortTxt} ＋ 買 [${weeklyPutContract.shortCode}] ${putK2Top}P (-2%) × ${optionContracts}口`;
-            subStr = `雙翻空啟動避險｜${tpBriefTxt}｜Put 每週續滾至紅燈解除`;
-            bpPillTxt = `🛡️ 買 ${optionContracts}口 ${putK2Top}P`;
-            bpPillCls = 'cc-ts-pill is-red';
-        } else if (hedgeMode === 'b3') {
-            topTone = 'tone-red';
-            mainStr = `🔴 ${callShortTxt} ＋ 買 [${weeklyPutContract.shortCode}] ${putK0Top}P (ATM) × ${optionContracts}口`;
-            subStr = `均線翻空｜${tpBriefTxt}｜Put 續滾至紅燈解除`;
-            bpPillTxt = `🛡️ 買 ${optionContracts}口 ${putK0Top}P`;
-            bpPillCls = 'cc-ts-pill is-red';
-        } else if (hedgeMode === 'a1') {
-            topTone = 'tone-red';
-            mainStr = `🔴 多單減半 50% ＋ ${callShortTxt}｜不買 Put`;
-            subStr = `均線翻空｜${tpBriefTxt}｜站回 MA5>MA21 再買回多單`;
-            bpPillTxt = '🛡️ 多單減半 50%';
-            bpPillCls = 'cc-ts-pill is-yellow';
-        } else {
-            topTone = 'tone-yellow';
-            mainStr = `🟡 僅${callShortTxt}（未啟用避險）`;
-            subStr = `${tpBriefTxt}｜${rollBriefTxt}`;
-            bpPillTxt = '🛡️ 未啟用避險';
-            bpPillCls = 'cc-ts-pill is-yellow';
-        }
+        window.applyCcTopBannerAction = function () {
+            const st = window.__ccTopBannerState;
+            const bEl = document.getElementById('cc-top-signal-banner');
+            const mEl = document.getElementById('cc-ts-main');
+            const sEl = document.getElementById('cc-ts-sub');
+            const bpEl = document.getElementById('cc-ts-pill-bp');
+            if (!st || !bEl || !mEl || !sEl) return;
 
-        // Ultra-short weekday flip hint (fresh flip Day 1~3 only)
-        if (ccLightMeta && ccLightMeta.isFreshFlip && effectiveRow && effectiveRow.date) {
-            const dow = new Date(`${effectiveRow.date}T12:00:00`).getDay();
-            if (ccLightMeta.tone === 'red') {
-                subStr += dow === 3 ? '｜📅 今日週三直接換倉' : '｜📅 週中翻紅：忍到週三再買 Put';
-            } else if (ccLightMeta.tone === 'green' && ccLightMeta.prevTone === 'red') {
-                subStr += (dow === 4 || dow === 5 || dow === 1) ? '｜📅 有 Put 趁早賣回殘值' : '｜📅 臨結算 Put 放歸零';
+            const megaBest = (st.optionType === 'taiex' && !st.is10yRedNow && window.__megaBestSellCall && window.__megaBestSellCall.isLive)
+                ? window.__megaBestSellCall
+                : null;
+            const useStrike = megaBest ? megaBest.strike : st.optInfo.strike;
+            const usePrem = megaBest ? megaBest.bid1 : st.optInfo.premium;
+            const useCode = (megaBest && megaBest.shortCode) ? megaBest.shortCode : st.curContract.shortCode;
+            const useTp = megaBest
+                ? Math.max(1, Math.round(megaBest.bid1 * 0.15 * 2) / 2)
+                : st.tpTargetPts;
+            const useAlarm = megaBest ? Math.round(megaBest.strike * 0.998) : st.touchTriggerPrice;
+
+            const callShortTxt = megaBest
+                ? `賣 [${useCode}] ${useStrike}C × ${st.optionContracts}口（⚡兆豐即時 ${usePrem}點）`
+                : `賣 [${useCode}] ${useStrike}C × ${st.optionContracts}口（~${usePrem}點）`;
+            const tpBriefTxt = usePrem >= 15 ? `停利：掛 ${useTp} 點買回` : `停利：抱到 ${st.curContract.md} 結算`;
+            const rollBriefTxt = `轉倉鬧鐘：${useAlarm.toLocaleString()}`;
+            const wallBriefTxt = (megaBest && megaBest.callWall)
+                ? (megaBest.wallOk ? `｜🧱 躲牆後(${megaBest.callWall})` : `｜🧱 Call牆 ${megaBest.callWall}`)
+                : '';
+
+            let topTone = 'tone-green';
+            let mainStr = '';
+            let subStr = '';
+            let bpPillTxt = '🛡️ 不買 Put';
+            let bpPillCls = 'cc-ts-pill is-green';
+
+            if (st.is10yRedNow) {
+                topTone = 'tone-red';
+                mainStr = `🔴 動態領口：賣 [${st.curContract.shortCode}] ${st.callK2Top}C (${st.collarCall.pctLabel}) ＋ 買 [${st.weeklyPutContract.shortCode}] ${st.putK2Top}P × ${st.optionContracts}口`;
+                subStr = `美債10Y失控 (${st.u10Latest.yield.toFixed(2)}%)｜每週續滾至紅燈解除｜${rollBriefTxt}`;
+                bpPillTxt = `🛡️ 領口 ${st.callK2Top}C＋${st.putK2Top}P`;
+                bpPillCls = 'cc-ts-pill is-red';
+            } else if (!st.isBearTop && !st.is10yWarnNow) {
+                topTone = 'tone-green';
+                mainStr = `🟢 抱多單 ＋ ${callShortTxt}｜不買 Put`;
+                subStr = `${tpBriefTxt}｜${rollBriefTxt}${wallBriefTxt}｜多頭免避險`;
+                bpPillTxt = '🛡️ 不買 Put';
+                bpPillCls = 'cc-ts-pill is-green';
+            } else if (!st.isBearTop && st.is10yWarnNow) {
+                topTone = 'tone-yellow';
+                mainStr = `🟡 抱多單 ＋ ${callShortTxt}｜暫不買 Put`;
+                subStr = `${tpBriefTxt}｜${rollBriefTxt}${wallBriefTxt}｜美債10Y 達 ${st.u10Latest.yield.toFixed(2)}% 警戒`;
+                bpPillTxt = '🛡️ 暫不買 Put';
+                bpPillCls = 'cc-ts-pill is-yellow';
+            } else if (!st.isDualBearTop && (st.hedgeMode === 'b5' || st.hedgeMode === 'b5_chip' || st.hedgeMode === 'none')) {
+                topTone = 'tone-yellow';
+                mainStr = `🟡 抱多單 ＋ ${callShortTxt}｜不買 Put`;
+                const whyNoPut = st.isExpensivePutEnv
+                    ? `高波動 (HV20 ${st.curHv20Pct}%) 不追貴 Put`
+                    : '外資未雙空，等口數與金額雙負再買 Put';
+                subStr = `${tpBriefTxt}｜${rollBriefTxt}${wallBriefTxt}｜${whyNoPut}`;
+                bpPillTxt = '🛡️ 不買 Put';
+                bpPillCls = 'cc-ts-pill is-yellow';
+            } else if (st.hedgeMode === 'b5' || st.hedgeMode === 'b5_chip') {
+                topTone = 'tone-red';
+                mainStr = `🔴 ${callShortTxt} ＋ 買 [${st.weeklyPutContract.shortCode}] ${st.putK2Top}P (-2%) × ${st.optionContracts}口`;
+                subStr = `雙翻空啟動避險｜${tpBriefTxt}${wallBriefTxt}｜Put 每週續滾至紅燈解除`;
+                bpPillTxt = `🛡️ 買 ${st.optionContracts}口 ${st.putK2Top}P`;
+                bpPillCls = 'cc-ts-pill is-red';
+            } else if (st.hedgeMode === 'b3') {
+                topTone = 'tone-red';
+                mainStr = `🔴 ${callShortTxt} ＋ 買 [${st.weeklyPutContract.shortCode}] ${st.putK0Top}P (ATM) × ${st.optionContracts}口`;
+                subStr = `均線翻空｜${tpBriefTxt}${wallBriefTxt}｜Put 續滾至紅燈解除`;
+                bpPillTxt = `🛡️ 買 ${st.optionContracts}口 ${st.putK0Top}P`;
+                bpPillCls = 'cc-ts-pill is-red';
+            } else if (st.hedgeMode === 'a1') {
+                topTone = 'tone-red';
+                mainStr = `🔴 多單減半 50% ＋ ${callShortTxt}｜不買 Put`;
+                subStr = `均線翻空｜${tpBriefTxt}${wallBriefTxt}｜站回 MA5>MA21 再買回多單`;
+                bpPillTxt = '🛡️ 多單減半 50%';
+                bpPillCls = 'cc-ts-pill is-yellow';
+            } else {
+                topTone = 'tone-yellow';
+                mainStr = `🟡 僅${callShortTxt}（未啟用避險）`;
+                subStr = `${tpBriefTxt}｜${rollBriefTxt}${wallBriefTxt}`;
+                bpPillTxt = '🛡️ 未啟用避險';
+                bpPillCls = 'cc-ts-pill is-yellow';
             }
-        }
 
-        ccBanner.className = `cc-top-signal-banner ${topTone}${ccLightMeta && ccLightMeta.isFreshFlip ? ' is-fresh-flip' : ''}`;
-        ccMain.textContent = mainStr;
-        ccSub.textContent = subStr;
-        if (ccPillBp) {
-            ccPillBp.textContent = bpPillTxt;
-            ccPillBp.className = bpPillCls;
-        }
+            if (st.ccLightMeta && st.ccLightMeta.isFreshFlip && st.effectiveRow && st.effectiveRow.date) {
+                const dow = new Date(`${st.effectiveRow.date}T12:00:00`).getDay();
+                if (st.ccLightMeta.tone === 'red') {
+                    subStr += dow === 3 ? '｜📅 今日週三直接換倉' : '｜📅 週中翻紅：忍到週三再買 Put';
+                } else if (st.ccLightMeta.tone === 'green' && st.ccLightMeta.prevTone === 'red') {
+                    subStr += (dow === 4 || dow === 5 || dow === 1) ? '｜📅 有 Put 趁早賣回殘值' : '｜📅 臨結算 Put 放歸零';
+                }
+            }
+
+            bEl.className = `cc-top-signal-banner ${topTone}${st.ccLightMeta && st.ccLightMeta.isFreshFlip ? ' is-fresh-flip' : ''}`;
+            mEl.textContent = mainStr;
+            sEl.textContent = subStr;
+            if (bpEl) {
+                bpEl.textContent = bpPillTxt;
+                bpEl.className = bpPillCls;
+            }
+        };
+
+        window.applyCcTopBannerAction();
     }
 
     // Build target allocations via Smart Residual Exposure Sizing
@@ -5152,6 +5191,8 @@ window.addEventListener('DOMContentLoaded', () => {
         const contracts = Math.max(1, Number(ctx.optionContracts || 1));
 
         if (!wrap || !wrap.has_data || !wrap.data || !wrap.data.cc_scan) {
+            window.__megaBestSellCall = null;
+            if (typeof window.applyCcTopBannerAction === 'function') window.applyCcTopBannerAction();
             badge.textContent = '⚪ 尚未收到兆豐即時推播';
             badge.style.color = '#94a3b8';
             const offWall = resolveCallWallInfo(null, null, ctx.benchPrice || 0);
@@ -5213,6 +5254,25 @@ window.addEventListener('DOMContentLoaded', () => {
         }
         if (!optPool.length) optPool = liquidAll.length ? liquidAll : enriched;
         const bestOpt = optPool.reduce((best, cur) => (!best || cur.opt_score > best.opt_score) ? cur : best, null);
+
+        // 僅在兆豐即時連線中 (isLive) 同步給最頂部「🚦 現在動作」橫幅，避免休盤/離線舊快照覆蓋新合約
+        if (isLive && bestOpt && bestOpt.bid1 > 0) {
+            const seriesCode = String(cc.series_label || '').trim().split(/\s+/)[0] || '';
+            window.__megaBestSellCall = {
+                strike: bestOpt.strike,
+                bid1: bestOpt.bid1,
+                shortCode: seriesCode,
+                otmPct: bestOpt.otm_pct,
+                callWall: callWallStrike,
+                wallOk: callWallStrike != null ? bestOpt.strike >= callWallStrike : null,
+                isLive: true
+            };
+        } else {
+            window.__megaBestSellCall = null;
+        }
+        if (typeof window.applyCcTopBannerAction === 'function') {
+            window.applyCcTopBannerAction();
+        }
 
         // 顯示清單：以最優解為核心取 6 檔（確保最優與策略基準附近都在表內）
         let displayList = enriched.slice();

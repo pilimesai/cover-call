@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=58">
     <link rel="manifest" href="manifest.json?v=58">
     <meta name="theme-color" content="#121826">
-    <meta name="app-version" content="183">
+    <meta name="app-version" content="184">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="槓桿收租術">
@@ -128,13 +128,13 @@
             <div id="cc-top-signal-banner" class="cc-top-signal-banner tone-idle" role="status" aria-live="polite">
                 <div class="cc-ts-left">
                     <div class="cc-ts-kicker">
-                        <span>🚦 Covered Call 當下燈號 ＆ 推薦操作（看這排就好）</span>
+                        <span>🚦 Covered Call 現在動作</span>
                         <span id="cc-ts-transition" class="cc-ts-transition hidden"></span>
                         <button type="button" id="btn-cc-sop-modal" class="cc-ts-sop-btn" onclick="openCcSopModal()"
                             title="查看三燈切換、週中翻燈處置與下單保證金速查">📖 操作 SOP</button>
                     </div>
-                    <div class="cc-ts-main" id="cc-ts-main">⏳ 正在計算 Covered Call 最新燈號與操作建議...</div>
-                    <div class="cc-ts-sub" id="cc-ts-sub">自動整合均線（MA5 vs MA21）、外資選擇權籌碼、美債10Y殖利率與最佳賣出履約價</div>
+                    <div class="cc-ts-main" id="cc-ts-main">⏳ 計算中...</div>
+                    <div class="cc-ts-sub" id="cc-ts-sub">載入均線、外資與美債10Y...</div>
                 </div>
                 <div class="cc-ts-pills">
                     <div class="cc-ts-pill" id="cc-ts-pill-ma">📈 均線：--</div>
@@ -974,7 +974,7 @@
         </div>
     </div>
     <script src="calendar-spread/engine.js?v=156"></script>
-    <script src="app.js?v=183"></script>
+    <script src="app.js?v=184"></script>
     <script src="position_manager.js?v=58"></script>
 </body>
 

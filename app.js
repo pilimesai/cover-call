@@ -1885,9 +1885,9 @@ function updateRecommendation() {
             ${rollUpStepGuideHtml}
         `;
         rollSopHtml = `
-            <div style="font-size:0.82rem; line-height:1.5; background:rgba(16,185,129,0.08); border-left:3px solid var(--success); padding:6px 8px; border-radius:3px;">
-                🎯 <strong>① 停利掛單 (${curContract.shortCode})：</strong>${optInfo.premium >= 15 ? `於 APP 庫存點 [${optInfo.strike} Call] 按平倉，預掛「<strong style="color:var(--success);">買進平倉 ${tpTargetPts} 點</strong>」(賺 85% 釋放保證金)` : `點數偏小 (&lt;15點)，免掛停利單抱到 ${curContract.md} 結算歸零`}<br>
-                🛡️ <strong>② 動態防穿價轉倉 (HV ${(rollVol * 100).toFixed(0)}%｜剩 ${curDteDays} 天)：</strong>設${undLabel}鬧鐘 <strong style="color:var(--warning);">${touchTriggerPrice.toLocaleString()}</strong>；觸及時買回 <strong>${optInfo.strike}C</strong> ➔ 賣 ${primaryRollTargetHtml}
+            <div style="font-size:0.82rem; line-height:1.55; background:rgba(16,185,129,0.08); border-left:3px solid var(--success); padding:6px 9px; border-radius:4px;">
+                🎯 <strong>停利：</strong>${optInfo.premium >= 15 ? `預掛買進平倉 <strong style="color:var(--success);">${tpTargetPts} 點</strong>（賺 85%）` : `免掛停利，抱到 ${curContract.md} 結算`}<br>
+                🛡️ <strong>轉倉：</strong>${undLabel}觸及 <strong style="color:var(--warning);">${touchTriggerPrice.toLocaleString()}</strong> → 買回 ${optInfo.strike}C，改賣 <strong>[${preferNextNow ? nextContract.shortCode : curContract.shortCode}] ${preferNextNow ? nextWeekRollStrike : sameWeekRollStrike}C</strong>${preferNextNow ? `（下週 +${nextWeekActualPct}%）` : `（+${sameWeekActualPct}%，補不回則轉下週 ${nextWeekRollStrike}C）`}
                 ${rollUpStepGuideHtml}
             </div>
         `;
@@ -1913,8 +1913,8 @@ function updateRecommendation() {
             ${rollUpStepGuideHtml}
         `;
         rollSopHtml = `
-            <div style="font-size:0.82rem; line-height:1.5; background:rgba(245,158,11,0.08); border-left:3px solid var(--warning); padding:5px 8px; border-radius:3px;">
-                🛡️ <strong>動態防穿價轉倉 (${curContract.shortCode}｜剩 ${curDteDays} 天)：</strong>${undLabel}觸及 <strong style="color:var(--warning);">${touchTriggerPrice.toLocaleString()}</strong> 時，買回 ${optInfo.strike}C ➔ 賣 ${primaryRollTargetHtml}
+            <div style="font-size:0.82rem; line-height:1.55; background:rgba(245,158,11,0.08); border-left:3px solid var(--warning); padding:6px 9px; border-radius:4px;">
+                🛡️ <strong>轉倉：</strong>${undLabel}觸及 <strong style="color:var(--warning);">${touchTriggerPrice.toLocaleString()}</strong> → 買回 ${optInfo.strike}C，改賣 <strong>[${preferNextNow ? nextContract.shortCode : curContract.shortCode}] ${preferNextNow ? nextWeekRollStrike : sameWeekRollStrike}C</strong>｜未觸價抱到 ${curContract.md} 結算
                 ${rollUpStepGuideHtml}
             </div>
         `;
@@ -2072,35 +2072,35 @@ function updateRecommendation() {
 
         if (cur.tone === 'red') {
             if (isFreshFlip) {
-                badgeText = `🆕 剛轉紅燈！（第 ${streakDays} 天・${mmdd} ${prevZh}→紅｜立刻啟動防禦）`;
+                badgeText = `🆕 剛轉紅燈 第${streakDays}天（${mmdd} ${prevZh}→紅）`;
                 badgeCls = 'is-new-red';
                 shortTag = `🆕 剛轉紅燈 第${streakDays}天`;
             } else {
-                badgeText = `🔒 紅燈持續第 ${streakDays} 天（第 ${streakWeeks} 週・自 ${mmdd}｜續滾防禦勿中途拆氣囊）`;
+                badgeText = `🔒 紅燈第${streakDays}天（第${streakWeeks}週・續滾）`;
                 badgeCls = 'is-hold-red';
-                shortTag = `🔒 紅燈第${streakDays}天（第${streakWeeks}週）`;
+                shortTag = `🔒 紅燈第${streakDays}天`;
             }
         } else if (cur.tone === 'yellow') {
             if (isFreshFlip) {
                 badgeText = prevTone === 'red'
-                    ? `🆕 剛由紅轉黃！（第 ${streakDays} 天・${mmdd} 紅→黃｜警報降級續盯紅線）`
-                    : `🆕 剛轉黃燈！（第 ${streakDays} 天・${mmdd} 綠→黃｜暫緩追高價 Put、盯緊紅線）`;
+                    ? `🆕 剛紅轉黃 第${streakDays}天（${mmdd}）`
+                    : `🆕 剛轉黃燈 第${streakDays}天（${mmdd}）`;
                 badgeCls = 'is-new-yellow';
-                shortTag = prevTone === 'red' ? `🆕 剛由紅轉黃 第${streakDays}天` : `🆕 剛轉黃燈 第${streakDays}天`;
+                shortTag = prevTone === 'red' ? `🆕 剛紅轉黃 第${streakDays}天` : `🆕 剛轉黃燈 第${streakDays}天`;
             } else {
-                badgeText = `⏱️ 黃燈持續第 ${streakDays} 天（第 ${streakWeeks} 週${mmdd ? `・自 ${mmdd}${prevZh ? ` ${prevZh}→黃` : ''}` : ''}）`;
+                badgeText = `⏱️ 黃燈第${streakDays}天（第${streakWeeks}週）`;
                 badgeCls = 'is-hold-yellow';
-                shortTag = `⏱️ 黃燈第${streakDays}天（第${streakWeeks}週）`;
+                shortTag = `⏱️ 黃燈第${streakDays}天`;
             }
         } else {
             if (isFreshFlip && (prevTone === 'red' || prevTone === 'yellow')) {
                 badgeText = prevTone === 'red'
-                    ? `✨ 剛轉綠燈解除防禦！（第 ${streakDays} 天・${mmdd} 紅→綠｜可平倉 Put 恢復常態）`
-                    : `✨ 剛轉綠燈！（第 ${streakDays} 天・${mmdd} 黃→綠｜警報解除恢復常態）`;
+                    ? `✨ 剛紅轉綠 第${streakDays}天（解除防禦）`
+                    : `✨ 剛轉綠燈 第${streakDays}天`;
                 badgeCls = 'is-new-green';
-                shortTag = prevTone === 'red' ? `✨ 剛轉綠燈解除防禦 第${streakDays}天` : `✨ 剛轉綠燈 第${streakDays}天`;
+                shortTag = prevTone === 'red' ? `✨ 剛轉綠燈` : `✨ 剛轉綠燈`;
             } else {
-                badgeText = `✅ 綠燈持續第 ${streakDays} 天（第 ${streakWeeks} 週${mmdd ? `・自 ${mmdd}` : ''}）`;
+                badgeText = `✅ 綠燈第${streakDays}天`;
                 badgeCls = 'is-hold-green';
                 shortTag = `✅ 綠燈第${streakDays}天`;
             }
@@ -2201,71 +2201,56 @@ function updateRecommendation() {
     if (adviceHedgeStatus) {
         if (ma5 !== null && ma21 !== null) {
             const isBear = ma5 < ma21;
-            const diffPct = ((ma5 - ma21) / ma21 * 100).toFixed(2);
-            const u10WarnLine = is10yWarnNow
-                ? `<div style="margin-top:3px; color:#fcd34d;">🏦 <strong>美債10Y 警戒提醒（${u10Latest.yield.toFixed(2)}%｜20日 ${u10Dy20Txt}｜超年線 ${u10Over250Txt}）：</strong>已站上 5.0% 或急升警戒區；一旦 20日升幅達 +20bp（5%以上）或 +40bp 轉紅燈，立刻切換「賣 ${callK2Top}C (${collarCallTag}) ＋ 買 ${putK2Top}P (-2%)」動態領口！</div>`
-                : '';
+            const u10WarnInline = is10yWarnNow ? `｜⚠️ 美債10Y ${u10Latest.yield.toFixed(2)}% 逼近紅線` : '';
 
             if (is10yRedNow) {
-                adviceHedgeStatus.innerHTML = `<span style="color:var(--danger); font-weight:700;">🔴 美債10Y 利率失控警示 (${u10Latest.yield.toFixed(2)}%｜20日 ${u10Dy20Txt}｜超年線 ${u10Over250Txt})</span>${inlineTransHtml}
-                    <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(239,68,68,0.14); border-left:3px solid var(--danger); padding:5px 8px; border-radius:3px; line-height:1.45;">
-                        🛡️ <strong>啟動「動態領口」防禦（10Y 紅燈${isBear && (!fHedge.hasData || fHedge.isBear) ? ' ＋ B5雙翻空' : ''}）：</strong>依當下波動率（HV20 ${curHv20Pct}%）將賣 Call 設在 <strong>[${curContract.shortCode}] ${callK2Top} Call (${collarCallTag})</strong>，並以收到的權利金同步買進 <strong>[${weeklyPutContract.shortCode}] ${putK2Top} Put (-2%)</strong> × <strong>${optionContracts}</strong> 口（${weeklyPutContract.md}結算），兼顧防暴跌與防高波動軋穿，<strong>續滾至紅燈解除</strong>！
+                adviceHedgeStatus.innerHTML = `<span style="color:var(--danger); font-weight:700;">🔴 美債10Y 紅燈 (${u10Latest.yield.toFixed(2)}%｜20日${u10Dy20Txt})</span>${inlineTransHtml}
+                    <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(239,68,68,0.14); border-left:3px solid var(--danger); padding:5px 8px; border-radius:3px;">
+                        🛡️ <strong>動態領口：</strong>改賣 <strong>[${curContract.shortCode}] ${callK2Top}C (${collarCall.pctLabel})</strong> ＋ 買 <strong>${optionContracts}口 [${weeklyPutContract.shortCode}] ${putK2Top}P (-2%)</strong>，續滾至解除。
                     </div>`;
             } else if (isBear) {
                 if (hedgeMode === 'b5' || hedgeMode === 'b5_chip') {
                     const putK = putK2Top;
-                    const halfContracts = Math.max(1, Math.floor(optionContracts / 2));
                     if (!fHedge.hasData || fHedge.isBear) {
-                        adviceHedgeStatus.innerHTML = `<span style="color:var(--danger); font-weight:700;">🔴 雙確認翻空警示 (MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)} ＋ ${fCntBadge} ❌)</span>${inlineTransHtml}
-                            <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(239,68,68,0.12); border-left:3px solid var(--danger); padding:5px 8px; border-radius:3px; line-height:1.45;">
-                                🛡️ <strong>全力觸發 B5 避險（均線＋外資雙翻空）：</strong>建議全額買進台指周選 <strong>[${weeklyPutContract.shortCode}] ${putK} Put</strong> (價外 2%｜${weeklyPutContract.md}結算)，口數 <strong>${optionContracts}</strong> 口對沖多單風險，並<strong>每週續滾至紅燈解除</strong>。${u10WarnLine}
+                        adviceHedgeStatus.innerHTML = `<span style="color:var(--danger); font-weight:700;">🔴 雙翻空 (MA5&lt;MA21 ＋ ${fCntBadge})</span>${inlineTransHtml}
+                            <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(239,68,68,0.12); border-left:3px solid var(--danger); padding:5px 8px; border-radius:3px;">
+                                🛡️ <strong>買 Put 避險：</strong>加買 <strong>${optionContracts}口 [${weeklyPutContract.shortCode}] ${putK}P (-2%)</strong>（${weeklyPutContract.md}結算），續滾至紅燈解除。${u10WarnInline}
                             </div>`;
                     } else {
-                        const headerLabel = fHedge.isHighBpCallHedged
-                            ? `🟡 單均線翻空｜外資買Call(BP高 ${(fHedge.bpAmt / 100000).toFixed(1)}億) (MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)}｜${fCntBadge})`
-                            : `🟡 單均線翻空｜外資仍淨多 (MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)}｜${fCntBadge} ✅)`;
-                        const highIvWarn = isExpensivePutEnv
-                            ? `<div style="margin-top:3px; color:#fcd34d;">⚠️ <strong>高 BP／高波動提醒（HV20 ${curHv20Pct}%）：</strong>此時週 Put 保費極貴，8.5年實測追買 Put 反虧保費，<strong>切勿高價追買週 Put</strong>；若擔心續殺，直接適度微降多單口數比買天價 Put 划算！</div>`
-                            : '';
-                        const actionLine = hedgeMode === 'b5_chip'
-                            ? `建議 <strong>暫緩不買 Put 省保費</strong>（8.5年回測 B5 雙空鎖：+513%・Sharpe 1.36），待外資<strong>口數 ≤ 0 且 金額 ≤ 0（雙空）</strong>再全力買進 <strong>${optionContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>。`
-                            : (isExpensivePutEnv
-                                ? `目前外資尚未雙空且處高波動區，建議 <strong>暫緩不買 Put 省下昂貴保費</strong>，待外資<strong>口數 ≤ 0 且 金額 ≤ 0（雙空）</strong>再全力啟動 <strong>${optionContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>！`
-                                : `8.5年回測外資未雙空時買全額週 Put 多屬白繳保費，建議 <strong>暫緩省保費</strong>（或保守防急殺僅<strong>減半買 ${halfContracts} 口 [${weeklyPutContract.shortCode}] ${putK} Put</strong>），待外資<strong>口數 ≤ 0 且 金額 ≤ 0（雙空）</strong>再全力啟動 <strong>${optionContracts} 口</strong>！`);
-                        adviceHedgeStatus.innerHTML = `<span style="color:var(--warning); font-weight:700;">${headerLabel}</span>${inlineTransHtml}
-                            <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(245,158,11,0.10); border-left:3px solid var(--warning); padding:5px 8px; border-radius:3px; line-height:1.45;">
-                                💰 <strong>B5 雙確認鎖提示：</strong>${actionLine}${highIvWarn}${u10WarnLine}
+                        const hiVolTag = isExpensivePutEnv ? `｜HV20 ${curHv20Pct}% 保費貴勿追` : '';
+                        adviceHedgeStatus.innerHTML = `<span style="color:var(--warning); font-weight:700;">🟡 單均線翻空・外資未雙空 (${fCntBadge})</span>${inlineTransHtml}
+                            <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(245,158,11,0.10); border-left:3px solid var(--warning); padding:5px 8px; border-radius:3px;">
+                                ❌ <strong>暫不買 Put</strong>${hiVolTag}；待外資口數與金額雙負再買 <strong>${optionContracts}口 ${putK}P</strong>。${u10WarnInline}
                             </div>`;
                     }
                 } else if (hedgeMode === 'b3') {
                     const putK = putK0Top;
-                    adviceHedgeStatus.innerHTML = `<span style="color:var(--danger); font-weight:700;">⚠️ 翻空警示 (MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)}｜${fCntBadge})</span>${inlineTransHtml}
+                    adviceHedgeStatus.innerHTML = `<span style="color:var(--danger); font-weight:700;">🔴 均線翻空 (${fCntBadge})</span>${inlineTransHtml}
                         <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(239,68,68,0.1); border-left:3px solid var(--danger); padding:4px 8px; border-radius:3px;">
-                            🛡️ <strong>觸發 B3 避險：</strong>建議買進台指周選 <strong>[${weeklyPutContract.shortCode}] ${putK} Put</strong> (價平 ATM｜${weeklyPutContract.md}結算)，口數 <strong>${optionContracts}</strong> 口。${u10WarnLine}
+                            🛡️ <strong>買 ATM Put：</strong>加買 <strong>${optionContracts}口 [${weeklyPutContract.shortCode}] ${putK}P</strong>（${weeklyPutContract.md}結算）。${u10WarnInline}
                         </div>`;
                 } else if (hedgeMode === 'a1') {
-                    adviceHedgeStatus.innerHTML = `<span style="color:var(--danger); font-weight:700;">⚠️ 翻空警示 (MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)}｜${fCntBadge})</span>${inlineTransHtml}
+                    adviceHedgeStatus.innerHTML = `<span style="color:var(--danger); font-weight:700;">🔴 均線翻空</span>${inlineTransHtml}
                         <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(239,68,68,0.1); border-left:3px solid var(--danger); padding:4px 8px; border-radius:3px;">
-                            🛡️ <strong>觸發 A1 避險：</strong>建議將下方多單配置比例降為 50%，保留 50% 現金。${u10WarnLine}
+                            🛡️ <strong>多單減半 50%</strong>（免買 Put），站回 MA5&gt;MA21 買回。${u10WarnInline}
                         </div>`;
                 } else {
-                    adviceHedgeStatus.innerHTML = `<span style="color:var(--text-muted);">MA5 ${Math.round(ma5)} &lt; MA21 ${Math.round(ma21)} (未啟用避險｜${fCntBadge})</span>${inlineTransHtml}${u10WarnLine}`;
+                    adviceHedgeStatus.innerHTML = `<span style="color:var(--text-muted);">MA5 &lt; MA21（未啟用避險｜${fCntBadge}）</span>${inlineTransHtml}${u10WarnInline}`;
                 }
             } else if (is10yWarnNow) {
-                adviceHedgeStatus.innerHTML = `<span style="color:var(--warning); font-weight:700;">🟡 多頭均線但美債10Y 達警戒 (${u10Latest.yield.toFixed(2)}%｜20日 ${u10Dy20Txt})</span>${inlineTransHtml}
-                    <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(245,158,11,0.10); border-left:3px solid var(--warning); padding:5px 8px; border-radius:3px; line-height:1.45;">
-                        🏦 <strong>美債10Y 逼近紅線：</strong>目前大盤 MA5 ${Math.round(ma5)} &gt; MA21 ${Math.round(ma21)}（+${diffPct}%）先維持正常收租免買 Put；若 10Y 20日升幅衝破 +20bp 轉紅燈，請立即切換「賣 ${callK2Top}C (${collarCallTag}) ＋ 買 ${putK2Top}P (-2%)」動態領口！
+                adviceHedgeStatus.innerHTML = `<span style="color:var(--warning); font-weight:700;">🟡 多頭・美債10Y 警戒 (${u10Latest.yield.toFixed(2)}%｜20日${u10Dy20Txt})</span>${inlineTransHtml}
+                    <div style="margin-top:3px; font-size:0.82rem; color:var(--text); background:rgba(245,158,11,0.10); border-left:3px solid var(--warning); padding:5px 8px; border-radius:3px;">
+                        ⏳ <strong>暫不買 Put</strong>；若 10Y 轉紅燈立刻切領口（賣 ${callK2Top}C ＋ 買 ${putK2Top}P）。
                     </div>`;
             } else {
-                adviceHedgeStatus.innerHTML = `<span style="color:var(--success); font-weight:600;">✅ 多頭走勢 (MA5 ${Math.round(ma5)} &gt; MA21 ${Math.round(ma21)}，+${diffPct}%)｜${fCntBadge}</span>${inlineTransHtml}
-                    <span style="font-size:0.8rem; color:var(--text-muted); margin-left:6px;">多頭均線下且美債10Y正常，無需買 Put，維持正常配置。</span>`;
+                adviceHedgeStatus.innerHTML = `<span style="color:var(--success); font-weight:600;">🟢 多頭免避險 (MA5&gt;MA21｜${fCntBadge})</span>${inlineTransHtml} <span style="font-size:0.8rem; color:var(--text-muted);">→ 不買 Put，專心賣 Call</span>`;
             }
         } else {
             adviceHedgeStatus.textContent = '數據計算中...';
         }
     }
 
-    // Update Covered Call Topmost At-a-Glance Signal & Recommended Action Banner
+    // Update Covered Call Topmost At-a-Glance Signal & Recommended Action Banner (Short & Crystal-Clear)
     const ccBanner = document.getElementById('cc-top-signal-banner');
     const ccTransEl = document.getElementById('cc-ts-transition');
     const ccMain = document.getElementById('cc-ts-main');
@@ -2277,8 +2262,9 @@ function updateRecommendation() {
     if (ccBanner && ccMain && ccSub && ma5 !== null && ma21 !== null) {
         const isBearTop = ma5 < ma21;
         const isDualBearTop = isBearTop && (!fHedge.hasData || fHedge.isBear);
-        const callActTxt = `賣出 [${curContract.shortCode}] ${optInfo.strike} Call × ${optionContracts}口（估 ~${optInfo.premium}點）`;
-        const tpShortTxt = optInfo.premium >= 15 ? `建倉後預掛 ${tpTargetPts} 點買回停利` : `抱到 ${curContract.md} 結算`;
+        const callShortTxt = `賣 [${curContract.shortCode}] ${optInfo.strike}C × ${optionContracts}口（~${optInfo.premium}點）`;
+        const tpBriefTxt = optInfo.premium >= 15 ? `停利：掛 ${tpTargetPts} 點買回` : `停利：抱到 ${curContract.md} 結算`;
+        const rollBriefTxt = `轉倉鬧鐘：${touchTriggerPrice.toLocaleString()}`;
 
         // Transition / Streak Badge
         if (ccTransEl && ccLightMeta) {
@@ -2293,128 +2279,115 @@ function updateRecommendation() {
         if (ccPillMa) {
             const maFresh = ccLightMeta && ccLightMeta.maStreak <= 2;
             ccPillMa.textContent = isBearTop
-                ? `📉 ${maFresh ? '🆕 ' : ''}均線${maFresh ? '剛' : ''}翻空 (MA5 ${Math.round(ma5)} < MA21 ${Math.round(ma21)})`
-                : `📈 ${maFresh ? '🆕 ' : ''}均線${maFresh ? '剛轉' : '偏'}多 (MA5 ${Math.round(ma5)} > MA21 ${Math.round(ma21)})`;
+                ? `📉 ${maFresh ? '🆕' : ''}均線空 (${Math.round(ma5)}<${Math.round(ma21)})`
+                : `📈 ${maFresh ? '🆕' : ''}均線多 (${Math.round(ma5)}>${Math.round(ma21)})`;
             ccPillMa.className = `cc-ts-pill ${isBearTop ? 'is-red' : 'is-green'}`;
         }
         // Pill 2: Foreign Options Chip
         if (ccPillChip) {
             const chipFresh = ccLightMeta && ccLightMeta.chipStreak <= 2 && ccLightMeta.chipBear !== null;
             if (!fHedge.hasData) {
-                ccPillChip.textContent = '👑 外資：無資料';
+                ccPillChip.textContent = '👑 外資：--';
                 ccPillChip.className = 'cc-ts-pill';
             } else if (fHedge.isBear) {
-                ccPillChip.textContent = `🔴 ${chipFresh ? '🆕 ' : ''}${fCntBadge}`;
+                ccPillChip.textContent = `🔴 ${chipFresh ? '🆕' : ''}${fCntBadge}`;
                 ccPillChip.className = 'cc-ts-pill is-red';
             } else if (fHedge.isHighBpCallHedged) {
-                ccPillChip.textContent = `🟡 ${chipFresh ? '🆕 ' : ''}買Call(BP/SP ${fHedge.bpSpRatio.toFixed(1)}x｜${fCntBadge})`;
+                ccPillChip.textContent = `🟡 ${chipFresh ? '🆕' : ''}BP偏重(${fHedge.bpSpRatio.toFixed(1)}x)｜${fCntBadge}`;
                 ccPillChip.className = 'cc-ts-pill is-yellow';
             } else {
-                ccPillChip.textContent = `👑 ${chipFresh ? '🆕 ' : ''}${fCntBadge}`;
+                ccPillChip.textContent = `👑 ${chipFresh ? '🆕' : ''}${fCntBadge}`;
                 ccPillChip.className = 'cc-ts-pill is-green';
             }
         }
         // Pill 3: US 10Y Treasury Yield (^TNX)
         if (ccPill10y) {
             if (!u10Latest) {
-                ccPill10y.textContent = '🏦 美債10Y：--';
+                ccPill10y.textContent = '🏦 10Y：--';
                 ccPill10y.className = 'cc-ts-pill';
                 ccPill10y.title = '尚無美債10Y資料';
             } else {
                 const yFresh = ccLightMeta && ccLightMeta.yStreak <= 2 && u10Latest.level !== 'ok';
                 if (is10yRedNow) {
-                    ccPill10y.textContent = `🏦 ${yFresh ? '🆕 ' : ''}美債10Y ${u10Latest.yield.toFixed(2)}% (20日${u10Dy20Txt}·失控)`;
+                    ccPill10y.textContent = `🏦 ${yFresh ? '🆕' : ''}10Y ${u10Latest.yield.toFixed(2)}% (紅線)`;
                     ccPill10y.className = 'cc-ts-pill is-red';
                 } else if (is10yWarnNow) {
-                    ccPill10y.textContent = `🏦 ${yFresh ? '🆕 ' : ''}美債10Y ${u10Latest.yield.toFixed(2)}% (20日${u10Dy20Txt}·警戒)`;
+                    ccPill10y.textContent = `🏦 ${yFresh ? '🆕' : ''}10Y ${u10Latest.yield.toFixed(2)}% (警戒)`;
                     ccPill10y.className = 'cc-ts-pill is-yellow';
                 } else {
-                    ccPill10y.textContent = `🏦 美債10Y ${u10Latest.yield.toFixed(2)}% (20日${u10Dy20Txt})`;
+                    ccPill10y.textContent = `🏦 10Y ${u10Latest.yield.toFixed(2)}% (${u10Dy20Txt})`;
                     ccPill10y.className = 'cc-ts-pill is-green';
                 }
-                ccPill10y.title = `美債10Y (${u10Latest.date})：${u10Latest.yield.toFixed(3)}%｜MA20 ${u10Latest.ma20 != null ? u10Latest.ma20.toFixed(2) + '%' : '--'}｜年線MA250 ${u10Latest.ma250 != null ? u10Latest.ma250.toFixed(2) + '%' : '--'} (${u10Over250Txt})｜5日 ${u10Dy5Txt}｜20日 ${u10Dy20Txt}｜紅燈門檻：20日≥+40bp 或 ≥5.0%且20日≥+20bp`;
+                ccPill10y.title = `美債10Y (${u10Latest.date})：${u10Latest.yield.toFixed(3)}%｜20日 ${u10Dy20Txt}｜超年線 ${u10Over250Txt}｜紅燈門檻：20日≥+40bp 或 ≥5.0%且20日≥+20bp`;
             }
         }
 
         let topTone = 'tone-green';
         let mainStr = '';
         let subStr = '';
-        let bpPillTxt = '🛡️ ❌ 免買 BP';
+        let bpPillTxt = '🛡️ 不買 Put';
         let bpPillCls = 'cc-ts-pill is-green';
 
         if (is10yRedNow) {
             topTone = 'tone-red';
-            mainStr = hedgeMode === 'none'
-                ? `🔴 紅燈・美債10Y 利率失控（${u10Latest.yield.toFixed(2)}%）：建議切換「動態領口」賣 ${callK2Top}C (${collarCall.pctLabel}) ＋ 買 ${putK2Top}P (-2%) × ${optionContracts}口！`
-                : `🔴 紅燈・10Y 利率失控啟動「動態領口」：改賣 [${curContract.shortCode}] ${callK2Top} Call (${collarCallTag}) ＋ 加買 [${weeklyPutContract.shortCode}] ${putK2Top} Put (-2%) × ${optionContracts}口！`;
-            subStr = `美債10Y 達 ${u10Latest.yield.toFixed(2)}%（20日 ${u10Dy20Txt}、超年線 ${u10Over250Txt}）觸發紅線${isDualBearTop ? '＋均線外資雙翻空' : ''}；Call 採 max(+2%, Delta 0.20)（現 HV20 ${curHv20Pct}% → ${collarCall.pctLabel}）補貼 -2% 週 Put 保費且防高波動打穿，請每週續滾至紅燈解除！`;
-            bpPillTxt = `🛡️ ✅ 領口 ${callK2Top}C＋${putK2Top}P`;
+            mainStr = `🔴 動態領口：賣 [${curContract.shortCode}] ${callK2Top}C (${collarCall.pctLabel}) ＋ 買 [${weeklyPutContract.shortCode}] ${putK2Top}P × ${optionContracts}口`;
+            subStr = `美債10Y失控 (${u10Latest.yield.toFixed(2)}%)｜每週續滾至紅燈解除｜${rollBriefTxt}`;
+            bpPillTxt = `🛡️ 領口 ${callK2Top}C＋${putK2Top}P`;
             bpPillCls = 'cc-ts-pill is-red';
         } else if (!isBearTop && !is10yWarnNow) {
             topTone = 'tone-green';
-            mainStr = `🟢 綠燈・正常收租：只要抱多單 ＋ ${callActTxt}，不用買 BP！`;
-            subStr = `大盤站穩月線多頭且美債10Y正常，安心專心收 Call 租金（${tpShortTxt}），省下 Put 保費。`;
-            bpPillTxt = '🛡️ ❌ 免買 BP（多頭免避險）';
+            mainStr = `🟢 抱多單 ＋ ${callShortTxt}｜不買 Put`;
+            subStr = `${tpBriefTxt}｜${rollBriefTxt}｜多頭免避險`;
+            bpPillTxt = '🛡️ 不買 Put';
             bpPillCls = 'cc-ts-pill is-green';
         } else if (!isBearTop && is10yWarnNow) {
             topTone = 'tone-yellow';
-            mainStr = `🟡 黃燈・美債10Y 達警戒（${u10Latest.yield.toFixed(2)}%）：先正常 ${callActTxt}，暫不用買 BP！`;
-            subStr = `大盤均線仍多頭，但美債10Y 處於警戒區（20日 ${u10Dy20Txt}、超年線 ${u10Over250Txt}）；一旦 20日升幅衝破 +20bp 轉紅燈，立刻切換「賣 ${callK2Top}C (${collarCallTag}) ＋ 買 ${putK2Top}P (-2%)」動態領口！（${tpShortTxt}）`;
-            bpPillTxt = '🛡️ ⏳ 暫免買 BP（盯10Y紅線）';
+            mainStr = `🟡 抱多單 ＋ ${callShortTxt}｜暫不買 Put`;
+            subStr = `${tpBriefTxt}｜${rollBriefTxt}｜美債10Y 達 ${u10Latest.yield.toFixed(2)}% 警戒，轉紅才切領口`;
+            bpPillTxt = '🛡️ 暫不買 Put';
             bpPillCls = 'cc-ts-pill is-yellow';
         } else if (!isDualBearTop && (hedgeMode === 'b5' || hedgeMode === 'b5_chip' || hedgeMode === 'none')) {
             topTone = 'tone-yellow';
-            mainStr = `🟡 黃燈・只要 Sell Call，不用加買 BP！→ ${callActTxt}`;
-            const hiVolReason = isExpensivePutEnv
-                ? `目前處高波動恐慌盤（HV20 ${curHv20Pct}%），週 Put 保費貴 4～5 倍、8.5 年實測追買反虧保費；若擔心續殺，直接少抱一點期貨多單比買天價 BP 划算！`
-                : `均線雖翻空但外資尚未雙空（口數或金額仍有正值），8.5 年實測雙空鎖（+513%・Sharpe 1.36）可濾除假破底保費；待外資口數與金額雙翻負再買 BP。`;
-            const warn10yNote = is10yWarnNow
-                ? `｜⚠️ 美債10Y 已達 ${u10Latest.yield.toFixed(2)}%（20日 ${u10Dy20Txt}），若 20日升幅達 +20bp 轉紅燈將觸發零成本領口`
-                : '';
-            subStr = `${hiVolReason}（${tpShortTxt}）${warn10yNote}`;
-            bpPillTxt = isExpensivePutEnv ? '🛡️ ❌ 免買 BP（高波動太貴）' : '🛡️ ❌ 暫緩免買 BP';
+            mainStr = `🟡 抱多單 ＋ ${callShortTxt}｜不買 Put`;
+            const whyNoPut = isExpensivePutEnv
+                ? `高波動 (HV20 ${curHv20Pct}%) 不追貴 Put`
+                : '外資未雙空，等口數與金額雙負再買 Put';
+            subStr = `${tpBriefTxt}｜${rollBriefTxt}｜${whyNoPut}`;
+            bpPillTxt = '🛡️ 不買 Put';
             bpPillCls = 'cc-ts-pill is-yellow';
         } else if (hedgeMode === 'b5' || hedgeMode === 'b5_chip') {
             topTone = 'tone-red';
-            mainStr = `🔴 紅燈・雙翻空啟動避險：${callActTxt} ＋ 加買 [${weeklyPutContract.shortCode}] ${putK2Top} Put × ${optionContracts}口！`;
-            subStr = `MA5 < MA21 且外資口數與金額雙翻負（觸發 B5 雙空鎖），立即買進價外 2% 週 Put 對沖多單下跌風險；請每週續滾直到紅燈解除再平倉 Put。`;
-            bpPillTxt = `🛡️ ✅ 加買 ${optionContracts}口 ${putK2Top}P`;
+            mainStr = `🔴 ${callShortTxt} ＋ 買 [${weeklyPutContract.shortCode}] ${putK2Top}P (-2%) × ${optionContracts}口`;
+            subStr = `雙翻空啟動避險｜${tpBriefTxt}｜Put 每週續滾至紅燈解除`;
+            bpPillTxt = `🛡️ 買 ${optionContracts}口 ${putK2Top}P`;
             bpPillCls = 'cc-ts-pill is-red';
         } else if (hedgeMode === 'b3') {
             topTone = 'tone-red';
-            mainStr = `🔴 紅燈・B3 避險觸發：${callActTxt} ＋ 加買 [${weeklyPutContract.shortCode}] ${putK0Top} Put × ${optionContracts}口！`;
-            subStr = `MA5 < MA21 均線翻空，依所選 B3 模式買進價平 ATM 週 Put 強效保護；續滾至紅燈解除。`;
-            bpPillTxt = `🛡️ ✅ 加買 ${optionContracts}口 ${putK0Top}P`;
+            mainStr = `🔴 ${callShortTxt} ＋ 買 [${weeklyPutContract.shortCode}] ${putK0Top}P (ATM) × ${optionContracts}口`;
+            subStr = `均線翻空｜${tpBriefTxt}｜Put 續滾至紅燈解除`;
+            bpPillTxt = `🛡️ 買 ${optionContracts}口 ${putK0Top}P`;
             bpPillCls = 'cc-ts-pill is-red';
         } else if (hedgeMode === 'a1') {
             topTone = 'tone-red';
-            mainStr = `🔴 紅燈・A1 減碼避險：多單直接減半為 50% ＋ ${callActTxt}（免買 BP）`;
-            subStr = `MA5 < MA21 均線翻空，依所選 A1 模式將底層多單降為一半、保留 50% 現金，站回 MA5 > MA21 再買回。`;
-            bpPillTxt = '🛡️ 多單減半 50%（免買BP）';
+            mainStr = `🔴 多單減半 50% ＋ ${callShortTxt}｜不買 Put`;
+            subStr = `均線翻空｜${tpBriefTxt}｜站回 MA5>MA21 再買回多單`;
+            bpPillTxt = '🛡️ 多單減半 50%';
             bpPillCls = 'cc-ts-pill is-yellow';
         } else {
             topTone = 'tone-yellow';
-            mainStr = `🟡 黃燈・未啟用避險：僅執行 ${callActTxt}（目前設定不買 BP）`;
-            subStr = `均線與外資雙翻空，但你目前選擇「不避險」；建議可切換為「B5 雙鎖」保護大幅回撤。`;
+            mainStr = `🟡 僅${callShortTxt}（未啟用避險）`;
+            subStr = `${tpBriefTxt}｜${rollBriefTxt}`;
             bpPillTxt = '🛡️ 未啟用避險';
             bpPillCls = 'cc-ts-pill is-yellow';
         }
 
-        // Concise weekday-aware mid-week flip hint (ONLY shown during fresh flip Day 1~3, zero extra clutter)
+        // Ultra-short weekday flip hint (fresh flip Day 1~3 only)
         if (ccLightMeta && ccLightMeta.isFreshFlip && effectiveRow && effectiveRow.date) {
             const dow = new Date(`${effectiveRow.date}T12:00:00`).getDay();
             if (ccLightMeta.tone === 'red') {
-                if (dow === 3) {
-                    subStr += '｜📅 今日週三換倉日，直接照上方配置進場';
-                } else {
-                    subStr += '｜📅 週中翻紅：舊 Call 不動，實測忍到週三換倉再買 Put 績效最穩（免追高 IV）';
-                }
+                subStr += dow === 3 ? '｜📅 今日週三直接換倉' : '｜📅 週中翻紅：忍到週三再買 Put';
             } else if (ccLightMeta.tone === 'green' && ccLightMeta.prevTone === 'red') {
-                if (dow === 4 || dow === 5 || dow === 1) {
-                    subStr += '｜📅 距結算 ≥2 天：手上有 Put 可趁早賣回回收殘值';
-                } else if (dow === 2 || dow === 3) {
-                    subStr += '｜📅 臨近週三結算：剩餘 Put 殘值低可放著歸零';
-                }
+                subStr += (dow === 4 || dow === 5 || dow === 1) ? '｜📅 有 Put 趁早賣回殘值' : '｜📅 臨結算 Put 放歸零';
             }
         }
 

@@ -1806,12 +1806,9 @@ function updateRecommendation() {
         ? `<span style="font-size:0.74rem; color:var(--secondary); background:rgba(6,182,212,0.15); padding:2px 6px; border-radius:4px; margin-left:6px;">📱 已套用 APP 實盤輸入值</span>`
         : `<span style="font-size:0.74rem; color:var(--text-muted); margin-left:6px;">(實盤偏態校準估計；原始HV公式值 ${optInfo.rawTheoreticalPremium} 點)</span>`;
     let premHtml = `<strong>${optInfo.premium} 點</strong> (~${totalPremTwd.toLocaleString()} TWD) ${sourceBadge}`;
-    if (optInfo.premium < 15) {
-        const sweetRaw = row.options[optionType][optionCycle]['OTM_5'] || getCustomOtmOption(row, optionType, optionCycle, 4.5);
-        const sweetCal = getCalibratedCallPremium(row, optionType, optionCycle, sweetRaw.strike, sweetRaw.premium);
-        const sweetTwd = Math.round(sweetCal * multiplier * optionContracts);
-        premHtml += `<div style="margin-top:4px; font-size:0.78rem; color:var(--warning); background:rgba(245,158,11,0.1); border-left:3px solid var(--warning); padding:4px 8px; border-radius:3px;">
-            💡 <strong>收租效率優化建議：</strong>目前單口僅 <strong>${optInfo.premium} 點</strong>，保證金報酬率偏低。建議在 APP 報價表往內挑 <strong>30~60 點</strong> 的履約價（或改選 <strong>OTM 5% 履約價 ${sweetRaw.strike}</strong>，約 <strong>${sweetCal} 點 / ~${sweetTwd.toLocaleString()} TWD</strong>）！
+    if (optInfo.premium < 15 && optionType === 'taiex') {
+        premHtml += `<div style="margin-top:4px; font-size:0.78rem; color:#cbd5e1; background:rgba(148,163,184,0.10); border-left:3px solid #94a3b8; padding:4px 8px; border-radius:3px;">
+            ℹ️ <strong>權利金偏薄（${optInfo.premium} 點）</strong>：仍守安全價位，<strong>≥3 點照賣、<3 點休兵</strong>；<strong>勿往內挑近價</strong>（14 年實證近價 Call 淨虧 -22%）。實際價位以下方兆豐即時對照為準。
         </div>`;
     }
     advicePremium.innerHTML = premHtml;
@@ -5312,6 +5309,15 @@ window.addEventListener('DOMContentLoaded', () => {
             opt_score: scoreNearTarget(x, liveTargetStrike, targetOtmPct, isHighIv, dteCal, callWallStrike),
             dist_from_target: liveTargetStrike ? Math.abs(x.strike - liveTargetStrike) : 0,
         }));
+        // 報價異常檢查：越價外的 Call 不可能比更近價的貴（夜盤冷門檔常見亂掛單），異常檔不列入建議
+        {
+            const byK = enriched.slice().sort((a, b) => a.strike - b.strike);
+            let minNearer = Infinity;
+            for (const x of byK) {
+                x.anomaly = Number(x.bid1 || 0) > minNearer * 1.3 + 3;
+                if (!x.anomaly) minNearer = Math.min(minNearer, Number(x.bid1 || 0));
+            }
+        }
 
         const is10yRed = Boolean((window.__ccTopBannerState && window.__ccTopBannerState.is10yRedNow) || ctx.is10yRed);
         const isFullWeek = (dteCal == null || dteCal >= 3.5);
@@ -5327,7 +5333,7 @@ window.addEventListener('DOMContentLoaded', () => {
         let maxSafeBid = 0;
 
         if (enforceFloorSkip) {
-            const floorCands = enriched.filter(x => x.otm_pct >= floorMinOtm && x.otm_pct <= floorMaxOtm);
+            const floorCands = enriched.filter(x => !x.anomaly && x.otm_pct >= floorMinOtm && x.otm_pct <= floorMaxOtm);
             maxSafeBid = floorCands.length ? Math.max(...floorCands.map(x => Number(x.bid1 || 0))) : 0;
             const safeBidPool = floorCands.filter(x => Number(x.bid1 || 0) >= minSkipBid);
             if (!safeBidPool.length) {
@@ -5342,7 +5348,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 bestOpt = pool.reduce((best, cur) => (!best || cur.opt_score > best.opt_score) ? cur : best, null);
             }
         } else {
-            const liquidAll = enriched.filter(x => !x.illiquid && x.bid1 >= 8);
+            const liquidAll = enriched.filter(x => !x.anomaly && !x.illiquid && x.bid1 >= 8);
             let optPool = [];
             if (isHighIv) {
                 // 高 IV 防穿優先：嚴鎖 Δ ≤ 8.5%，若無流動檔才逐階放寬至 10% -> 15%
@@ -5353,7 +5359,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 optPool = liquidAll.filter(x => x.delta == null || x.delta <= 0.18);
                 if (!optPool.length) optPool = liquidAll.filter(x => x.delta == null || x.delta <= 0.25);
             }
-            if (!optPool.length) optPool = liquidAll.length ? liquidAll : enriched;
+            if (!optPool.length) optPool = liquidAll.length ? liquidAll : enriched.filter(x => !x.anomaly);
             bestOpt = optPool.reduce((best, cur) => (!best || cur.opt_score > best.opt_score) ? cur : best, null);
         }
 
@@ -5450,6 +5456,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 + (isBelowFloor ? ' <span style="background:rgba(148,163,184,0.22);color:#cbd5e1;padding:1px 5px;border-radius:4px;font-size:0.68rem;">⛔低於下限</span>' : '')
                 + (isWall ? ' <span style="background:rgba(245,158,11,0.24);color:#fde68a;padding:1px 5px;border-radius:4px;font-size:0.68rem;">🧱Call牆</span>' : '')
                 + (isBase ? ' <span style="background:rgba(56,189,248,0.22);color:#bae6fd;padding:1px 5px;border-radius:4px;font-size:0.68rem;">📌策略基準</span>' : '')
+                + (x.anomaly ? ' <span style="background:rgba(244,63,94,0.22);color:#fda4af;padding:1px 5px;border-radius:4px;font-size:0.68rem;">❓報價異常</span>' : '')
                 + (x.illiquid ? ' <span style="background:rgba(244,63,94,0.22);color:#fda4af;padding:1px 5px;border-radius:4px;font-size:0.68rem;">⚠️滑價</span>' : '');
             return `<tr style="background:${rowBg}; ${rowOpacity} border-top:1px solid rgba(148,163,184,0.14);">
                 <td style="padding:5px 6px; font-family:monospace; font-weight:700; color:#f8fafc; white-space:nowrap;">${x.strike} C${tags}</td>

@@ -113,9 +113,11 @@ async function fetchMisChunk(chunk) {
   throw lastErr || new Error("MIS fetch failed");
 }
 
-function aggregateIntradayCodes(codes, quoteByCode, marketAmount, nameByCode) {
+function aggregateIntradayCodes(codes, quoteByCode, marketAmount, nameByCode, maxMembers = 8) {
   let amount = 0;
   let weighted = 0;
+  let eqSum = 0;
+  let eqCnt = 0;
   let up = 0;
   let down = 0;
   let flat = 0;
@@ -128,6 +130,8 @@ function aggregateIntradayCodes(codes, quoteByCode, marketAmount, nameByCode) {
     if (q.price > 0 && q.prevClose > 0) {
       chgPct = ((q.price - q.prevClose) / q.prevClose) * 100;
       weighted += q.amount * chgPct;
+      eqSum += chgPct;
+      eqCnt += 1;
       if (q.price > q.prevClose) up += 1;
       else if (q.price < q.prevClose) down += 1;
       else flat += 1;
@@ -143,15 +147,20 @@ function aggregateIntradayCodes(codes, quoteByCode, marketAmount, nameByCode) {
     }
   }
   members.sort((a, b) => b.amount - a.amount);
-  return {
+  const out = {
     amount,
     share: marketAmount > 0 ? Math.round((amount / marketAmount) * 10000) / 100 : 0,
     wtdChange: amount > 0 ? Math.round((weighted / amount) * 100) / 100 : 0,
+    eqChange: eqCnt > 0 ? Math.round((eqSum / eqCnt) * 100) / 100 : 0,
     up,
     down,
     flat,
     topMembers: members.slice(0, 8),
   };
+  if (maxMembers > 8) {
+    out.members = members.slice(0, maxMembers);
+  }
+  return out;
 }
 
 async function fetchFinMindCompany(code) {
@@ -705,13 +714,13 @@ export class IndustrySpaceDO extends DurableObject {
 
     const industries = {};
     for (const [ic, codes] of byIndustry.entries()) {
-      industries[ic] = aggregateIntradayCodes(codes, quoteByCode, marketAmount, nameByCode);
+      industries[ic] = aggregateIntradayCodes(codes, quoteByCode, marketAmount, nameByCode, 16);
     }
 
     const themesOut = {};
     for (const th of themes) {
       if (!th || !th.id || !Array.isArray(th.codes)) continue;
-      themesOut[th.id] = aggregateIntradayCodes(th.codes, quoteByCode, marketAmount, nameByCode);
+      themesOut[th.id] = aggregateIntradayCodes(th.codes, quoteByCode, marketAmount, nameByCode, 40);
     }
 
     const shouldPersist = now - this.lastSnapPersistAt >= 120_000;

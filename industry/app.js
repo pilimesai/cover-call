@@ -66,9 +66,12 @@
     flowShowTrails: true,
     flowSort: "net5", // 'net5' | 'momentum' | 'net20' | 'net1' | 'tv'
     flowSelectedKey: null,
+    flowThemePureOnly: false, // exclude subsidiary/auto-news/cross-theme mega-caps
+    flowThemeMemberMode: "heat", // 'heat' | 'flow' for selected sector/theme member bubble chart
     flowStockDir: "both", // 'both' | 'inflow' | 'outflow'
     flowStockCount: 15, // 10 | 15 | 20
     flowStockMarket: "ALL", // 'ALL' | 'L' | 'O'
+    flowStockTheme: "ALL", // 'ALL' | 'ANY_THEME' | theme.id
     flowStockSelected: null,
     flowHeatRank: "amount", // 'amount' | 'surge' | 'share'
     flowSignalsOpen: false,
@@ -83,6 +86,8 @@
     intradayLoading: false,
     intradayError: null,
     intradayScope: "industry",
+    intradayThemePureOnly: false,
+    intradayXMode: "wtd", // 'wtd' | 'breadth'
     intradaySort: "amount", // 'amount' | 'relShare' | 'wtdChange' | 'breadth'
     intradayQuad: "ALL", // 'ALL' | 'inflow' | 'light_up' | 'heavy_dn' | 'outflow'
     intradayYMode: "rel20", // 'rel20' | 'delta'
@@ -462,6 +467,102 @@
     return out;
   }
 
+  // Cross-theme mega-cap set (market cap >= 1兆 NTD & appears in >= 2 themes)
+  // Prevents giants like 台積電/鴻海/台達電/廣達/聯發科 from diluting pure mid/small-cap theme flow
+  function getCrossMegaCapSet() {
+    const themes = getResolvedThemes();
+    const themeCounts = new Map();
+    for (const th of themes) {
+      const seen = new Set();
+      for (const m of th.members || []) {
+        if (!m?.code || seen.has(m.code)) continue;
+        seen.add(m.code);
+        themeCounts.set(m.code, (themeCounts.get(m.code) || 0) + 1);
+      }
+    }
+    const mega = new Set();
+    for (const [code, cnt] of themeCounts.entries()) {
+      if (cnt < 2) continue;
+      const comp = app.companyByCode.get(code);
+      if (!comp) continue;
+      const cap = comp.cap || 0; // 億元
+      const close = comp.f?.[18] || 0;
+      const mcapYi = (cap * close) / 10; // 總市值（億元）
+      if (mcapYi >= 10000) mega.add(code);
+    }
+    return mega;
+  }
+
+  function classifyThemeMember(m, megaSet = null) {
+    const stage = String(m?.stage || "");
+    const isSub = m?.autoKind === "subsidiary" || /母以子貴|轉投資/.test(stage);
+    const isAuto = Boolean(m?.autoAdded) || /新聞點名/.test(stage);
+    const isMega = megaSet ? megaSet.has(m?.code) : false;
+    const isCore = !isSub && !isAuto;
+    const isPureCore = isCore && !isMega;
+    return { isSub, isAuto, isMega, isCore, isPureCore };
+  }
+
+  function getThemeFilteredMembers(theme, pureOnly = false, megaSet = null) {
+    const raw = [];
+    const seen = new Set();
+    for (const m of theme?.members || []) {
+      if (!m?.code || seen.has(m.code)) continue;
+      seen.add(m.code);
+      raw.push(m);
+    }
+    if (!pureOnly) {
+      return { members: raw, excludedCount: 0, excludedNames: [] };
+    }
+    const ms = megaSet || getCrossMegaCapSet();
+    let kept = raw.filter((m) => classifyThemeMember(m, ms).isPureCore);
+    if (kept.length < 3) kept = raw.filter((m) => classifyThemeMember(m, ms).isCore);
+    if (kept.length < 3) kept = raw.filter((m) => !ms.has(m.code));
+    if (kept.length === 0) kept = raw;
+    const keptSet = new Set(kept.map((m) => m.code));
+    const excluded = raw.filter((m) => !keptSet.has(m.code));
+    const excludedNames = excluded
+      .map((m) => app.companyByCode.get(m.code)?.n || m.code)
+      .slice(0, 5);
+    return { members: kept, excludedCount: excluded.length, excludedNames };
+  }
+
+  function getStockThemeAllowedSet(themeFilter, pureOnly = false) {
+    if (!themeFilter || themeFilter === "ALL") return null;
+    const themes = getResolvedThemes();
+    const megaSet = pureOnly ? getCrossMegaCapSet() : null;
+    const allowed = new Set();
+    if (themeFilter === "ANY_THEME") {
+      for (const th of themes) {
+        const { members } = getThemeFilteredMembers(th, pureOnly, megaSet);
+        for (const m of members) allowed.add(m.code);
+      }
+      return allowed;
+    }
+    const target = themes.find((t) => t.id === themeFilter);
+    if (!target) return null;
+    const { members } = getThemeFilteredMembers(target, pureOnly, megaSet);
+    for (const m of members) allowed.add(m.code);
+    return allowed;
+  }
+
+  function renderThemeFilterSelect(selectedId, extraCls = "") {
+    const themes = getResolvedThemes();
+    const builtins = themes.filter((t) => t.isBuiltin);
+    const autos = themes.filter((t) => t.isAutoDiscovered);
+    const customs = themes.filter((t) => !t.isBuiltin && !t.isAutoDiscovered);
+    const opt = (t) =>
+      `<option value="${esc(t.id)}" ${selectedId === t.id ? "selected" : ""}>${esc(t.name)} (${(t.members || []).length})</option>`;
+    return `
+      <select id="flow-stock-theme-select" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border ${selectedId !== "ALL" ? "border-amber-400/70 text-amber-200 font-bold" : "border-slate-700 text-slate-200"} text-xs cursor-pointer ${extraCls}" title="篩選特定新題材或全部題材成分股">
+        <option value="ALL" ${selectedId === "ALL" ? "selected" : ""}>全部市場（不限題材）</option>
+        <option value="ANY_THEME" ${selectedId === "ANY_THEME" ? "selected" : ""}>🚀 全部題材股 (${themes.length} 題材)</option>
+        ${builtins.length ? `<optgroup label="內建核心題材 (${builtins.length})">${builtins.map(opt).join("")}</optgroup>` : ""}
+        ${autos.length ? `<optgroup label="新聞自動偵測題材 (${autos.length})">${autos.map(opt).join("")}</optgroup>` : ""}
+        ${customs.length ? `<optgroup label="自訂題材 (${customs.length})">${customs.map(opt).join("")}</optgroup>` : ""}
+      </select>`;
+  }
+
   // ── Flow & Fundamentals Computation Helpers ──────────────────
   function parseCompanySnap(comp) {
     const f = comp.f || [];
@@ -596,17 +697,15 @@
     return { ...st, tv1: row[4] || 0, up: row[5] || 0, dn: row[6] || 0, fl: row[7] || 0 };
   }
 
-  function getThemeFlowStats(theme, inv = "total", asOf = null) {
+  function getThemeFlowStats(theme, inv = "total", asOf = null, pureOnly = false, megaSet = null) {
     const idx = asOf !== null ? asOf : (app.flow?.dates?.length || 1) - 1;
     const series = new Array(idx + 1).fill(0);
     let tv1 = 0;
     let up = 0;
     let dn = 0;
     let fl = 0;
-    const seen = new Set();
-    for (const m of theme.members || []) {
-      if (seen.has(m.code)) continue;
-      seen.add(m.code);
+    const { members, excludedCount, excludedNames } = getThemeFilteredMembers(theme, pureOnly, megaSet);
+    for (const m of members) {
       const st = app.flow?.stocks?.[m.code];
       if (!st) continue;
       for (let i = 0; i <= idx; i++) series[i] += stockValAt(st, inv, i);
@@ -617,7 +716,9 @@
       else fl++;
     }
     const stats = computeWindowStats(series, idx);
-    return { ...stats, tv1, up, dn, fl };
+    const total = up + dn + fl;
+    const upRatio = total > 0 ? (up / total) * 100 : 0;
+    return { ...stats, tv1, up, dn, fl, upRatio, memberCount: members.length, excludedCount, excludedNames };
   }
 
   // ── Navigation & Deep Linking ────────────────────────────────
@@ -899,9 +1000,50 @@
   }
 
   // ── SVG Chart Renderers ──────────────────────────────────────
+  function repelBubbleLabels(labels, bounds) {
+    const { minX, maxX, minY, maxY } = bounds;
+    for (let iter = 0; iter < 12; iter++) {
+      for (let i = 0; i < labels.length; i++) {
+        for (let j = i + 1; j < labels.length; j++) {
+          const a = labels[i];
+          const b = labels[j];
+          const reqX = (a.w + b.w) * 0.5 + 4;
+          const reqY = 12.5;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          if (Math.abs(dx) < reqX && Math.abs(dy) < reqY) {
+            const pushY = (reqY - Math.abs(dy)) * 0.52 + 0.4;
+            if (dy >= 0) {
+              a.y -= pushY;
+              b.y += pushY;
+            } else {
+              a.y += pushY;
+              b.y -= pushY;
+            }
+            if (Math.abs(dx) < reqX * 0.7) {
+              const pushX = (reqX * 0.7 - Math.abs(dx)) * 0.16;
+              if (dx >= 0) {
+                a.x -= pushX;
+                b.x += pushX;
+              } else {
+                a.x += pushX;
+                b.x -= pushX;
+              }
+            }
+            a.x = Math.max(minX + a.w * 0.5, Math.min(maxX - a.w * 0.5, a.x));
+            b.x = Math.max(minX + b.w * 0.5, Math.min(maxX - b.w * 0.5, b.x));
+            a.y = Math.max(minY, Math.min(maxY, a.y));
+            b.y = Math.max(minY, Math.min(maxY, b.y));
+          }
+        }
+      }
+    }
+    return labels;
+  }
+
   function buildBubbleSvg(items) {
     const W = 860;
-    const H = 430;
+    const H = 450;
     const padL = 62;
     const padR = 26;
     const padT = 26;
@@ -947,19 +1089,23 @@
       <text x="16" y="${padT + ph / 2}" text-anchor="middle" fill="#94a3b8" font-size="11" transform="rotate(-90 16 ${padT + ph / 2})">動能加速 (近5日−前5日)/5 (億/日)</text>
     `;
 
-    // Sort bubbles large-first so small bubbles stay clickable on top
-    const ordered = [...items].sort((a, b) => b.gross20 - a.gross20);
-    // Pick top 14 by |net5| or gross20 to always label cleanly
-    const labelSet = new Set(
+    // Sort bubbles large-first so small bubbles stay clickable on top, selected last
+    const ordered = [...items].sort((a, b) => {
+      if (a.key === app.flowSelectedKey) return 1;
+      if (b.key === app.flowSelectedKey) return -1;
+      return b.gross20 - a.gross20;
+    });
+    // Top 14 emphasized brighter; ALL bubbles (up to 45) get anti-overlap labels so smaller themes are always visible
+    const majorSet = new Set(
       [...items]
         .sort((a, b) => Math.abs(b.net5) + b.gross20 * 0.25 - (Math.abs(a.net5) + a.gross20 * 0.25))
         .slice(0, 14)
         .map((d) => d.key)
     );
-    if (app.flowSelectedKey) labelSet.add(app.flowSelectedKey);
+    if (app.flowSelectedKey) majorSet.add(app.flowSelectedKey);
 
     let circles = "";
-    let labels = "";
+    const labelNodes = [];
     for (const d of ordered) {
       const cx = xToPx(d.net5 / 10000);
       const cy = yToPx(d.momentum / 10000);
@@ -968,16 +1114,45 @@
       const isSel = app.flowSelectedKey === d.key;
       const stroke = isSel ? "#ffffff" : qm.color;
       const sw = isSel ? 2.6 : 1.3;
-      const op = isSel ? 0.95 : 0.72;
+      const op = isSel ? 0.95 : 0.74;
       circles += `<circle class="bubble-node" data-bubble-key="${esc(d.key)}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${qm.color}" fill-opacity="${isSel ? 0.45 : 0.28}" stroke="${stroke}" stroke-width="${sw}" opacity="${op}" />`;
-      if (labelSet.has(d.key)) {
-        const shortName = d.name.length > 6 ? d.name.slice(0, 6) : d.name;
-        const ly = cy - r - 4 > padT + 12 ? cy - r - 4 : cy + r + 12;
-        labels += `<text x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="${isSel ? "#ffffff" : "#e2e8f0"}" font-size="${isSel ? "11.5" : "10"}" font-weight="${isSel ? "800" : "600"}" style="pointer-events:none;text-shadow:0 1px 3px #020617">${esc(shortName)}</text>`;
+      if (items.length <= 45 || majorSet.has(d.key)) {
+        const shortName = d.name.split("·")[0].trim().slice(0, 6);
+        const ly = cy - r - 4 > padT + 18 ? cy - r - 4 : cy + r + 11;
+        labelNodes.push({
+          key: d.key,
+          text: shortName,
+          cx,
+          cy,
+          r,
+          x: cx,
+          y: ly,
+          w: Math.max(30, shortName.length * 9.5),
+          isSel,
+          isMajor: majorSet.has(d.key),
+          color: qm.color,
+        });
       }
     }
 
-    return `<svg id="flow-bubble-svg" viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-slate-950/90 border border-slate-800 select-none">${zones}${axes}${circles}${labels}</svg>`;
+    repelBubbleLabels(labelNodes, {
+      minX: padL + 4,
+      maxX: padL + pw - 4,
+      minY: padT + 26,
+      maxY: padT + ph - 16,
+    });
+
+    let leaders = "";
+    let labels = "";
+    for (const l of labelNodes) {
+      const dist = Math.hypot(l.x - l.cx, l.y - 3 - l.cy);
+      if (dist > l.r + 12) {
+        leaders += `<line x1="${l.cx.toFixed(1)}" y1="${l.cy.toFixed(1)}" x2="${l.x.toFixed(1)}" y2="${(l.y - 3).toFixed(1)}" stroke="${l.isSel ? "#ffffff" : l.color}" stroke-width="0.8" stroke-opacity="${l.isSel ? 0.65 : 0.32}" style="pointer-events:none" />`;
+      }
+      labels += `<text x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="middle" fill="${l.isSel ? "#ffffff" : l.isMajor ? "#f1f5f9" : "#cbd5e1"}" font-size="${l.isSel ? "11.5" : l.isMajor ? "10" : "9.2"}" font-weight="${l.isSel ? "800" : l.isMajor ? "700" : "500"}" opacity="${l.isSel || l.isMajor ? "1" : "0.88"}" style="pointer-events:none;text-shadow:0 1px 3px #020617">${esc(l.text)}</text>`;
+    }
+
+    return `<svg id="flow-bubble-svg" viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-slate-950/90 border border-slate-800 select-none">${zones}${axes}${leaders}${circles}${labels}</svg>`;
   }
 
   function build20dBarSvg(dates, values) {
@@ -1742,10 +1917,10 @@
     return `<svg id="heat-bubble-svg" viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-slate-950/90 border border-slate-800 select-none">${defs}${zones}${axes}${trailsSvg}${circlesSvg}${labelsSvg}</svg>`;
   }
 
-  function getIntradaySectorBaseline(scope, key, tradeDate) {
+  function getIntradaySectorBaseline(scope, key, tradeDate, pureOnly = false, megaSet = null) {
     const dates = app.flow?.dates || [];
     const n = dates.length;
-    if (n === 0) return { avg20Share: 0, prevShare: 0, prevRelPct: 0, prevWtd: 0, prevDate: "" };
+    if (n === 0) return { avg20Share: 0, prevShare: 0, prevRelPct: 0, prevWtd: 0, prevUpRatio: 50, prevDate: "" };
     const mktTv = app.flow.market.map((r) => r[4] || 0);
     const prevIdx = tradeDate && tradeDate === dates[n - 1] ? Math.max(0, n - 2) : n - 1;
     const prevDate = dates[prevIdx] || "";
@@ -1760,7 +1935,8 @@
       codes = (app.companiesByInd.get(key) || []).map((c) => c.c);
     } else {
       const th = getResolvedThemes().find((t) => t.id === key);
-      codes = Array.from(new Set((th?.members || []).map((m) => m.code)));
+      const { members } = getThemeFilteredMembers(th, pureOnly, megaSet);
+      codes = members.map((m) => m.code);
       const dayTv = new Array(n).fill(0);
       for (const code of codes) {
         const st = app.flow.stocks?.[code];
@@ -1778,8 +1954,15 @@
 
     let wSum = 0;
     let tvSum = 0;
+    let pUp = 0;
+    let pTot = 0;
     for (const code of codes) {
       const st = app.flow.stocks?.[code];
+      const ch = st?.ch?.[prevIdx] || 0;
+      if (st) {
+        pTot++;
+        if (ch > 0) pUp++;
+      }
       const tv = st?.tv?.[prevIdx] || 0;
       if (tv <= 0) continue;
       const pcts = getStockDailyPctSeries(code);
@@ -1788,27 +1971,31 @@
       tvSum += tv;
     }
     const prevWtd = tvSum > 0 ? Math.round((wSum / tvSum) * 100) / 100 : 0;
+    const prevUpRatio = pTot > 0 ? Math.round((pUp / pTot) * 1000) / 10 : 50;
     return {
       avg20Share: Math.round(avg20Share * 100) / 100,
       prevShare: Math.round(prevShare * 100) / 100,
       prevRelPct: Math.round(prevRelPct * 10) / 10,
       prevWtd,
+      prevUpRatio,
       prevDate,
     };
   }
 
-  function buildIntradayBubbleSvg(items, yAxisLabel, isDeltaMode) {
+  function buildIntradayBubbleSvg(items, yAxisLabel, isDeltaMode, xMode = "wtd") {
     const W = 860;
-    const H = 435;
+    const H = 455;
     const padL = 64;
     const padR = 26;
     const padT = 26;
     const padB = 42;
     const pw = W - padL - padR;
     const ph = H - padT - padB;
+    const isBreadth = xMode === "breadth";
 
     const clampY = (v) => (isDeltaMode ? Math.max(-15, Math.min(15, v)) : Math.max(-120, Math.min(260, v)));
     const transX = (v) => {
+      if (isBreadth) return Math.max(-50, Math.min(50, v));
       if (app.intradayScale === "linear") return v;
       const s = v < 0 ? -1 : 1;
       return s * Math.pow(Math.abs(v), 0.72);
@@ -1823,16 +2010,16 @@
     const allX = [];
     const allY = [];
     for (const d of items) {
-      allX.push(transX(d.wtdChange));
+      allX.push(transX(d.xVal));
       allY.push(transY(d.yVal));
-      if (app.intradayShowTrails && Array.isArray(d.trail)) {
+      if (!isBreadth && app.intradayShowTrails && Array.isArray(d.trail)) {
         for (const p of d.trail) {
           allX.push(transX(p.x));
           allY.push(transY(p.y));
         }
       }
     }
-    const maxAbsX = Math.max(1.2, ...allX.map((v) => Math.abs(v))) * 1.15;
+    const maxAbsX = isBreadth ? 54 : Math.max(1.2, ...allX.map((v) => Math.abs(v))) * 1.15;
     const maxAbsY = Math.max(isDeltaMode ? 0.8 : 6, ...allY.map((v) => Math.abs(v))) * 1.18;
     const maxAmt = Math.max(1, ...items.map((d) => d.amount));
 
@@ -1858,21 +2045,30 @@
       <rect x="${zx}" y="${zy}" width="${padL + pw - zx}" height="${padT + ph - zy}" fill="rgba(245,158,11,0.05)" />
       <rect x="${padL}" y="${padT}" width="${zx - padL}" height="${zy - padT}" fill="rgba(56,189,248,0.055)" />
       <rect x="${padL}" y="${zy}" width="${zx - padL}" height="${padT + ph - zy}" fill="rgba(16,185,129,0.05)" />
-      <text x="${padL + pw - 8}" y="${padT + 16}" text-anchor="end" fill="#fda4af" font-size="11" font-weight="700" opacity="0.9">🔴 強勢吸金（資金湧入 ＋ 拉抬上漲）</text>
-      <text x="${padL + pw - 8}" y="${padT + ph - 8}" text-anchor="end" fill="#fcd34d" font-size="11" font-weight="700" opacity="0.85">🟠 量縮上漲（籌碼輕緩漲）</text>
-      <text x="${padL + 8}" y="${padT + 16}" text-anchor="start" fill="#7dd3fc" font-size="11" font-weight="700" opacity="0.85">🔵 爆量承壓（量增換手／殺盤承接）</text>
+      <text x="${padL + pw - 8}" y="${padT + 16}" text-anchor="end" fill="#fda4af" font-size="11" font-weight="700" opacity="0.9">${isBreadth ? "🔴 族群齊漲吸金（多數上漲 ＋ 資金湧入）" : "🔴 強勢吸金（資金湧入 ＋ 拉抬上漲）"}</text>
+      <text x="${padL + pw - 8}" y="${padT + ph - 8}" text-anchor="end" fill="#fcd34d" font-size="11" font-weight="700" opacity="0.85">${isBreadth ? "🟠 齊漲量縮（族群偏多・量未爆）" : "🟠 量縮上漲（籌碼輕緩漲）"}</text>
+      <text x="${padL + 8}" y="${padT + 16}" text-anchor="start" fill="#7dd3fc" font-size="11" font-weight="700" opacity="0.85">${isBreadth ? "🔵 爆量分歧（量增但過半下跌）" : "🔵 爆量承壓（量增換手／殺盤承接）"}</text>
       <text x="${padL + 8}" y="${padT + ph - 8}" text-anchor="start" fill="#6ee7b7" font-size="11" font-weight="700" opacity="0.85">🟢 降溫走弱（量縮走跌・資金撤出）</text>
     `;
+
+    const xTicks = isBreadth
+      ? [0, 25, 50, 75, 100]
+          .map((p) => {
+            const px = xToPx(p - 50);
+            return `<text x="${px.toFixed(1)}" y="${padT + ph + 13}" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="monospace">${p}%</text>`;
+          })
+          .join("")
+      : "";
 
     const axes = `
       <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="#334155" stroke-width="1" />
       <line x1="${zx}" y1="${padT}" x2="${zx}" y2="${padT + ph}" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1.2" />
       <line x1="${padL}" y1="${zy}" x2="${padL + pw}" y2="${zy}" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1.2" />
-      <text x="${padL + pw / 2}" y="${H - 8}" text-anchor="middle" fill="#94a3b8" font-size="11">← 承壓下跌 ｜ 金額加權漲跌幅 (%) ｜ 拉抬上漲 →</text>
+      ${xTicks}
+      <text x="${padL + pw / 2}" y="${H - 7}" text-anchor="middle" fill="#94a3b8" font-size="11">${isBreadth ? "← 多數下跌 (0%) ｜ 族群上漲家數比 (基準 50%・不受權值股稀釋) ｜ 全面齊漲 (100%) →" : "← 承壓下跌 ｜ 金額加權漲跌幅 (%) ｜ 拉抬上漲 →"}</text>
       <text x="16" y="${padT + ph / 2}" text-anchor="middle" fill="#94a3b8" font-size="11" transform="rotate(-90 16 ${padT + ph / 2})">${esc(yAxisLabel)}</text>
     `;
 
-    // Show trails for top 10 by amount/movement + selected sector so chart stays clean & readable
     const trailSet = new Set(
       [...items]
         .sort((a, b) => b.amount * (1 + Math.abs(b.wtdChange) * 0.25) - a.amount * (1 + Math.abs(a.wtdChange) * 0.25))
@@ -1881,33 +2077,36 @@
     );
     if (app.intradaySelectedKey) trailSet.add(app.intradaySelectedKey);
 
-    const labelSet = new Set(
+    const majorSet = new Set(
       [...items]
         .sort((a, b) => b.amount + Math.abs(b.yVal) * 1e8 - (a.amount + Math.abs(a.yVal) * 1e8))
         .slice(0, 14)
         .map((d) => d.key)
     );
-    if (app.intradaySelectedKey) labelSet.add(app.intradaySelectedKey);
+    if (app.intradaySelectedKey) majorSet.add(app.intradaySelectedKey);
 
     let trailsSvg = "";
     let circlesSvg = "";
-    let labelsSvg = "";
-    const ordered = [...items].sort((a, b) => b.amount - a.amount);
+    const labelNodes = [];
+    const ordered = [...items].sort((a, b) => {
+      if (a.key === app.intradaySelectedKey) return 1;
+      if (b.key === app.intradaySelectedKey) return -1;
+      return b.amount - a.amount;
+    });
 
     for (const d of ordered) {
-      const cx = xToPx(d.wtdChange);
+      const cx = xToPx(d.xVal);
       const cy = yToPx(d.yVal);
       const r = 8 + Math.sqrt(d.amount / maxAmt) * 24;
       const qm = INTRA_QUAD_META[d.quad];
       const isSel = app.intradaySelectedKey === d.key;
 
-      if (app.intradayShowTrails && trailSet.has(d.key) && Array.isArray(d.trail) && d.trail.length >= 2) {
+      if (!isBreadth && app.intradayShowTrails && trailSet.has(d.key) && Array.isArray(d.trail) && d.trail.length >= 2) {
         const pts = d.trail.map((p) => ({ px: xToPx(p.x), py: yToPx(p.y) }));
         const p0 = pts[0];
         const pEnd = pts[pts.length - 1];
         const dist = Math.hypot(pEnd.px - p0.px, pEnd.py - p0.py);
         if (dist > 6) {
-          // Shorten last segment slightly so arrowhead lands cleanly at bubble rim
           const prevPt = pts[pts.length - 2];
           const segDist = Math.hypot(pEnd.px - prevPt.px, pEnd.py - prevPt.py);
           const trim = Math.min(r + 3, segDist * 0.5);
@@ -1929,14 +2128,282 @@
 
       circlesSvg += `<circle class="bubble-node" data-intra-bubble-key="${esc(d.key)}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${qm.color}" fill-opacity="${isSel ? 0.48 : 0.28}" stroke="${isSel ? "#ffffff" : qm.color}" stroke-width="${isSel ? 2.6 : 1.35}" opacity="${isSel ? 0.98 : 0.78}" />`;
 
-      if (labelSet.has(d.key)) {
-        const shortName = d.name.length > 6 ? d.name.slice(0, 6) : d.name;
-        const ly = cy - r - 4 > padT + 12 ? cy - r - 4 : cy + r + 12;
-        labelsSvg += `<text x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="${isSel ? "#ffffff" : "#e2e8f0"}" font-size="${isSel ? "11.5" : "10"}" font-weight="${isSel ? "800" : "600"}" style="pointer-events:none;text-shadow:0 1px 3px #020617">${esc(shortName)}</text>`;
+      if (items.length <= 45 || majorSet.has(d.key)) {
+        const shortName = d.name.split("·")[0].trim().slice(0, 6);
+        const ly = cy - r - 4 > padT + 18 ? cy - r - 4 : cy + r + 11;
+        labelNodes.push({
+          key: d.key,
+          text: shortName,
+          cx,
+          cy,
+          r,
+          x: cx,
+          y: ly,
+          w: Math.max(30, shortName.length * 9.5),
+          isSel,
+          isMajor: majorSet.has(d.key),
+          color: qm.color,
+        });
       }
     }
 
-    return `<svg id="intra-bubble-svg" viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-slate-950/90 border border-slate-800 select-none">${defs}${zones}${axes}${trailsSvg}${circlesSvg}${labelsSvg}</svg>`;
+    repelBubbleLabels(labelNodes, {
+      minX: padL + 4,
+      maxX: padL + pw - 4,
+      minY: padT + 26,
+      maxY: padT + ph - 16,
+    });
+
+    let leadersSvg = "";
+    let labelsSvg = "";
+    for (const l of labelNodes) {
+      const dist = Math.hypot(l.x - l.cx, l.y - 3 - l.cy);
+      if (dist > l.r + 12) {
+        leadersSvg += `<line x1="${l.cx.toFixed(1)}" y1="${l.cy.toFixed(1)}" x2="${l.x.toFixed(1)}" y2="${(l.y - 3).toFixed(1)}" stroke="${l.isSel ? "#ffffff" : l.color}" stroke-width="0.8" stroke-opacity="${l.isSel ? 0.65 : 0.32}" style="pointer-events:none" />`;
+      }
+      labelsSvg += `<text x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="middle" fill="${l.isSel ? "#ffffff" : l.isMajor ? "#f1f5f9" : "#cbd5e1"}" font-size="${l.isSel ? "11.5" : l.isMajor ? "10" : "9.2"}" font-weight="${l.isSel ? "800" : l.isMajor ? "700" : "500"}" opacity="${l.isSel || l.isMajor ? "1" : "0.88"}" style="pointer-events:none;text-shadow:0 1px 3px #020617">${esc(l.text)}</text>`;
+    }
+
+    return `<svg id="intra-bubble-svg" viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-slate-950/90 border border-slate-800 select-none">${defs}${zones}${axes}${trailsSvg}${leadersSvg}${circlesSvg}${labelsSvg}</svg>`;
+  }
+
+  function buildSectorMemberBubbleSvg(members, opts) {
+    const { mode = "heat", inv = "total" } = opts || {};
+    if (!members || members.length === 0) {
+      return `<div class="rounded-xl bg-slate-950 border border-slate-800 p-6 text-center text-xs text-slate-500">無可繪製之成分股資料</div>`;
+    }
+    const W = 820;
+    const H = 360;
+    const padL = 56;
+    const padR = 24;
+    const padT = 26;
+    const padB = 38;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+    const isHeat = mode === "heat";
+
+    const clampX = (v) => (isHeat ? Math.max(-95, Math.min(350, v)) : v);
+    const clampY = (v) => (isHeat ? Math.max(-10.5, Math.min(10.5, v)) : v);
+    const transX = (v) => {
+      const c = clampX(v);
+      const s = c < 0 ? -1 : 1;
+      return s * Math.pow(Math.abs(c), isHeat ? 0.68 : 0.62);
+    };
+    const transY = (v) => {
+      const c = clampY(v);
+      const s = c < 0 ? -1 : 1;
+      return s * Math.pow(Math.abs(c), isHeat ? 0.78 : 0.62);
+    };
+
+    const getX = (d) => (isHeat ? d.heatPct : d.net5 / 10000);
+    const getY = (d) => (isHeat ? d.pct1 : d.delta5 / 10000);
+    const getSz = (d) => (isHeat ? Math.max(1, d.tv1) : Math.max(1, Math.abs(d.net5)));
+
+    const xs = members.map((d) => transX(getX(d)));
+    const ys = members.map((d) => transY(getY(d)));
+    const maxPosX = Math.max(isHeat ? 8 : 0.8, ...xs.map((v) => Math.max(0, v))) * 1.15;
+    const maxNegX = Math.max(isHeat ? 8 : 0.8, ...xs.map((v) => Math.max(0, -v))) * 1.15;
+    const maxAbsY = Math.max(isHeat ? 2.2 : 0.5, ...ys.map((v) => Math.abs(v))) * 1.2;
+    const maxSz = Math.max(1, ...members.map(getSz));
+
+    const xToPx = (v) => padL + ((transX(v) + maxNegX) / (maxPosX + maxNegX)) * pw;
+    const yToPx = (v) => padT + ((maxAbsY - transY(v)) / (2 * maxAbsY)) * ph;
+    const zx = xToPx(0);
+    const zy = yToPx(0);
+
+    const zones = isHeat
+      ? `
+        <rect x="${zx}" y="${padT}" width="${padL + pw - zx}" height="${zy - padT}" fill="rgba(244,63,94,0.07)" />
+        <rect x="${zx}" y="${zy}" width="${padL + pw - zx}" height="${padT + ph - zy}" fill="rgba(56,189,248,0.05)" />
+        <rect x="${padL}" y="${padT}" width="${zx - padL}" height="${zy - padT}" fill="rgba(245,158,11,0.05)" />
+        <rect x="${padL}" y="${zy}" width="${zx - padL}" height="${padT + ph - zy}" fill="rgba(16,185,129,0.05)" />
+        <text x="${padL + pw - 8}" y="${padT + 16}" text-anchor="end" fill="#fda4af" font-size="10.5" font-weight="700">🔴 帶量上攻（領頭羊）</text>
+        <text x="${padL + pw - 8}" y="${padT + ph - 8}" text-anchor="end" fill="#7dd3fc" font-size="10.5" font-weight="700">🔵 爆量承壓</text>
+        <text x="${padL + 8}" y="${padT + 16}" text-anchor="start" fill="#fcd34d" font-size="10.5" font-weight="700">🟠 量縮上漲（跟漲／籌碼輕）</text>
+        <text x="${padL + 8}" y="${padT + ph - 8}" text-anchor="start" fill="#6ee7b7" font-size="10.5" font-weight="700">🟢 量縮走弱</text>`
+      : `
+        <rect x="${zx}" y="${padT}" width="${padL + pw - zx}" height="${zy - padT}" fill="rgba(244,63,94,0.07)" />
+        <rect x="${zx}" y="${zy}" width="${padL + pw - zx}" height="${padT + ph - zy}" fill="rgba(245,158,11,0.05)" />
+        <rect x="${padL}" y="${padT}" width="${zx - padL}" height="${zy - padT}" fill="rgba(56,189,248,0.05)" />
+        <rect x="${padL}" y="${zy}" width="${zx - padL}" height="${padT + ph - zy}" fill="rgba(16,185,129,0.05)" />
+        <text x="${padL + pw - 8}" y="${padT + 16}" text-anchor="end" fill="#fda4af" font-size="10.5" font-weight="700">🔴 買超加速</text>
+        <text x="${padL + pw - 8}" y="${padT + ph - 8}" text-anchor="end" fill="#fcd34d" font-size="10.5" font-weight="700">🟠 買超趨緩</text>
+        <text x="${padL + 8}" y="${padT + 16}" text-anchor="start" fill="#7dd3fc" font-size="10.5" font-weight="700">🔵 賣壓收斂</text>
+        <text x="${padL + 8}" y="${padT + ph - 8}" text-anchor="start" fill="#6ee7b7" font-size="10.5" font-weight="700">🟢 賣超擴大</text>`;
+
+    const axes = `
+      <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="#334155" stroke-width="1" />
+      <line x1="${zx}" y1="${padT}" x2="${zx}" y2="${padT + ph}" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1.2" />
+      <line x1="${padL}" y1="${zy}" x2="${padL + pw}" y2="${zy}" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1.2" />
+      <text x="${padL + pw / 2}" y="${H - 8}" text-anchor="middle" fill="#94a3b8" font-size="10.5">${isHeat ? "← 降溫 ｜ 成交增溫幅 (當日 vs 前5日均量 %) ｜ 爆量增溫 →" : `← 近5日賣超 ｜ ${esc(INV_LABELS[inv])}近5日淨額（億元）｜ 近5日買超 →`}</text>
+      <text x="15" y="${padT + ph / 2}" text-anchor="middle" fill="#94a3b8" font-size="10.5" transform="rotate(-90 15 ${padT + ph / 2})">${isHeat ? "當日漲跌幅 (%) ↑" : "近5日淨額較前日增減 (億) ↑"}</text>
+    `;
+
+    const ordered = [...members].sort((a, b) => getSz(b) - getSz(a));
+    let circles = "";
+    const labelNodes = [];
+    for (const d of ordered) {
+      const cx = xToPx(getX(d));
+      const cy = yToPx(getY(d));
+      const r = 8 + Math.sqrt(getSz(d) / maxSz) * 20;
+      const chgMetric = isHeat ? d.pct1 : d.ret5;
+      const fillCol = chgMetric > 0.05 ? "#e11d48" : chgMetric < -0.05 ? "#059669" : "#475569";
+      const strokeCol = d.purityTag === "sub" ? "#fbbf24" : d.purityTag === "mega" ? "#38bdf8" : chgMetric > 0.05 ? "#fda4af" : chgMetric < -0.05 ? "#6ee7b7" : "#94a3b8";
+      const dash = d.purityTag === "sub" || d.purityTag === "mega" ? ' stroke-dasharray="3 2"' : "";
+      circles += `<circle class="bubble-node" data-sector-member-bubble="${esc(d.code)}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fillCol}" fill-opacity="0.65" stroke="${strokeCol}" stroke-width="1.5"${dash} />`;
+      const shortName = d.name.slice(0, 5);
+      const pctTxt = `${chgMetric > 0 ? "+" : ""}${chgMetric.toFixed(1)}%`;
+      const ly = cy - r - 4 > padT + 18 ? cy - r - 4 : cy + r + 11;
+      labelNodes.push({
+        key: d.code,
+        text: `${shortName} ${pctTxt}`,
+        cx,
+        cy,
+        r,
+        x: cx,
+        y: ly,
+        w: Math.max(46, shortName.length * 9 + 30),
+        isMajor: r >= 14,
+        color: strokeCol,
+      });
+    }
+
+    repelBubbleLabels(labelNodes, {
+      minX: padL + 4,
+      maxX: padL + pw - 4,
+      minY: padT + 24,
+      maxY: padT + ph - 14,
+    });
+
+    let leaders = "";
+    let labels = "";
+    for (const l of labelNodes) {
+      const dist = Math.hypot(l.x - l.cx, l.y - 3 - l.cy);
+      if (dist > l.r + 11) {
+        leaders += `<line x1="${l.cx.toFixed(1)}" y1="${l.cy.toFixed(1)}" x2="${l.x.toFixed(1)}" y2="${(l.y - 3).toFixed(1)}" stroke="${l.color}" stroke-width="0.75" stroke-opacity="0.35" style="pointer-events:none" />`;
+      }
+      labels += `<text x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="middle" fill="${l.isMajor ? "#f8fafc" : "#cbd5e1"}" font-size="${l.isMajor ? "9.8" : "9"}" font-weight="${l.isMajor ? "700" : "500"}" style="pointer-events:none;text-shadow:0 1px 3px #020617">${esc(l.text)}</text>`;
+    }
+
+    return `<svg id="sector-member-bubble-svg" viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-slate-950/90 border border-slate-800 select-none">${zones}${axes}${leaders}${circles}${labels}</svg>`;
+  }
+
+  function getIntradayElapsedFraction(quoteTime, isLive) {
+    if (!isLive || !quoteTime) return 1;
+    const parts = String(quoteTime).split(":");
+    const hh = Number(parts[0]);
+    const mm = Number(parts[1]);
+    if (!Number.isFinite(hh) || !Number.isFinite(mm)) return 1;
+    const mins = (hh - 9) * 60 + mm;
+    if (mins <= 0) return 0.18;
+    if (mins >= 270) return 1;
+    return Math.max(0.18, Math.min(1, mins / 270));
+  }
+
+  function buildIntradayMemberBubbleSvg(members, opts) {
+    const { isLive = false } = opts || {};
+    if (!members || members.length === 0) {
+      return `<div class="rounded-xl bg-slate-950 border border-slate-800 p-5 text-center text-xs text-slate-500">暫無成分股盤中成交資料</div>`;
+    }
+    const W = 760;
+    const H = 330;
+    const padL = 52;
+    const padR = 22;
+    const padT = 24;
+    const padB = 36;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+
+    const clampX = (v) => Math.max(-95, Math.min(350, v));
+    const clampY = (v) => Math.max(-10.5, Math.min(10.5, v));
+    const transX = (v) => {
+      const c = clampX(v);
+      const s = c < 0 ? -1 : 1;
+      return s * Math.pow(Math.abs(c), 0.68);
+    };
+    const transY = (v) => {
+      const c = clampY(v);
+      const s = c < 0 ? -1 : 1;
+      return s * Math.pow(Math.abs(c), 0.78);
+    };
+
+    const xs = members.map((d) => transX(d.projHeatPct));
+    const ys = members.map((d) => transY(d.changePct));
+    const maxPosX = Math.max(10, ...xs.map((v) => Math.max(0, v))) * 1.15;
+    const maxNegX = Math.max(10, ...xs.map((v) => Math.max(0, -v))) * 1.15;
+    const maxAbsY = Math.max(2.5, ...ys.map((v) => Math.abs(v))) * 1.2;
+    const maxAmt = Math.max(1, ...members.map((d) => d.amount));
+
+    const xToPx = (v) => padL + ((transX(v) + maxNegX) / (maxPosX + maxNegX)) * pw;
+    const yToPx = (v) => padT + ((maxAbsY - transY(v)) / (2 * maxAbsY)) * ph;
+    const zx = xToPx(0);
+    const zy = yToPx(0);
+
+    const zones = `
+      <rect x="${zx}" y="${padT}" width="${padL + pw - zx}" height="${zy - padT}" fill="rgba(244,63,94,0.075)" />
+      <rect x="${zx}" y="${zy}" width="${padL + pw - zx}" height="${padT + ph - zy}" fill="rgba(56,189,248,0.05)" />
+      <rect x="${padL}" y="${padT}" width="${zx - padL}" height="${zy - padT}" fill="rgba(245,158,11,0.05)" />
+      <rect x="${padL}" y="${zy}" width="${zx - padL}" height="${padT + ph - zy}" fill="rgba(16,185,129,0.05)" />
+      <text x="${padL + pw - 8}" y="${padT + 15}" text-anchor="end" fill="#fda4af" font-size="10.5" font-weight="700">🔴 爆量強漲（盤中領頭）</text>
+      <text x="${padL + 8}" y="${padT + 15}" text-anchor="start" fill="#fcd34d" font-size="10.5" font-weight="700">🟠 溫和上漲（跟漲股）</text>
+      <text x="${padL + pw - 8}" y="${padT + ph - 7}" text-anchor="end" fill="#7dd3fc" font-size="10.5" font-weight="700">🔵 爆量承壓</text>
+      <text x="${padL + 8}" y="${padT + ph - 7}" text-anchor="start" fill="#6ee7b7" font-size="10.5" font-weight="700">🟢 降溫走弱</text>
+    `;
+
+    const axes = `
+      <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="#334155" stroke-width="1" />
+      <line x1="${zx}" y1="${padT}" x2="${zx}" y2="${padT + ph}" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1.2" />
+      <line x1="${padL}" y1="${zy}" x2="${padL + pw}" y2="${zy}" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1.2" />
+      <text x="${padL + pw / 2}" y="${H - 7}" text-anchor="middle" fill="#94a3b8" font-size="10">${isLive ? "← 量縮 ｜ 盤中預估成交增溫（依時間進度推估 vs 5日均量 %）｜ 放量增溫 →" : "← 量縮 ｜ 今日成交增溫（vs 前5日均量 %）｜ 放量增溫 →"}</text>
+      <text x="14" y="${padT + ph / 2}" text-anchor="middle" fill="#94a3b8" font-size="10" transform="rotate(-90 14 ${padT + ph / 2})">即時漲跌幅 (%) ↑</text>
+    `;
+
+    const ordered = [...members].sort((a, b) => b.amount - a.amount);
+    let circles = "";
+    const labelNodes = [];
+    for (const d of ordered) {
+      const cx = xToPx(d.projHeatPct);
+      const cy = yToPx(d.changePct);
+      const r = 8 + Math.sqrt(d.amount / maxAmt) * 19;
+      const fillCol = d.changePct > 0.05 ? "#e11d48" : d.changePct < -0.05 ? "#059669" : "#475569";
+      const strokeCol = d.purityTag === "sub" ? "#fbbf24" : d.purityTag === "mega" ? "#38bdf8" : d.changePct > 0.05 ? "#fda4af" : d.changePct < -0.05 ? "#6ee7b7" : "#94a3b8";
+      const dash = d.purityTag === "sub" || d.purityTag === "mega" ? ' stroke-dasharray="3 2"' : "";
+      circles += `<circle class="bubble-node" data-intra-member-bubble="${esc(d.code)}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fillCol}" fill-opacity="0.68" stroke="${strokeCol}" stroke-width="1.5"${dash} />`;
+      const shortName = d.name.slice(0, 5);
+      const pctTxt = `${d.changePct > 0 ? "+" : ""}${d.changePct.toFixed(1)}%`;
+      const ly = cy - r - 4 > padT + 18 ? cy - r - 4 : cy + r + 11;
+      labelNodes.push({
+        key: d.code,
+        text: `${shortName} ${pctTxt}`,
+        cx,
+        cy,
+        r,
+        x: cx,
+        y: ly,
+        w: Math.max(46, shortName.length * 9 + 30),
+        isMajor: r >= 13,
+        color: strokeCol,
+      });
+    }
+
+    repelBubbleLabels(labelNodes, {
+      minX: padL + 4,
+      maxX: padL + pw - 4,
+      minY: padT + 22,
+      maxY: padT + ph - 12,
+    });
+
+    let leaders = "";
+    let labels = "";
+    for (const l of labelNodes) {
+      const dist = Math.hypot(l.x - l.cx, l.y - 3 - l.cy);
+      if (dist > l.r + 11) {
+        leaders += `<line x1="${l.cx.toFixed(1)}" y1="${l.cy.toFixed(1)}" x2="${l.x.toFixed(1)}" y2="${(l.y - 3).toFixed(1)}" stroke="${l.color}" stroke-width="0.75" stroke-opacity="0.35" style="pointer-events:none" />`;
+      }
+      labels += `<text x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="middle" fill="${l.isMajor ? "#f8fafc" : "#cbd5e1"}" font-size="${l.isMajor ? "9.8" : "9"}" font-weight="${l.isMajor ? "700" : "500"}" style="pointer-events:none;text-shadow:0 1px 3px #020617">${esc(l.text)}</text>`;
+    }
+
+    return `<svg id="intra-member-bubble-svg" viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-slate-950/90 border border-slate-800 select-none">${zones}${axes}${leaders}${circles}${labels}</svg>`;
   }
 
   function buildIntradayTimelineSvg(snaps, scope, key) {
@@ -3099,9 +3566,17 @@
     const dir = app.flowStockDir;
     const cnt = app.flowStockCount;
     const mktFilter = app.flowStockMarket;
+    const themeFilter = app.flowStockTheme || "ALL";
+    const pureOnly = Boolean(app.flowThemePureOnly);
+    const allowedSet = getStockThemeAllowedSet(themeFilter, pureOnly);
+    const activeThemeObj =
+      themeFilter !== "ALL" && themeFilter !== "ANY_THEME"
+        ? getResolvedThemes().find((t) => t.id === themeFilter) || null
+        : null;
 
     const allStocks = [];
     for (const [code, st] of Object.entries(app.flow?.stocks || {})) {
+      if (allowedSet && !allowedSet.has(code)) continue;
       const comp = app.companyByCode.get(code);
       if (!comp) continue;
       if (mktFilter !== "ALL" && comp.m !== mktFilter) continue;
@@ -3149,8 +3624,8 @@
     }
 
     const displayItems = [...inList, ...outList];
-    // If user jumped to a specific stock not currently in Top N, still keep it selectable & shown in STOCK FOCUS
-    if (!app.flowStockSelected || !app.companyByCode.has(app.flowStockSelected)) {
+    const inAllowed = !allowedSet || allowedSet.has(app.flowStockSelected);
+    if (!app.flowStockSelected || !app.companyByCode.has(app.flowStockSelected) || !inAllowed) {
       app.flowStockSelected = displayItems[0]?.code || allStocks[0]?.code || "2330";
     }
     const selCode = app.flowStockSelected;
@@ -3173,13 +3648,15 @@
                 .map((s, idx) => {
                   const pctW = Math.max(4, Math.min(100, (Math.abs(s.net5) / maxVal) * 100));
                   const isSel = s.code === selCode;
+                  const topThm = !activeThemeObj ? getThemesForCompany(s.code)[0]?.theme?.name?.split("·")[0]?.trim() : "";
                   return `
                     <button type="button" data-select-stock-flow="${esc(s.code)}" class="w-full relative overflow-hidden rounded-lg px-2.5 py-2 text-left flex items-center justify-between gap-2 border transition cursor-pointer ${isSel ? "border-sky-400 bg-sky-500/15 ring-1 ring-sky-400/50" : "border-slate-800/80 bg-slate-950/70 hover:border-slate-600"}">
                       <div class="absolute inset-y-0 left-0 ${barBg} pointer-events-none" style="width:${pctW.toFixed(1)}%"></div>
-                      <div class="relative flex items-center gap-2 min-w-0">
+                      <div class="relative flex items-center gap-1.5 min-w-0">
                         <span class="font-mono text-[11px] font-bold text-slate-400 w-5 shrink-0">${String(idx + 1).padStart(2, "0")}</span>
                         <span class="font-bold text-white truncate">${esc(s.name)}</span>
                         <span class="font-mono text-[10px] text-slate-400 shrink-0">${esc(s.code)}</span>
+                        ${topThm ? `<span class="hidden sm:inline-block px-1 py-0.5 rounded bg-slate-900/90 border border-slate-700/80 text-[9px] text-amber-200/90 truncate max-w-[66px]">${esc(topThm)}</span>` : ""}
                       </div>
                       <div class="relative text-right font-mono shrink-0 leading-tight">
                         <div class="font-extrabold text-xs ${twColor(s.net5)}">${esc(fmtYi(s.net5, 1, true))}</div>
@@ -3193,6 +3670,11 @@
 
     const rangeStart = dates[Math.max(0, asOf - 4)] || dates[0];
     const rangeEnd = dates[asOf] || dates[dates.length - 1];
+    const scopeTitle = activeThemeObj
+      ? `🚀 ${activeThemeObj.name}（${allStocks.length} 檔有效）`
+      : themeFilter === "ANY_THEME"
+      ? `🚀 全部題材股（${allStocks.length} 檔有效）`
+      : "滾動 5 日";
 
     return `
       ${renderSignalsBannerAndModal(dates, asOf)}
@@ -3232,6 +3714,14 @@
                 )
                 .join("")}
             </div>
+            ${renderThemeFilterSelect(themeFilter)}
+            ${
+              themeFilter !== "ALL"
+                ? `<button type="button" id="btn-flow-pure-toggle" class="px-2.5 py-1.5 rounded-lg border font-bold cursor-pointer ${pureOnly ? "bg-violet-600/30 border-violet-400 text-violet-100" : "bg-slate-950 border-slate-700 text-slate-300 hover:bg-slate-800"}" title="排除母以子貴、新聞補入及跨題材兆元大權值股，聚焦純題材中小股">
+                    ${pureOnly ? "💎 純核心：開" : "💎 純核心：關"}
+                  </button>`
+                : ""
+            }
           </div>
           <div class="flex items-center gap-2 flex-wrap text-[11px] text-slate-400">
             <span>統計期間 <span class="font-mono text-sky-300 font-bold">${esc(rangeStart.slice(5))}～${esc(rangeEnd.slice(5))}</span></span>
@@ -3245,7 +3735,7 @@
           <!-- Left Ranking Panel -->
           <div class="lg:col-span-4 rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-3 max-h-[540px] overflow-y-auto tbl-scroll">
             <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
-              <span class="font-extrabold text-slate-200">📋 資金排行（滾動 5 日）</span>
+              <span class="font-extrabold text-slate-200">📋 資金排行（${esc(scopeTitle)}）</span>
               <span>近 5 日淨額 / 漲跌幅</span>
             </div>
             ${dir !== "outflow" ? renderRankSide(inList, "🔴 資金流入", "text-rose-300", "bg-rose-500/20", maxIn) : ""}
@@ -3271,16 +3761,24 @@
     const rankBy = app.flowHeatRank;
     const cnt = app.flowStockCount;
     const mktFilter = app.flowStockMarket;
+    const themeFilter = app.flowStockTheme || "ALL";
+    const pureOnly = Boolean(app.flowThemePureOnly);
+    const allowedSet = getStockThemeAllowedSet(themeFilter, pureOnly);
+    const activeThemeObj =
+      themeFilter !== "ALL" && themeFilter !== "ANY_THEME"
+        ? getResolvedThemes().find((t) => t.id === themeFilter) || null
+        : null;
+    const surgeMinTv = activeThemeObj ? 5000 : 50000; // 0.5億 for single theme, 5億 for whole market
 
     const allStocks = [];
     for (const [code, st] of Object.entries(app.flow?.stocks || {})) {
+      if (allowedSet && !allowedSet.has(code)) continue;
       const comp = app.companyByCode.get(code);
       if (!comp) continue;
       if (mktFilter !== "ALL" && comp.m !== mktFilter) continue;
       const hm = calcStockHeatMetrics(code, asOf);
       if (!hm || hm.tv1 <= 0) continue;
-      // In 'surge' mode require >= 5億 turnover so tiny illiquid stocks don't crowd out real capital
-      if (rankBy === "surge" && hm.tv1 < 50000) continue;
+      if (rankBy === "surge" && hm.tv1 < surgeMinTv) continue;
       allStocks.push({
         code,
         name: comp.n,
@@ -3296,8 +3794,9 @@
     else allStocks.sort((a, b) => b.tv1 - a.tv1);
 
     const displayItems = allStocks.slice(0, cnt);
-    if (!app.flowStockSelected || !app.companyByCode.has(app.flowStockSelected)) {
-      app.flowStockSelected = displayItems[0]?.code || "2330";
+    const inAllowed = !allowedSet || allowedSet.has(app.flowStockSelected);
+    if (!app.flowStockSelected || !app.companyByCode.has(app.flowStockSelected) || !inAllowed) {
+      app.flowStockSelected = displayItems[0]?.code || allStocks[0]?.code || "2330";
     }
     const selCode = app.flowStockSelected;
     app._lastHeatMap = new Map(displayItems.map((d) => [d.code, d]));
@@ -3306,6 +3805,11 @@
       1,
       ...displayItems.map((d) => (rankBy === "surge" ? Math.max(0, d.heatPct) : rankBy === "share" ? d.sharePct : d.tv1))
     );
+    const scopeTitle = activeThemeObj
+      ? `🚀 ${activeThemeObj.name}（${allStocks.length} 檔）`
+      : themeFilter === "ANY_THEME"
+      ? `🚀 全部題材股（${allStocks.length} 檔）`
+      : "全市場普通股";
 
     return `
       ${renderSignalsBannerAndModal(dates, asOf)}
@@ -3316,7 +3820,7 @@
             <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
               ${[
                 ["amount", "成交金額"],
-                ["surge", "成交增溫 (≥5億)"],
+                ["surge", activeThemeObj ? "成交增溫 (≥0.5億)" : "成交增溫 (≥5億)"],
                 ["share", "市場占比"],
               ]
                 .map(
@@ -3345,6 +3849,14 @@
                 )
                 .join("")}
             </div>
+            ${renderThemeFilterSelect(themeFilter)}
+            ${
+              themeFilter !== "ALL"
+                ? `<button type="button" id="btn-flow-pure-toggle" class="px-2.5 py-1.5 rounded-lg border font-bold cursor-pointer ${pureOnly ? "bg-violet-600/30 border-violet-400 text-violet-100" : "bg-slate-950 border-slate-700 text-slate-300 hover:bg-slate-800"}" title="排除母以子貴、新聞補入及跨題材兆元大權值股，聚焦純題材中小股">
+                    ${pureOnly ? "💎 純核心：開" : "💎 純核心：關"}
+                  </button>`
+                : ""
+            }
           </div>
           <div class="flex items-center gap-2 flex-wrap text-[11px] text-slate-400">
             <span>基準日 <span class="font-mono text-amber-300 font-bold">${esc(dates[asOf])}</span></span>
@@ -3357,7 +3869,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
           <div class="lg:col-span-4 rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 max-h-[540px] overflow-y-auto tbl-scroll">
             <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
-              <span class="font-extrabold text-slate-200">🔥 成交熱度排行（全市場普通股）</span>
+              <span class="font-extrabold text-slate-200">🔥 成交熱度排行（${esc(scopeTitle)}）</span>
               <span>成交額 / 當日漲跌</span>
             </div>
             ${displayItems
@@ -3365,14 +3877,16 @@
                 const metric = rankBy === "surge" ? Math.max(0, s.heatPct) : rankBy === "share" ? s.sharePct : s.tv1;
                 const pctW = Math.max(4, Math.min(100, (metric / maxBar) * 100));
                 const isSel = s.code === selCode;
+                const topThm = !activeThemeObj ? getThemesForCompany(s.code)[0]?.theme?.name?.split("·")[0]?.trim() : "";
                 return `
                   <button type="button" data-select-stock-flow="${esc(s.code)}" class="w-full relative overflow-hidden rounded-lg px-2.5 py-2 text-left border transition cursor-pointer ${isSel ? "border-amber-400 bg-amber-500/15 ring-1 ring-amber-400/50" : "border-slate-800/80 bg-slate-950/70 hover:border-slate-600"}">
                     <div class="absolute inset-y-0 left-0 bg-sky-500/15 pointer-events-none" style="width:${pctW.toFixed(1)}%"></div>
                     <div class="relative flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2 min-w-0">
+                      <div class="flex items-center gap-1.5 min-w-0">
                         <span class="font-mono text-[11px] font-bold text-slate-400 w-5 shrink-0">${String(idx + 1).padStart(2, "0")}</span>
                         <span class="font-bold text-white truncate">${esc(s.name)}</span>
                         <span class="font-mono text-[10px] text-slate-400 shrink-0">${esc(s.code)}</span>
+                        ${topThm ? `<span class="hidden sm:inline-block px-1 py-0.5 rounded bg-slate-900/90 border border-slate-700/80 text-[9px] text-amber-200/90 truncate max-w-[66px]">${esc(topThm)}</span>` : ""}
                       </div>
                       <div class="text-right font-mono shrink-0 leading-tight">
                         <div class="font-extrabold text-xs text-white">${esc(fmtYi(s.tv1, 1, false))}</div>
@@ -3498,26 +4012,37 @@
       return kpiStrip + scopeAndReplayHeader + renderTurnoverHeatWorkspace(dates, asOf);
     }
 
+    const megaSet = app.flowScope === "theme" ? getCrossMegaCapSet() : null;
+    const pureOnly = app.flowScope === "theme" && Boolean(app.flowThemePureOnly);
     let rawItems = [];
     if (app.flowScope === "industry") {
       rawItems = app.meta.industries.map((ind) => {
         const st = getIndustryFlowStats(ind.code, app.flowInv, asOf);
+        const total = (st.up || 0) + (st.dn || 0) + (st.fl || 0);
         return {
           key: ind.code,
           name: ind.name,
           sub: ind.cluster,
           codes: (app.companiesByInd.get(ind.code) || []).map((c) => c.c),
+          upRatio: total > 0 ? (st.up / total) * 100 : 0,
           ...st,
         };
       });
     } else {
       rawItems = getResolvedThemes().map((th) => {
-        const st = getThemeFlowStats(th, app.flowInv, asOf);
+        const st = getThemeFlowStats(th, app.flowInv, asOf, pureOnly, megaSet);
+        const { members: activeMembers } = getThemeFilteredMembers(th, pureOnly, megaSet);
+        const purityByCode = new Map();
+        for (const m of th.members || []) {
+          const cl = classifyThemeMember(m, megaSet);
+          purityByCode.set(m.code, cl.isSub ? "sub" : cl.isMega ? "mega" : cl.isAuto ? "auto" : "core");
+        }
         return {
           key: th.id,
           name: th.name,
           sub: th.category || "自訂題材",
-          codes: (th.members || []).map((m) => m.code),
+          codes: activeMembers.map((m) => m.code),
+          purityByCode,
           ...st,
         };
       });
@@ -3542,16 +4067,42 @@
 
     const selectedItem = app.flowSelectedKey ? app._lastFlowItemsMap.get(app.flowSelectedKey) : filtered[0];
 
-    // Contributor breakdown for selected sector
+    // Contributor breakdown + member bubble chart for selected sector/theme
     let contribHtml = "";
+    app._lastSectorMemberMap = new Map();
     if (selectedItem) {
       const members = Array.from(new Set(selectedItem.codes))
         .map((code) => {
           const c = app.companyByCode.get(code);
           const fl = getStockFlowSummary(code, app.flowInv, asOf);
-          return { code, name: c?.n || code, market: c?.m || "L", ...fl };
+          const st = app.flow?.stocks?.[code];
+          const hm = calcStockHeatMetrics(code, asOf);
+          const prevNet5 = st && asOf > 0 ? calcStockRolling5(st, app.flowInv, asOf - 1) : 0;
+          const delta5 = fl.net5 - prevNet5;
+          const ret5 = calcStockRet5(code, asOf);
+          const purityTag = selectedItem.purityByCode?.get(code) || "core";
+          return {
+            code,
+            name: c?.n || code,
+            market: c?.m || "L",
+            ...fl,
+            delta5,
+            ret5,
+            heatPct: hm ? hm.heatPct : 0,
+            pct1: hm ? hm.pct1 : 0,
+            avg5Tv: hm ? hm.avg5Tv : 0,
+            sharePct: hm ? hm.sharePct : 0,
+            purityTag,
+          };
         })
         .filter((x) => x.hasFlow);
+
+      const mMode = app.flowThemeMemberMode || "heat";
+      const bubbleMembers = [...members]
+        .filter((m) => (mMode === "heat" ? m.tv1 > 0 : m.net5 !== 0 || m.tv1 > 0))
+        .sort((a, b) => (mMode === "heat" ? b.tv1 - a.tv1 : Math.abs(b.net5) - Math.abs(a.net5)))
+        .slice(0, 32);
+      app._lastSectorMemberMap = new Map(bubbleMembers.map((m) => [m.code, m]));
 
       const topBuys = [...members].filter((x) => x.net5 > 0).sort((a, b) => b.net5 - a.net5).slice(0, 12);
       const topSells = [...members].filter((x) => x.net5 < 0).sort((a, b) => a.net5 - b.net5).slice(0, 12);
@@ -3569,11 +4120,17 @@
                       s.streak.days >= 2
                         ? `<span class="text-[10px] px-1 rounded ${s.streak.dir > 0 ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/20 text-emerald-300"}">${s.streak.dir > 0 ? "連買" : "連賣"}${s.streak.days}</span>`
                         : "";
+                    const pBadge =
+                      s.purityTag === "sub"
+                        ? `<span class="text-[9px] px-1 rounded bg-amber-500/20 text-amber-200">母以子貴</span>`
+                        : s.purityTag === "mega"
+                        ? `<span class="text-[9px] px-1 rounded bg-sky-500/20 text-sky-200">權值</span>`
+                        : "";
                     return `<div data-open-company="${esc(s.code)}" class="row-click py-1.5 px-1 flex items-center justify-between gap-2 text-xs">
                       <div class="flex items-center gap-1.5 min-w-0">
                         <span class="font-mono font-bold text-sky-300">${esc(s.code)}</span>
                         <span class="text-slate-100 truncate">${esc(s.name)}</span>
-                        ${stBadge}
+                        ${pBadge}${stBadge}
                       </div>
                       <div class="flex items-center gap-3 font-mono shrink-0">
                         <span class="font-bold ${twColor(s.net5)}">5日 ${esc(fmtYi(s.net5, 1, true))}</span>
@@ -3587,19 +4144,45 @@
         </div>`;
 
       const qmSel = QUAD_META[selectedItem.quad];
+      const exclHint =
+        pureOnly && selectedItem.excludedCount > 0
+          ? `<span class="px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/50 text-[10px] text-violet-200">💎 已排除 ${selectedItem.excludedCount} 檔權值／非核心（${esc((selectedItem.excludedNames || []).join("、"))}）</span>`
+          : "";
       contribHtml = `
         <section class="rounded-2xl border border-sky-500/40 bg-slate-900/95 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-sm font-extrabold text-white">🔎 成分股貢獻拆解：${esc(selectedItem.name)}</span>
+              <span class="text-sm font-extrabold text-white">🔎 成分股資金與熱度拆解：${esc(selectedItem.name)}</span>
               <span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${qmSel.badge}">${qmSel.label} · ${qmSel.desc}</span>
               <span class="text-xs font-mono ${twColor(selectedItem.net5)}">5日 ${esc(fmtYi(selectedItem.net5, 1, true))}</span>
               <span class="text-xs font-mono text-slate-400">動能 ${esc(fmtYi(selectedItem.momentum, 1, true))}/日</span>
+              <span class="text-xs font-mono text-slate-300">齊漲 ${selectedItem.upRatio.toFixed(0)}%</span>
+              ${exclHint}
             </div>
-            <button type="button" ${app.flowScope === "industry" ? `data-open-ind="${esc(selectedItem.key)}"` : `data-open-theme="${esc(selectedItem.key)}"`} class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs text-sky-200 font-semibold cursor-pointer">
-              前往板塊詳情頁 →
-            </button>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${
+                app.flowScope === "theme"
+                  ? `<button type="button" data-open-theme-in-stock="${esc(selectedItem.key)}" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-xs text-amber-200 font-bold cursor-pointer">🎯 用個股泡泡分析此題材</button>`
+                  : ""
+              }
+              <button type="button" ${app.flowScope === "industry" ? `data-open-ind="${esc(selectedItem.key)}"` : `data-open-theme="${esc(selectedItem.key)}"`} class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs text-sky-200 font-semibold cursor-pointer">
+                前往板塊詳情頁 →
+              </button>
+            </div>
           </div>
+
+          <!-- Member Bubble Chart Drilldown -->
+          <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="text-slate-300 font-semibold">🫧 <b>${esc(selectedItem.name)} 成分股泡泡圖</b>（共 ${bubbleMembers.length} 檔｜點擊泡泡開啟個股財報${!pureOnly && app.flowScope === "theme" ? "｜黃虛框=母以子貴・藍虛框=兆元權值" : ""}）</span>
+              <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+                <button type="button" data-sector-member-mode="heat" class="px-2.5 py-1 font-bold cursor-pointer ${mMode === "heat" ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800"}">🔥 成交增溫 × 漲幅</button>
+                <button type="button" data-sector-member-mode="flow" class="px-2.5 py-1 font-bold cursor-pointer ${mMode === "flow" ? "bg-rose-600 text-white" : "text-slate-300 hover:bg-slate-800"}">💰 5日法人淨額 × 動能</button>
+              </div>
+            </div>
+            ${buildSectorMemberBubbleSvg(bubbleMembers, { mode: mMode, inv: app.flowInv })}
+          </div>
+
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
             ${renderMiniList(topBuys, `🔴 近 5 日 ${INV_LABELS[app.flowInv]}買超貢獻 Top 12`, "text-rose-300")}
             ${renderMiniList(topSells, `🟢 近 5 日 ${INV_LABELS[app.flowInv]}賣超貢獻 Top 12`, "text-emerald-300")}
@@ -3622,14 +4205,21 @@
                   `<button type="button" data-flow-quad="${q.key}" class="px-2 py-1 rounded-lg border font-semibold cursor-pointer ${app.flowQuad === q.key ? q.badge : "bg-slate-950 border-slate-700 text-slate-400"}">${q.label} (${quadCounts[q.key] || 0})</button>`
               )
               .join("")}
+            ${
+              app.flowScope === "theme"
+                ? `<button type="button" id="btn-flow-pure-toggle" class="ml-1 px-2.5 py-1 rounded-lg border font-bold cursor-pointer ${pureOnly ? "bg-violet-600/30 border-violet-400 text-violet-100" : "bg-slate-950 border-slate-700 text-slate-300 hover:bg-slate-800"}" title="排除母以子貴、新聞補入及跨題材兆元大權值股（如台達電、鴻海、廣達、台積電），聚焦純正中小題材股資金流向">
+                    ${pureOnly ? "💎 純核心過濾：開（已排除權值稀釋）" : "💎 純核心過濾：關（含權值／母以子貴）"}
+                  </button>`
+                : ""
+            }
           </div>
           <span class="text-[11px] text-slate-400">X＝近5日淨買賣超 ｜ Y＝(近5日 − 前5日)/5</span>
         </div>
 
         <!-- Interactive Quadrant Bubble Chart -->
         <div class="space-y-1.5">
-          <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
-            <span>🫧 板塊資金輪動泡泡圖（泡泡面積＝20日總進出量｜點擊任一泡泡可展開下方成分股拆解）</span>
+          <div class="flex items-center justify-between flex-wrap gap-1 text-[11px] text-slate-400 px-1">
+            <span>🫧 板塊資金輪動泡泡圖（泡泡面積＝20日總進出量｜已顯示全部 ${filtered.length} 個標籤｜點擊任一泡泡展開下方成分股泡泡圖與拆解）</span>
           </div>
           ${buildBubbleSvg(filtered)}
         </div>
@@ -3732,20 +4322,78 @@
     const yAxisLabel = isDeltaMode
       ? "盤中成交比重變化 (目前 − 早盤起點 pp)"
       : "資金集中度變化 (今日比重 vs 20日均比重 %)";
+    const xMode = app.intradayXMode || "wtd";
+    const isBreadthMode = xMode === "breadth";
+    const isTheme = app.intradayScope === "theme";
+    const pureOnly = isTheme && Boolean(app.intradayThemePureOnly);
+    const megaSet = isTheme ? getCrossMegaCapSet() : null;
+    const resolvedThemes = isTheme ? getResolvedThemes() : [];
+    const themeById = new Map(resolvedThemes.map((t) => [t.id, t]));
 
     const bucket = app.intradayScope === "industry" ? d.industries || {} : d.themes || {};
     const snapKey = app.intradayScope === "industry" ? "ind" : "thm";
+    let anyPartialPureFallback = false;
 
     const allRows = Object.entries(bucket).map(([key, liveV]) => {
+      const thObj = isTheme ? themeById.get(key) || null : null;
       const name =
         app.intradayScope === "industry"
           ? app.industryByCode.get(key)?.name || key
-          : getResolvedThemes().find((t) => t.id === key)?.name || key;
-      const base = getIntradaySectorBaseline(app.intradayScope, key, d.tradeDate);
+          : thObj?.name || key;
 
+      const purityByCode = new Map();
+      let excludedCount = 0;
+      let excludedNames = [];
+      let allowedPureSet = null;
+      if (isTheme && thObj) {
+        for (const m of thObj.members || []) {
+          const cl = classifyThemeMember(m, megaSet);
+          purityByCode.set(m.code, cl.isSub ? "sub" : cl.isMega ? "mega" : cl.isAuto ? "auto" : "core");
+        }
+        if (pureOnly) {
+          const fRes = getThemeFilteredMembers(thObj, true, megaSet);
+          allowedPureSet = new Set(fRes.members.map((m) => m.code));
+          excludedCount = fRes.excludedCount;
+          excludedNames = fRes.excludedNames;
+        }
+      }
+
+      const rawMembers = Array.isArray(liveV.members) && liveV.members.length > 0 ? liveV.members : liveV.topMembers || [];
+      const hasFullMembers = Array.isArray(liveV.members) && liveV.members.length > 0;
+      let displayMembers = rawMembers;
       let amount = liveV.amount;
       let share = liveV.share;
       let wtdChange = liveV.wtdChange;
+      let up = liveV.up || 0;
+      let down = liveV.down || 0;
+      let flat = liveV.flat || 0;
+      let usePureBaseline = false;
+
+      if (pureOnly && allowedPureSet && !isReplayingOld) {
+        const filteredMems = rawMembers.filter((m) => allowedPureSet.has(m.code));
+        if (filteredMems.length > 0) {
+          displayMembers = filteredMems;
+          if (hasFullMembers) {
+            usePureBaseline = true;
+            amount = filteredMems.reduce((s, m) => s + (m.amount || 0), 0);
+            share = d.marketAmount > 0 ? Math.round((amount / d.marketAmount) * 10000) / 100 : 0;
+            const wSum = filteredMems.reduce((s, m) => s + (m.amount || 0) * (m.changePct || 0), 0);
+            wtdChange = amount > 0 ? Math.round((wSum / amount) * 100) / 100 : 0;
+            up = filteredMems.filter((m) => m.changePct > 0).length;
+            down = filteredMems.filter((m) => m.changePct < 0).length;
+            flat = filteredMems.length - up - down;
+          } else {
+            // Existing Worker only returned top 8 by amount; recompute weighted change on filtered focus members
+            anyPartialPureFallback = true;
+            const pAmt = filteredMems.reduce((s, m) => s + (m.amount || 0), 0);
+            const wSum = filteredMems.reduce((s, m) => s + (m.amount || 0) * (m.changePct || 0), 0);
+            if (pAmt > 0) wtdChange = Math.round((wSum / pAmt) * 100) / 100;
+          }
+        }
+      }
+
+      const base = getIntradaySectorBaseline(app.intradayScope, key, d.tradeDate, usePureBaseline, megaSet);
+
       if (isReplayingOld) {
         const sv = snaps[activeSnapIdx]?.[snapKey]?.[key];
         if (Array.isArray(sv)) {
@@ -3760,8 +4408,11 @@
       const deltaSharePp =
         Array.isArray(firstSnapVal) ? Math.round((share - (firstSnapVal[1] || 0)) * 100) / 100 : Math.round((share - base.prevShare) * 100) / 100;
       const yVal = isDeltaMode ? deltaSharePp : relSharePct;
+      const totalC = up + down + flat;
+      const upRatio = totalC > 0 ? (up / totalC) * 100 : 50;
+      const xVal = isBreadthMode ? upRatio - 50 : wtdChange;
       const quad =
-        wtdChange >= 0
+        xVal >= 0
           ? yVal >= 0
             ? "inflow"
             : "light_up"
@@ -3807,18 +4458,25 @@
         ];
       }
 
-      const totalC = (liveV.up || 0) + (liveV.down || 0) + (liveV.flat || 0);
-      const upRatio = totalC > 0 ? (liveV.up / totalC) * 100 : 0;
       return {
         key,
         name,
         ...liveV,
+        up,
+        down,
+        flat,
+        topMembers: displayMembers.slice(0, 8),
+        displayMembers,
+        purityByCode,
+        excludedCount,
+        excludedNames,
         amount,
         share,
         wtdChange,
         avg20Share: base.avg20Share,
         relSharePct,
         deltaSharePp,
+        xVal,
         yVal,
         quad,
         trail,
@@ -3848,22 +4506,60 @@
       rows[0] ||
       allRows[0];
     if (sel && !app.intradaySelectedKey) app.intradaySelectedKey = sel.key;
+
+    // Build intraday member bubble data for selected sector/theme
+    app._lastIntraMemberMap = new Map();
+    let selIntraMembers = [];
+    if (sel) {
+      const elapsedFrac = getIntradayElapsedFraction(d.quoteTime, d.isLive);
+      const dates = app.flow?.dates || [];
+      const lastFlowIdx = Math.max(0, dates.length - 1);
+      const avgEndIdx = d.tradeDate && d.tradeDate === dates[lastFlowIdx] ? Math.max(0, lastFlowIdx - 1) : lastFlowIdx;
+      const avgStartIdx = Math.max(0, avgEndIdx - 4);
+      selIntraMembers = (sel.displayMembers || []).slice(0, 32).map((m) => {
+        const st = app.flow?.stocks?.[m.code];
+        let avg5Ntd = 0;
+        if (st && Array.isArray(st.tv)) {
+          let sum = 0;
+          let cnt = 0;
+          for (let i = avgStartIdx; i <= avgEndIdx; i++) {
+            const v = st.tv[i] || 0;
+            if (v > 0) { sum += v; cnt++; }
+          }
+          avg5Ntd = cnt > 0 ? (sum / cnt) * 10000 : 0; // tv is in 萬元 -> *10000 = NTD
+        }
+        const projFullAmt = elapsedFrac > 0 ? m.amount / elapsedFrac : m.amount;
+        const projHeatPct = avg5Ntd > 0 ? Math.round(((projFullAmt / avg5Ntd) - 1) * 1000) / 10 : 0;
+        const purityTag = sel.purityByCode?.get(m.code) || "core";
+        return {
+          ...m,
+          avg5Ntd,
+          projFullAmt,
+          projHeatPct,
+          purityTag,
+        };
+      });
+      app._lastIntraMemberMap = new Map(selIntraMembers.map((m) => [m.code, m]));
+    }
+
     const br = d.marketBreadth || { up: 0, down: 0, flat: 0 };
-    const trailLegend = hasMultiSnaps
-      ? `軌跡箭頭：盤中 ${snaps[0].time} → ${activeTimeLabel}（已累積 ${snaps.length} 筆 3 分鐘快照）`
-      : `軌跡箭頭：前日收盤 (${allRows[0]?.originLabel || "--"}) → 最新 (${d.tradeDate} ${d.quoteTime})｜開盤後每 3 分鐘自動切換盤中多點軌跡`;
+    const trailLegend = isBreadthMode
+      ? `齊漲率視角：X＝族群上漲家數比（50% 為中線，徹底排除大型權值股稀釋）`
+      : hasMultiSnaps
+      ? `軌跡箭頭：盤中 ${snaps[0].time} → ${activeTimeLabel}（已累積 ${snaps.length} 筆盤中快照）`
+      : `軌跡箭頭：前日收盤 (${allRows[0]?.originLabel || "--"}) → 最新 (${d.tradeDate} ${d.quoteTime})｜開盤後每 2 分鐘自動切換盤中多點軌跡`;
 
     return `
       <section class="rounded-2xl border border-amber-500/35 bg-amber-950/15 px-4 py-3 text-xs text-amber-100 flex flex-col md:flex-row md:items-center justify-between gap-2">
         <div>
-          <b>⚠️ 指標說明：</b>盤中無三大法人籌碼，此處以 TWSE MIS 即時 <b>金額加權漲跌幅 (X) × 資金集中度變化 (Y) × 成交金額 (泡泡面積)</b> 追蹤盤中資金移動方向。
+          <b>⚠️ 指標說明：</b>盤中無三大法人籌碼，此處以 TWSE MIS 即時 <b>${isBreadthMode ? "族群齊漲率 (X)" : "金額加權漲跌幅 (X)"} × 資金集中度變化 (Y) × 成交金額 (泡泡面積)</b> 追蹤盤中資金移動方向；抓中小題材請切「新題材」＋「X：齊漲率」或開啟「💎 純核心」。
         </div>
         <div class="flex items-center gap-2 shrink-0 flex-wrap">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-bold ${d.isLive ? "bg-emerald-500/20 border border-emerald-400 text-emerald-200" : "bg-slate-800 border border-slate-600 text-slate-300"}">
             <span class="pulse-dot ${d.isLive ? "live" : "bg-slate-400"}"></span>
             ${esc(d.marketState)}
           </span>
-          <button type="button" id="btn-intraday-auto" class="px-2.5 py-1 rounded-lg border font-bold cursor-pointer ${app.intradayAuto ? "bg-emerald-600/20 border-emerald-400/60 text-emerald-200" : "bg-slate-800 border-slate-600 text-slate-400"}" title="盤中每 15 秒背景靜默更新，且雲端每 3 分鐘自動留存快照">
+          <button type="button" id="btn-intraday-auto" class="px-2.5 py-1 rounded-lg border font-bold cursor-pointer ${app.intradayAuto ? "bg-emerald-600/20 border-emerald-400/60 text-emerald-200" : "bg-slate-800 border-slate-600 text-slate-400"}" title="盤中每 5 秒背景靜默更新，且雲端每 1 分鐘自動留存快照">
             ${app.intradayAuto ? "⏱️ 自動5s：開" : "⏸ 自動5s：關"}
           </button>
           <button type="button" id="btn-intraday-refresh" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer">
@@ -3877,7 +4573,7 @@
         <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
           <div class="text-slate-400 text-[11px]">報價日期 / 檢視時間</div>
           <div class="text-sm font-mono font-extrabold text-sky-300 mt-0.5">${esc(d.tradeDate)} ${esc(activeTimeLabel)}</div>
-          <div class="text-[10px] text-slate-500">${isReplayingOld ? "⏱️ 盤中快照回放中" : d.cached ? `雲端快取 (${d.cachedAgeSec || 0}s前 · 10s TTL)` : `即時掃描${d.scanMs ? ` (${(d.scanMs / 1000).toFixed(1)}s)` : ""}`}</div>
+          <div class="text-[10px] text-slate-500">${isReplayingOld ? "⏱️ 盤中快照回放中" : d.cached ? `雲端快取 (${d.cachedAgeSec || 0}s前 · 4s SWR)` : `即時掃描${d.scanMs ? ` (${(d.scanMs / 1000).toFixed(1)}s)` : ""}`}</div>
         </div>
         <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
           <div class="text-slate-400 text-[11px]">全市場累計成交金額</div>
@@ -3910,20 +4606,36 @@
                   `<button type="button" data-intra-quad="${q.key}" class="px-2 py-1 rounded-lg border font-semibold cursor-pointer ${app.intradayQuad === q.key ? q.badge : "bg-slate-950 border-slate-700 text-slate-400"}">${q.label} (${quadCounts[q.key] || 0})</button>`
               )
               .join("")}
+            ${
+              isTheme
+                ? `<button type="button" id="btn-intra-pure-toggle" class="ml-1 px-2.5 py-1 rounded-lg border font-bold cursor-pointer ${pureOnly ? "bg-violet-600/30 border-violet-400 text-violet-100" : "bg-slate-950 border-slate-700 text-slate-300 hover:bg-slate-800"}" title="排除母以子貴、新聞補入及跨題材兆元大權值股，聚焦純題材中小股盤中表現">
+                    ${pureOnly ? "💎 純核心：開" : "💎 純核心：關"}
+                  </button>`
+                : ""
+            }
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
             <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
-              <button type="button" data-intra-ymode="rel20" class="px-2.5 py-1 font-semibold cursor-pointer ${!isDeltaMode ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800"}" title="比較今日成交比重與近20日均比重">Y：對20日均量</button>
-              <button type="button" data-intra-ymode="delta" class="px-2.5 py-1 font-semibold cursor-pointer ${isDeltaMode ? "bg-amber-500 text-slate-950" : hasMultiSnaps ? "text-slate-300 hover:bg-slate-800" : "text-slate-600 cursor-not-allowed"}" title="${hasMultiSnaps ? "比較目前與早盤起點的成交比重移動" : "盤中累積 ≥2 筆快照後解鎖"}">Y：盤中移動Δ</button>
+              <button type="button" data-intra-xmode="wtd" class="px-2 py-1 font-semibold cursor-pointer ${!isBreadthMode ? "bg-sky-600 text-white" : "text-slate-300 hover:bg-slate-800"}" title="X 軸顯示成交金額加權漲跌幅 %">X：加權漲跌</button>
+              <button type="button" data-intra-xmode="breadth" class="px-2 py-1 font-semibold cursor-pointer ${isBreadthMode ? "bg-rose-600 text-white" : "text-slate-300 hover:bg-slate-800"}" title="X 軸顯示族群上漲家數比 %（不受權值股稀釋，快速抓出中小題材齊漲）">X：齊漲率%</button>
             </div>
-            <button type="button" id="btn-intra-trails" class="px-2.5 py-1 rounded-lg border font-semibold cursor-pointer ${app.intradayShowTrails ? "bg-sky-600/25 border-sky-400/60 text-sky-200" : "bg-slate-950 border-slate-700 text-slate-400"}">
-              ${app.intradayShowTrails ? "🧭 軌跡箭頭：開" : "🧭 軌跡箭頭：關"}
+            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+              <button type="button" data-intra-ymode="rel20" class="px-2 py-1 font-semibold cursor-pointer ${!isDeltaMode ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800"}" title="比較今日成交比重與近20日均比重">Y：對20日均量</button>
+              <button type="button" data-intra-ymode="delta" class="px-2 py-1 font-semibold cursor-pointer ${isDeltaMode ? "bg-amber-500 text-slate-950" : hasMultiSnaps ? "text-slate-300 hover:bg-slate-800" : "text-slate-600 cursor-not-allowed"}" title="${hasMultiSnaps ? "比較目前與早盤起點的成交比重移動" : "盤中累積 ≥2 筆快照後解鎖"}">Y：盤中移動Δ</button>
+            </div>
+            <button type="button" id="btn-intra-trails" class="px-2 py-1 rounded-lg border font-semibold cursor-pointer ${app.intradayShowTrails ? "bg-sky-600/25 border-sky-400/60 text-sky-200" : "bg-slate-950 border-slate-700 text-slate-400"}">
+              ${app.intradayShowTrails ? "🧭 軌跡：開" : "🧭 軌跡：關"}
             </button>
             <button type="button" id="btn-intra-scale" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 cursor-pointer">
               刻度：${app.intradayScale === "focus" ? "聚焦冪次" : "線性"}
             </button>
           </div>
         </div>
+        ${
+          anyPartialPureFallback
+            ? `<div class="rounded-lg bg-violet-950/30 border border-violet-500/35 px-3 py-1.5 text-[11px] text-violet-200">💡 已優先過濾焦點股中的權值與母以子貴計算漲跌；建議同步切「<b>X：齊漲率%</b>」查看全族群齊漲（部署新版 Worker 後將啟用 100% 全成分股盤中純核心比重重算）。</div>`
+            : ""
+        }
 
         ${
           hasMultiSnaps
@@ -3942,53 +4654,80 @@
 
         <div class="space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-400 px-1">
-            <span>🫧 <b>盤中資金移動泡泡圖</b>（泡泡面積＝成交金額｜點擊任一泡泡聚焦其軌跡與焦點股）</span>
+            <span>🫧 <b>盤中資金移動泡泡圖</b>（泡泡面積＝成交金額｜已顯示全部 ${rows.length} 個標籤｜點擊任一泡泡展開成分股即時泡泡與軌跡）</span>
             <span class="text-sky-300">${esc(trailLegend)}</span>
           </div>
-          ${buildIntradayBubbleSvg(rows, yAxisLabel, isDeltaMode)}
+          ${buildIntradayBubbleSvg(rows, yAxisLabel, isDeltaMode, xMode)}
         </div>
       </section>
 
       ${
         sel
           ? `
-      <section class="rounded-2xl border border-sky-500/40 bg-slate-900/95 p-4 grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
-        <div class="space-y-2">
-          <div class="flex items-center justify-between flex-wrap gap-1">
-            <div class="flex items-center gap-2">
-              <h3 class="text-sm font-extrabold text-white">🔥 ${esc(sel.name)} · 盤中成交焦點股 Top 8</h3>
-              <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${INTRA_QUAD_META[sel.quad].badge}">${INTRA_QUAD_META[sel.quad].label}</span>
-            </div>
-            <span class="font-mono font-bold ${twColor(sel.wtdChange)}">加權 ${esc(fmtSignedPct(sel.wtdChange, 2))} · 比重 ${sel.share.toFixed(2)}% (vs 20日 ${esc(fmtSignedPct(sel.relSharePct, 1))})</span>
+      <section class="rounded-2xl border border-sky-500/40 bg-slate-900/95 p-4 space-y-4 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="text-sm font-extrabold text-white">🫧 ${esc(sel.name)} · 盤中成分股即時泡泡圖（${selIntraMembers.length} 檔）</h3>
+            <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${INTRA_QUAD_META[sel.quad].badge}">${INTRA_QUAD_META[sel.quad].label}</span>
+            <span class="font-mono font-bold ${twColor(sel.wtdChange)}">加權 ${esc(fmtSignedPct(sel.wtdChange, 2))}</span>
+            <span class="font-mono text-slate-300">齊漲 <b>${sel.upRatio.toFixed(0)}%</b> (<span class="text-rose-400">▲${sel.up}</span>/<span class="text-emerald-400">▼${sel.down}</span>)</span>
+            <span class="font-mono text-sky-300">比重 ${sel.share.toFixed(2)}% (vs 20日 ${esc(fmtSignedPct(sel.relSharePct, 1))})</span>
+            ${pureOnly && sel.excludedCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/50 text-[10px] text-violet-200">💎 已排除 ${sel.excludedCount} 檔權值／非核心</span>` : ""}
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-            ${(sel.topMembers || [])
-              .map(
-                (m) => `
-              <div data-open-company="${esc(m.code)}" class="row-click rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <span class="font-mono font-bold text-sky-300">${esc(m.code)}</span>
-                  <span class="ml-1 text-slate-100 font-semibold">${esc(m.name)}</span>
-                  <div class="text-[10px] text-slate-500 font-mono">成交 ${esc(fmtAmtNtdYi(m.amount, 1))}</div>
-                </div>
-                <div class="text-right font-mono">
-                  <div class="text-slate-200">${m.price > 0 ? m.price.toFixed(2) : "—"}</div>
-                  <div class="text-[11px] font-bold ${twColor(m.changePct)}">${esc(fmtSignedPct(m.changePct, 2))}</div>
-                </div>
-              </div>`
-              )
-              .join("")}
-          </div>
+          ${
+            isTheme
+              ? `<button type="button" data-open-theme-in-stock="${esc(sel.key)}" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-xs text-amber-200 font-bold cursor-pointer">🎯 看盤後法人個股泡泡 →</button>`
+              : ""
+          }
         </div>
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-white">📈 ${esc(sel.name)} · 當日成交比重走勢</h3>
-            <span class="text-[11px] font-mono text-slate-400">20日均比重 ${sel.avg20Share.toFixed(2)}%</span>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-7 space-y-1.5">
+            <div class="text-[11px] text-slate-400 px-1">
+              泡泡大小＝盤中成交金額｜右上角紅區＝盤中爆量領頭羊｜點擊泡泡開啟個股財報${!pureOnly && isTheme ? "（黃虛框=母以子貴・藍虛框=兆元權值）" : ""}
+            </div>
+            ${buildIntradayMemberBubbleSvg(selIntraMembers, { isLive: d.isLive })}
           </div>
-          ${buildIntradayTimelineSvg(snaps, app.intradayScope, sel.key)}
-          <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-[11px] text-slate-300 font-mono flex flex-wrap gap-x-4 gap-y-1">
-            <span>移動起點 (${esc(sel.originLabel || "--")})：漲跌 <b class="${twColor(sel.originWtd)}">${esc(fmtSignedPct(sel.originWtd, 2))}</b> / 比重 <b>${sel.originShare.toFixed(2)}%</b></span>
-            <span>→ 目前：漲跌 <b class="${twColor(sel.wtdChange)}">${esc(fmtSignedPct(sel.wtdChange, 2))}</b> / 比重 <b class="text-sky-300">${sel.share.toFixed(2)}%</b></span>
+          <div class="lg:col-span-5 space-y-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-extrabold text-white">📈 當日成交比重走勢</h4>
+                <span class="text-[11px] font-mono text-slate-400">20日均比重 ${sel.avg20Share.toFixed(2)}%</span>
+              </div>
+              ${buildIntradayTimelineSvg(snaps, app.intradayScope, sel.key)}
+              <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-[11px] text-slate-300 font-mono flex flex-wrap gap-x-4 gap-y-1">
+                <span>起點 (${esc(sel.originLabel || "--")})：<b class="${twColor(sel.originWtd)}">${esc(fmtSignedPct(sel.originWtd, 2))}</b> / <b>${sel.originShare.toFixed(2)}%</b></span>
+                <span>→ 目前：<b class="${twColor(sel.wtdChange)}">${esc(fmtSignedPct(sel.wtdChange, 2))}</b> / <b class="text-sky-300">${sel.share.toFixed(2)}%</b></span>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <h4 class="text-xs font-extrabold text-white">🔥 盤中成交焦點股 Top 8</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                ${(sel.topMembers || [])
+                  .map((m) => {
+                    const pTag = sel.purityByCode?.get(m.code) || "core";
+                    const pBadge =
+                      pTag === "sub"
+                        ? `<span class="text-[9px] px-1 rounded bg-amber-500/20 text-amber-200 ml-1">轉投資</span>`
+                        : pTag === "mega"
+                        ? `<span class="text-[9px] px-1 rounded bg-sky-500/20 text-sky-200 ml-1">權值</span>`
+                        : "";
+                    return `
+                  <div data-open-company="${esc(m.code)}" class="row-click rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <span class="font-mono font-bold text-sky-300">${esc(m.code)}</span>
+                      <span class="ml-1 text-slate-100 font-semibold">${esc(m.name)}</span>${pBadge}
+                      <div class="text-[10px] text-slate-500 font-mono">成交 ${esc(fmtAmtNtdYi(m.amount, 1))}</div>
+                    </div>
+                    <div class="text-right font-mono shrink-0">
+                      <div class="text-slate-200">${m.price > 0 ? m.price.toFixed(2) : "—"}</div>
+                      <div class="text-[11px] font-bold ${twColor(m.changePct)}">${esc(fmtSignedPct(m.changePct, 2))}</div>
+                    </div>
+                  </div>`;
+                  })
+                  .join("")}
+              </div>
+            </div>
           </div>
         </div>
       </section>`
@@ -4654,6 +5393,14 @@
     }
     const flowSort = root.querySelector("#flow-sort-select");
     if (flowSort) flowSort.addEventListener("change", () => { app.flowSort = flowSort.value; render(); });
+    const flowStockThemeSel = root.querySelector("#flow-stock-theme-select");
+    if (flowStockThemeSel) {
+      flowStockThemeSel.addEventListener("change", () => {
+        app.flowStockTheme = flowStockThemeSel.value;
+        app.flowStockSelected = null;
+        render();
+      });
+    }
     const intraSort = root.querySelector("#intra-sort-select");
     if (intraSort) intraSort.addEventListener("change", () => { app.intradaySort = intraSort.value; render(); });
     const intraSlider = root.querySelector("#intra-replay-slider");
@@ -4681,9 +5428,9 @@
               <div>5日淨額：<span class="${twColor(d.net5)} font-bold">${esc(fmtYi(d.net5, 2, true))}</span></div>
               <div>動能加速：<span class="${twColor(d.momentum)}">${esc(fmtYi(d.momentum, 2, true))}/日</span></div>
               <div>20日淨額：<span class="${twColor(d.net20)}">${esc(fmtYi(d.net20, 2, true))}</span></div>
-              <div>20日總進出：${esc(fmtYi(d.gross20, 1, false))}</div>
+              <div>20日總進出：${esc(fmtYi(d.gross20, 1, false))} ｜ 齊漲 ${(d.upRatio || 0).toFixed(0)}%</div>
             </div>
-            <div class="text-[10px] text-sky-300 mt-1">點擊展開成分股拆解</div>`;
+            <div class="text-[10px] text-sky-300 mt-1">點擊展開成分股泡泡圖與拆解</div>`;
           tip.classList.remove("hidden");
           positionTooltip(ev, tip);
         });
@@ -4693,6 +5440,43 @@
           tip.classList.add("hidden");
           app.flowSelectedKey = node.getAttribute("data-bubble-key");
           render();
+        });
+      });
+    }
+
+    // Bubble hover tooltip + click (EOD Selected Sector/Theme Member Drilldown)
+    const smSvg = root.querySelector("#sector-member-bubble-svg");
+    if (smSvg && tip) {
+      smSvg.querySelectorAll("[data-sector-member-bubble]").forEach((node) => {
+        node.addEventListener("mouseenter", (ev) => {
+          const code = node.getAttribute("data-sector-member-bubble");
+          const d = app._lastSectorMemberMap?.get(code);
+          if (!d) return;
+          const pLbl =
+            d.purityTag === "sub"
+              ? "🐣 母以子貴／轉投資"
+              : d.purityTag === "mega"
+              ? "🏢 跨題材兆元權值"
+              : d.purityTag === "auto"
+              ? "🤖 新聞點名"
+              : "💎 本業核心";
+          tip.innerHTML = `
+            <div class="font-extrabold text-white">${esc(d.name)} <span class="font-mono text-sky-300">${esc(code)}</span> <span class="text-[10px] text-amber-200 ml-1">${pLbl}</span></div>
+            <div class="mt-1 space-y-0.5 font-mono text-[11px]">
+              <div>當日成交額：<span class="text-white font-bold">${esc(fmtYi(d.tv1, 2, false))}</span> ｜ 增溫 <span class="${twColor(d.heatPct)} font-bold">${d.heatPct >= 0 ? "+" : ""}${d.heatPct.toFixed(1)}%</span></div>
+              <div>當日漲跌：<span class="${twColor(d.pct1)} font-bold">${esc(fmtSignedPct(d.pct1, 2))}</span> ｜ 5日 <span class="${twColor(d.ret5)}">${esc(fmtSignedPct(d.ret5, 2))}</span></div>
+              <div>5日 ${esc(INV_LABELS[app.flowInv])}：<span class="${twColor(d.net5)} font-bold">${esc(fmtYi(d.net5, 2, true))}</span> ｜ 20日 <span class="${twColor(d.net20)}">${esc(fmtYi(d.net20, 2, true))}</span></div>
+            </div>
+            <div class="text-[10px] text-sky-300 mt-1">點擊開啟個股財報頁</div>`;
+          tip.classList.remove("hidden");
+          positionTooltip(ev, tip);
+        });
+        node.addEventListener("mousemove", (ev) => positionTooltip(ev, tip));
+        node.addEventListener("mouseleave", () => tip.classList.add("hidden"));
+        node.addEventListener("click", () => {
+          tip.classList.add("hidden");
+          const code = node.getAttribute("data-sector-member-bubble");
+          if (code && app.companyByCode.has(code)) setView("company", { code });
         });
       });
     }
@@ -4739,8 +5523,10 @@
           const d = app._lastHeatMap?.get(code);
           if (!d) return;
           const ind = app.industryByCode.get(d.ic);
+          const thms = getThemesForCompany(code).slice(0, 3).map((t) => t.theme.name).join("、");
           tip.innerHTML = `
             <div class="font-extrabold text-white">${esc(d.name)} <span class="font-mono text-amber-300">${esc(code)}</span> <span class="text-[10px] text-slate-400 ml-1">${esc(ind?.name || "")}</span></div>
+            ${thms ? `<div class="text-[10px] text-amber-200 mt-0.5">題材：${esc(thms)}</div>` : ""}
             <div class="mt-1 space-y-0.5 font-mono text-[11px]">
               <div>當日成交額：<span class="text-white font-bold">${esc(fmtYi(d.tv1, 2, false))}</span>（占比 ${d.sharePct.toFixed(2)}%）</div>
               <div>成交增溫：<span class="${twColor(d.heatPct)} font-bold">${d.heatPct >= 0 ? "+" : ""}${d.heatPct.toFixed(1)}%</span> <span class="text-slate-400">(前5日均 ${esc(fmtYi(d.avg5Tv, 1, false))})</span></div>
@@ -4773,12 +5559,12 @@
           tip.innerHTML = `
             <div class="font-extrabold text-white">${esc(d.name)} <span class="text-[10px] px-1.5 py-0.5 rounded border ml-1 ${qm.badge}">${qm.label}</span></div>
             <div class="mt-1 space-y-0.5 font-mono text-[11px]">
-              <div>加權漲跌：<span class="${twColor(d.wtdChange)} font-bold">${esc(fmtSignedPct(d.wtdChange, 2))}</span> <span class="text-slate-400">(${esc(d.originLabel)} ${esc(fmtSignedPct(d.originWtd, 2))})</span></div>
+              <div>加權漲跌：<span class="${twColor(d.wtdChange)} font-bold">${esc(fmtSignedPct(d.wtdChange, 2))}</span> ｜ 齊漲 <span class="text-amber-200 font-bold">${d.upRatio.toFixed(0)}%</span></div>
               <div>成交金額：<span class="text-white font-bold">${esc(fmtAmtNtdYi(d.amount, 1))}</span> ｜ 比重 <span class="text-sky-300 font-bold">${d.share.toFixed(2)}%</span></div>
               <div>vs 20日均比重：<span class="${twColor(d.relSharePct)} font-bold">${esc(fmtSignedPct(d.relSharePct, 1))}</span> <span class="text-slate-400">(20日均 ${d.avg20Share.toFixed(2)}%)</span></div>
               <div>漲/跌/平：<span class="text-rose-400">▲${d.up}</span> / <span class="text-emerald-400">▼${d.down}</span> / <span class="text-slate-400">─${d.flat}</span></div>
             </div>
-            <div class="text-[10px] text-amber-300 mt-1">點擊高亮軌跡並查看 Top 8 焦點股</div>`;
+            <div class="text-[10px] text-amber-300 mt-1">點擊展開成分股即時泡泡圖與軌跡</div>`;
           tip.classList.remove("hidden");
           positionTooltip(ev, tip);
         });
@@ -4788,6 +5574,43 @@
           tip.classList.add("hidden");
           app.intradaySelectedKey = node.getAttribute("data-intra-bubble-key");
           render();
+        });
+      });
+    }
+
+    // Bubble hover tooltip + click (Intraday Selected Sector/Theme Member Drilldown)
+    const imSvg = root.querySelector("#intra-member-bubble-svg");
+    if (imSvg && tip) {
+      imSvg.querySelectorAll("[data-intra-member-bubble]").forEach((node) => {
+        node.addEventListener("mouseenter", (ev) => {
+          const code = node.getAttribute("data-intra-member-bubble");
+          const d = app._lastIntraMemberMap?.get(code);
+          if (!d) return;
+          const pLbl =
+            d.purityTag === "sub"
+              ? "🐣 母以子貴／轉投資"
+              : d.purityTag === "mega"
+              ? "🏢 跨題材兆元權值"
+              : d.purityTag === "auto"
+              ? "🤖 新聞點名"
+              : "💎 本業核心";
+          tip.innerHTML = `
+            <div class="font-extrabold text-white">${esc(d.name)} <span class="font-mono text-amber-300">${esc(code)}</span> <span class="text-[10px] text-amber-200 ml-1">${pLbl}</span></div>
+            <div class="mt-1 space-y-0.5 font-mono text-[11px]">
+              <div>即時成交價：<span class="text-white font-bold">${d.price > 0 ? d.price.toFixed(2) : "—"}</span> ｜ 漲跌 <span class="${twColor(d.changePct)} font-bold">${esc(fmtSignedPct(d.changePct, 2))}</span></div>
+              <div>盤中成交額：<span class="text-white font-bold">${esc(fmtAmtNtdYi(d.amount, 1))}</span></div>
+              <div>預估成交增溫：<span class="${twColor(d.projHeatPct)} font-bold">${d.projHeatPct >= 0 ? "+" : ""}${d.projHeatPct.toFixed(1)}%</span> <span class="text-slate-400">(前5日均 ${esc(fmtAmtNtdYi(d.avg5Ntd, 1))})</span></div>
+            </div>
+            <div class="text-[10px] text-sky-300 mt-1">點擊開啟個股財報頁</div>`;
+          tip.classList.remove("hidden");
+          positionTooltip(ev, tip);
+        });
+        node.addEventListener("mousemove", (ev) => positionTooltip(ev, tip));
+        node.addEventListener("mouseleave", () => tip.classList.add("hidden"));
+        node.addEventListener("click", () => {
+          tip.classList.add("hidden");
+          const code = node.getAttribute("data-intra-member-bubble");
+          if (code && app.companyByCode.has(code)) setView("company", { code });
         });
       });
     }
@@ -4971,6 +5794,25 @@
       if (fInv) { app.flowInv = fInv.getAttribute("data-flow-inv"); render(); return; }
       const fQuad = target.closest("[data-flow-quad]");
       if (fQuad) { app.flowQuad = fQuad.getAttribute("data-flow-quad"); render(); return; }
+      if (target.closest("#btn-flow-pure-toggle")) {
+        app.flowThemePureOnly = !app.flowThemePureOnly;
+        render();
+        return;
+      }
+      const smMode = target.closest("[data-sector-member-mode]");
+      if (smMode) {
+        app.flowThemeMemberMode = smMode.getAttribute("data-sector-member-mode");
+        render();
+        return;
+      }
+      const openThmStock = target.closest("[data-open-theme-in-stock]");
+      if (openThmStock) {
+        stopReplay();
+        app.flowStockTheme = openThmStock.getAttribute("data-open-theme-in-stock");
+        app.flowStockSelected = null;
+        setView("flow", { flowMode: "eod", flowScope: "stock" });
+        return;
+      }
       if (target.closest("#btn-replay-play")) { toggleReplay(); return; }
       if (target.closest("#btn-replay-prev")) {
         stopReplay();
@@ -5051,6 +5893,7 @@
         if (inv) app.flowInv = inv;
         if (dir) app.flowStockDir = dir;
         app.flowStockMarket = "ALL";
+        app.flowStockTheme = "ALL";
         if (code && app.companyByCode.has(code)) app.flowStockSelected = code;
         render();
         return;
@@ -5081,6 +5924,17 @@
       const iQuad = target.closest("[data-intra-quad]");
       if (iQuad) {
         app.intradayQuad = iQuad.getAttribute("data-intra-quad");
+        render();
+        return;
+      }
+      if (target.closest("#btn-intra-pure-toggle")) {
+        app.intradayThemePureOnly = !app.intradayThemePureOnly;
+        render();
+        return;
+      }
+      const iXMode = target.closest("[data-intra-xmode]");
+      if (iXMode) {
+        app.intradayXMode = iXMode.getAttribute("data-intra-xmode");
         render();
         return;
       }

@@ -66,7 +66,7 @@
     flowShowTrails: true,
     flowSort: "net5", // 'net5' | 'momentum' | 'net20' | 'net1' | 'tv'
     flowSelectedKey: null,
-    flowThemePureOnly: false, // exclude subsidiary/auto-news/cross-theme mega-caps
+    flowThemePureOnly: true, // default ON: exclude subsidiary/auto-news/cross-theme mega-caps
     flowThemeMemberMode: "heat", // 'heat' | 'flow' for selected sector/theme member bubble chart
     flowStockDir: "both", // 'both' | 'inflow' | 'outflow'
     flowStockCount: 15, // 10 | 15 | 20
@@ -86,7 +86,7 @@
     intradayLoading: false,
     intradayError: null,
     intradayScope: "industry",
-    intradayThemePureOnly: false,
+    intradayThemePureOnly: true,
     intradayXMode: "wtd", // 'wtd' | 'breadth'
     intradaySort: "amount", // 'amount' | 'relShare' | 'wtdChange' | 'breadth'
     intradayQuad: "ALL", // 'ALL' | 'inflow' | 'light_up' | 'heavy_dn' | 'outflow'

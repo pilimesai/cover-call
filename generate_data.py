@@ -9,11 +9,55 @@ import requests
 import csv
 import io
 
+TAIFEX_OPENAPI_OPT = "https://openapi.taifex.com.tw/v1/DailyMarketReportOpt"
+TAIFEX_OPENAPI_INST_OPT = "https://openapi.taifex.com.tw/v1/MarketDataOfMajorInstitutionalTradersDetailsOfCallsAndPutsBytheDate"
+TAIFEX_OPENAPI_PCR = "https://openapi.taifex.com.tw/v1/PutCallRatio"
+TAIFEX_OPENAPI_FUT = "https://openapi.taifex.com.tw/v1/DailyMarketReportFut"
+
+
+def _fetch_taifex_openapi_rows(url, timeout=25):
+    """Fetch a TAIFEX OpenAPI endpoint, transparently handling both JSON and intermittent CSV responses."""
+    resp = requests.get(
+        url,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        },
+        timeout=timeout,
+    )
+    resp.raise_for_status()
+    text = resp.content.decode("utf-8-sig", errors="ignore").strip()
+    if not text or "<html" in text[:300].lower():
+        raise RuntimeError(f"TAIFEX OpenAPI returned empty/HTML payload ({url})")
+    if text[0] in ("[", "{"):
+        data = json.loads(text)
+        return data if isinstance(data, list) else []
+    return list(csv.DictReader(io.StringIO(text)))
+
+
+def _parse_iso_date(raw):
+    s = str(raw or "").strip().replace("/", "-")
+    if len(s) == 8 and s.isdigit():
+        return f"{s[:4]}-{s[4:6]}-{s[6:8]}"
+    parts = s.split("-")
+    if len(parts) == 3 and all(p.isdigit() for p in parts):
+        return f"{int(parts[0]):04d}-{int(parts[1]):02d}-{int(parts[2]):02d}"
+    return None
+
+
+def _safe_int(raw, default=0):
+    try:
+        return int(str(raw or "").replace(",", "").strip())
+    except (TypeError, ValueError):
+        return default
+
+
 def fetch_taifex_institutional_options(start_date, end_date):
     """
     Fetch TAIFEX options institutional open interest data (外資 / 自營商 Buy/Sell Call/Put).
-    Primary: FinMind REST API (works across all cloud runners & GitHub Actions).
-    Fallback: TAIFEX official CSV download.
+    1. Primary: FinMind REST API (multi-day history, works across all cloud runners).
+    2. Secondary: Official TAIFEX OpenAPI (latest trading day snapshot, immune to www.taifex.com.tw Cloudflare).
+    3. Legacy fallback: TAIFEX www CSV download (only if both above returned 0 records).
     """
     records = {}
     
@@ -51,7 +95,37 @@ def fetch_taifex_institutional_options(start_date, end_date):
     except Exception as e:
         print(f"Notice: FinMind fetch error: {e}")
 
-    # 2. Fallback to TAIFEX official CSV if FinMind returned 0 records
+    # 2. Official TAIFEX OpenAPI supplement/fallback (adds latest trading day if FinMind lags or fails)
+    try:
+        finmind_dates = set(records.keys())
+        oa_rows = _fetch_taifex_openapi_rows(TAIFEX_OPENAPI_INST_OPT, timeout=20)
+        oa_added = set()
+        for row in oa_rows:
+            contract = str(row.get("ContractCode") or row.get("商品名稱") or "").strip()
+            if "\u81fa\u6307\u9078\u64c7\u6b0a" not in contract and contract != "TXO":
+                continue
+            d = _parse_iso_date(row.get("Date") or row.get("日期"))
+            if not d or d in finmind_dates:
+                continue
+            cp_raw = str(row.get("CallPut") or row.get("買賣權別") or "").strip().lower()
+            inst = str(row.get("Item") or row.get("身份別") or "").strip()
+            cp_tag = "call" if ("call" in cp_raw or "\u8cb7" in cp_raw) else ("put" if ("put" in cp_raw or "\u8ce3" in cp_raw) else "unknown")
+            prefix = "foreign" if "\u5916\u8cc7" in inst else ("dealer" if "\u81ea\u71df" in inst else ("trust" if "\u6295\u4fe1" in inst else "other"))
+            if prefix == "other" or cp_tag == "unknown":
+                continue
+            rec = records.setdefault(d, {})
+            tag = f"{prefix}_{cp_tag}"
+            rec[f"{tag}_b_cnt"] = _safe_int(row.get("OpenInterest(Long)") or row.get("未平倉口數買方"))
+            rec[f"{tag}_b_amt"] = _safe_int(row.get("ContractValueofOpenInterest(Long)(Thousands)") or row.get("未平倉契約金額買方(千元)"))
+            rec[f"{tag}_s_cnt"] = _safe_int(row.get("OpenInterest(Short)") or row.get("未平倉口數賣方"))
+            rec[f"{tag}_s_amt"] = _safe_int(row.get("ContractValueofOpenInterest(Short)(Thousands)") or row.get("未平倉契約金額賣方(千元)"))
+            oa_added.add(d)
+        if oa_added:
+            print(f"Supplemented {len(oa_added)} date(s) from TAIFEX OpenAPI CallsAndPuts: {sorted(oa_added)}")
+    except Exception as e:
+        print(f"Notice: TAIFEX OpenAPI CallsAndPuts error: {e}")
+
+    # 3. Legacy fallback to www.taifex.com.tw CSV only if both FinMind and OpenAPI returned 0 records
     if len(records) == 0:
         if end_date.weekday() == 5:
             end_date = end_date - datetime.timedelta(days=1)
@@ -70,7 +144,7 @@ def fetch_taifex_institutional_options(start_date, end_date):
             e_str = nxt.strftime("%Y/%m/%d")
             try:
                 resp = requests.post(url, data={"queryStartDate": s_str, "queryEndDate": e_str}, headers=headers, timeout=15)
-                if resp.status_code == 200 and len(resp.content) >= 1000:
+                if resp.status_code == 200 and len(resp.content) >= 1000 and b"<html" not in resp.content[:300].lower():
                     f = io.StringIO(resp.content.decode("cp950", errors="ignore"))
                     reader = csv.reader(f)
                     next(reader, None)
@@ -91,6 +165,9 @@ def fetch_taifex_institutional_options(start_date, end_date):
                             records[d][f"{tag}_b_amt"] = b_amt
                             records[d][f"{tag}_s_cnt"] = s_cnt
                             records[d][f"{tag}_s_amt"] = s_amt
+                else:
+                    print(f"Notice: TAIFEX CSV blocked/unavailable (HTTP {resp.status_code}); stopping CSV fallback.")
+                    break
             except Exception as e:
                 print(f"Warning: TAIFEX CSV fetch error for {s_str} ~ {e_str}: {e}")
             cur = nxt + datetime.timedelta(days=1)
@@ -125,91 +202,145 @@ def _implied_vol_b76(price, F, K, T, cp):
     return iv if (0.04 < iv < 2.20) else None
 
 
-def fetch_taifex_options_microstructure(start_date, end_date, spot_map):
+def fetch_taifex_options_microstructure(start_date, end_date, spot_map, existing_dates=None):
     """
-    Fetch official TAIFEX daily TXO option chain (optDataDown, zero API quota)
-    and compute daily front/back ATM IV, term structure ratio, OTM 5% skew,
-    and synthetic futures basis % for 14Y-verified panic-rebound detection.
+    Fetch official TAIFEX daily TXO option chain and compute daily front/back ATM IV,
+    term structure ratio, OTM 5% skew, synthetic futures basis %, and strike-level Call/Put OI Walls.
+    1. Primary: Official TAIFEX OpenAPI DailyMarketReportOpt (latest trading day, zero Cloudflare challenge).
+    2. Optional historical backfill: www.taifex.com.tw/cht/3/optDataDown only if recent dates are missing
+       from existing_dates (gracefully skipped if Cloudflare challenge is active).
     """
-    url = "https://www.taifex.com.tw/cht/3/optDataDown"
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-        "Referer": "https://www.taifex.com.tw/cht/3/optDailyMarketReport",
-    }
     by_day_cm = {}
     oi_by_day_cm = {}
-    if end_date.weekday() == 5:
-        end_date = end_date - datetime.timedelta(days=1)
-    elif end_date.weekday() == 6:
-        end_date = end_date - datetime.timedelta(days=2)
-    cur = start_date
-    while cur <= end_date:
-        nxt = min(cur + datetime.timedelta(days=14), end_date)
-        try:
-            resp = requests.post(
-                url,
-                data={
-                    "down_type": "1",
-                    "commodity_id": "TXO",
-                    "queryStartDate": cur.strftime("%Y/%m/%d"),
-                    "queryEndDate": nxt.strftime("%Y/%m/%d"),
-                },
-                headers=headers,
-                timeout=20,
+    existing_dates = set(existing_dates or ())
+
+    def _ingest_opt_row(d_iso, cm, k_val, cp, oi_val, close_raw, settle_raw, bid_raw, ask_raw):
+        if not d_iso or not cm:
+            return
+        if oi_val > 0:
+            oi_cm = oi_by_day_cm.setdefault(d_iso, {}).setdefault(cm, {"C": {}, "P": {}})
+            if oi_val > oi_cm[cp].get(k_val, 0):
+                oi_cm[cp][k_val] = oi_val
+        if len(cm) != 6 or not cm.isdigit():
+            return
+        px = None
+        for raw_v in (close_raw, settle_raw):
+            s = str(raw_v or "").strip()
+            if s and s != "-":
+                try:
+                    v = float(s.replace(",", ""))
+                    if v > 0:
+                        px = v
+                        break
+                except ValueError:
+                    pass
+        if px is None:
+            try:
+                b_v = float(str(bid_raw or "").strip().replace(",", ""))
+                a_v = float(str(ask_raw or "").strip().replace(",", ""))
+                if b_v > 0 and a_v > 0:
+                    px = 0.5 * (b_v + a_v)
+            except ValueError:
+                pass
+        if px is None or px <= 0:
+            return
+        cm_dict = by_day_cm.setdefault(d_iso, {}).setdefault(cm, {"C": {}, "P": {}})
+        if k_val not in cm_dict[cp]:
+            cm_dict[cp][k_val] = px
+
+    # 1. Primary: Official TAIFEX OpenAPI (DailyMarketReportOpt - latest trading day snapshot)
+    openapi_dates = set()
+    try:
+        oa_rows = _fetch_taifex_openapi_rows(TAIFEX_OPENAPI_OPT, timeout=25)
+        for row in oa_rows:
+            contract = str(row.get("Contract") or row.get("契約") or "").strip()
+            session = str(row.get("TradingSession") or row.get("交易時段") or "").strip()
+            if contract != "TXO" or session != "\u4e00\u822c":
+                continue
+            d_iso = _parse_iso_date(row.get("Date") or row.get("交易日期"))
+            cm = str(row.get("ContractMonth(Week)") or row.get("到期月份(週別)") or "").strip()
+            try:
+                k_val = float(str(row.get("StrikePrice") or row.get("履約價") or "").strip().replace(",", ""))
+            except ValueError:
+                continue
+            cp_raw = str(row.get("CallPut") or row.get("買賣權") or "").strip()
+            cp = "C" if ("\u8cb7" in cp_raw or "call" in cp_raw.lower()) else "P"
+            oi_val = _safe_int(row.get("OpenInterest") or row.get("未沖銷契約數"))
+            _ingest_opt_row(
+                d_iso,
+                cm,
+                k_val,
+                cp,
+                oi_val,
+                row.get("Close") or row.get("收盤價"),
+                row.get("SettlementPrice") or row.get("結算價"),
+                row.get("BestBid") or row.get("最後最佳買價"),
+                row.get("BestAsk") or row.get("最後最佳賣價"),
             )
-            if resp.status_code == 200 and len(resp.content) >= 500:
-                reader = csv.reader(io.StringIO(resp.content.decode("cp950", errors="ignore")))
-                next(reader, None)
-                for r in reader:
-                    if len(r) < 18 or r[1].strip() != "TXO" or r[17].strip() != "一般":
-                        continue
-                    cm = r[2].strip()
-                    parts = r[0].strip().replace("/", "-").split("-")
-                    if len(parts) != 3:
-                        continue
-                    d_iso = f"{int(parts[0]):04d}-{int(parts[1]):02d}-{int(parts[2]):02d}"
-                    try:
-                        k_val = float(r[3].strip())
-                    except ValueError:
-                        continue
-                    cp = "C" if ("買" in r[4] or "call" in r[4].lower()) else "P"
-                    # Capture exact strike-level OI for ALL TXO contracts (weekly W/F & monthly) for Call/Put Wall
-                    try:
-                        oi_val = int(r[11].strip().replace(",", ""))
-                    except (ValueError, IndexError):
-                        oi_val = 0
-                    if oi_val > 0:
-                        oi_cm = oi_by_day_cm.setdefault(d_iso, {}).setdefault(cm, {"C": {}, "P": {}})
-                        if oi_val > oi_cm[cp].get(k_val, 0):
-                            oi_cm[cp][k_val] = oi_val
-                    if len(cm) != 6 or not cm.isdigit():
-                        continue
-                    px = None
-                    for col_i in (8, 10):
-                        raw_v = r[col_i].strip()
-                        if raw_v and raw_v != "-":
-                            try:
-                                v = float(raw_v)
-                                if v > 0:
-                                    px = v
-                                    break
-                            except ValueError:
-                                pass
-                    if px is None:
+            if d_iso:
+                openapi_dates.add(d_iso)
+        if openapi_dates:
+            print(f"Fetched TXO option chain from TAIFEX OpenAPI for date(s): {sorted(openapi_dates)}")
+    except Exception as e:
+        print(f"Warning: TAIFEX OpenAPI DailyMarketReportOpt error: {e}")
+
+    # 2. Optional CSV backfill for missing dates in [start_date, end_date] (e.g. first-time build or missed cron)
+    missing_recent = [
+        d for d in spot_map.keys()
+        if start_date.isoformat() <= d <= end_date.isoformat()
+        and d not in existing_dates
+        and d not in openapi_dates
+    ]
+    if missing_recent or not openapi_dates:
+        url = "https://www.taifex.com.tw/cht/3/optDataDown"
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Referer": "https://www.taifex.com.tw/cht/3/optDailyMarketReport",
+        }
+        csv_end = end_date
+        if csv_end.weekday() == 5:
+            csv_end = csv_end - datetime.timedelta(days=1)
+        elif csv_end.weekday() == 6:
+            csv_end = csv_end - datetime.timedelta(days=2)
+        cur = start_date
+        while cur <= csv_end:
+            nxt = min(cur + datetime.timedelta(days=14), csv_end)
+            try:
+                resp = requests.post(
+                    url,
+                    data={
+                        "down_type": "1",
+                        "commodity_id": "TXO",
+                        "queryStartDate": cur.strftime("%Y/%m/%d"),
+                        "queryEndDate": nxt.strftime("%Y/%m/%d"),
+                    },
+                    headers=headers,
+                    timeout=20,
+                )
+                if resp.status_code == 200 and len(resp.content) >= 500 and b"<html" not in resp.content[:300].lower():
+                    reader = csv.reader(io.StringIO(resp.content.decode("cp950", errors="ignore")))
+                    next(reader, None)
+                    for r in reader:
+                        if len(r) < 18 or r[1].strip() != "TXO" or r[17].strip() != "\u4e00\u822c":
+                            continue
+                        cm = r[2].strip()
+                        d_iso = _parse_iso_date(r[0])
+                        if not d_iso or d_iso in openapi_dates:
+                            continue
                         try:
-                            b_v, a_v = float(r[12].strip()), float(r[13].strip())
-                            if b_v > 0 and a_v > 0:
-                                px = 0.5 * (b_v + a_v)
+                            k_val = float(r[3].strip())
                         except ValueError:
-                            pass
-                    if px is None or px <= 0:
-                        continue
-                    cm_dict = by_day_cm.setdefault(d_iso, {}).setdefault(cm, {"C": {}, "P": {}})
-                    if k_val not in cm_dict[cp]:
-                        cm_dict[cp][k_val] = px
-        except Exception as e:
-            print(f"Warning: TAIFEX optDataDown error ({cur} ~ {nxt}): {e}")
-        cur = nxt + datetime.timedelta(days=1)
+                            continue
+                        cp = "C" if ("\u8cb7" in r[4] or "call" in r[4].lower()) else "P"
+                        oi_val = _safe_int(r[11])
+                        _ingest_opt_row(d_iso, cm, k_val, cp, oi_val, r[8], r[10], r[12], r[13])
+                else:
+                    print(f"Notice: TAIFEX optDataDown unavailable/Cloudflare-gated (HTTP {resp.status_code}); using OpenAPI + cached history.")
+                    break
+            except Exception as e:
+                print(f"Warning: TAIFEX optDataDown error ({cur} ~ {nxt}): {e}")
+                break
+            cur = nxt + datetime.timedelta(days=1)
 
     def _analyze_cm(cm_dict, S, dte):
         T = dte / 365.0
@@ -748,15 +879,14 @@ def main():
 
     # Fetch Official TAIFEX TXO Put/Call Ratio (OI Ratio % & Volume Ratio %)
     try:
-        pcr_resp = requests.get("https://openapi.taifex.com.tw/v1/PutCallRatio", timeout=15).json()
+        pcr_resp = _fetch_taifex_openapi_rows(TAIFEX_OPENAPI_PCR, timeout=15)
         pcr_map = {}
         for item in pcr_resp:
-            d_raw = str(item.get("Date", "")).strip()
-            if len(d_raw) == 8:
-                d_iso = f"{d_raw[:4]}-{d_raw[4:6]}-{d_raw[6:8]}"
+            d_iso = _parse_iso_date(item.get("Date") or item.get("日期"))
+            if d_iso:
                 pcr_map[d_iso] = {
-                    "pc_oi_ratio": float(item.get("PutCallOIRatio%") or 0),
-                    "pc_vol_ratio": float(item.get("PutCallVolumeRatio%") or 0),
+                    "pc_oi_ratio": float(item.get("PutCallOIRatio%") or item.get("買賣權未平倉量比率%") or 0),
+                    "pc_vol_ratio": float(item.get("PutCallVolumeRatio%") or item.get("買賣權成交量比率%") or 0),
                 }
         for r in output_records:
             if r["date"] in pcr_map and r.get("institutional_options"):
@@ -769,7 +899,12 @@ def main():
     try:
         spot_lookup = {r["date"]: float(r["taiex"]) for r in output_records if r.get("taiex")}
         micro_start = datetime.date.today() - datetime.timedelta(days=14)
-        fresh_micro = fetch_taifex_options_microstructure(micro_start, datetime.date.today(), spot_lookup)
+        fresh_micro = fetch_taifex_options_microstructure(
+            micro_start,
+            datetime.date.today(),
+            spot_lookup,
+            existing_dates=existing_micro_map.keys(),
+        )
         for r in output_records:
             d_str = r["date"]
             if d_str in fresh_micro:
@@ -840,7 +975,7 @@ def main():
 
     # Fetch TX near-month futures (regular session + latest after_market session) from Official TAIFEX OpenAPI & MIS
     try:
-        oa_resp = requests.get("https://openapi.taifex.com.tw/v1/DailyMarketReportFut", timeout=15).json()
+        oa_resp = _fetch_taifex_openapi_rows(TAIFEX_OPENAPI_FUT, timeout=15)
         tx_oa = [x for x in oa_resp if x.get("Contract") == "TX" and len(str(x.get("ContractMonth(Week)", "")).strip()) == 6]
         tx_day_rows = sorted(
             [x for x in tx_oa if x.get("TradingSession") == "一般" and str(x.get("Last", "")).isdigit()],

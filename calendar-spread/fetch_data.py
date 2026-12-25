@@ -51,8 +51,12 @@ def get_json(url: str, retries: int = 3):
             with urllib.request.urlopen(req, timeout=30) as resp:
                 raw = resp.read().decode("utf-8-sig").strip()
                 if not raw:
-                    raise ValueError("Empty JSON response")
-                return json.loads(raw)
+                    raise ValueError("Empty response")
+                if "<html" in raw[:300].lower():
+                    raise ValueError("Received HTML instead of JSON/CSV")
+                if raw[0] in ("[", "{"):
+                    return json.loads(raw)
+                return list(csv.DictReader(io.StringIO(raw)))
         except Exception as exc:
             last_exc = exc
             if attempt < retries - 1:
@@ -67,35 +71,55 @@ def to_num(s):
         return None
 
 
+def ymd_to_iso(raw: str | None) -> str | None:
+    s = re.sub(r"[^0-9]", "", str(raw or ""))
+    if len(s) == 8:
+        return f"{s[:4]}-{s[4:6]}-{s[6:8]}"
+    return None
+
+
 def fetch_tx() -> dict:
     rows = get_json(TAIFEX_FUT)
     tx = [
         r for r in rows
-        if r.get("Contract") == "TX"
-        and r.get("TradingSession") == "一般"
-        and re.fullmatch(r"\d{6}", str(r.get("ContractMonth(Week)", "")))
+        if (r.get("Contract") or r.get("契約")) == "TX"
+        and (r.get("TradingSession") or r.get("交易時段")) == "一般"
+        and re.fullmatch(r"\d{6}", str(r.get("ContractMonth(Week)") or r.get("到期月份(週別)") or "").strip())
     ]
-    tx.sort(key=lambda r: r["ContractMonth(Week)"])
+    tx.sort(key=lambda r: str(r.get("ContractMonth(Week)") or r.get("到期月份(週別)")).strip())
     if len(tx) < 2:
         raise RuntimeError("期交所資料中找不到兩個以上的台指期月份合約")
 
     def price(r):
-        return to_num(r.get("SettlementPrice")) or to_num(r.get("Last"))
+        return to_num(r.get("SettlementPrice") or r.get("結算價")) or to_num(r.get("Last") or r.get("收盤價"))
+
+    def cm(r):
+        return str(r.get("ContractMonth(Week)") or r.get("到期月份(週別)")).strip()
 
     near, far = tx[0], tx[1]
     near_p, far_p = price(near), price(far)
+    pair_spreads = {}
+    if near_p and far_p:
+        pair_spreads[f"{cm(near)}-{cm(far)}"] = round(far_p - near_p, 2)
+    # Also record next rollover pair (far -> next_far) so MA10 is ready immediately on rollover day
+    if len(tx) >= 3:
+        next_far = tx[2]
+        nf_p = price(next_far)
+        if far_p and nf_p:
+            pair_spreads[f"{cm(far)}-{cm(next_far)}"] = round(nf_p - far_p, 2)
     return {
-        "date": near.get("Date"),
-        "near_month": near["ContractMonth(Week)"],
-        "far_month": far["ContractMonth(Week)"],
+        "date": str(near.get("Date") or near.get("交易日期") or "").strip(),
+        "near_month": cm(near),
+        "far_month": cm(far),
         "near_price": near_p,
         "far_price": far_p,
         "spread": round(far_p - near_p, 2) if near_p and far_p else None,
+        "_pair_spreads": pair_spreads,
     }
 
 
 def fetch_recent_spreads(near_month: str, far_month: str) -> dict:
-    """抓取近 25 日台指期日資料，計算近 10 個交易日的近遠月平均價差 (MA10)。"""
+    """備援：抓取近 25 日台指期日資料，計算近 10 個交易日的近遠月平均價差 (MA10)。"""
     end_d = datetime.now(TPE).date()
     start_d = end_d - timedelta(days=25)
     body = urllib.parse.urlencode(
@@ -113,6 +137,9 @@ def fetch_recent_spreads(near_month: str, far_month: str) -> dict:
     )
     with urllib.request.urlopen(req, timeout=30) as resp:
         txt = resp.read().decode("big5", errors="ignore")
+
+    if "<html" in txt[:400].lower():
+        raise RuntimeError("期交所台指期 CSV 回傳 HTML（可能啟用 Cloudflare 驗證）")
 
     by_date: dict[str, dict[str, float]] = {}
     for row in csv.reader(io.StringIO(txt)):
@@ -163,14 +190,16 @@ def fetch_institutional() -> tuple[dict, dict]:
     foreign = None
     trust = None
     for r in rows:
-        if r.get("ContractCode") != "臺股期貨":
+        code = str(r.get("ContractCode") or r.get("商品名稱") or "").strip()
+        if code != "臺股期貨":
             continue
-        item = r.get("Item")
-        net = int(to_num(r.get("OpenInterest(Net)")) or 0)
+        item = str(r.get("Item") or r.get("身份別") or "").strip()
+        net = int(to_num(r.get("OpenInterest(Net)") or r.get("未平倉口數買賣淨額")) or 0)
+        dt = str(r.get("Date") or r.get("日期") or "").strip()
         if item == "外資及陸資":
-            foreign = {"date": r.get("Date"), "oi_net": net, "net_short": max(0, -net)}
+            foreign = {"date": dt, "oi_net": net, "net_short": max(0, -net)}
         elif item == "投信":
-            trust = {"date": r.get("Date"), "oi_net": net, "net_long": max(0, net)}
+            trust = {"date": dt, "oi_net": net, "net_long": max(0, net)}
 
     if foreign is None or trust is None:
         raise RuntimeError("期交所資料中找不到完整的外資或投信台指期未平倉")
@@ -178,7 +207,7 @@ def fetch_institutional() -> tuple[dict, dict]:
 
 
 def fetch_trust_trend(latest_date_str: str | None = None, latest_net_long: int | None = None) -> dict:
-    """抓取期交所近 50 個日曆日三大法人台指期歷史資料，計算投信淨多單近 20 個交易日增減趨勢。"""
+    """備援：抓取期交所近 50 個日曆日三大法人台指期歷史資料，計算投信淨多單近 20 個交易日增減趨勢。"""
     end_d = datetime.now(TPE).date()
     start_d = end_d - timedelta(days=50)
     body = urllib.parse.urlencode(
@@ -196,8 +225,8 @@ def fetch_trust_trend(latest_date_str: str | None = None, latest_net_long: int |
     with urllib.request.urlopen(req, timeout=30) as resp:
         txt = resp.read().decode("big5", errors="ignore")
 
-    if "<html" in txt.lower():
-        raise RuntimeError("期交所投信歷史資料回傳非 CSV 格式")
+    if "<html" in txt[:400].lower():
+        raise RuntimeError("期交所投信歷史資料回傳非 CSV 格式（可能啟用 Cloudflare 驗證）")
 
     by_date: dict[str, int] = {}
     foreign_by_date: dict[str, int] = {}
@@ -241,6 +270,7 @@ def fetch_trust_trend(latest_date_str: str | None = None, latest_net_long: int |
         "change_20d": change_20d,
         "change_20d_pct": change_20d_pct,
         "trend_days": trend_days,
+        "_series": series[-35:],
         "_latest_trust": {
             "date": cur_item["date"].replace("-", ""),
             "oi_net": cur_item["net_long"],
@@ -455,6 +485,17 @@ def fetch_exdiv(shares_map: dict[str, float] | None = None, divisor: float | Non
     return out
 
 
+def _upsert_series(items: list[dict], date_iso: str, key: str, value, max_len: int = 35) -> list[dict]:
+    by_dt = {
+        str(x["date"]): x[key]
+        for x in (items or [])
+        if isinstance(x, dict) and x.get("date") and x.get(key) is not None
+    }
+    if date_iso and value is not None:
+        by_dt[date_iso] = value
+    return [{"date": d, key: by_dt[d]} for d in sorted(by_dt)][-max_len:]
+
+
 def main() -> int:
     old = {}
     if OUT.exists():
@@ -476,47 +517,129 @@ def main() -> int:
             result["errors"].append(f"tx: {exc}")
 
     if tx_data is not None:
-        try:
-            ma_info = fetch_recent_spreads(tx_data["near_month"], tx_data["far_month"])
-            latest_csv = ma_info.pop("latest_csv", None)
-            if latest_csv and latest_csv["date"] > str(tx_data.get("date") or ""):
-                tx_data.update(latest_csv)
-            tx_data.update(ma_info)
-        except Exception as exc:
-            result["errors"].append(f"tx_ma10: {exc}")
-            old_tx = old.get("tx") or {}
+        pair_spreads = tx_data.pop("_pair_spreads", None) or {}
+        active_pair = f"{tx_data['near_month']}-{tx_data['far_month']}"
+        tx_iso = ymd_to_iso(tx_data.get("date"))
+
+        # Seed rolling per-pair history from existing market.json (works across rollovers via OpenAPI!)
+        pair_hist: dict[str, list[dict]] = {}
+        for p_key, p_rows in (old.get("tx_pair_history") or {}).items():
+            if isinstance(p_rows, list):
+                pair_hist[p_key] = list(p_rows)
+        old_tx = old.get("tx") or {}
+        if old_tx.get("near_month") and old_tx.get("far_month") and old_tx.get("recent_spreads"):
+            old_pair = f"{old_tx['near_month']}-{old_tx['far_month']}"
+            if old_pair not in pair_hist:
+                pair_hist[old_pair] = list(old_tx["recent_spreads"])
+
+        # Append today's OpenAPI spreads for both active near-far pair and next rollover pair
+        if tx_iso:
+            for p_key, sp_val in pair_spreads.items():
+                pair_hist[p_key] = _upsert_series(pair_hist.get(p_key, []), tx_iso, "spread", sp_val, max_len=15)
+            if active_pair not in pair_spreads and tx_data.get("spread") is not None:
+                pair_hist[active_pair] = _upsert_series(
+                    pair_hist.get(active_pair, []), tx_iso, "spread", tx_data["spread"], max_len=15
+                )
+
+        # Keep only currently tracked pairs so market.json stays compact
+        keep_pairs = set(pair_spreads.keys()) | {active_pair}
+        pair_hist = {k: v[-15:] for k, v in pair_hist.items() if k in keep_pairs and v}
+
+        active_series = pair_hist.get(active_pair, [])
+        # Only touch legacy www.taifex.com.tw CSV if OpenAPI rolling history has < 10 days (e.g. first rollover)
+        if len(active_series) < 10:
+            try:
+                ma_info = fetch_recent_spreads(tx_data["near_month"], tx_data["far_month"])
+                latest_csv = ma_info.pop("latest_csv", None)
+                if latest_csv and latest_csv["date"] > str(tx_data.get("date") or ""):
+                    tx_data.update(latest_csv)
+                for item in ma_info.get("recent_spreads") or []:
+                    active_series = _upsert_series(active_series, item["date"], "spread", item["spread"], max_len=15)
+                pair_hist[active_pair] = active_series
+            except Exception as exc:
+                print(f"[calendar-spread] Optional CSV MA10 backfill skipped ({exc}); using OpenAPI rolling history ({len(active_series)}d).")
+
+        recent_10 = active_series[-10:]
+        if recent_10:
+            tx_data["ma10_spread"] = round(sum(x["spread"] for x in recent_10) / len(recent_10), 2)
+            tx_data["ma10_days"] = len(recent_10)
+            tx_data["recent_spreads"] = recent_10
+        else:
             for k in ("ma10_spread", "ma10_days", "recent_spreads"):
                 if k in old_tx:
                     tx_data[k] = old_tx[k]
+
         result["tx"] = tx_data
+        result["tx_pair_history"] = pair_hist
     elif "tx" in old:
         result["tx"] = old["tx"]
+        if "tx_pair_history" in old:
+            result["tx_pair_history"] = old["tx_pair_history"]
 
     try:
         foreign_data, trust_data = fetch_institutional()
-        try:
-            trust_trend = fetch_trust_trend(trust_data.get("date"), trust_data.get("net_long"))
-            latest_f = trust_trend.pop("_latest_foreign", None)
-            latest_t = trust_trend.pop("_latest_trust", None)
-            if latest_f and latest_f["date"] > str(foreign_data.get("date") or ""):
-                foreign_data = latest_f
-            if latest_t and latest_t["date"] > str(trust_data.get("date") or ""):
-                trust_data.update(latest_t)
-            trust_data.update(trust_trend)
-        except Exception as exc:
-            result["errors"].append(f"trust_trend: {exc}")
-            old_trust = old.get("trust") or {}
+        old_trust = old.get("trust") or {}
+        trust_hist = list(old.get("trust_history") or [])
+        if not trust_hist:
+            if old_trust.get("prev_20d_date") and old_trust.get("prev_20d_net_long") is not None:
+                trust_hist = _upsert_series(trust_hist, old_trust["prev_20d_date"], "net_long", int(old_trust["prev_20d_net_long"]), max_len=35)
+            old_t_iso = ymd_to_iso(old_trust.get("date"))
+            if old_t_iso and old_trust.get("net_long") is not None:
+                trust_hist = _upsert_series(trust_hist, old_t_iso, "net_long", int(old_trust["net_long"]), max_len=35)
+
+        cur_t_iso = ymd_to_iso(trust_data.get("date"))
+        if cur_t_iso and trust_data.get("net_long") is not None:
+            trust_hist = _upsert_series(trust_hist, cur_t_iso, "net_long", int(trust_data["net_long"]), max_len=35)
+
+        # Only touch legacy www.taifex.com.tw CSV if rolling trust_history has < 21 days
+        if len(trust_hist) < 21:
+            try:
+                trust_trend = fetch_trust_trend(trust_data.get("date"), trust_data.get("net_long"))
+                latest_f = trust_trend.pop("_latest_foreign", None)
+                latest_t = trust_trend.pop("_latest_trust", None)
+                csv_series = trust_trend.pop("_series", None) or []
+                for item in csv_series:
+                    trust_hist = _upsert_series(trust_hist, item["date"], "net_long", int(item["net_long"]), max_len=35)
+                if latest_f and latest_f["date"] > str(foreign_data.get("date") or ""):
+                    foreign_data = latest_f
+                if latest_t and latest_t["date"] > str(trust_data.get("date") or ""):
+                    trust_data.update(latest_t)
+            except Exception as exc:
+                print(f"[calendar-spread] Optional CSV trust trend backfill skipped ({exc}); using OpenAPI rolling history ({len(trust_hist)}d).")
+
+        if len(trust_hist) >= 2:
+            prev_idx = max(0, len(trust_hist) - 21)
+            cur_item = trust_hist[-1]
+            base_item = trust_hist[prev_idx]
+            trend_days = len(trust_hist) - 1 - prev_idx
+            # If seeded only from old prev_20d anchor (<21 daily rows yet), preserve old trend_days if larger
+            if len(trust_hist) < 21 and old_trust.get("prev_20d_date") == base_item["date"] and old_trust.get("trend_days"):
+                trend_days = max(trend_days, int(old_trust["trend_days"]))
+            change_20d = cur_item["net_long"] - base_item["net_long"]
+            change_20d_pct = round((change_20d / base_item["net_long"]) * 100, 2) if base_item["net_long"] > 0 else None
+            trust_data.update({
+                "prev_20d_date": base_item["date"],
+                "prev_20d_net_long": base_item["net_long"],
+                "change_20d": change_20d,
+                "change_20d_pct": change_20d_pct,
+                "trend_days": trend_days,
+            })
+        else:
             for k in ("prev_20d_date", "prev_20d_net_long", "change_20d", "change_20d_pct", "trend_days"):
                 if k in old_trust:
                     trust_data[k] = old_trust[k]
+
         result["foreign"] = foreign_data
         result["trust"] = trust_data
+        result["trust_history"] = trust_hist[-35:]
     except Exception as exc:
         result["errors"].append(f"institutional: {exc}")
         if "foreign" in old:
             result["foreign"] = old["foreign"]
         if "trust" in old:
             result["trust"] = old["trust"]
+        if "trust_history" in old:
+            result["trust_history"] = old["trust_history"]
 
     try:
         result["rate"] = fetch_taibor_1m()
@@ -555,7 +678,10 @@ def main() -> int:
     if (
         OUT.exists()
         and len(result["errors"]) < 5
-        and all(result.get(k) == old.get(k) for k in ("tx", "foreign", "trust", "rate", "taiex", "exdiv_meta", "exdiv"))
+        and all(
+            result.get(k) == old.get(k)
+            for k in ("tx", "tx_pair_history", "foreign", "trust", "trust_history", "rate", "taiex", "exdiv_meta", "exdiv")
+        )
     ):
         print("Data unchanged, skipping write")
         return 0

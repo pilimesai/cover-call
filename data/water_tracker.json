@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-24 23:48:36 +08:00",
+  "updated_at": "2026-12-25 15:31:16 +08:00",
   "reservoirs": {
     "source": "TaiwanStat / 經濟部水利署公開水情",
-    "source_updated": "2026-12-24(17時)",
+    "source_updated": "2026-12-25(09時)",
     "items": [
       {
         "name": "石門水庫",
         "region": "桃園／新竹",
         "park": "竹科支援・北區樞紐",
         "core": true,
-        "percentage": 99.5,
-        "volume": 20414.9,
+        "percentage": 99.3,
+        "volume": 20380.8,
         "base_available": "20526.00",
-        "daily_netflow": -42.86,
-        "update_at": "2026-12-24(17時)",
+        "daily_netflow": -0.17,
+        "update_at": "2026-12-25(09時)",
         "level": "safe"
       },
       {
@@ -22,10 +22,10 @@
         "park": "竹科核心（最敏感）",
         "core": true,
         "percentage": 100.0,
-        "volume": 3388.6,
+        "volume": 3384.4,
         "base_available": "3383.71",
-        "daily_netflow": 0.94,
-        "update_at": "2026-12-24(16時)",
+        "daily_netflow": 4.9,
+        "update_at": "2026-12-25(09時)",
         "level": "safe"
       },
       {
@@ -33,11 +33,11 @@
         "region": "新竹／苗栗",
         "park": "竹科・竹南園區",
         "core": true,
-        "percentage": 96.6,
-        "volume": 2890.6,
+        "percentage": 96.2,
+        "volume": 2880.3,
         "base_available": "2993.43",
-        "daily_netflow": 17.2,
-        "update_at": "2026-12-24(17時)",
+        "daily_netflow": 17.6,
+        "update_at": "2026-12-25(09時)",
         "level": "safe"
       },
       {
@@ -45,11 +45,11 @@
         "region": "苗栗／台中",
         "park": "中科核心",
         "core": true,
-        "percentage": 94.9,
-        "volume": 10961.3,
+        "percentage": 95.3,
+        "volume": 11003.1,
         "base_available": "11548.60",
-        "daily_netflow": -33.54,
-        "update_at": "2026-12-24(17時)",
+        "daily_netflow": -25.15,
+        "update_at": "2026-12-25(09時)",
         "level": "safe"
       },
       {
@@ -60,8 +60,8 @@
         "percentage": 78.0,
         "volume": 37972.0,
         "base_available": "48654.00",
-        "daily_netflow": 10.0,
-        "update_at": "2026-12-24(17時)",
+        "daily_netflow": 0.0,
+        "update_at": "2026-12-25(09時)",
         "level": "safe"
       },
       {
@@ -69,11 +69,11 @@
         "region": "台中",
         "park": "中科・大甲溪上游",
         "core": true,
-        "percentage": 98.8,
-        "volume": 17946.1,
+        "percentage": 98.5,
+        "volume": 17887.7,
         "base_available": "18154.94",
-        "daily_netflow": 4.17,
-        "update_at": "2026-12-24(17時)",
+        "daily_netflow": -20.83,
+        "update_at": "2026-12-25(09時)",
         "level": "safe"
       },
       {
@@ -81,11 +81,11 @@
         "region": "大台北",
         "park": "北北基參考（極少缺水）",
         "core": false,
-        "percentage": 92.1,
-        "volume": 34073.0,
+        "percentage": 92.3,
+        "volume": 34144.4,
         "base_available": "36997.60",
-        "daily_netflow": -148.94,
-        "update_at": "2026-12-24(17時)",
+        "daily_netflow": -99.88,
+        "update_at": "2026-12-25(10時)",
         "level": "safe"
       }
     ],
@@ -176,7 +176,10 @@
         74.11,
         73.1,
         74.22
-      ]
+      ],
+      "rev_ym": "2026-11",
+      "rev_yoy": 11.81,
+      "rev_cum_yoy": 10.36
     },
     {
       "symbol": "8473.TW",
@@ -419,7 +422,10 @@
         93.07,
         92.51,
         93.26
-      ]
+      ],
+      "rev_ym": "2026-11",
+      "rev_yoy": 2.72,
+      "rev_cum_yoy": 2.29
     }
   ],
   "strategy": {

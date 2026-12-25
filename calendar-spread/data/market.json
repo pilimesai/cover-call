@@ -1,9 +1,6 @@
 {
- "generated_at": "2026-12-25T15:31:27+08:00",
- "errors": [
-  "tx_ma10: HTTP Error 403: Forbidden",
-  "trust_trend: HTTP Error 403: Forbidden"
- ],
+ "generated_at": "2026-12-25T21:16:19+08:00",
+ "errors": [],
  "tx": {
   "date": "20261224",
   "near_month": "202701",
@@ -56,6 +53,56 @@
    }
   ]
  },
+ "tx_pair_history": {
+  "202701-202702": [
+   {
+    "date": "2026-12-11",
+    "spread": 145.0
+   },
+   {
+    "date": "2026-12-14",
+    "spread": 72.0
+   },
+   {
+    "date": "2026-12-15",
+    "spread": 102.0
+   },
+   {
+    "date": "2026-12-16",
+    "spread": 133.0
+   },
+   {
+    "date": "2026-12-17",
+    "spread": 114.0
+   },
+   {
+    "date": "2026-12-18",
+    "spread": 174.0
+   },
+   {
+    "date": "2026-12-21",
+    "spread": 130.0
+   },
+   {
+    "date": "2026-12-22",
+    "spread": 167.0
+   },
+   {
+    "date": "2026-12-23",
+    "spread": 164.0
+   },
+   {
+    "date": "2026-12-24",
+    "spread": 147.0
+   }
+  ],
+  "202702-202703": [
+   {
+    "date": "2026-12-24",
+    "spread": 147.0
+   }
+  ]
+ },
  "foreign": {
   "date": "20261224",
   "oi_net": -99484,
@@ -71,6 +118,16 @@
   "change_20d_pct": -6.01,
   "trend_days": 20
  },
+ "trust_history": [
+  {
+   "date": "2026-11-26",
+   "net_long": 104920
+  },
+  {
+   "date": "2026-12-24",
+   "net_long": 98617
+  }
+ ],
  "rate": {
   "date": "2026-12-24",
   "source": "銀行公會 TAIBOR 1個月期",

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25 23:53:45 +08:00",
+  "updated_at": "2026-12-26 15:31:11 +08:00",
   "version": "zero-noise-v105",
   "leading_1708": {
     "target": "1708.TW",
@@ -97,19 +97,19 @@
   },
   "beverage_summer": {
     "target_summer_year": 2027,
-    "days_to_apr1": 97,
+    "days_to_apr1": 96,
     "winter_peak_oni": 2.73,
     "winter_peak_label": "2026 SON",
     "el_nino_tier": "super",
     "el_nino_badge": "🔥 強／超級聖嬰隔夏 (+2.73°C)",
     "is_elnino_summer": true,
     "window_type": "off_season",
-    "window_label": "⚪ 非旺季備戰中（距 2027/4/1 開倉 97 天）",
+    "window_label": "⚪ 非旺季備戰中（距 2027/4/1 開倉 96 天）",
     "buy_count": 0,
     "verdict": {
       "level": "idle",
       "icon": "🥤",
-      "title": "酷夏飲料備戰中（距 2027/4/1 黃金開倉還有 97 天）",
+      "title": "酷夏飲料備戰中（距 2027/4/1 黃金開倉還有 96 天）",
       "desc": "今年冬天已達 2026 SON (+2.73°C) —— 鎖定 2027 年 3月底～7/31「超聖嬰隔夏」大行情！"
     },
     "cards": [
@@ -165,11 +165,11 @@
   },
   "meat_livestock": {
     "ppc_3m": 8.16,
-    "feed_twd_3m": -8.12,
+    "feed_twd_3m": -8.13,
     "zc_3m": -15.62,
     "zm_3m": -8.21,
     "zs_3m": -3.03,
-    "twd_3m": 3.79,
+    "twd_3m": 3.78,
     "he_3m": -24.64,
     "active_count": 0,
     "near_count": 1,
@@ -1899,15 +1899,15 @@
         "sub": "進口穀物匯率因子（台幣貶值推升本土飼料報價）",
         "unit": "TWD",
         "role": "fx_ref",
-        "price": 32.99,
-        "date": "2026-12-25",
-        "ret_1d": -0.2,
-        "ret_1w": -0.34,
-        "ret_1m": -0.61,
-        "ret_3m": 3.79,
+        "price": 32.98,
+        "date": "2026-12-26",
+        "ret_1d": -0.21,
+        "ret_1w": -0.35,
+        "ret_1m": -0.62,
+        "ret_3m": 3.78,
         "ret_ytd": 5.37,
         "ma60": 32.71,
-        "bias_ma60": 0.85,
+        "bias_ma60": 0.84,
         "above_ma60": true,
         "spark": [
           100.0,
@@ -1969,7 +1969,7 @@
           103.71,
           103.91,
           103.83,
-          103.62
+          103.61
         ]
       },
       {

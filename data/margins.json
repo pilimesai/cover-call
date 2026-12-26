@@ -1,7 +1,7 @@
 {
   "source": "https://openapi.taifex.com.tw/v1/IndexFuturesAndOptionsMargining",
   "taifex_updated": "2026/12/24",
-  "fetched_at": "2026-12-26 21:15",
+  "fetched_at": "2026-12-26 17:47",
   "margins": {
     "TX": {
       "clearing": 519000,

@@ -1,18 +1,21 @@
 {
-  "updated_at": "2026-12-25T23:55:25+08:00",
-  "last_scan_date": "2026-12-25",
-  "articles_scanned": 574,
+  "updated_at": "2026-12-27T01:48:36+08:00",
+  "last_scan_date": "2026-12-27",
+  "articles_scanned": 582,
   "sources_used": [
     "AASTOCKS.com",
     "BigGo 財經",
     "CMoney",
     "CMoney投資網誌",
     "COMPOTECH Asia",
+    "EBC Financial Group",
     "ETtoday財經雲",
     "FTNN 新聞網",
-    "LIFE 生活網",
+    "JUKSY 街星",
     "LINE TODAY",
+    "Longbridge",
     "MoneyDJ理財網",
+    "NOWnews今日新聞",
     "Newtalk新聞",
     "OrcaRouter",
     "PChome Online 新聞",
@@ -40,18 +43,18 @@
     "口袋證券",
     "台灣好新聞",
     "台視全球資訊網",
+    "台視新聞網",
     "品傳媒",
     "商傳媒 - SUN MEDIA",
     "四季線上4gTV",
     "富聯網",
     "工商時報",
     "數位時代",
-    "旺得富理財網",
     "東森電視",
+    "樂屋網",
     "民報",
     "民視財經網",
     "永豐金證券",
-    "海基會兩岸經貿網",
     "理財周刊",
     "經濟日報",
     "聚財網",
@@ -59,11 +62,11 @@
     "自由時報",
     "自由財經",
     "蕃新聞",
+    "觀傳媒",
     "遠見雜誌",
     "鉅亨網",
     "鉅亨號",
     "鏈新聞 ABMedia",
-    "鏡新聞",
     "鏡週刊Mirror Media",
     "風傳媒"
   ],
@@ -77,7 +80,7 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-23",
-      "lastSeenAt": "2026-12-25",
+      "lastSeenAt": "2026-12-27",
       "hitCount": 7,
       "source": {
         "title": "有電有廠且非紅！台化轉型化工廚房進軍碳化矽明年送樣 - 鏡週刊Mirror Media",
@@ -110,9 +113,9 @@
           "date": "2026-12-22"
         },
         {
-          "title": "台化布局碳化矽晶圓有成 明年陸續通過認證、非紅供應鏈為最大優勢 - 鉅亨網",
-          "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBjRXhtV21odllhRWg0NFpjbEFnWE84VzUxLS14N2xseml4UkxSbFIyYUxEcXlRNDExM3U4MTJRdnJ6V3FNMlF4Z2I1NGNwLXc?oc=5",
-          "sourceName": "鉅亨網",
+          "title": "台化碳化矽晶圓試驗廠首曝 切入非紅供應鏈 2027送客戶驗證 - Yahoo股市",
+          "url": "https://news.google.com/rss/articles/CBMigwNBVV95cUxNNW9xc0drMXUtSW9lcXFUWFNpRFRSZWJpdlpZLWVqUnNxdk5vMk1yYXNxSDRlM2pWajNMLS1uc0VZcHY0ZmxFWGI4eHB4OENUbkRwU096MjdTZEc0TWtfQV9BdDRFNFd1OXFBUXN1Qk5TMUpEWkNyRnBLbWNfUVNRVnBTM0VzVXF6ZWFOSGlncTRtWHhjcEhYTy1QMjJwdVowanBGM2NtbF82UlVTcXBhckpucXFDR1FobmMyYVUwYjdFNFI4U19rWDk2VGh2am84N0VxMENjT3k3RnYtZ2syWC1sV3JCb05mX2J3R1MzNVYydVZ5ME13T1ZERm80ZkphMmRob0ZXNWpRY0ZPV0NXem9RNFQ4SG1RLWJCME1fU3U4U2NGTUR3RGdEbEpwSWRWVGxYREZseHVES2RLNkpoOHdvbnZINklwUXpfMGFsbGt0LV9YdTZUcVBrZlRSMWJFQm9rdlRXeTJEVUpGX05la1JVN3AxUWg5SkU3MFNKT3RGdGs?oc=5",
+          "sourceName": "Yahoo股市",
           "date": "2026-12-22"
         }
       ],
@@ -154,7 +157,7 @@
           "autoAdded": true,
           "autoKind": "pivot",
           "addedAt": "2026-12-23",
-          "lastCitedAt": "2026-12-25",
+          "lastCitedAt": "2026-12-27",
           "sourceTitle": "有電有廠且非紅！台化轉型化工廚房進軍碳化矽明年送樣 - 鏡週刊Mirror Media",
           "sourceUrl": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1HMTBXTmJUekJReGhBdjB1cGVSb0FNV0RGQzRXRUF2ak5nVTBxRGZnX2p5cEpOc09FNWJzZy1YRG9OZDZaUXFBX1BEa25Xa0VCU3ZqSHZGamx1X184ZmZaU2xEbkI2Zw?oc=5",
           "sourceName": "鏡週刊Mirror Media",
@@ -171,14 +174,20 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-25",
+      "lastSeenAt": "2026-12-27",
       "hitCount": 7,
       "source": {
-        "title": "CrowdStrike提439億美元收購Zscaler 聯手圍堵失控AI代理 - 商傳媒 - SUN MEDIA",
-        "url": "https://news.google.com/rss/articles/CBMirgJBVV95cUxOT3ZKRXYzZFhodTNuNkRXb0x6VFVKTjZyTjMzSnhQaHJmUVVlLWo2ejdLUFAxWmRSZWlPWlZCVWJJMUdtUWxHYXBsQ1k4WlJGNThXX1dubzF0dy1aS2RmazZWcklwa3FMUjRNMS04Y09NbmplazMxZHdKcWN1akIzR0F6dlFqM25waVpDU2JpSW1oblRQQ0ZjN0xCWVViT3NmQm9pOF9TbmtHYkh4b2hUSVduNFE0ZzVlOTA1UE1PVEZoeU9TZF9Gc2RMWUNPOXRvZEJfTW9nTnU5a0NZN0Y1eldBX25OYVZkcjRta19VWklsQzAzZGNiSklTcWJsVDNOU0RDbGJTLVZpMmg2dThvU0NmcGJYLVJVTnNXdVAtU01fNUYzdEdiMzBSTlo3QQ?oc=5",
-        "sourceName": "商傳媒 - SUN MEDIA"
+        "title": "出口管制掀逆風 技嘉喊明年仍高度成長 華碩AI伺服器訂單續增",
+        "url": "https://news.cnyes.com/news/id/6704491",
+        "sourceName": "鉅亨網"
       },
       "articles": [
+        {
+          "title": "出口管制掀逆風 技嘉喊明年仍高度成長 華碩AI伺服器訂單續增",
+          "url": "https://news.cnyes.com/news/id/6704491",
+          "sourceName": "鉅亨網",
+          "date": "2026-12-26"
+        },
         {
           "title": "CrowdStrike提439億美元收購Zscaler 聯手圍堵失控AI代理 - 商傳媒 - SUN MEDIA",
           "url": "https://news.google.com/rss/articles/CBMirgJBVV95cUxOT3ZKRXYzZFhodTNuNkRXb0x6VFVKTjZyTjMzSnhQaHJmUVVlLWo2ejdLUFAxWmRSZWlPWlZCVWJJMUdtUWxHYXBsQ1k4WlJGNThXX1dubzF0dy1aS2RmazZWcklwa3FMUjRNMS04Y09NbmplazMxZHdKcWN1akIzR0F6dlFqM25waVpDU2JpSW1oblRQQ0ZjN0xCWVViT3NmQm9pOF9TbmtHYkh4b2hUSVduNFE0ZzVlOTA1UE1PVEZoeU9TZF9Gc2RMWUNPOXRvZEJfTW9nTnU5a0NZN0Y1eldBX25OYVZkcjRta19VWklsQzAzZGNiSklTcWJsVDNOU0RDbGJTLVZpMmg2dThvU0NmcGJYLVJVTnNXdVAtU01fNUYzdEdiMzBSTlo3QQ?oc=5",
@@ -200,12 +209,6 @@
         {
           "title": "長聯科技明日以每股46元登興櫃 醫療照護機器人帶動國內市場拚2028年損益兩平",
           "url": "https://news.cnyes.com/news/id/6702787",
-          "sourceName": "鉅亨網",
-          "date": "2026-12-23"
-        },
-        {
-          "title": "美國會通過最嚴晶片法案震盪美股 宏碁施振榮估對台影響不大反促陸突圍",
-          "url": "https://news.cnyes.com/news/id/6702569",
           "sourceName": "鉅亨網",
           "date": "2026-12-23"
         }
@@ -302,121 +305,6 @@
       ]
     },
     {
-      "id": "auto-wifi7-6g",
-      "name": "Wi-Fi 7 · 6G 網通",
-      "category": "AI 基礎建設",
-      "tagline": "高頻寬無線升級與美國基建換機：射頻前端、網通晶片與電信設備",
-      "description": "Wi-Fi 7 滲透率拉升加上歐美寬頻升級與非紅網通替代，台系網通晶片、射頻 FEM 與企業／電信端網通代工廠同步受惠。",
-      "autoDiscovered": true,
-      "discoveryMode": "radar",
-      "discoveredAt": "2026-12-23",
-      "lastSeenAt": "2026-12-25",
-      "hitCount": 6,
-      "source": {
-        "title": "【即時新聞】智邦(2345)捲美禁令連吞2跌停！資金急卡位這「3檔網通概念股」！ - CMoney投資網誌",
-        "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNREVHT2FsZFltYm1jN2RCZENlMktyWldHMlZsWko1cW8yVHkwQmIzLUlvRE9UVkhXVjhqQTIzQ3paNm13N0NETmZrZTlxbzB0aVVFelZJVWxRajJ0S0xpMS15NGE3SWszOXlhbVlMMGVqZXZFWGtKUk15ejFHUWd6dXUxbTN2TmFMS1dNMnk4bHA?oc=5",
-        "sourceName": "CMoney投資網誌"
-      },
-      "articles": [
-        {
-          "title": "【即時新聞】智邦(2345)捲美禁令連吞2跌停！資金急卡位這「3檔網通概念股」！ - CMoney投資網誌",
-          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNREVHT2FsZFltYm1jN2RCZENlMktyWldHMlZsWko1cW8yVHkwQmIzLUlvRE9UVkhXVjhqQTIzQ3paNm13N0NETmZrZTlxbzB0aVVFelZJVWxRajJ0S0xpMS15NGE3SWszOXlhbVlMMGVqZXZFWGtKUk15ejFHUWd6dXUxbTN2TmFMS1dNMnk4bHA?oc=5",
-          "sourceName": "CMoney投資網誌",
-          "date": "2026-12-24"
-        },
-        {
-          "title": "11月營收年增98%創高！它股價逼近半年新高 AI網通、Wi-Fi 7與低軌衛星三動能助攻",
-          "url": "https://money.udn.com/money/story/5607/9960630",
-          "sourceName": "經濟日報",
-          "date": "2026-12-24"
-        },
-        {
-          "title": "網通概念股誰先吃到 AI 商機？智邦（2345）、明泰、啟碁、中磊業務與獲利比較 - 口袋證券",
-          "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE02UUo5bm1ad29tWHlQa3BmLXd5ZTJvWVdGWUdPSWhSY1drWUFqVkpsN1RWa1dxS1AwT1VkcVNBb2NxV1dDYXBteS1aUTNjUjVRbkJ4THZqNi1oa0NWRXJjUXQzR3lzdw?oc=5",
-          "sourceName": "口袋證券",
-          "date": "2026-12-23"
-        },
-        {
-          "title": "【即時新聞】啟碁(6285)爆量逾6.8萬張，這「3檔網通概念股」買盤狂湧接棒！ - CMoney投資網誌",
-          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNeDBOZmhQUktLcGxod0lVZ3lDNG5FOEh0TGJBam9pRC1fREROX3JQRm9ZMkQ1RlVSNE1GSnM5OXo1ZmlHbk1DLWRxWkk1UGlBT0lMc3NwbVd4aUtoNl9zMG9KVjlqcDU2ZXgxRjNXMWhOOU5zcGJJR1dmeXpQODVRZHVRQldlVHdHS3FldHozMl8?oc=5",
-          "sourceName": "CMoney投資網誌",
-          "date": "2026-12-23"
-        },
-        {
-          "title": "【即時新聞】合勤控(3704)遭列注意股！這「3檔網通概念股」買氣爆棚接棒飆！ - CMoney投資網誌",
-          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxONWR5VUJOQ0ZBUlJmaVBaMVlWanFIbEU0cjkyeHVVY0QwUVVPQjZyTUtBcElyRkJacU9URlJjSXZfQ0V1dmotaEVROXRCRU9rckx2WThGUkt0d2VGbGlnUGVJYTljeE1qblNjbW5lRk9UeUJFT0tkVHd3Nm91ZUc0WTFWRzRJSEdhcTVzc2VYeHE?oc=5",
-          "sourceName": "CMoney投資網誌",
-          "date": "2026-12-23"
-        }
-      ],
-      "members": [
-        {
-          "code": "2345",
-          "stage": "交換器",
-          "role": "AI 資料中心高速交換器與企業網通",
-          "mentionedInNews": true
-        },
-        {
-          "code": "6285",
-          "stage": "網通整機",
-          "role": "Wi-Fi 7 路由器、5G FWA 與車用網通",
-          "mentionedInNews": true
-        },
-        {
-          "code": "5388",
-          "stage": "網通整機",
-          "role": "電信寬頻設備與 Wi-Fi 7",
-          "mentionedInNews": true
-        },
-        {
-          "code": "3596",
-          "stage": "網通整機",
-          "role": "寬頻閘道器與 Wi-Fi 7 產品"
-        },
-        {
-          "code": "4968",
-          "stage": "射頻前端",
-          "role": "Wi-Fi 7 射頻前端晶片 FEM"
-        },
-        {
-          "code": "2379",
-          "stage": "網通晶片",
-          "role": "Wi-Fi 7 與乙太網控制晶片"
-        },
-        {
-          "code": "2454",
-          "stage": "網通晶片",
-          "role": "Wi-Fi 7 平台晶片"
-        },
-        {
-          "code": "3704",
-          "stage": "📰 新聞點名",
-          "role": "【即時新聞】合勤控(3704)遭列注意股！這「3檔網通概念股」買氣爆棚接棒飆！",
-          "autoAdded": true,
-          "autoKind": "citation",
-          "addedAt": "2026-12-25",
-          "lastCitedAt": "2026-12-25",
-          "sourceTitle": "【即時新聞】合勤控(3704)遭列注意股！這「3檔網通概念股」買氣爆棚接棒飆！ - CMoney投資網誌",
-          "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxONWR5VUJOQ0ZBUlJmaVBaMVlWanFIbEU0cjkyeHVVY0QwUVVPQjZyTUtBcElyRkJacU9URlJjSXZfQ0V1dmotaEVROXRCRU9rckx2WThGUkt0d2VGbGlnUGVJYTljeE1qblNjbW5lRk9UeUJFT0tkVHd3Nm91ZUc0WTFWRzRJSEdhcTVzc2VYeHE?oc=5",
-          "sourceName": "CMoney投資網誌",
-          "mentionedInNews": true
-        },
-        {
-          "code": "3380",
-          "stage": "📰 新聞點名",
-          "role": "網通概念股誰先吃到 AI 商機？智邦（2345）、明泰、啟碁、中磊業務與獲利比較",
-          "autoAdded": true,
-          "autoKind": "citation",
-          "addedAt": "2026-12-24",
-          "lastCitedAt": "2026-12-25",
-          "sourceTitle": "網通概念股誰先吃到 AI 商機？智邦（2345）、明泰、啟碁、中磊業務與獲利比較 - 口袋證券",
-          "sourceUrl": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE02UUo5bm1ad29tWHlQa3BmLXd5ZTJvWVdGWUdPSWhSY1drWUFqVkpsN1RWa1dxS1AwT1VkcVNBb2NxV1dDYXBteS1aUTNjUjVRbkJ4THZqNi1oa0NWRXJjUXQzR3lzdw?oc=5",
-          "sourceName": "口袋證券",
-          "mentionedInNews": true
-        }
-      ]
-    },
-    {
       "id": "auto-ccl-glassfiber",
       "name": "高階 CCL · Low-DK 玻纖布",
       "category": "AI 基礎建設",
@@ -425,7 +313,7 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-25",
+      "lastSeenAt": "2026-12-27",
       "hitCount": 4,
       "source": {
         "title": "《美股主題週報》體驗式消費趨勢—RCL、CCL、NCLH",
@@ -507,6 +395,109 @@
       ]
     },
     {
+      "id": "auto-wifi7-6g",
+      "name": "Wi-Fi 7 · 6G 網通",
+      "category": "AI 基礎建設",
+      "tagline": "高頻寬無線升級與美國基建換機：射頻前端、網通晶片與電信設備",
+      "description": "Wi-Fi 7 滲透率拉升加上歐美寬頻升級與非紅網通替代，台系網通晶片、射頻 FEM 與企業／電信端網通代工廠同步受惠。",
+      "autoDiscovered": true,
+      "discoveryMode": "radar",
+      "discoveredAt": "2026-12-23",
+      "lastSeenAt": "2026-12-27",
+      "hitCount": 3,
+      "source": {
+        "title": "網通廠前進 CES 啓碁、智易等精銳盡出 搶 AI 訂單",
+        "url": "https://money.udn.com/money/story/5612/9962838",
+        "sourceName": "經濟日報"
+      },
+      "articles": [
+        {
+          "title": "網通廠前進 CES 啓碁、智易等精銳盡出 搶 AI 訂單",
+          "url": "https://money.udn.com/money/story/5612/9962838",
+          "sourceName": "經濟日報",
+          "date": "2026-12-26"
+        },
+        {
+          "title": "網通概念股誰先吃到 AI 商機？智邦（2345）、明泰、啟碁、中磊業務與獲利比較 - 口袋證券",
+          "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE02UUo5bm1ad29tWHlQa3BmLXd5ZTJvWVdGWUdPSWhSY1drWUFqVkpsN1RWa1dxS1AwT1VkcVNBb2NxV1dDYXBteS1aUTNjUjVRbkJ4THZqNi1oa0NWRXJjUXQzR3lzdw?oc=5",
+          "sourceName": "口袋證券",
+          "date": "2026-12-23"
+        },
+        {
+          "title": "【即時新聞】中磊(5388)爆量大漲9%！這「3檔網通概念股」買氣同步引爆！ - CMoney投資網誌",
+          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNa2pveDlzU3R3dDBiOE1iTUlWUVpqQ0VYNTVzc0xpbUpzWmt1LTh3RDJnY25BV29oYUNBNkR4bUxEdTZMSmVtUS03MkZLODRHdXJTS3VHaXhtYkZSb3NhSlMtcW1YRmhRXzRaQ29RZTJqWExwZkhOdVQxR1hjUS0xSUtpdEtyaDJxWl9BY0JXTmk?oc=5",
+          "sourceName": "CMoney投資網誌",
+          "date": "2026-12-23"
+        }
+      ],
+      "members": [
+        {
+          "code": "2345",
+          "stage": "交換器",
+          "role": "AI 資料中心高速交換器與企業網通",
+          "mentionedInNews": true
+        },
+        {
+          "code": "6285",
+          "stage": "網通整機",
+          "role": "Wi-Fi 7 路由器、5G FWA 與車用網通",
+          "mentionedInNews": true
+        },
+        {
+          "code": "5388",
+          "stage": "網通整機",
+          "role": "電信寬頻設備與 Wi-Fi 7",
+          "mentionedInNews": true
+        },
+        {
+          "code": "3596",
+          "stage": "網通整機",
+          "role": "寬頻閘道器與 Wi-Fi 7 產品"
+        },
+        {
+          "code": "4968",
+          "stage": "射頻前端",
+          "role": "Wi-Fi 7 射頻前端晶片 FEM"
+        },
+        {
+          "code": "2379",
+          "stage": "網通晶片",
+          "role": "Wi-Fi 7 與乙太網控制晶片"
+        },
+        {
+          "code": "2454",
+          "stage": "網通晶片",
+          "role": "Wi-Fi 7 平台晶片"
+        },
+        {
+          "code": "3380",
+          "stage": "📰 新聞點名",
+          "role": "網通概念股誰先吃到 AI 商機？智邦（2345）、明泰、啟碁、中磊業務與獲利比較",
+          "autoAdded": true,
+          "autoKind": "citation",
+          "addedAt": "2026-12-24",
+          "lastCitedAt": "2026-12-27",
+          "sourceTitle": "網通概念股誰先吃到 AI 商機？智邦（2345）、明泰、啟碁、中磊業務與獲利比較 - 口袋證券",
+          "sourceUrl": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE02UUo5bm1ad29tWHlQa3BmLXd5ZTJvWVdGWUdPSWhSY1drWUFqVkpsN1RWa1dxS1AwT1VkcVNBb2NxV1dDYXBteS1aUTNjUjVRbkJ4THZqNi1oa0NWRXJjUXQzR3lzdw?oc=5",
+          "sourceName": "口袋證券",
+          "mentionedInNews": true
+        },
+        {
+          "code": "3704",
+          "stage": "📰 新聞點名",
+          "role": "【即時新聞】合勤控(3704)遭列注意股！這「3檔網通概念股」買氣爆棚接棒飆！",
+          "autoAdded": true,
+          "autoKind": "citation",
+          "addedAt": "2026-12-25",
+          "lastCitedAt": "2026-12-25",
+          "sourceTitle": "【即時新聞】合勤控(3704)遭列注意股！這「3檔網通概念股」買氣爆棚接棒飆！ - CMoney投資網誌",
+          "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxONWR5VUJOQ0ZBUlJmaVBaMVlWanFIbEU0cjkyeHVVY0QwUVVPQjZyTUtBcElyRkJacU9URlJjSXZfQ0V1dmotaEVROXRCRU9rckx2WThGUkt0d2VGbGlnUGVJYTljeE1qblNjbW5lRk9UeUJFT0tkVHd3Nm91ZUc0WTFWRzRJSEdhcTVzc2VYeHE?oc=5",
+          "sourceName": "CMoney投資網誌",
+          "mentionedInNews": true
+        }
+      ]
+    },
+    {
       "id": "auto-silicon-wafer",
       "name": "矽晶圓 · 再生晶圓",
       "category": "AI 基礎建設",
@@ -515,24 +506,24 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-23",
-      "lastSeenAt": "2026-12-25",
+      "lastSeenAt": "2026-12-27",
       "hitCount": 3,
       "source": {
-        "title": "台化布局碳化矽晶圓有成 明年陸續通過認證、非紅供應鏈為最大優勢 - 鉅亨網",
-        "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBjRXhtV21odllhRWg0NFpjbEFnWE84VzUxLS14N2xseml4UkxSbFIyYUxEcXlRNDExM3U4MTJRdnJ6V3FNMlF4Z2I1NGNwLXc?oc=5",
-        "sourceName": "鉅亨網"
+        "title": "台化碳化矽晶圓試驗廠首曝 切入非紅供應鏈 2027送客戶驗證 - Yahoo股市",
+        "url": "https://news.google.com/rss/articles/CBMigwNBVV95cUxNNW9xc0drMXUtSW9lcXFUWFNpRFRSZWJpdlpZLWVqUnNxdk5vMk1yYXNxSDRlM2pWajNMLS1uc0VZcHY0ZmxFWGI4eHB4OENUbkRwU096MjdTZEc0TWtfQV9BdDRFNFd1OXFBUXN1Qk5TMUpEWkNyRnBLbWNfUVNRVnBTM0VzVXF6ZWFOSGlncTRtWHhjcEhYTy1QMjJwdVowanBGM2NtbF82UlVTcXBhckpucXFDR1FobmMyYVUwYjdFNFI4U19rWDk2VGh2am84N0VxMENjT3k3RnYtZ2syWC1sV3JCb05mX2J3R1MzNVYydVZ5ME13T1ZERm80ZkphMmRob0ZXNWpRY0ZPV0NXem9RNFQ4SG1RLWJCME1fU3U4U2NGTUR3RGdEbEpwSWRWVGxYREZseHVES2RLNkpoOHdvbnZINklwUXpfMGFsbGt0LV9YdTZUcVBrZlRSMWJFQm9rdlRXeTJEVUpGX05la1JVN3AxUWg5SkU3MFNKT3RGdGs?oc=5",
+        "sourceName": "Yahoo股市"
       },
       "articles": [
-        {
-          "title": "台化布局碳化矽晶圓有成 明年陸續通過認證、非紅供應鏈為最大優勢 - 鉅亨網",
-          "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBjRXhtV21odllhRWg0NFpjbEFnWE84VzUxLS14N2xseml4UkxSbFIyYUxEcXlRNDExM3U4MTJRdnJ6V3FNMlF4Z2I1NGNwLXc?oc=5",
-          "sourceName": "鉅亨網",
-          "date": "2026-12-22"
-        },
         {
           "title": "台化碳化矽晶圓試驗廠首曝 切入非紅供應鏈 2027送客戶驗證 - Yahoo股市",
           "url": "https://news.google.com/rss/articles/CBMigwNBVV95cUxNNW9xc0drMXUtSW9lcXFUWFNpRFRSZWJpdlpZLWVqUnNxdk5vMk1yYXNxSDRlM2pWajNMLS1uc0VZcHY0ZmxFWGI4eHB4OENUbkRwU096MjdTZEc0TWtfQV9BdDRFNFd1OXFBUXN1Qk5TMUpEWkNyRnBLbWNfUVNRVnBTM0VzVXF6ZWFOSGlncTRtWHhjcEhYTy1QMjJwdVowanBGM2NtbF82UlVTcXBhckpucXFDR1FobmMyYVUwYjdFNFI4U19rWDk2VGh2am84N0VxMENjT3k3RnYtZ2syWC1sV3JCb05mX2J3R1MzNVYydVZ5ME13T1ZERm80ZkphMmRob0ZXNWpRY0ZPV0NXem9RNFQ4SG1RLWJCME1fU3U4U2NGTUR3RGdEbEpwSWRWVGxYREZseHVES2RLNkpoOHdvbnZINklwUXpfMGFsbGt0LV9YdTZUcVBrZlRSMWJFQm9rdlRXeTJEVUpGX05la1JVN3AxUWg5SkU3MFNKT3RGdGs?oc=5",
           "sourceName": "Yahoo股市",
+          "date": "2026-12-22"
+        },
+        {
+          "title": "台化布局碳化矽晶圓有成 明年陸續通過認證、非紅供應鏈為最大優勢 - 鉅亨網",
+          "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBjRXhtV21odllhRWg0NFpjbEFnWE84VzUxLS14N2xseml4UkxSbFIyYUxEcXlRNDExM3U4MTJRdnJ6V3FNMlF4Z2I1NGNwLXc?oc=5",
+          "sourceName": "鉅亨網",
           "date": "2026-12-22"
         },
         {
@@ -575,10 +566,10 @@
           "autoAdded": true,
           "autoKind": "pivot",
           "addedAt": "2026-12-23",
-          "lastCitedAt": "2026-12-25",
-          "sourceTitle": "台化布局碳化矽晶圓有成 明年陸續通過認證、非紅供應鏈為最大優勢 - 鉅亨網",
-          "sourceUrl": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBjRXhtV21odllhRWg0NFpjbEFnWE84VzUxLS14N2xseml4UkxSbFIyYUxEcXlRNDExM3U4MTJRdnJ6V3FNMlF4Z2I1NGNwLXc?oc=5",
-          "sourceName": "鉅亨網",
+          "lastCitedAt": "2026-12-27",
+          "sourceTitle": "台化碳化矽晶圓試驗廠首曝 切入非紅供應鏈 2027送客戶驗證 - Yahoo股市",
+          "sourceUrl": "https://news.google.com/rss/articles/CBMigwNBVV95cUxNNW9xc0drMXUtSW9lcXFUWFNpRFRSZWJpdlpZLWVqUnNxdk5vMk1yYXNxSDRlM2pWajNMLS1uc0VZcHY0ZmxFWGI4eHB4OENUbkRwU096MjdTZEc0TWtfQV9BdDRFNFd1OXFBUXN1Qk5TMUpEWkNyRnBLbWNfUVNRVnBTM0VzVXF6ZWFOSGlncTRtWHhjcEhYTy1QMjJwdVowanBGM2NtbF82UlVTcXBhckpucXFDR1FobmMyYVUwYjdFNFI4U19rWDk2VGh2am84N0VxMENjT3k3RnYtZ2syWC1sV3JCb05mX2J3R1MzNVYydVZ5ME13T1ZERm80ZkphMmRob0ZXNWpRY0ZPV0NXem9RNFQ4SG1RLWJCME1fU3U4U2NGTUR3RGdEbEpwSWRWVGxYREZseHVES2RLNkpoOHdvbnZINklwUXpfMGFsbGt0LV9YdTZUcVBrZlRSMWJFQm9rdlRXeTJEVUpGX05la1JVN3AxUWg5SkU3MFNKT3RGdGs?oc=5",
+          "sourceName": "Yahoo股市",
           "mentionedInNews": true
         }
       ]
@@ -592,7 +583,7 @@
       "autoDiscovered": true,
       "discoveryMode": "radar",
       "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-25",
+      "lastSeenAt": "2026-12-27",
       "hitCount": 3,
       "source": {
         "title": "核能概念股有哪些？2027台股10檔、SMR(小型核電)美股與核電商機 - 股股學院",
@@ -644,6 +635,174 @@
           "code": "2308",
           "stage": "資料中心電源",
           "role": "AI 資料中心電源與儲能整合"
+        }
+      ]
+    },
+    {
+      "id": "auto-ai-passive",
+      "name": "AI 被動元件 · MLCC",
+      "category": "AI 基礎建設",
+      "tagline": "高階 AI 伺服器用量倍增與漲價循環：高容 MLCC、鉭電容、電感",
+      "description": "AI 伺服器高電流密度推動高耐壓、高容值 MLCC、鉭質電容與一體成型電感用量倍增，帶動台系被動元件龍頭與上游材料稼動率與報價回升。",
+      "autoDiscovered": true,
+      "discoveryMode": "radar",
+      "discoveredAt": "2026-12-20",
+      "lastSeenAt": "2026-12-27",
+      "hitCount": 1,
+      "source": {
+        "title": "記憶體、被動元件、機器人輪番點火！他問股民「今年抓到哪個題材」 網苦笑：成功抓住高點 - FTNN 新聞網",
+        "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9oSDlma0JsQm9rOEYyN25uRElneE95SEJyTGI0RTVoSVNXY0hJQlhIT0paOEVsOUhyQnNvNGxKS3FaSXduZVdYSVAyaw?oc=5",
+        "sourceName": "FTNN 新聞網"
+      },
+      "articles": [
+        {
+          "title": "記憶體、被動元件、機器人輪番點火！他問股民「今年抓到哪個題材」 網苦笑：成功抓住高點 - FTNN 新聞網",
+          "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9oSDlma0JsQm9rOEYyN25uRElneE95SEJyTGI0RTVoSVNXY0hJQlhIT0paOEVsOUhyQnNvNGxKS3FaSXduZVdYSVAyaw?oc=5",
+          "sourceName": "FTNN 新聞網",
+          "date": "2026-12-25"
+        }
+      ],
+      "members": [
+        {
+          "code": "2327",
+          "stage": "龍頭全品項",
+          "role": "全球前三大 MLCC、鉭電容與電阻龍頭"
+        },
+        {
+          "code": "2492",
+          "stage": "MLCC/電阻",
+          "role": "高壓 MLCC 與晶片電阻"
+        },
+        {
+          "code": "3026",
+          "stage": "MLCC",
+          "role": "高容／車用與利基型 MLCC"
+        },
+        {
+          "code": "2478",
+          "stage": "電阻",
+          "role": "晶片電阻與保護元件"
+        },
+        {
+          "code": "6173",
+          "stage": "上游粉體",
+          "role": "介電陶瓷粉與電感"
+        },
+        {
+          "code": "6284",
+          "stage": "電感",
+          "role": "高頻電感與網通元件"
+        },
+        {
+          "code": "2375",
+          "stage": "鋁電容",
+          "role": "鋁質電解電容與固態電容"
+        }
+      ]
+    },
+    {
+      "id": "auto-probe-card",
+      "name": "探針卡 · 測試介面",
+      "category": "AI 基礎建設",
+      "tagline": "AI 晶片高腳數高功耗測試瓶頸：MEMS 探針卡、測試座與載板",
+      "description": "AI GPU 與 ASIC 晶片面積大、針腳數與測試時間倍增，帶動高階垂直探針卡（VPC）、MEMS 探針卡與高頻測試座（Socket）單價與毛利同步走升。",
+      "autoDiscovered": true,
+      "discoveryMode": "radar",
+      "discoveredAt": "2026-12-20",
+      "lastSeenAt": "2026-12-27",
+      "hitCount": 1,
+      "source": {
+        "title": "探針卡旺矽、穎崴營運創高，股價卻腰斬？雙龍頭法說會完整解析，一次看懂台灣測試介面供應鏈｜產業熱話 - 永豐金證券",
+        "url": "https://news.google.com/rss/articles/CBMihwVBVV95cUxQdkRxTDRHdU5VNldMSFNPanZITFNhNEJUZ0pCbmNFSndOMHNrOTlJOXJMM1d5ODhDSWxmMlZURXJkemNlbER6MnY5NHB2UTFyWGE2VWFQNW50ZFRaUWQwbnBwUWtLLVIxUUJpMEtQS0ltbldfcVJnMUNnLWxpVXZsZHFubjluRTlJTW9wRmlHd196ODNVX1J3bUd3MzMxV3gwRjh5dEhWakltV3dHS2djNlNTTVc4dHhMUVl4WFZmeDBOSkM3NW15SE1XZGhleGFvY2JQUmNIdWcwYUY2a0tnWW9iY2lkQWNJNkJRU2pvRnhpOENlT1F5Q3Z5ZnlEYnZtVzg1bnpBRWRTSEQ0a1VfbE5SbXBFSmU3a3JJcjVUR2l4TXNZM0JiWUctREJEX2FxYVdsaHpEaXBBdVpkZnEtNDh5RDRsa2s4Skt4ZWdVRnF0aXNwUldSN1F1RmpNV1NIbTV6cHJDaTNvajRVVThMNHJDY2RuMFBhbk9JNUNkSjBUbnlQTUF5RXFOUGVOZlZlZGlXc3lUcHpWVjh0bXJEaFVGYjBRM2FVeGpiYzNBLVZHWGQ5dHdtWlRTeEk5RHhDbXVRQlJLRlBsSFpXSmxnWGNLNGpUeGk4RE5pQzgtMmtveE9aSmp6TEJNYjVOQWtnZ1p5bTlYb0h5RndrYUd0SEEzUnRZSkczVGszb2dnVkp0ekxRajVkaWJfeHVxSjNVcFM1TTlEOENHRmwxNUtpSVdqTGVkVGEwOGZadnRndmlPN3V4UkdIaUpmT0VHY1pVemdRdHRWYWtBRzY4NnR2LXNDc3FSZ0szTXYwSzg3bDhDQVFEdkJ1Ukh6dDBUbFMwbk5GUTRyUQ?oc=5",
+        "sourceName": "永豐金證券"
+      },
+      "articles": [
+        {
+          "title": "探針卡旺矽、穎崴營運創高，股價卻腰斬？雙龍頭法說會完整解析，一次看懂台灣測試介面供應鏈｜產業熱話 - 永豐金證券",
+          "url": "https://news.google.com/rss/articles/CBMihwVBVV95cUxQdkRxTDRHdU5VNldMSFNPanZITFNhNEJUZ0pCbmNFSndOMHNrOTlJOXJMM1d5ODhDSWxmMlZURXJkemNlbER6MnY5NHB2UTFyWGE2VWFQNW50ZFRaUWQwbnBwUWtLLVIxUUJpMEtQS0ltbldfcVJnMUNnLWxpVXZsZHFubjluRTlJTW9wRmlHd196ODNVX1J3bUd3MzMxV3gwRjh5dEhWakltV3dHS2djNlNTTVc4dHhMUVl4WFZmeDBOSkM3NW15SE1XZGhleGFvY2JQUmNIdWcwYUY2a0tnWW9iY2lkQWNJNkJRU2pvRnhpOENlT1F5Q3Z5ZnlEYnZtVzg1bnpBRWRTSEQ0a1VfbE5SbXBFSmU3a3JJcjVUR2l4TXNZM0JiWUctREJEX2FxYVdsaHpEaXBBdVpkZnEtNDh5RDRsa2s4Skt4ZWdVRnF0aXNwUldSN1F1RmpNV1NIbTV6cHJDaTNvajRVVThMNHJDY2RuMFBhbk9JNUNkSjBUbnlQTUF5RXFOUGVOZlZlZGlXc3lUcHpWVjh0bXJEaFVGYjBRM2FVeGpiYzNBLVZHWGQ5dHdtWlRTeEk5RHhDbXVRQlJLRlBsSFpXSmxnWGNLNGpUeGk4RE5pQzgtMmtveE9aSmp6TEJNYjVOQWtnZ1p5bTlYb0h5RndrYUd0SEEzUnRZSkczVGszb2dnVkp0ekxRajVkaWJfeHVxSjNVcFM1TTlEOENHRmwxNUtpSVdqTGVkVGEwOGZadnRndmlPN3V4UkdIaUpmT0VHY1pVemdRdHRWYWtBRzY4NnR2LXNDc3FSZ0szTXYwSzg3bDhDQVFEdkJ1Ukh6dDBUbFMwbk5GUTRyUQ?oc=5",
+          "sourceName": "永豐金證券",
+          "date": "2026-12-22"
+        }
+      ],
+      "members": [
+        {
+          "code": "6223",
+          "stage": "探針卡",
+          "role": "全球高階 VPC／MEMS 探針卡龍頭",
+          "mentionedInNews": true
+        },
+        {
+          "code": "6515",
+          "stage": "測試座",
+          "role": "高頻高速 AI 晶片測試座 Socket",
+          "mentionedInNews": true
+        },
+        {
+          "code": "6510",
+          "stage": "探針卡/載板",
+          "role": "先進製程晶圓測試板與探針卡"
+        },
+        {
+          "code": "6683",
+          "stage": "IC測試載板",
+          "role": "高速測試載板與老化測試板"
+        },
+        {
+          "code": "6217",
+          "stage": "探針",
+          "role": "半導體測試探針與高電流連接器"
+        }
+      ]
+    },
+    {
+      "id": "auto-aviation",
+      "name": "航空 · AI 貨運",
+      "category": "生活服務",
+      "tagline": "油價回落疊加 AI 伺服器空運急單與跨境旅運旺季",
+      "description": "AI 伺服器高單價空運急單推升航空貨運運價，加上國際航油回落與客運高載客率，航空股常成震盪盤資金避風港。",
+      "autoDiscovered": true,
+      "discoveryMode": "radar",
+      "discoveredAt": "2026-12-20",
+      "lastSeenAt": "2026-12-27",
+      "hitCount": 1,
+      "source": {
+        "title": "2027普發一萬放大術！回測5次發錢行情、12檔概念股，航空股最有續航力？ - 理財周刊",
+        "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9kZGI3b2w4Unp2T0pfWGhVSmtLUTFzRkI2U2hxaGpReVJsUHNXMFItcTB5dnVaeDFxZGNXdm9zUElySUVZRFFVTm9mV25yejExZGwzNXYwc3REZzgyekQ3U1VUejJZa2pSVTNHXzhJUQ?oc=5",
+        "sourceName": "理財周刊"
+      },
+      "articles": [
+        {
+          "title": "2027普發一萬放大術！回測5次發錢行情、12檔概念股，航空股最有續航力？ - 理財周刊",
+          "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9kZGI3b2w4Unp2T0pfWGhVSmtLUTFzRkI2U2hxaGpReVJsUHNXMFItcTB5dnVaeDFxZGNXdm9zUElySUVZRFFVTm9mV25yejExZGwzNXYwc3REZzgyekQ3U1VUejJZa2pSVTNHXzhJUQ?oc=5",
+          "sourceName": "理財周刊",
+          "date": "2026-12-23"
+        }
+      ],
+      "members": [
+        {
+          "code": "2618",
+          "stage": "客貨運龍頭",
+          "role": "客運與 AI 航空貨運雙引擎"
+        },
+        {
+          "code": "2610",
+          "stage": "客貨運龍頭",
+          "role": "台灣最大航空貨運機隊"
+        },
+        {
+          "code": "2646",
+          "stage": "精品航空",
+          "role": "長程航線擴張與客貨運成長"
+        },
+        {
+          "code": "6757",
+          "stage": "低成本航空",
+          "role": "東北亞高獲利航線"
+        },
+        {
+          "code": "2636",
+          "stage": "承攬物流",
+          "role": "海空運貨代與 AI 伺服器物流"
         }
       ]
     },
@@ -734,134 +893,6 @@
       ]
     },
     {
-      "id": "auto-ai-passive",
-      "name": "AI 被動元件 · MLCC",
-      "category": "AI 基礎建設",
-      "tagline": "高階 AI 伺服器用量倍增與漲價循環：高容 MLCC、鉭電容、電感",
-      "description": "AI 伺服器高電流密度推動高耐壓、高容值 MLCC、鉭質電容與一體成型電感用量倍增，帶動台系被動元件龍頭與上游材料稼動率與報價回升。",
-      "autoDiscovered": true,
-      "discoveryMode": "radar",
-      "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-25",
-      "hitCount": 1,
-      "source": {
-        "title": "記憶體、被動元件、機器人輪番點火！他問股民「今年抓到哪個題材」 網苦笑：成功抓住高點 - FTNN 新聞網",
-        "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9oSDlma0JsQm9rOEYyN25uRElneE95SEJyTGI0RTVoSVNXY0hJQlhIT0paOEVsOUhyQnNvNGxKS3FaSXduZVdYSVAyaw?oc=5",
-        "sourceName": "FTNN 新聞網"
-      },
-      "articles": [
-        {
-          "title": "記憶體、被動元件、機器人輪番點火！他問股民「今年抓到哪個題材」 網苦笑：成功抓住高點 - FTNN 新聞網",
-          "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9oSDlma0JsQm9rOEYyN25uRElneE95SEJyTGI0RTVoSVNXY0hJQlhIT0paOEVsOUhyQnNvNGxKS3FaSXduZVdYSVAyaw?oc=5",
-          "sourceName": "FTNN 新聞網",
-          "date": "2026-12-25"
-        }
-      ],
-      "members": [
-        {
-          "code": "2327",
-          "stage": "龍頭全品項",
-          "role": "全球前三大 MLCC、鉭電容與電阻龍頭"
-        },
-        {
-          "code": "2492",
-          "stage": "MLCC/電阻",
-          "role": "高壓 MLCC 與晶片電阻"
-        },
-        {
-          "code": "3026",
-          "stage": "MLCC",
-          "role": "高容／車用與利基型 MLCC"
-        },
-        {
-          "code": "2478",
-          "stage": "電阻",
-          "role": "晶片電阻與保護元件"
-        },
-        {
-          "code": "6173",
-          "stage": "上游粉體",
-          "role": "介電陶瓷粉與電感"
-        },
-        {
-          "code": "6284",
-          "stage": "電感",
-          "role": "高頻電感與網通元件"
-        },
-        {
-          "code": "2375",
-          "stage": "鋁電容",
-          "role": "鋁質電解電容與固態電容"
-        }
-      ]
-    },
-    {
-      "id": "auto-probe-card",
-      "name": "探針卡 · 測試介面",
-      "category": "AI 基礎建設",
-      "tagline": "AI 晶片高腳數高功耗測試瓶頸：MEMS 探針卡、測試座與載板",
-      "description": "AI GPU 與 ASIC 晶片面積大、針腳數與測試時間倍增，帶動高階垂直探針卡（VPC）、MEMS 探針卡與高頻測試座（Socket）單價與毛利同步走升。",
-      "autoDiscovered": true,
-      "discoveryMode": "radar",
-      "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-24",
-      "hitCount": 3,
-      "source": {
-        "title": "昔日股后穎崴抹去全年漲幅、探針卡三雄全數破底 殺估值還是基本面？",
-        "url": "https://money.udn.com/money/story/5607/9960708",
-        "sourceName": "經濟日報"
-      },
-      "articles": [
-        {
-          "title": "昔日股后穎崴抹去全年漲幅、探針卡三雄全數破底 殺估值還是基本面？",
-          "url": "https://money.udn.com/money/story/5607/9960708",
-          "sourceName": "經濟日報",
-          "date": "2026-12-24"
-        },
-        {
-          "title": "探針卡旺矽、穎崴營運創高，股價卻腰斬？雙龍頭法說會完整解析，一次看懂台灣測試介面供應鏈｜產業熱話 - 永豐金證券",
-          "url": "https://news.google.com/rss/articles/CBMihwVBVV95cUxQdkRxTDRHdU5VNldMSFNPanZITFNhNEJUZ0pCbmNFSndOMHNrOTlJOXJMM1d5ODhDSWxmMlZURXJkemNlbER6MnY5NHB2UTFyWGE2VWFQNW50ZFRaUWQwbnBwUWtLLVIxUUJpMEtQS0ltbldfcVJnMUNnLWxpVXZsZHFubjluRTlJTW9wRmlHd196ODNVX1J3bUd3MzMxV3gwRjh5dEhWakltV3dHS2djNlNTTVc4dHhMUVl4WFZmeDBOSkM3NW15SE1XZGhleGFvY2JQUmNIdWcwYUY2a0tnWW9iY2lkQWNJNkJRU2pvRnhpOENlT1F5Q3Z5ZnlEYnZtVzg1bnpBRWRTSEQ0a1VfbE5SbXBFSmU3a3JJcjVUR2l4TXNZM0JiWUctREJEX2FxYVdsaHpEaXBBdVpkZnEtNDh5RDRsa2s4Skt4ZWdVRnF0aXNwUldSN1F1RmpNV1NIbTV6cHJDaTNvajRVVThMNHJDY2RuMFBhbk9JNUNkSjBUbnlQTUF5RXFOUGVOZlZlZGlXc3lUcHpWVjh0bXJEaFVGYjBRM2FVeGpiYzNBLVZHWGQ5dHdtWlRTeEk5RHhDbXVRQlJLRlBsSFpXSmxnWGNLNGpUeGk4RE5pQzgtMmtveE9aSmp6TEJNYjVOQWtnZ1p5bTlYb0h5RndrYUd0SEEzUnRZSkczVGszb2dnVkp0ekxRajVkaWJfeHVxSjNVcFM1TTlEOENHRmwxNUtpSVdqTGVkVGEwOGZadnRndmlPN3V4UkdIaUpmT0VHY1pVemdRdHRWYWtBRzY4NnR2LXNDc3FSZ0szTXYwSzg3bDhDQVFEdkJ1Ukh6dDBUbFMwbk5GUTRyUQ?oc=5",
-          "sourceName": "永豐金證券",
-          "date": "2026-12-22"
-        },
-        {
-          "title": "《美股主題週報》先進封裝—TSM、AMKR、ONTO",
-          "url": "https://tw.stock.yahoo.com/news/%E7%BE%8E%E8%82%A1%E4%B8%BB%E9%A1%8C%E9%80%B1%E5%A0%B1-%E5%85%88%E9%80%B2%E5%B0%81%E8%A3%9D-tsm-amkr-onto-061400556.html",
-          "sourceName": "Yahoo奇摩股市",
-          "date": "2026-12-21"
-        }
-      ],
-      "members": [
-        {
-          "code": "6223",
-          "stage": "探針卡",
-          "role": "全球高階 VPC／MEMS 探針卡龍頭",
-          "mentionedInNews": true
-        },
-        {
-          "code": "6515",
-          "stage": "測試座",
-          "role": "高頻高速 AI 晶片測試座 Socket",
-          "mentionedInNews": true
-        },
-        {
-          "code": "6510",
-          "stage": "探針卡/載板",
-          "role": "先進製程晶圓測試板與探針卡"
-        },
-        {
-          "code": "6683",
-          "stage": "IC測試載板",
-          "role": "高速測試載板與老化測試板"
-        },
-        {
-          "code": "6217",
-          "stage": "探針",
-          "role": "半導體測試探針與高電流連接器"
-        }
-      ]
-    },
-    {
       "id": "auto-green-power",
       "name": "綠電交易 · 離岸風電",
       "category": "能源與車用",
@@ -932,64 +963,6 @@
           "code": "2409",
           "stage": "🐣 母以子貴",
           "role": "旗下小金雞星耀投控(7916) 布局光儲與智慧能源管理"
-        }
-      ]
-    },
-    {
-      "id": "auto-aviation",
-      "name": "航空 · AI 貨運",
-      "category": "生活服務",
-      "tagline": "油價回落疊加 AI 伺服器空運急單與跨境旅運旺季",
-      "description": "AI 伺服器高單價空運急單推升航空貨運運價，加上國際航油回落與客運高載客率，航空股常成震盪盤資金避風港。",
-      "autoDiscovered": true,
-      "discoveryMode": "radar",
-      "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-24",
-      "hitCount": 2,
-      "source": {
-        "title": "運動推手獎 長榮航空、華航獲金質獎及長期贊助獎",
-        "url": "https://money.udn.com/money/story/5612/9961104",
-        "sourceName": "經濟日報"
-      },
-      "articles": [
-        {
-          "title": "運動推手獎 長榮航空、華航獲金質獎及長期贊助獎",
-          "url": "https://money.udn.com/money/story/5612/9961104",
-          "sourceName": "經濟日報",
-          "date": "2026-12-24"
-        },
-        {
-          "title": "2027普發一萬放大術！回測5次發錢行情、12檔概念股，航空股最有續航力？ - 理財周刊",
-          "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9kZGI3b2w4Unp2T0pfWGhVSmtLUTFzRkI2U2hxaGpReVJsUHNXMFItcTB5dnVaeDFxZGNXdm9zUElySUVZRFFVTm9mV25yejExZGwzNXYwc3REZzgyekQ3U1VUejJZa2pSVTNHXzhJUQ?oc=5",
-          "sourceName": "理財周刊",
-          "date": "2026-12-23"
-        }
-      ],
-      "members": [
-        {
-          "code": "2618",
-          "stage": "客貨運龍頭",
-          "role": "客運與 AI 航空貨運雙引擎"
-        },
-        {
-          "code": "2610",
-          "stage": "客貨運龍頭",
-          "role": "台灣最大航空貨運機隊"
-        },
-        {
-          "code": "2646",
-          "stage": "精品航空",
-          "role": "長程航線擴張與客貨運成長"
-        },
-        {
-          "code": "6757",
-          "stage": "低成本航空",
-          "role": "東北亞高獲利航線"
-        },
-        {
-          "code": "2636",
-          "stage": "承攬物流",
-          "role": "海空運貨代與 AI 伺服器物流"
         }
       ]
     },
@@ -1598,10 +1571,10 @@
         "autoAdded": true,
         "autoKind": "subsidiary",
         "addedAt": "2026-12-24",
-        "lastCitedAt": "2026-12-25",
-        "sourceTitle": "聯發科小金雞達發迎轉機！營收連兩月年增逾5成 光通訊、寬頻雙引擎助攻",
-        "sourceUrl": "https://money.udn.com/money/story/5607/9960604",
-        "sourceName": "經濟日報",
+        "lastCitedAt": "2026-12-27",
+        "sourceTitle": "光通訊營收明年拚暴增200％！這「聯發科小金雞」連2月營收狂飆逾5成 全年EPS估上看23.39元",
+        "sourceUrl": "https://tw.stock.yahoo.com/news/%E5%85%89%E9%80%9A%E8%A8%8A%E7%87%9F%E6%94%B6%E6%98%8E%E5%B9%B4%E6%8B%9A%E6%9A%B4%E5%A2%9E200-%E9%80%99-%E8%81%AF%E7%99%BC%E7%A7%91%E5%B0%8F%E9%87%91%E9%9B%9E-%E9%80%A32%E6%9C%88%E7%87%9F%E6%94%B6%E7%8B%82%E9%A3%86%E9%80%BE5%E6%88%90-%E5%85%A8%E5%B9%B4eps%E4%BC%B0%E4%B8%8A%E7%9C%8B23-021500988.html",
+        "sourceName": "Yahoo奇摩股市",
         "mentionedInNews": true
       },
       {
@@ -1611,7 +1584,7 @@
         "autoAdded": true,
         "autoKind": "pivot",
         "addedAt": "2026-12-23",
-        "lastCitedAt": "2026-12-25",
+        "lastCitedAt": "2026-12-27",
         "sourceTitle": "鼎元卡位AI光通訊明後年營運續揚 光感測元件占比將逼近60%",
         "sourceUrl": "https://news.cnyes.com/news/id/6702782",
         "sourceName": "鉅亨網",
@@ -1624,7 +1597,7 @@
         "autoAdded": true,
         "autoKind": "pivot",
         "addedAt": "2026-12-22",
-        "lastCitedAt": "2026-12-25",
+        "lastCitedAt": "2026-12-27",
         "sourceTitle": "焦點股：光通訊業務＋轉型見效，正文(4906)股價漲停叩關季線 - 富聯網",
         "sourceUrl": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPMHM0THItMEpHaW9nbFNDcnBjM1BpbVo4YzJHWHVnQVZJNUF5UWxDcWtZTUFBVkJRMU5BblJhaGN5SGVjZmpJWmJEUGlCZV9LRnQyazFnblNCanRjclY2ZXg3SUJhdEJ6OXRkczNqZW8zWGhNY1dvUnBadGZubGFYZmREMWU0cUhQ?oc=5",
         "sourceName": "富聯網",
@@ -1764,7 +1737,7 @@
         "autoAdded": true,
         "autoKind": "pivot",
         "addedAt": "2026-12-25",
-        "lastCitedAt": "2026-12-25",
+        "lastCitedAt": "2026-12-27",
         "sourceTitle": "迅杰跨足無人機告捷 奪日本委託設計開發案 - 信吉衛視+",
         "sourceUrl": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBaVXhNQ002WGdvVmJ6d29NNnV0ZWtMcmpyWm1RWFZYdnVLcmxwTVI2TXJmLUpVdmNnUzR3STlrZDlzcVhCQV9lRVpOSUhZLU1V?oc=5",
         "sourceName": "信吉衛視+",
@@ -1844,7 +1817,7 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-25",
+        "lastCitedAt": "2026-12-27",
         "sourceTitle": "華碩品牌價值33.6億美元13度奪台灣最佳國際品牌 四大事業群發力搶攻實體AI與伺服器商機",
         "sourceUrl": "https://news.cnyes.com/news/id/6702545",
         "sourceName": "鉅亨網",
@@ -1911,7 +1884,7 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-22",
-        "lastCitedAt": "2026-12-25",
+        "lastCitedAt": "2026-12-27",
         "sourceTitle": "【最新消息】研華、其陽、凌華領漲！工業電腦10檔概念股同步走強 - CMoney投資網誌",
         "sourceUrl": "https://news.google.com/rss/articles/CBMifkFVX3lxTE80UVVrLVhsQXlaY1lyRGpWcWpwTmVwQ19qZzEtZktwcHpSNjcxMFRMSHI3cVBNU3FxR0xGVTRIRFhEQVhPMU1tQUxJZDZINFlYek1kZ0M3akVmWUpwYVJzdjh3R19JZ0dldGZydmxWNE16OHZqbTJ3Y2V6dnBJQQ?oc=5",
         "sourceName": "CMoney投資網誌",
@@ -1978,7 +1951,7 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-22",
-        "lastCitedAt": "2026-12-25",
+        "lastCitedAt": "2026-12-27",
         "sourceTitle": "PQC換機潮來襲 單價飆升150% 立端、新漢搶商機 台股9大受惠股一次看 - Yahoo新聞",
         "sourceUrl": "https://news.google.com/rss/articles/CBMi6gJBVV95cUxQSlpyaTlDMXBubF9EaW5rUmF6VHVmX0xUdGJkd2xRWGdYaXpfdHMyLUhCb0tQZXJVSlFTaElxR3NNWVhzd0ZBNHo4N3JfYW5WRmE3bGY4SlBVNk5CSDhhZkVXZFppRUZxTUpnWlFpblY1V3BISUI2NF9IMVJCdWtPM0RxeWpzbHVWR2cybTNHME9xOHZodXpUV29ueDJsU0dpVDFOaG9wdHRNZl94UktWckx6UGE3b3RzYVMzVXFuS21HZGJKWlhhYWkwS2RYMWdab3ZSaDFiNGNteEs3VmlLMGx1MnNfVy0taWlHNGlHRUFZT09ZRnhHTEp6dE5jcE1yMlhvb1daWU9wUFJlM2RXc0ZtRUJMT3I1QW5DZ2xQZHF1bEZPY2FYMVJ5dlRsbGhWUkM1Q3hrVTZuNUphbGhuQWVabnIxc2N4c2FyLVlrT3JwSGJ1WDk5VXYzQTFiUUlvRmpnYmt2cERzdw?oc=5",
         "sourceName": "Yahoo新聞",
@@ -2006,7 +1979,7 @@
         "autoAdded": true,
         "autoKind": "pivot",
         "addedAt": "2026-12-23",
-        "lastCitedAt": "2026-12-25",
+        "lastCitedAt": "2026-12-27",
         "sourceTitle": "【即時新聞】中保科攜手中華資安搶攻百億數位保全商機，轉型最強資安股！ - CMoney投資網誌",
         "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOckZTaHhRZ21zcnIzMWRySDA4LVQwZGJMYlpuV2M0XzJKVDBNNG0zNVhLNnh3X3JEMWptYUduMjcxb0JiU2p5QUpaTzgwWHdNUTlweVVGVlZES2tDQ21BeXI1aWRkTXVpbkZLZE1DMFdoTTlpQ3dacW5SWDUzRG9INzRsSE12QzR3ajFkeVJPem0?oc=5",
         "sourceName": "CMoney投資網誌",
@@ -2019,7 +1992,7 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-22",
-        "lastCitedAt": "2026-12-25",
+        "lastCitedAt": "2026-12-27",
         "sourceTitle": "台股大漲逾千點僅2檔千金股漲停！力旺秀資安實力、外資喊4,100元 - 經濟日報",
         "sourceUrl": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE80T1FvYjJFazJuckJpZjdPbTN0MGNGa0hHRG9TZGRxNS03SHJPcUpRWWZISXNWN2FxWkprempaT3plN3FITThmbFFYQzRlSGRvUUQxVzgwRng4Z9IBX0FVX3lxTFB2ZEJ4aXBpVkZhQ09KZTlGNnlleTBQRkxsa3hmc2xIUF90Z2kxZS1NV2IzUV9nampmRUdpam1kVjdDMDZ4VGoycWxSbjBsMThVRXBjVUxiTkY3UklZT1Yw?oc=5",
         "sourceName": "經濟日報",
@@ -2385,74 +2358,66 @@
     {
       "id": "robot",
       "name": "機器人 · 實體 AI",
-      "hits": 49,
-      "latestTitle": "瞄準日本餐飲缺工 致伸攜手鴻海打造45公分走道送餐機器人",
-      "latestUrl": "https://tw.stock.yahoo.com/news/%E7%9E%84%E6%BA%96%E6%97%A5%E6%9C%AC%E9%A4%90%E9%A3%B2%E7%BC%BA%E5%B7%A5-%E8%87%B4%E4%BC%B8%E6%94%9C%E6%89%8B%E9%B4%BB%E6%B5%B7%E6%89%93%E9%80%A045%E5%85%AC%E5%88%86%E8%B5%B0%E9%81%93%E9%80%81%E9%A4%90%E6%A9%9F%E5%99%A8%E4%BA%BA-092911826.html",
-      "latestDate": "2026-12-25"
+      "hits": 50,
+      "latestTitle": "全球機器人邁入商業化時代 和大、上銀、直得等出貨可望放量",
+      "latestUrl": "https://money.udn.com/money/story/5612/9964000",
+      "latestDate": "2026-12-27"
     },
     {
       "id": "cybersecurity",
       "name": "資安",
-      "hits": 46,
-      "latestTitle": "〈熱門股〉奧義賽博-KY創樂搭資安順風車 周漲幅逾4成",
-      "latestUrl": "https://news.cnyes.com/news/id/6704500",
-      "latestDate": "2026-12-25"
+      "hits": 42,
+      "latestTitle": "台股跌幅1.03%興櫃逆勢噴！「這檔資安黑馬」週漲幅衝140%量價齊揚登股王 圓方科技、鴻璟科技緊追其後",
+      "latestUrl": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E8%B7%8C%E5%B9%851-03-%E8%88%88%E6%AB%83%E9%80%86%E5%8B%A2%E5%99%B4-%E9%80%99%E6%AA%94%E8%B3%87%E5%AE%89%E9%BB%91%E9%A6%AC-%E9%80%B1%E6%BC%B2%E5%B9%85%E8%A1%9D140-033000154.html",
+      "latestDate": "2026-12-26"
     },
     {
       "id": "quantum",
       "name": "量子 · 後量子密碼",
-      "hits": 27,
+      "hits": 22,
       "latestTitle": "AI網攻一年激增56%！專家估2027成抗量子加密投資元年",
       "latestUrl": "https://news.cnyes.com/news/id/6702096",
       "latestDate": "2026-12-25"
     },
     {
+      "id": "optical-communication",
+      "name": "光通訊",
+      "hits": 10,
+      "latestTitle": "光通訊營收明年拚暴增200％！這「聯發科小金雞」連2月營收狂飆逾5成 全年EPS估上看23.39元",
+      "latestUrl": "https://tw.stock.yahoo.com/news/%E5%85%89%E9%80%9A%E8%A8%8A%E7%87%9F%E6%94%B6%E6%98%8E%E5%B9%B4%E6%8B%9A%E6%9A%B4%E5%A2%9E200-%E9%80%99-%E8%81%AF%E7%99%BC%E7%A7%91%E5%B0%8F%E9%87%91%E9%9B%9E-%E9%80%A32%E6%9C%88%E7%87%9F%E6%94%B6%E7%8B%82%E9%A3%86%E9%80%BE5%E6%88%90-%E5%85%A8%E5%B9%B4eps%E4%BC%B0%E4%B8%8A%E7%9C%8B23-021500988.html",
+      "latestDate": "2026-12-26"
+    },
+    {
       "id": "leo-satellite",
       "name": "低軌衛星",
-      "hits": 14,
+      "hits": 10,
       "latestTitle": "行情賺飽還是套山頂？台股題材從低軌衛星紅到資安 網盤點今年9大夯族群 - FTNN 新聞網",
       "latestUrl": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1UREdSc25ZNHBGSGJGcC0zek1pYW1LSmREajJCSVJsZXlGQ3l1Ykd5eElNcl85eDZjVnpDTi12S3J3b01wWUxIc3p1MA?oc=5",
       "latestDate": "2026-12-25"
     },
     {
-      "id": "optical-communication",
-      "name": "光通訊",
-      "hits": 8,
-      "latestTitle": "美中晶片戰燒向光通訊！？威爾1,150億美元收購案恐遭中國拖延 券商估成交率僅55%",
-      "latestUrl": "https://news.cnyes.com/news/id/6703401",
-      "latestDate": "2026-12-24"
-    },
-    {
       "id": "asic-ip",
       "name": "ASIC · 矽智財 IP",
-      "hits": 8,
-      "latestTitle": "就市論勢／ASIC、低軌衛星族群 獲利成長具潛力",
-      "latestUrl": "https://money.udn.com/money/story/5607/9961127",
-      "latestDate": "2026-12-24"
+      "hits": 9,
+      "latestTitle": "2027台股》AI需求太強反成隱憂？法人揭4大關卡 ASIC出貨估增8成",
+      "latestUrl": "https://tw.news.yahoo.com/2027%E5%8F%B0%E8%82%A1-ai%E9%9C%80%E6%B1%82%E5%A4%AA%E5%BC%B7%E5%8F%8D%E6%88%90%E9%9A%B1%E6%86%82-%E6%B3%95%E4%BA%BA%E6%8F%AD4%E5%A4%A7%E9%97%9C%E5%8D%A1-asic%E5%87%BA%E8%B2%A8%E4%BC%B0%E5%A2%9E8%E6%88%90-065936384.html",
+      "latestDate": "2026-12-26"
     },
     {
       "id": "drone",
       "name": "無人機 · 軍工",
+      "hits": 8,
+      "latestTitle": "國家隊成形！無人機產值3年翻4倍 龔明鑫揭5年砸逾440億元採購5萬架",
+      "latestUrl": "https://news.cnyes.com/news/id/6705389",
+      "latestDate": "2026-12-26"
+    },
+    {
+      "id": "ai-server",
+      "name": "AI 伺服器",
       "hits": 6,
-      "latestTitle": "迅杰本業虧不停！下一步押寶無人機 - 民視財經網",
-      "latestUrl": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE40eEFpT3RRRGUyZlN4eW1CRHl3RXJXWE5tRUlBelF0NUJtYUVoWlZCNE8xaFdQYW5RbVE2SUZka3F6TlBKR3pBYlFJMzFCVEFwVlhuUFdCNGMxSWR2dDZ6YnRBcXk5Zw?oc=5",
-      "latestDate": "2026-12-24"
-    },
-    {
-      "id": "advanced-packaging",
-      "name": "先進封裝 · CoWoS",
-      "hits": 4,
-      "latestTitle": "整理包／台積電供應鏈全解析！護國神山受惠股...先進製程 CoWoS、CoPoS 十大產業鏈一次看 - 經濟日報",
-      "latestUrl": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9ZLVp5RjlPenFrcTRSSnFmem04R1h0SVZPSzhaVjdZVkJ1UG5WMWl5Tm5Gc2J6Wjlia0g0R3NQa2JkekdsUnRudWNwQWtHcGRpaDNleE5iNEJNc3o4?oc=5",
-      "latestDate": "2026-12-24"
-    },
-    {
-      "id": "edge-ai",
-      "name": "邊緣 AI",
-      "hits": 4,
-      "latestTitle": "卡位PQC換機潮！這檔網安設備升級、邊緣AI助攻 2027年營收拚雙位數成長",
-      "latestUrl": "https://money.udn.com/money/story/5607/9960625",
-      "latestDate": "2026-12-24"
+      "latestTitle": "出口管制掀逆風 技嘉喊明年仍高度成長 華碩AI伺服器訂單續增",
+      "latestUrl": "https://news.cnyes.com/news/id/6704491",
+      "latestDate": "2026-12-26"
     },
     {
       "id": "silicon-photonics",
@@ -2461,9 +2426,35 @@
       "latestTitle": "【12/22 產業即時新聞】電子中游-通訊設備族群大漲5.56%，光通訊與CPO題材點火，買盤湧現全面走高 - CMoney投資網誌",
       "latestUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNX2tsYkpIZUV4aVAtYnlpcVZjUGQ4em1sMWJzc0p0NFRMd1pDMjNPZkwxa0Z2MnlMVVBQR2NMTDM2RGl6WEx4NEx1VDdGSlp1UFBkOVdGSDh3U2tPUVZtcjB5cW41Z2hqMnlDamwwQlZXbElNc0pIUGV6ODlxR2ZDVXJlYW1JSWR3UnROal9R?oc=5",
       "latestDate": "2026-12-22"
+    },
+    {
+      "id": "advanced-packaging",
+      "name": "先進封裝 · CoWoS",
+      "hits": 3,
+      "latestTitle": "整理包／台積電供應鏈全解析！護國神山受惠股...先進製程 CoWoS、CoPoS 十大產業鏈一次看 - 經濟日報",
+      "latestUrl": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9ZLVp5RjlPenFrcTRSSnFmem04R1h0SVZPSzhaVjdZVkJ1UG5WMWl5Tm5Gc2J6Wjlia0g0R3NQa2JkekdsUnRudWNwQWtHcGRpaDNleE5iNEJNc3o4?oc=5",
+      "latestDate": "2026-12-25"
     }
   ],
   "scan_history": [
+    {
+      "date": "2026-12-27",
+      "ranAt": "2026-12-27T01:48:36+08:00",
+      "articles": 582,
+      "added": [],
+      "updated": [
+        "AI 被動元件 · MLCC",
+        "高階 CCL · Low-DK 玻纖布",
+        "探針卡 · 測試介面",
+        "Wi-Fi 7 · 6G 網通",
+        "第三代半導體 · SiC/GaN",
+        "AI 軟體 · Agentic AI",
+        "矽晶圓 · 再生晶圓",
+        "核能 · SMR AI 電力",
+        "航空 · AI 貨運"
+      ],
+      "membersAdded": []
+    },
     {
       "date": "2026-12-25",
       "ranAt": "2026-12-25T23:55:25+08:00",

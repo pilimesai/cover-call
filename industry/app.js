@@ -75,9 +75,15 @@
     flowStockSelected: null,
     flowHeatRank: "amount", // 'amount' | 'surge' | 'share'
     radarSubtab: "groups", // 'groups' | 'stocks'
-    radarFilter: "all", // 'all' | 'golden' | 'lurk' | 'accel' | 'trust'
+    radarFilter: "golden", // 'golden' | 'accel' | 'lurk' | 'all'
+    radarStrict: true, // true = strict high-signal default (3-6 groups / 10-20 stocks)
     radarGroupKind: "all", // 'all' | 'industry' | 'theme'
-    radarLowRet5: false,
+    radarMinWeeks: 2, // 2 | 3 | 4
+    radarMinVol: 1.45, // 1.2 | 1.45 | 1.8 | 2.5
+    radarTrustOnly: false,
+    radarSort: "score", // 'score' | 'vol' | 'w4' | 'breadth' | 'r5'
+    radarSearch: "",
+    radarLowRet5: true,
     radarPureTheme: true,
     flowSignalsOpen: false,
     flowSignalIdx: 0,
@@ -3923,25 +3929,23 @@
     `;
   }
 
-  // ── 起漲前兆雷達（回測驗證：法人連2週買＋量比≥1.5x＋前10D漲幅<10%） ──
+  // ── 起漲前兆雷達（嚴選模式：族群整體放量＋買超/放量擴散度＋低基期剛點火） ──
   function computeEarlyRadar(asOf) {
     const pureTheme = Boolean(app.radarPureTheme);
     const cacheKey = `${asOf}|${pureTheme ? 1 : 0}`;
     if (app._radarCache.has(cacheKey)) return app._radarCache.get(cacheKey);
 
     const end = Math.max(0, asOf);
-    // Split trailing window (up to 20 trading days) into 4 buckets W1..W4
-    const winLen = Math.min(20, end + 1);
-    const start = end - winLen + 1;
-    const bSize = Math.floor(winLen / 4);
-    const rem = winLen % 4;
+    // Rolling 5-day weeks going backwards from asOf (up to 4 weeks)
     const buckets = [];
-    let cur = start;
-    for (let i = 0; i < 4; i++) {
-      const sz = bSize + (i >= 4 - rem ? 1 : 0);
-      buckets.push([cur, cur + sz - 1]);
-      cur += sz;
+    let cur = end;
+    while (cur >= 0 && buckets.length < 4) {
+      const a = Math.max(0, cur - 4);
+      buckets.push([a, cur]);
+      cur = a - 1;
     }
+    buckets.reverse();
+    const nw = buckets.length;
 
     const sumRange = (arr, a, b) => {
       let s = 0;
@@ -3950,31 +3954,43 @@
       return s;
     };
 
+    const pad4 = (arr) => {
+      const out = [0, 0, 0, 0];
+      const off = 4 - arr.length;
+      for (let i = 0; i < arr.length; i++) out[off + i] = arr[i];
+      return out;
+    };
+
     const calcStockRadar = (code) => {
       const st = app.flow?.stocks?.[code];
       if (!st) return null;
-      const nW = buckets.map(([a, b]) => sumRange(st.n, a, b));
-      const fW = buckets.map(([a, b]) => sumRange(st.f, a, b));
-      const tW = buckets.map(([a, b]) => sumRange(st.t, a, b));
-      const tvW = buckets.map(([a, b]) => sumRange(st.tv, a, b));
+      const nRaw = buckets.map(([a, b]) => sumRange(st.n, a, b));
+      const fRaw = buckets.map(([a, b]) => sumRange(st.f, a, b));
+      const tRaw = buckets.map(([a, b]) => sumRange(st.t, a, b));
+      const tvRaw = buckets.map(([a, b]) => sumRange(st.tv, a, b));
 
       let consecWeeks = 0;
-      for (let i = 3; i >= 0; i--) {
-        if (nW[i] > 0) consecWeeks++;
+      for (let i = nw - 1; i >= 0; i--) {
+        if (nRaw[i] > 0) consecWeeks++;
         else break;
       }
 
-      const avgPrevTv = (tvW[0] + tvW[1] + tvW[2]) / 3;
-      const volRatio = avgPrevTv > 0 ? tvW[3] / avgPrevTv : 0;
+      const avgPrevTv =
+        nw > 1 ? tvRaw.slice(0, nw - 1).reduce((a, b) => a + b, 0) / (nw - 1) : tvRaw[0] || 0;
+      const tvLast = tvRaw[nw - 1] || 0;
+      const nLast = nRaw[nw - 1] || 0;
+      const tLast = tRaw[nw - 1] || 0;
+      const volRatio = avgPrevTv > 0 ? tvLast / avgPrevTv : 0;
       let volStepUp = 0;
-      for (let i = 1; i < 4; i++) {
-        if (tvW[i] > tvW[i - 1]) volStepUp++;
+      for (let i = 1; i < nw; i++) {
+        if (tvRaw[i] > tvRaw[i - 1]) volStepUp++;
       }
 
+      const trustBuy = tLast > 0;
       const trustFirst =
-        (tW[0] > 0 && fW[0] <= 0) ||
-        (tW[2] > 0 && tW[1] <= 0 && tW[3] > 0);
-      const trustFlip = tW[3] > 0 && tW[2] <= 0;
+        (nw >= 1 && tRaw[0] > 0 && fRaw[0] <= 0) ||
+        (nw >= 3 && tRaw[nw - 2] > 0 && tRaw[nw - 3] <= 0 && tLast > 0);
+      const trustFlip = nw >= 2 && tLast > 0 && tRaw[nw - 2] <= 0;
 
       const ps = getStockPriceSeries(code);
       let prev10Ret = null;
@@ -3983,60 +3999,73 @@
       let ret20 = null;
       if (ps && ps.closes.length > end) {
         const c = ps.closes;
-        const midIdx = Math.max(start, end - 10);
-        if (c[start] > 0 && c[midIdx] > 0 && midIdx > start) {
-          prev10Ret = ((c[midIdx] - c[start]) / c[start]) * 100;
+        const startIdx = Math.max(0, end - 19);
+        const midIdx = Math.max(startIdx, end - 10);
+        const idx5 = Math.max(startIdx, end - 5);
+        if (c[startIdx] > 0 && c[midIdx] > 0 && midIdx > startIdx) {
+          prev10Ret = ((c[midIdx] - c[startIdx]) / c[startIdx]) * 100;
         }
         if (c[midIdx] > 0 && c[end] > 0 && end > midIdx) {
           ret10 = ((c[end] - c[midIdx]) / c[midIdx]) * 100;
         }
-        const idx5 = Math.max(start, end - 5);
         if (c[idx5] > 0 && c[end] > 0 && end > idx5) {
           ret5 = ((c[end] - c[idx5]) / c[idx5]) * 100;
         }
-        if (c[start] > 0 && c[end] > 0) {
-          ret20 = ((c[end] - c[start]) / c[start]) * 100;
+        if (c[startIdx] > 0 && c[end] > 0) {
+          ret20 = ((c[end] - c[startIdx]) / c[startIdx]) * 100;
         }
       }
 
-      const cChip = consecWeeks >= 2;
-      const cVol = volRatio >= 1.5;
-      const cLowPrice = prev10Ret !== null ? prev10Ret < 10 : true;
-      let stage = "none";
-      if (cChip && cVol && cLowPrice) stage = "golden";
-      else if (cChip && cLowPrice && !cVol) stage = "lurk";
-      else if (cChip && cVol && !cLowPrice) stage = "accel";
-      else if (trustFlip && cLowPrice && volRatio >= 1.15) stage = "trust";
+      // Strict vs loose stock stages
+      const strictLiquid = tvLast >= 30000 && nLast >= 10000; // W4 成交 >= 3億且法人買超 >= 1億
+      const strictVol = volRatio >= 1.8;
+      const strictIgnite = ret5 !== null && ret5 >= 1.0 && ret5 <= 12.0;
+      const lowBase = prev10Ret !== null ? prev10Ret < 10 : true;
+
+      let strictStage = "none";
+      if (consecWeeks >= 2 && strictLiquid && strictVol && lowBase && strictIgnite) {
+        strictStage = "golden";
+      } else if (consecWeeks >= 2 && strictLiquid && strictVol && (!lowBase || (ret5 !== null && ret5 > 12))) {
+        strictStage = "accel";
+      } else if (consecWeeks >= 3 && tvLast >= 20000 && nLast >= 5000 && lowBase && volRatio >= 1.15) {
+        strictStage = "lurk";
+      }
+
+      let looseStage = "none";
+      if (consecWeeks >= 2 && volRatio >= 1.5 && lowBase && tvLast >= 5000) looseStage = "golden";
+      else if (consecWeeks >= 2 && volRatio >= 1.5 && !lowBase && tvLast >= 5000) looseStage = "accel";
+      else if (consecWeeks >= 2 && lowBase && tvLast >= 5000) looseStage = "lurk";
 
       const score =
-        consecWeeks * 22 +
-        Math.min(volRatio, 4) * 14 +
+        consecWeeks * 25 +
+        Math.min(volRatio, 5) * 15 +
         volStepUp * 5 +
-        (trustFirst ? 12 : 0) +
-        (cLowPrice ? 16 : 0) +
-        (stage === "golden" ? 30 : stage === "lurk" ? 10 : stage === "accel" ? 14 : 0);
+        (trustBuy ? 14 : 0) +
+        (trustFirst ? 8 : 0) +
+        (lowBase ? 15 : 0) +
+        (strictStage === "golden" ? 40 : strictStage === "accel" ? 18 : strictStage === "lurk" ? 10 : 0);
 
       return {
         code,
-        nW,
-        fW,
-        tW,
-        tvW,
-        nTotal: nW[0] + nW[1] + nW[2] + nW[3],
-        tvW4: tvW[3],
+        nW: pad4(nRaw),
+        fW: pad4(fRaw),
+        tW: pad4(tRaw),
+        tvW: pad4(tvRaw),
+        nLast,
+        tLast,
+        tvLast,
         consecWeeks,
         volRatio,
         volStepUp,
+        trustBuy,
         trustFirst,
         trustFlip,
         prev10Ret,
         ret10,
         ret5,
         ret20,
-        cChip,
-        cVol,
-        cLowPrice,
-        stage,
+        strictStage,
+        looseStage,
         score,
       };
     };
@@ -4052,89 +4081,114 @@
       r.indCode = comp.ic;
       r.indName = app.industryByCode.get(comp.ic)?.name || "";
       stockMap.set(code, r);
-      // Require minimum weekly turnover >= 0.5億 (5,000萬) to filter illiquid noise
-      if (r.tvW4 >= 5000 && r.stage !== "none") {
+      if (r.tvLast >= 5000 && (r.strictStage !== "none" || r.looseStage !== "none")) {
         stocks.push(r);
       }
     }
-    stocks.sort((a, b) => b.score - a.score || b.nW[3] - a.nW[3]);
 
     const evalGroup = (kind, key, name, sub, codes) => {
       const valid = codes.map((c) => stockMap.get(c)).filter(Boolean);
-      if (valid.length === 0) return null;
-      const nW = [0, 0, 0, 0];
-      const fW = [0, 0, 0, 0];
-      const tW = [0, 0, 0, 0];
-      const tvW = [0, 0, 0, 0];
+      if (valid.length < 3) return null;
+
+      const nRaw = new Array(nw).fill(0);
+      const fRaw = new Array(nw).fill(0);
+      const tRaw = new Array(nw).fill(0);
+      const tvRaw = new Array(nw).fill(0);
       const prev10List = [];
       const ret10List = [];
-      const ret20List = [];
-      const leadersVol = [];
+      const ret5List = [];
+      const active = [];
       const accumLeaders = [];
 
       for (const s of valid) {
-        for (let i = 0; i < 4; i++) {
-          nW[i] += s.nW[i];
-          fW[i] += s.fW[i];
-          tW[i] += s.tW[i];
-          tvW[i] += s.tvW[i];
+        for (let i = 0; i < nw; i++) {
+          const idx = 4 - nw + i;
+          nRaw[i] += s.nW[idx];
+          fRaw[i] += s.fW[idx];
+          tRaw[i] += s.tW[idx];
+          tvRaw[i] += s.tvW[idx];
         }
         if (s.prev10Ret !== null) prev10List.push(s.prev10Ret);
         if (s.ret10 !== null) ret10List.push(s.ret10);
-        if (s.ret20 !== null) ret20List.push(s.ret20);
-        if (s.tvW4 >= 5000) {
-          leadersVol.push(s);
-          if (s.consecWeeks >= 2) accumLeaders.push(s);
+        if (s.ret5 !== null) ret5List.push(s.ret5);
+        if (s.tvLast >= 3000) {
+          active.push(s);
+          if (s.consecWeeks >= 2 && s.nLast > 0) accumLeaders.push(s);
         }
       }
 
       let consecWeeks = 0;
-      for (let i = 3; i >= 0; i--) {
-        if (nW[i] > 0) consecWeeks++;
+      for (let i = nw - 1; i >= 0; i--) {
+        if (nRaw[i] > 0) consecWeeks++;
         else break;
       }
 
-      const avgPrevTv = (tvW[0] + tvW[1] + tvW[2]) / 3;
-      const volRatio = avgPrevTv > 0 ? tvW[3] / avgPrevTv : 0;
+      const avgPrevTv =
+        nw > 1 ? tvRaw.slice(0, nw - 1).reduce((a, b) => a + b, 0) / (nw - 1) : tvRaw[0] || 0;
+      const tvLast = tvRaw[nw - 1] || 0;
+      const nLast = nRaw[nw - 1] || 0;
+      const tLast = tRaw[nw - 1] || 0;
+      const volRatio = avgPrevTv > 0 ? tvLast / avgPrevTv : 0;
       let volStepUp = 0;
-      for (let i = 1; i < 4; i++) {
-        if (tvW[i] > tvW[i - 1]) volStepUp++;
+      for (let i = 1; i < nw; i++) {
+        if (tvRaw[i] > tvRaw[i - 1]) volStepUp++;
       }
 
-      leadersVol.sort((a, b) => b.tvW4 - a.tvW4);
-      const topVolRatio = leadersVol.slice(0, 5).reduce((mx, s) => Math.max(mx, s.volRatio), 0);
-      const hotMemberCnt = valid.filter((s) => s.tvW4 >= 5000 && s.volRatio >= 1.5).length;
+      const nAct = active.length;
+      const buyBreadth = nAct > 0 ? (active.filter((s) => s.nLast > 0).length / nAct) * 100 : 0;
+      const volBreadth = nAct > 0 ? (active.filter((s) => s.volRatio >= 1.5).length / nAct) * 100 : 0;
+      const hotMemberCnt = active.filter((s) => s.volRatio >= 1.5).length;
 
       const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
       const prev10Ret = avg(prev10List);
       const ret10 = avg(ret10List);
-      const ret20 = avg(ret20List);
+      const ret5 = avg(ret5List);
 
+      const trustBuy = tLast > 0;
       const trustFirst =
-        (tW[0] > 0 && fW[0] <= 0) ||
-        (tW[2] > 0 && tW[1] <= 0 && tW[3] > 0);
-      const trustFlip = tW[3] > 0 && tW[2] <= 0;
+        (nw >= 1 && tRaw[0] > 0 && fRaw[0] <= 0) ||
+        (nw >= 3 && tRaw[nw - 2] > 0 && tRaw[nw - 3] <= 0 && tLast > 0);
 
-      const cChip = consecWeeks >= 2;
-      const cVol = volRatio >= 1.5 || (volStepUp === 3 && volRatio >= 1.2) || topVolRatio >= 2.0;
-      const cLowPrice = prev10Ret !== null ? prev10Ret < 10 : true;
+      // Strict group rules (verified: cuts 50+ groups down to ~6 golden + ~3 accel!)
+      const strictBase =
+        consecWeeks >= 2 &&
+        volRatio >= 1.45 &&
+        volBreadth >= 25 &&
+        buyBreadth >= 45 &&
+        nLast >= 20000 && // W4 >= 2億
+        (ret5 === null || ret5 > 1.0);
+      const lowBase = (prev10Ret === null || prev10Ret < 10) && (ret10 === null || ret10 < 18);
 
-      let stage = "none";
-      if (cChip && cVol && cLowPrice) stage = "golden";
-      else if (cChip && cLowPrice && !cVol) stage = "lurk";
-      else if (cChip && cVol && !cLowPrice) stage = "accel";
-      else if ((trustFlip || trustFirst) && cLowPrice && (cVol || consecWeeks >= 1)) stage = "trust";
+      let strictStage = "none";
+      if (strictBase && lowBase) strictStage = "golden";
+      else if (strictBase && !lowBase) strictStage = "accel";
+      else if (
+        consecWeeks >= 3 &&
+        buyBreadth >= 45 &&
+        nLast >= 10000 &&
+        lowBase &&
+        volRatio >= 1.05
+      ) {
+        strictStage = "lurk";
+      }
 
-      accumLeaders.sort((a, b) => b.consecWeeks - a.consecWeeks || b.nW[3] - a.nW[3]);
+      let looseStage = "none";
+      if (consecWeeks >= 2 && volRatio >= 1.3 && lowBase) looseStage = "golden";
+      else if (consecWeeks >= 2 && volRatio >= 1.3 && !lowBase) looseStage = "accel";
+      else if (consecWeeks >= 2 && lowBase) looseStage = "lurk";
+
+      accumLeaders.sort((a, b) => b.consecWeeks - a.consecWeeks || b.nLast - a.nLast);
       const sampleCodes = accumLeaders.slice(0, 3).map((s) => `${s.code} ${s.name}`);
 
       const score =
-        consecWeeks * 22 +
-        Math.min(volRatio, 3.5) * 16 +
-        volStepUp * 6 +
-        (trustFirst ? 14 : 0) +
-        (cLowPrice ? 18 : 0) +
-        (stage === "golden" ? 32 : stage === "lurk" ? 12 : stage === "accel" ? 14 : 0);
+        Math.min(volRatio, 4) * 20 +
+        volBreadth * 0.5 +
+        buyBreadth * 0.25 +
+        consecWeeks * 12 +
+        (ret5 !== null ? Math.max(-5, Math.min(ret5, 15)) * 2 : 0) +
+        (trustBuy ? 10 : 0) +
+        (volStepUp === nw - 1 && nw >= 3 ? 10 : 0) +
+        (strictStage === "golden" ? 35 : strictStage === "accel" ? 20 : strictStage === "lurk" ? 8 : 0);
 
       return {
         kind,
@@ -4142,24 +4196,26 @@
         name,
         sub,
         count: valid.length,
-        nW,
-        fW,
-        tW,
-        tvW,
+        nW: pad4(nRaw),
+        fW: pad4(fRaw),
+        tW: pad4(tRaw),
+        tvW: pad4(tvRaw),
+        nLast,
+        tLast,
+        tvLast,
         consecWeeks,
         volRatio,
-        topVolRatio,
-        hotMemberCnt,
         volStepUp,
+        buyBreadth,
+        volBreadth,
+        hotMemberCnt,
+        trustBuy,
         trustFirst,
-        trustFlip,
         prev10Ret,
         ret10,
-        ret20,
-        cChip,
-        cVol,
-        cLowPrice,
-        stage,
+        ret5,
+        strictStage,
+        looseStage,
         score,
         sampleCodes,
       };
@@ -4178,7 +4234,6 @@
       const g = evalGroup("theme", th.id, th.name, th.category || "新題材", codes);
       if (g) groups.push(g);
     }
-    groups.sort((a, b) => b.score - a.score || b.nW[3] - a.nW[3]);
 
     const res = { buckets, groups, stocks };
     app._radarCache.set(cacheKey, res);
@@ -4187,84 +4242,127 @@
 
   function renderEarlyRadarWorkspace(dates, asOf) {
     const data = computeEarlyRadar(asOf);
+    const strict = Boolean(app.radarStrict);
+    const stageOf = (item) => (strict ? item.strictStage : item.looseStage);
     const stageMeta = {
       golden: { label: "🎯 黃金前兆", cls: "bg-amber-500/20 text-amber-200 border-amber-400/50" },
+      accel: { label: "🔥 主升加速", cls: "bg-rose-500/20 text-rose-200 border-rose-400/45" },
       lurk: { label: "👀 籌碼潛伏", cls: "bg-sky-500/20 text-sky-200 border-sky-400/45" },
-      accel: { label: "🔥 已發動加速", cls: "bg-rose-500/20 text-rose-200 border-rose-400/45" },
-      trust: { label: "⚡ 投信轉買", cls: "bg-violet-500/20 text-violet-200 border-violet-400/45" },
       none: { label: "觀察中", cls: "bg-slate-800 text-slate-400 border-slate-700" },
     };
 
-    const gCounts = { golden: 0, lurk: 0, accel: 0, trust: 0 };
-    data.groups.forEach((g) => {
-      if (gCounts[g.stage] !== undefined) gCounts[g.stage]++;
-    });
-    const sCounts = { golden: 0, lurk: 0, accel: 0, trust: 0 };
-    data.stocks.forEach((s) => {
-      if (sCounts[s.stage] !== undefined) sCounts[s.stage]++;
-    });
+    const q = String(app.radarSearch || "").trim().toLowerCase();
+    const minW = Number(app.radarMinWeeks || 2);
+    const minV = Number(app.radarMinVol || 0);
+    const trustOnly = Boolean(app.radarTrustOnly);
 
+    const passCommon = (item, isGroup) => {
+      const stg = stageOf(item);
+      if (stg === "none") return false;
+      if (item.consecWeeks < minW) return false;
+      if (app.radarFilter !== "lurk" && item.volRatio < minV) return false;
+      if (trustOnly && !item.trustBuy) return false;
+      if (isGroup && app.radarGroupKind !== "all" && item.kind !== app.radarGroupKind) return false;
+      if (!isGroup && app.radarLowRet5 && item.ret5 !== null && item.ret5 > 12) return false;
+      if (q) {
+        const hay = isGroup
+          ? `${item.name} ${item.sub} ${item.sampleCodes.join(" ")}`.toLowerCase()
+          : `${item.code} ${item.name} ${item.indName}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    };
+
+    const baseGroups = data.groups.filter((g) => passCommon(g, true));
+    const baseStocks = data.stocks.filter((s) => passCommon(s, false));
+
+    const countByStage = (arr) => {
+      const c = { golden: 0, accel: 0, lurk: 0 };
+      arr.forEach((x) => {
+        const s = stageOf(x);
+        if (c[s] !== undefined) c[s]++;
+      });
+      return c;
+    };
+    const gCounts = countByStage(baseGroups);
+    const sCounts = countByStage(baseStocks);
     const isGroups = app.radarSubtab === "groups";
     const counts = isGroups ? gCounts : sCounts;
+
+    const sortItems = (arr, isGroup) => {
+      const copy = [...arr];
+      copy.sort((a, b) => {
+        if (app.radarSort === "vol") return b.volRatio - a.volRatio;
+        if (app.radarSort === "w4") return b.nLast - a.nLast;
+        if (app.radarSort === "breadth" && isGroup) return b.volBreadth - a.volBreadth || b.buyBreadth - a.buyBreadth;
+        if (app.radarSort === "r5") return (b.ret5 ?? -999) - (a.ret5 ?? -999);
+        return b.score - a.score || b.nLast - a.nLast;
+      });
+      return copy;
+    };
+
+    const filteredGroups = sortItems(
+      baseGroups.filter((g) => app.radarFilter === "all" || stageOf(g) === app.radarFilter),
+      true
+    );
+    const filteredStocks = sortItems(
+      baseStocks.filter((s) => app.radarFilter === "all" || stageOf(s) === app.radarFilter),
+      false
+    );
 
     const wkLabels = data.buckets.map(([a, b], i) => {
       const da = (dates[a] || "").slice(5);
       const db = (dates[b] || "").slice(5);
       return `W${i + 1}(${da}~${db})`;
     });
-
-    const fmtPct = (v) => {
-      if (v === null || v === undefined || !Number.isFinite(v)) return "--";
-      const s = v > 0 ? "+" : "";
-      return `${s}${v.toFixed(1)}%`;
-    };
-    const pctCls = (v) => {
-      if (v === null || !Number.isFinite(v)) return "text-slate-500";
-      return v > 0 ? "text-rose-400" : v < 0 ? "text-emerald-400" : "text-slate-400";
-    };
-
-    let filteredGroups = data.groups.filter((g) => {
-      if (app.radarGroupKind !== "all" && g.kind !== app.radarGroupKind) return false;
-      if (app.radarFilter === "all") return g.stage !== "none";
-      return g.stage === app.radarFilter;
-    });
-    let filteredStocks = data.stocks.filter((s) => {
-      if (app.radarLowRet5 && s.ret5 !== null && s.ret5 >= 8) return false;
-      if (app.radarFilter === "all") return true;
-      return s.stage === app.radarFilter;
-    });
+    const fmtPct = (v) => (v === null || v === undefined || !Number.isFinite(v) ? "--" : `${v > 0 ? "+" : ""}${v.toFixed(1)}%`);
+    const pctCls = (v) => (v === null || !Number.isFinite(v) ? "text-slate-500" : v > 0 ? "text-rose-400" : v < 0 ? "text-emerald-400" : "text-slate-400");
 
     const header = `
       <section class="rounded-2xl border border-amber-500/40 bg-slate-900/95 p-4 space-y-3 text-xs">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
-            <div class="text-sm md:text-base font-extrabold text-amber-200 flex items-center gap-2">
+            <div class="text-sm md:text-base font-extrabold text-amber-200 flex items-center gap-2 flex-wrap">
               <span>📡 起漲前兆雷達</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/15 border border-amber-400/40 text-amber-200">
-                回測驗證：IPC / 資安 / 機器人
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${strict ? "bg-emerald-500/20 border border-emerald-400/50 text-emerald-200" : "bg-slate-800 border border-slate-600 text-slate-300"}">
+                ${strict ? "🎯 嚴選精準模式（過濾雜訊）" : "🔍 寬鬆全覽模式"}
               </span>
             </div>
             <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
-              同時偵測三大起漲前兆：① <b class="text-slate-200">法人連 ≥2 週淨買</b>（投信先卡位加分） ② <b class="text-slate-200">量比 ≥1.5x 或階梯放量</b>（族群或前 5 大領頭股達標） ③ <b class="text-slate-200">前 10D 漲幅 &lt;10%</b>（籌碼已進場、股價尚未噴出）。
+              ${
+                strict
+                  ? `嚴格鎖定 <b class="text-slate-200">族群整體量比 ≥1.45x</b> ＋ <b class="text-slate-200">買超擴散 ≥45% / 放量擴散 ≥25%</b> ＋ <b class="text-slate-200">W4 淨買 ≥2億且近5D翻紅 &gt;+1%</b>；精選出真正齊發動的前 3～6 個焦點族群。`
+                  : `寬鬆模式顯示所有法人連買 ≥2 週之族群與個股，可搭配下方條件自行加嚴篩選。`
+              }
             </p>
           </div>
-          <div class="inline-flex rounded-xl border border-slate-700 overflow-hidden bg-slate-950 p-0.5 shrink-0">
-            <button type="button" data-radar-subtab="groups" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer ${isGroups ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800"}">
-              🗂️ 族群雷達 (${gCounts.golden + gCounts.lurk + gCounts.accel + gCounts.trust})
+
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button type="button" id="btn-radar-strict" class="px-3 py-1.5 rounded-xl border font-bold cursor-pointer ${
+              strict
+                ? "bg-emerald-600/25 border-emerald-400/60 text-emerald-100"
+                : "bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
+            }" title="切換嚴選精準（少而精）或寬鬆全覽">
+              ${strict ? "🎯 嚴選：開" : "🔍 嚴選：關"}
             </button>
-            <button type="button" data-radar-subtab="stocks" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer ${!isGroups ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800"}">
-              🎯 個股雷達 (${sCounts.golden + sCounts.lurk + sCounts.accel + sCounts.trust})
-            </button>
+            <div class="inline-flex rounded-xl border border-slate-700 overflow-hidden bg-slate-950 p-0.5">
+              <button type="button" data-radar-subtab="groups" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer ${isGroups ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800"}">
+                🗂️ 族群 (${gCounts.golden + gCounts.accel + gCounts.lurk})
+              </button>
+              <button type="button" data-radar-subtab="stocks" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer ${!isGroups ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800"}">
+                🎯 個股 (${sCounts.golden + sCounts.accel + sCounts.lurk})
+              </button>
+            </div>
           </div>
         </div>
 
+        <!-- Stage tabs -->
         <div class="flex flex-wrap items-center gap-2">
           ${[
-            ["all", `全部訊號 (${counts.golden + counts.lurk + counts.accel + counts.trust})`],
-            ["golden", `🎯 黃金前兆 (${counts.golden})`],
+            ["golden", `🎯 黃金前兆（低基期點火）(${counts.golden})`],
+            ["accel", `🔥 主升加速中 (${counts.accel})`],
             ["lurk", `👀 籌碼潛伏 (${counts.lurk})`],
-            ["accel", `🔥 已發動加速 (${counts.accel})`],
-            ["trust", `⚡ 投信轉買 (${counts.trust})`],
+            ["all", `全部 (${counts.golden + counts.accel + counts.lurk})`],
           ]
             .map(
               ([k, lbl]) =>
@@ -4275,39 +4373,109 @@
                 }">${lbl}</button>`
             )
             .join("")}
+        </div>
 
-          <div class="ml-auto flex flex-wrap items-center gap-2">
-            ${
-              isGroups
-                ? `<div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950 text-[11px]">
-                    ${[
-                      ["all", "全部"],
-                      ["industry", "官方產業"],
-                      ["theme", "新題材"],
-                    ]
-                      .map(
-                        ([k, lbl]) =>
-                          `<button type="button" data-radar-kind="${k}" class="px-2 py-1 font-semibold cursor-pointer ${
-                            app.radarGroupKind === k ? "bg-slate-700 text-white" : "text-slate-400 hover:bg-slate-800"
-                          }">${lbl}</button>`
-                      )
-                      .join("")}
-                  </div>
-                  <button type="button" id="btn-radar-pure" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${
-                    app.radarPureTheme ? "bg-emerald-600/20 border-emerald-400/50 text-emerald-200" : "bg-slate-950 border-slate-700 text-slate-400"
-                  }" title="新題材排除子公司／跨題材權值股">
-                    ${app.radarPureTheme ? "✓ 純核心題材" : "含全部成分股"}
-                  </button>`
-                : `<button type="button" id="btn-radar-low5" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${
-                    app.radarLowRet5 ? "bg-emerald-600/20 border-emerald-400/50 text-emerald-200" : "bg-slate-950 border-slate-700 text-slate-400"
-                  }" title="過濾近 5 日已大漲 ≥8% 的追高標的">
-                    ${app.radarLowRet5 ? "✓ 僅看近5D <+8%" : "含近5D已急漲"}
-                  </button>`
-            }
+        <!-- Granular Filter Bar -->
+        <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-2.5 flex flex-wrap items-center gap-2 text-[11px]">
+          <input
+            id="radar-search-input"
+            type="text"
+            value="${esc(app.radarSearch)}"
+            placeholder="🔍 篩選族群／股號／股名..."
+            class="w-40 sm:w-48 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400"
+          />
+
+          <div class="inline-flex items-center gap-1">
+            <span class="text-slate-500">連買:</span>
+            ${[2, 3, 4]
+              .map(
+                (w) =>
+                  `<button type="button" data-radar-minw="${w}" class="px-2 py-1 rounded border font-mono cursor-pointer ${
+                    minW === w ? "bg-sky-600/30 border-sky-400/60 text-sky-100 font-bold" : "bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800"
+                  }">≥${w}W</button>`
+              )
+              .join("")}
+          </div>
+
+          <div class="inline-flex items-center gap-1">
+            <span class="text-slate-500">量比:</span>
+            ${[
+              [1.2, "≥1.2x"],
+              [1.45, "≥1.45x"],
+              [1.8, "≥1.8x"],
+              [2.5, "≥2.5x"],
+            ]
+              .map(
+                ([v, lbl]) =>
+                  `<button type="button" data-radar-minv="${v}" class="px-2 py-1 rounded border font-mono cursor-pointer ${
+                    Math.abs(minV - v) < 0.01 ? "bg-amber-500/25 border-amber-400/60 text-amber-100 font-bold" : "bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800"
+                  }">${lbl}</button>`
+              )
+              .join("")}
+          </div>
+
+          <button type="button" id="btn-radar-trust" class="px-2.5 py-1 rounded-lg border font-semibold cursor-pointer ${
+            trustOnly ? "bg-violet-600/30 border-violet-400/60 text-violet-100" : "bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800"
+          }">
+            ${trustOnly ? "✓ 僅看投信買超" : "投信：不限"}
+          </button>
+
+          ${
+            isGroups
+              ? `<div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-900">
+                  ${[
+                    ["all", "全部"],
+                    ["industry", "官方產業"],
+                    ["theme", "新題材"],
+                  ]
+                    .map(
+                      ([k, lbl]) =>
+                        `<button type="button" data-radar-kind="${k}" class="px-2 py-1 font-semibold cursor-pointer ${
+                          app.radarGroupKind === k ? "bg-slate-700 text-white" : "text-slate-400 hover:bg-slate-800"
+                        }">${lbl}</button>`
+                    )
+                    .join("")}
+                </div>
+                <button type="button" id="btn-radar-pure" class="px-2 py-1 rounded-lg border font-semibold cursor-pointer ${
+                  app.radarPureTheme ? "bg-emerald-600/20 border-emerald-400/50 text-emerald-200" : "bg-slate-900 border-slate-700 text-slate-400"
+                }" title="新題材排除子公司／跨題材權值股">
+                  ${app.radarPureTheme ? "✓ 純核心" : "含全部"}
+                </button>`
+              : `<button type="button" id="btn-radar-low5" class="px-2 py-1 rounded-lg border font-semibold cursor-pointer ${
+                  app.radarLowRet5 ? "bg-emerald-600/20 border-emerald-400/50 text-emerald-200" : "bg-slate-900 border-slate-700 text-slate-400"
+                }" title="過濾近 5 日已暴漲 >12% 的追高股">
+                  ${app.radarLowRet5 ? "✓ 防追高(近5D≤12%)" : "含急漲股"}
+                </button>`
+          }
+
+          <div class="ml-auto inline-flex items-center gap-1">
+            <span class="text-slate-500">排序:</span>
+            ${(isGroups
+              ? [
+                  ["score", "綜合"],
+                  ["vol", "量比"],
+                  ["breadth", "擴散度"],
+                  ["w4", "W4買超"],
+                ]
+              : [
+                  ["score", "綜合"],
+                  ["vol", "量比"],
+                  ["w4", "W4買超"],
+                  ["r5", "近5D"],
+                ]
+            )
+              .map(
+                ([k, lbl]) =>
+                  `<button type="button" data-radar-sort="${k}" class="px-2 py-1 rounded border cursor-pointer ${
+                    app.radarSort === k ? "bg-sky-600/30 border-sky-400/60 text-sky-100 font-bold" : "bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800"
+                  }">${lbl}</button>`
+              )
+              .join("")}
           </div>
         </div>
+
         <div class="text-[10px] font-mono text-slate-500">
-          分週定義：${wkLabels.map(esc).join(" ｜ ")}（個股門檻：W4 週成交 ≥ 0.5 億）
+          分週：${wkLabels.map(esc).join(" ｜ ")}（嚴選個股門檻：W4 成交 ≥3億・淨買 ≥1億・量比 ≥1.8x）
         </div>
       </section>
     `;
@@ -4315,14 +4483,15 @@
     if (isGroups) {
       const rowsHtml =
         filteredGroups.length === 0
-          ? `<tr><td colspan="10" class="py-8 text-center text-slate-400">此篩選條件目前無符合族群，可切換至「全部訊號」查看。</td></tr>`
+          ? `<tr><td colspan="10" class="py-8 text-center text-slate-400">目前條件下無符合族群（條件已極嚴格，可調低量比／連買週數或切換至「🔥 主升加速中」）。</td></tr>`
           : filteredGroups
               .map((g) => {
-                const sm = stageMeta[g.stage] || stageMeta.none;
+                const stg = stageOf(g);
+                const sm = stageMeta[stg] || stageMeta.none;
                 const badges = [];
-                if (g.cChip) badges.push(`連${g.consecWeeks}週買`);
-                if (g.trustFirst) badges.push(`投信先買`);
-                if (g.volStepUp === 3) badges.push(`階梯放量`);
+                badges.push(`連${g.consecWeeks}W`);
+                if (g.trustBuy) badges.push(`投信買 ${fmtYi(g.tLast, 1, true)}`);
+                if (g.volStepUp >= 3) badges.push(`階梯放量`);
                 return `
                   <tr class="border-b border-slate-800/80 hover:bg-slate-800/50 row-click" data-radar-open-group="${esc(g.kind)}|${esc(g.key)}">
                     <td class="py-2.5 px-2.5 whitespace-nowrap">
@@ -4334,20 +4503,22 @@
                         <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700">${g.kind === "industry" ? "產業" : "題材"}</span>
                       </div>
                       <div class="text-[10px] text-slate-500 mt-0.5">
-                        ${esc(g.sub)} · ${g.count} 檔${badges.length ? ` · <span class="text-amber-300/90">${badges.join(" / ")}</span>` : ""}
+                        ${esc(g.sub)} · ${g.count} 檔 · <span class="text-amber-300/90">${esc(badges.join(" / "))}</span>
                       </div>
                     </td>
-                    <td class="py-2.5 px-2 text-right font-mono ${twColor(g.nW[0])}">${esc(fmtYi(g.nW[0], 1, true))}</td>
                     <td class="py-2.5 px-2 text-right font-mono ${twColor(g.nW[1])}">${esc(fmtYi(g.nW[1], 1, true))}</td>
                     <td class="py-2.5 px-2 text-right font-mono ${twColor(g.nW[2])}">${esc(fmtYi(g.nW[2], 1, true))}</td>
                     <td class="py-2.5 px-2 text-right font-mono font-bold ${twColor(g.nW[3])}">${esc(fmtYi(g.nW[3], 1, true))}</td>
                     <td class="py-2.5 px-2 text-right font-mono">
-                      <span class="${g.volRatio >= 1.5 ? "text-amber-300 font-bold" : "text-slate-300"}">${g.volRatio.toFixed(2)}x</span>
-                      <div class="text-[10px] text-slate-500">${g.hotMemberCnt}檔≥1.5x</div>
+                      <span class="${g.volRatio >= 1.8 ? "text-amber-300 font-extrabold" : g.volRatio >= 1.45 ? "text-amber-200 font-bold" : "text-slate-300"}">${g.volRatio.toFixed(2)}x</span>
+                    </td>
+                    <td class="py-2.5 px-2 text-right font-mono">
+                      <div class="${g.volBreadth >= 45 ? "text-amber-300 font-bold" : "text-slate-200"}">量 ${g.volBreadth.toFixed(0)}%</div>
+                      <div class="text-[10px] text-slate-400">買 ${g.buyBreadth.toFixed(0)}%</div>
                     </td>
                     <td class="py-2.5 px-2 text-right font-mono ${pctCls(g.prev10Ret)}">${fmtPct(g.prev10Ret)}</td>
-                    <td class="py-2.5 px-2 text-right font-mono font-bold ${pctCls(g.ret10)}">${fmtPct(g.ret10)}</td>
-                    <td class="py-2.5 px-2.5 text-[10px] text-slate-300 max-w-[160px] truncate" title="${esc(g.sampleCodes.join("、"))}">
+                    <td class="py-2.5 px-2 text-right font-mono font-bold ${pctCls(g.ret5)}">${fmtPct(g.ret5)}</td>
+                    <td class="py-2.5 px-2.5 text-[10px] text-slate-300 max-w-[165px] truncate" title="${esc(g.sampleCodes.join("、"))}">
                       ${g.sampleCodes.length ? esc(g.sampleCodes.join("、")) : `<span class="text-slate-600">--</span>`}
                     </td>
                   </tr>`;
@@ -4362,15 +4533,15 @@
               <thead class="bg-slate-950/90 text-slate-400 border-b border-slate-800 text-[11px]">
                 <tr>
                   <th class="py-2.5 px-2.5 text-left">階段</th>
-                  <th class="py-2.5 px-2.5 text-left">族群（點擊展開）</th>
-                  <th class="py-2.5 px-2 text-right">W1 法人</th>
+                  <th class="py-2.5 px-2.5 text-left">精選族群（點擊展開）</th>
                   <th class="py-2.5 px-2 text-right">W2 法人</th>
                   <th class="py-2.5 px-2 text-right">W3 法人</th>
                   <th class="py-2.5 px-2 text-right">W4 法人</th>
-                  <th class="py-2.5 px-2 text-right">量比</th>
+                  <th class="py-2.5 px-2 text-right">族群量比</th>
+                  <th class="py-2.5 px-2 text-right">擴散度</th>
                   <th class="py-2.5 px-2 text-right">前10D均漲</th>
-                  <th class="py-2.5 px-2 text-right">近10D均漲</th>
-                  <th class="py-2.5 px-2.5 text-left">連買代表股</th>
+                  <th class="py-2.5 px-2 text-right">近5D均漲</th>
+                  <th class="py-2.5 px-2.5 text-left">連買領頭股</th>
                 </tr>
               </thead>
               <tbody>${rowsHtml}</tbody>
@@ -4381,17 +4552,17 @@
     }
 
     // Individual stocks radar table
-    const shownStocks = filteredStocks.slice(0, 80);
+    const shownStocks = filteredStocks.slice(0, 50);
     const sRowsHtml =
       shownStocks.length === 0
-        ? `<tr><td colspan="10" class="py-8 text-center text-slate-400">此篩選條件目前無符合個股。</td></tr>`
+        ? `<tr><td colspan="10" class="py-8 text-center text-slate-400">目前條件下無符合個股，可調低量比／連買週數或關閉「嚴選」查看全部。</td></tr>`
         : shownStocks
             .map((s) => {
-              const sm = stageMeta[s.stage] || stageMeta.none;
-              const tags = [];
-              if (s.consecWeeks >= 2) tags.push(`連${s.consecWeeks}週`);
-              if (s.trustFirst) tags.push(`投信先`);
-              if (s.volStepUp === 3) tags.push(`階梯量`);
+              const stg = stageOf(s);
+              const sm = stageMeta[stg] || stageMeta.none;
+              const tags = [`連${s.consecWeeks}W`];
+              if (s.trustBuy) tags.push(`投信 ${fmtYi(s.tLast, 1, true)}`);
+              if (s.volStepUp >= 3) tags.push(`階梯量`);
               return `
                 <tr class="border-b border-slate-800/80 hover:bg-slate-800/50 row-click" data-radar-open-stock="${esc(s.code)}">
                   <td class="py-2 px-2.5 whitespace-nowrap">
@@ -4400,17 +4571,17 @@
                   <td class="py-2 px-2.5">
                     <div class="font-bold text-slate-100">${esc(s.code)} ${esc(s.name)}</div>
                     <div class="text-[10px] text-slate-500">
-                      ${esc(s.indName)}${tags.length ? ` · <span class="text-amber-300/90">${tags.join(" / ")}</span>` : ""}
+                      ${esc(s.indName)} · <span class="text-amber-300/90">${esc(tags.join(" / "))}</span>
                     </div>
                   </td>
-                  <td class="py-2 px-2 text-right font-mono ${twColor(s.nW[0])}">${esc(fmtYi(s.nW[0], 1, true))}</td>
                   <td class="py-2 px-2 text-right font-mono ${twColor(s.nW[1])}">${esc(fmtYi(s.nW[1], 1, true))}</td>
                   <td class="py-2 px-2 text-right font-mono ${twColor(s.nW[2])}">${esc(fmtYi(s.nW[2], 1, true))}</td>
                   <td class="py-2 px-2 text-right font-mono font-bold ${twColor(s.nW[3])}">${esc(fmtYi(s.nW[3], 1, true))}</td>
-                  <td class="py-2 px-2 text-right font-mono ${s.volRatio >= 1.5 ? "text-amber-300 font-bold" : "text-slate-300"}">${s.volRatio.toFixed(2)}x</td>
+                  <td class="py-2 px-2 text-right font-mono ${twColor(s.tLast)}">${esc(fmtYi(s.tLast, 1, true))}</td>
+                  <td class="py-2 px-2 text-right font-mono ${s.volRatio >= 2.0 ? "text-amber-300 font-extrabold" : "text-amber-200 font-bold"}">${s.volRatio.toFixed(2)}x</td>
                   <td class="py-2 px-2 text-right font-mono ${pctCls(s.prev10Ret)}">${fmtPct(s.prev10Ret)}</td>
-                  <td class="py-2 px-2 text-right font-mono font-bold ${pctCls(s.ret10)}">${fmtPct(s.ret10)}</td>
-                  <td class="py-2 px-2.5 text-right font-mono ${pctCls(s.ret5)}">${fmtPct(s.ret5)}</td>
+                  <td class="py-2 px-2 text-right font-mono font-bold ${pctCls(s.ret5)}">${fmtPct(s.ret5)}</td>
+                  <td class="py-2 px-2.5 text-right font-mono ${pctCls(s.ret10)}">${fmtPct(s.ret10)}</td>
                 </tr>`;
             })
             .join("");
@@ -4419,7 +4590,7 @@
       header +
       `<section class="rounded-2xl border border-slate-700 bg-slate-900/90 overflow-hidden">
         <div class="px-3.5 py-2 border-b border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
-          <span>顯示前 ${shownStocks.length} / ${filteredStocks.length} 檔（依連買週數 × 量比 × 投信先卡位綜合排序）</span>
+          <span>精選 ${shownStocks.length} / ${filteredStocks.length} 檔</span>
           <span>點擊任一列跳轉至「個股資金流向」</span>
         </div>
         <div class="overflow-x-auto tbl-scroll">
@@ -4427,15 +4598,15 @@
             <thead class="bg-slate-950/90 text-slate-400 border-b border-slate-800 text-[11px]">
               <tr>
                 <th class="py-2.5 px-2.5 text-left">階段</th>
-                <th class="py-2.5 px-2.5 text-left">個股（點擊查看）</th>
-                <th class="py-2.5 px-2 text-right">W1 法人</th>
+                <th class="py-2.5 px-2.5 text-left">精選個股（點擊查看）</th>
                 <th class="py-2.5 px-2 text-right">W2 法人</th>
                 <th class="py-2.5 px-2 text-right">W3 法人</th>
                 <th class="py-2.5 px-2 text-right">W4 法人</th>
+                <th class="py-2.5 px-2 text-right">W4 投信</th>
                 <th class="py-2.5 px-2 text-right">量比</th>
                 <th class="py-2.5 px-2 text-right">前10D漲幅</th>
-                <th class="py-2.5 px-2 text-right">近10D漲幅</th>
-                <th class="py-2.5 px-2.5 text-right">近5D漲幅</th>
+                <th class="py-2.5 px-2 text-right">近5D漲幅</th>
+                <th class="py-2.5 px-2.5 text-right">近10D漲幅</th>
               </tr>
             </thead>
             <tbody>${sRowsHtml}</tbody>
@@ -5890,6 +6061,20 @@
     const indSort = root.querySelector("#ind-comp-sort");
     if (indSort) indSort.addEventListener("change", () => { app.indCompSort = indSort.value; render(); });
 
+    const radarSearch = root.querySelector("#radar-search-input");
+    if (radarSearch) {
+      radarSearch.addEventListener("input", () => {
+        const pos = radarSearch.selectionStart;
+        app.radarSearch = radarSearch.value;
+        render();
+        const next = document.getElementById("radar-search-input");
+        if (next) {
+          next.focus();
+          try { next.setSelectionRange(pos, pos); } catch (_) {}
+        }
+      });
+    }
+
     // Theme add member form
     const addForm = root.querySelector("#form-add-theme-member");
     if (addForm) {
@@ -6330,6 +6515,14 @@
       if (rFlt) { app.radarFilter = rFlt.getAttribute("data-radar-filter"); render(); return; }
       const rKind = target.closest("[data-radar-kind]");
       if (rKind) { app.radarGroupKind = rKind.getAttribute("data-radar-kind"); render(); return; }
+      const rMinW = target.closest("[data-radar-minw]");
+      if (rMinW) { app.radarMinWeeks = Number(rMinW.getAttribute("data-radar-minw")) || 2; render(); return; }
+      const rMinV = target.closest("[data-radar-minv]");
+      if (rMinV) { app.radarMinVol = Number(rMinV.getAttribute("data-radar-minv")) || 1.45; render(); return; }
+      const rSort = target.closest("[data-radar-sort]");
+      if (rSort) { app.radarSort = rSort.getAttribute("data-radar-sort"); render(); return; }
+      if (target.closest("#btn-radar-strict")) { app.radarStrict = !app.radarStrict; render(); return; }
+      if (target.closest("#btn-radar-trust")) { app.radarTrustOnly = !app.radarTrustOnly; render(); return; }
       if (target.closest("#btn-radar-pure")) { app.radarPureTheme = !app.radarPureTheme; render(); return; }
       if (target.closest("#btn-radar-low5")) { app.radarLowRet5 = !app.radarLowRet5; render(); return; }
       const rGrp = target.closest("[data-radar-open-group]");

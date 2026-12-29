@@ -4347,162 +4347,76 @@
 
     const header = `
       <section class="rounded-2xl border border-amber-500/40 bg-slate-900/95 p-4 space-y-3 text-xs">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
             <div class="text-sm md:text-base font-extrabold text-amber-200 flex items-center gap-2 flex-wrap">
               <span>📡 起漲前兆雷達</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${strict ? "bg-emerald-500/20 border border-emerald-400/50 text-emerald-200" : "bg-slate-800 border border-slate-600 text-slate-300"}">
-                ${strict ? "🎯 嚴選精準模式（過濾雜訊）" : "🔍 寬鬆全覽模式"}
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 border border-emerald-400/50 text-emerald-200">
+                2個月回測：黃金10D勝率 81.8% / 加速 88.9%
               </span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
-              ${
-                strict
-                  ? `嚴格鎖定 <b class="text-slate-200">法人連買≥2W 或 🏦投信連買≥2W(≥2億)護盤</b> ＋ <b class="text-slate-200">族群量比 ≥1.45x</b> ＋ <b class="text-slate-200">放量擴散 ≥25% / 近5D &gt;+1%</b>（2個月回測：黃金 10D 勝率 81.8% / +12.5%・加速 10D 勝率 88.9% / +21.7%）。`
-                  : `寬鬆模式顯示所有法人或投信連買 ≥2 週之族群與個股，可搭配下方條件自行加嚴篩選。`
-              }
+            <p class="text-[11px] text-slate-400 mt-0.5">
+              自動嚴選：法人或🏦投信連買 ≥2W(≥2億) ＋ 族群放量 ≥1.45x ＋ 擴散齊漲（純核心、已過濾雜訊與追高）
             </p>
           </div>
-
-          <div class="flex items-center gap-2 flex-wrap shrink-0">
-            <button type="button" id="btn-radar-strict" class="px-3 py-1.5 rounded-xl border font-bold cursor-pointer ${
-              strict
-                ? "bg-emerald-600/25 border-emerald-400/60 text-emerald-100"
-                : "bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
-            }" title="切換嚴選精準（少而精）或寬鬆全覽">
-              ${strict ? "🎯 嚴選：開" : "🔍 嚴選：關"}
+          <div class="inline-flex rounded-xl border border-slate-700 overflow-hidden bg-slate-950 p-0.5 shrink-0">
+            <button type="button" data-radar-subtab="groups" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer ${isGroups ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800"}">
+              🗂️ 族群 (${gCounts.golden + gCounts.accel + gCounts.lurk})
             </button>
-            <div class="inline-flex rounded-xl border border-slate-700 overflow-hidden bg-slate-950 p-0.5">
-              <button type="button" data-radar-subtab="groups" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer ${isGroups ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800"}">
-                🗂️ 族群 (${gCounts.golden + gCounts.accel + gCounts.lurk})
-              </button>
-              <button type="button" data-radar-subtab="stocks" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer ${!isGroups ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800"}">
-                🎯 個股 (${sCounts.golden + sCounts.accel + sCounts.lurk})
-              </button>
-            </div>
+            <button type="button" data-radar-subtab="stocks" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer ${!isGroups ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:bg-slate-800"}">
+              🎯 個股 (${sCounts.golden + sCounts.accel + sCounts.lurk})
+            </button>
           </div>
         </div>
 
-        <!-- Stage tabs -->
-        <div class="flex flex-wrap items-center gap-2">
+        <!-- Minimal Controls: Stage Tabs + Kind/Search -->
+        <div class="flex flex-wrap items-center gap-2 text-[11px]">
           ${[
-            ["golden", `🎯 黃金前兆（低基期點火）(${counts.golden})`],
-            ["accel", `🔥 主升加速中 (${counts.accel})`],
+            ["golden", `🎯 黃金前兆 (${counts.golden})`],
+            ["accel", `🔥 主升加速 (${counts.accel})`],
             ["lurk", `👀 籌碼潛伏 (${counts.lurk})`],
-            ["all", `全部 (${counts.golden + counts.accel + counts.lurk})`],
           ]
             .map(
               ([k, lbl]) =>
-                `<button type="button" data-radar-filter="${k}" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
+                `<button type="button" data-radar-filter="${k}" class="px-2.5 py-1 rounded-lg border font-bold cursor-pointer ${
                   app.radarFilter === k
                     ? "bg-sky-600/30 border-sky-400/70 text-sky-100"
                     : "bg-slate-950 border-slate-700 text-slate-300 hover:bg-slate-800"
                 }">${lbl}</button>`
             )
             .join("")}
-        </div>
 
-        <!-- Granular Filter Bar -->
-        <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-2.5 flex flex-wrap items-center gap-2 text-[11px]">
-          <input
-            id="radar-search-input"
-            type="text"
-            value="${esc(app.radarSearch)}"
-            placeholder="🔍 篩選族群／股號／股名..."
-            class="w-40 sm:w-48 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400"
-          />
-
-          <div class="inline-flex items-center gap-1">
-            <span class="text-slate-500">連買:</span>
-            ${[2, 3, 4]
-              .map(
-                (w) =>
-                  `<button type="button" data-radar-minw="${w}" class="px-2 py-1 rounded border font-mono cursor-pointer ${
-                    minW === w ? "bg-sky-600/30 border-sky-400/60 text-sky-100 font-bold" : "bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800"
-                  }">≥${w}W</button>`
-              )
-              .join("")}
-          </div>
-
-          <div class="inline-flex items-center gap-1">
-            <span class="text-slate-500">量比:</span>
-            ${[
-              [1.2, "≥1.2x"],
-              [1.45, "≥1.45x"],
-              [1.8, "≥1.8x"],
-              [2.5, "≥2.5x"],
-            ]
-              .map(
-                ([v, lbl]) =>
-                  `<button type="button" data-radar-minv="${v}" class="px-2 py-1 rounded border font-mono cursor-pointer ${
-                    Math.abs(minV - v) < 0.01 ? "bg-amber-500/25 border-amber-400/60 text-amber-100 font-bold" : "bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800"
-                  }">${lbl}</button>`
-              )
-              .join("")}
-          </div>
-
-          <button type="button" id="btn-radar-trust" class="px-2.5 py-1 rounded-lg border font-semibold cursor-pointer ${
-            trustOnly ? "bg-violet-600/30 border-violet-400/60 text-violet-100" : "bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800"
-          }">
-            ${trustOnly ? "✓ 僅看投信買超" : "投信：不限"}
-          </button>
-
-          ${
-            isGroups
-              ? `<div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-900">
-                  ${[
-                    ["all", "全部"],
-                    ["industry", "官方產業"],
-                    ["theme", "新題材"],
-                  ]
-                    .map(
-                      ([k, lbl]) =>
-                        `<button type="button" data-radar-kind="${k}" class="px-2 py-1 font-semibold cursor-pointer ${
-                          app.radarGroupKind === k ? "bg-slate-700 text-white" : "text-slate-400 hover:bg-slate-800"
-                        }">${lbl}</button>`
-                    )
-                    .join("")}
-                </div>
-                <button type="button" id="btn-radar-pure" class="px-2 py-1 rounded-lg border font-semibold cursor-pointer ${
-                  app.radarPureTheme ? "bg-emerald-600/20 border-emerald-400/50 text-emerald-200" : "bg-slate-900 border-slate-700 text-slate-400"
-                }" title="新題材排除子公司／跨題材權值股">
-                  ${app.radarPureTheme ? "✓ 純核心" : "含全部"}
-                </button>`
-              : `<button type="button" id="btn-radar-low5" class="px-2 py-1 rounded-lg border font-semibold cursor-pointer ${
-                  app.radarLowRet5 ? "bg-emerald-600/20 border-emerald-400/50 text-emerald-200" : "bg-slate-900 border-slate-700 text-slate-400"
-                }" title="過濾近 5 日已暴漲 >12% 的追高股">
-                  ${app.radarLowRet5 ? "✓ 防追高(近5D≤12%)" : "含急漲股"}
-                </button>`
-          }
-
-          <div class="ml-auto inline-flex items-center gap-1">
-            <span class="text-slate-500">排序:</span>
-            ${(isGroups
-              ? [
-                  ["score", "綜合"],
-                  ["vol", "量比"],
-                  ["breadth", "擴散度"],
-                  ["w4", "W4買超"],
-                ]
-              : [
-                  ["score", "綜合"],
-                  ["vol", "量比"],
-                  ["w4", "W4買超"],
-                  ["r5", "近5D"],
-                ]
-            )
-              .map(
-                ([k, lbl]) =>
-                  `<button type="button" data-radar-sort="${k}" class="px-2 py-1 rounded border cursor-pointer ${
-                    app.radarSort === k ? "bg-sky-600/30 border-sky-400/60 text-sky-100 font-bold" : "bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800"
-                  }">${lbl}</button>`
-              )
-              .join("")}
+          <div class="ml-auto flex items-center gap-2 flex-wrap">
+            ${
+              isGroups
+                ? `<div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+                    ${[
+                      ["all", "全部"],
+                      ["industry", "產業"],
+                      ["theme", "題材"],
+                    ]
+                      .map(
+                        ([k, lbl]) =>
+                          `<button type="button" data-radar-kind="${k}" class="px-2 py-1 font-semibold cursor-pointer ${
+                            app.radarGroupKind === k ? "bg-slate-700 text-white" : "text-slate-400 hover:bg-slate-800"
+                          }">${lbl}</button>`
+                      )
+                      .join("")}
+                  </div>`
+                : ""
+            }
+            <input
+              id="radar-search-input"
+              type="text"
+              value="${esc(app.radarSearch)}"
+              placeholder="🔍 搜尋..."
+              class="w-32 sm:w-40 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400"
+            />
           </div>
         </div>
 
         <div class="text-[10px] font-mono text-slate-500">
-          分週：${wkLabels.map(esc).join(" ｜ ")}（嚴選個股門檻：W4 成交 ≥3億・淨買 ≥1億・量比 ≥1.8x）
+          分週：${wkLabels.map(esc).join(" ｜ ")}
         </div>
       </section>
     `;

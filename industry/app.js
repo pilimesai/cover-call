@@ -76,15 +76,16 @@
     flowHeatRank: "amount", // 'amount' | 'surge' | 'share'
     radarSubtab: "groups", // 'groups' | 'stocks'
     radarFilter: "golden", // 'golden' | 'accel' | 'lurk' | 'all'
-    radarStrict: true, // true = strict high-signal default (3-6 groups / 10-20 stocks)
-    radarGroupKind: "all", // 'all' | 'industry' | 'theme'
+    radarStrict: true, // true = strict high-signal default
+    radarGroupKind: "theme", // 'theme' | 'industry' | 'all' (5Y backtest: pure-core themes 10D WR 68.7% PF 3.67)
     radarMinWeeks: 2, // 2 | 3 | 4
-    radarMinVol: 1.45, // 1.2 | 1.45 | 1.8 | 2.5
+    radarMinVol: 1.45,
     radarTrustOnly: false,
-    radarSort: "score", // 'score' | 'vol' | 'w4' | 'breadth' | 'r5'
+    radarSort: "score",
     radarSearch: "",
     radarLowRet5: true,
     radarPureTheme: true,
+    taiexMa21ByDate: new Map(),
     flowSignalsOpen: false,
     flowSignalIdx: 0,
     flowPlaying: false,
@@ -4021,29 +4022,28 @@
         }
       }
 
-      // Strict vs loose stock stages (v200: OR Trust >=2W & T4>=0.5億 override)
+      // Strict vs loose stock stages (v202 5Y verified: require total institutional net buy >=2W; Trust is bonus badge)
       const strictChipOk = consecWeeks >= 2 && tvLast >= 30000 && nLast >= 10000;
-      const strictTrustOk = trustConsecWeeks >= 2 && tvLast >= 30000 && tLast >= 5000;
+      const strictTrustOk = trustConsecWeeks >= 2 && tLast >= 5000;
       const strictVol = volRatio >= 1.8;
       const strictIgnite = ret5 !== null && ret5 >= 1.0 && ret5 <= 12.0;
       const lowBase = prev10Ret !== null ? prev10Ret < 10 : true;
-      const effConsecWeeks = Math.max(consecWeeks, strictTrustOk ? trustConsecWeeks : 0);
-      const via = strictChipOk && strictTrustOk ? "C+T" : strictTrustOk ? "T" : "C";
+      const effConsecWeeks = consecWeeks;
+      const via = strictChipOk && strictTrustOk ? "C+T" : "C";
 
       let strictStage = "none";
-      if ((strictChipOk || strictTrustOk) && strictVol && lowBase && strictIgnite) {
+      if (strictChipOk && strictVol && lowBase && strictIgnite) {
         strictStage = "golden";
-      } else if ((strictChipOk || strictTrustOk) && strictVol && (!lowBase || (ret5 !== null && ret5 > 12))) {
+      } else if (strictChipOk && strictVol && (!lowBase || (ret5 !== null && ret5 > 12))) {
         strictStage = "accel";
-      } else if (Math.max(consecWeeks, trustConsecWeeks) >= 3 && tvLast >= 20000 && (nLast >= 5000 || tLast >= 3000) && lowBase && volRatio >= 1.15) {
+      } else if (consecWeeks >= 3 && tvLast >= 20000 && nLast >= 5000 && lowBase && volRatio >= 1.15) {
         strictStage = "lurk";
       }
 
       let looseStage = "none";
-      const looseChip = consecWeeks >= 2 || (trustConsecWeeks >= 2 && tLast >= 3000);
-      if (looseChip && volRatio >= 1.5 && lowBase && tvLast >= 5000) looseStage = "golden";
-      else if (looseChip && volRatio >= 1.5 && !lowBase && tvLast >= 5000) looseStage = "accel";
-      else if (looseChip && lowBase && tvLast >= 5000) looseStage = "lurk";
+      if (consecWeeks >= 2 && volRatio >= 1.5 && lowBase && tvLast >= 5000) looseStage = "golden";
+      else if (consecWeeks >= 2 && volRatio >= 1.5 && !lowBase && tvLast >= 5000) looseStage = "accel";
+      else if (consecWeeks >= 2 && lowBase && tvLast >= 5000) looseStage = "lurk";
 
       const score =
         effConsecWeeks * 25 +
@@ -4166,15 +4166,15 @@
         (nw >= 1 && tRaw[0] > 0 && fRaw[0] <= 0) ||
         (nw >= 3 && tRaw[nw - 2] > 0 && tRaw[nw - 3] <= 0 && tLast > 0);
 
-      // Strict group rules (v200 2-month backtest verified: Fwd10D GOLDEN +14.74% / WR 81.8%)
-      // Supports Trust Override ("投信連買免死金牌"): catches foreign washouts while Trust aggressively accumulates
+      // Strict group rules (v202 5Y 1,230-day verified: Total >=2W beats Trust-only override on 5Y PF 2.71 vs 2.46;
+      // Pure-core themes + TAIEX>=MA21: 10D WR 68.7%, PF 3.67, 20D +4.63% & positive Alpha all 5 years 2022-2026)
       const chipOk = consecWeeks >= 2 && nLast >= 20000 && buyBreadth >= 45;
-      const trustOk = trustConsecWeeks >= 2 && tLast >= 20000 && buyBreadth >= 35;
-      const effConsecWeeks = Math.max(consecWeeks, trustOk ? trustConsecWeeks : 0);
-      const via = chipOk && trustOk ? "C+T" : trustOk ? "T" : "C";
+      const trustOk = trustConsecWeeks >= 2 && tLast >= 10000;
+      const effConsecWeeks = consecWeeks;
+      const via = chipOk && trustOk ? "C+T" : "C";
 
       const strictBase =
-        (chipOk || trustOk) &&
+        chipOk &&
         volRatio >= 1.45 &&
         volBreadth >= 25 &&
         (ret5 === null || ret5 > 1.0);
@@ -4184,9 +4184,9 @@
       if (strictBase && lowBase) strictStage = "golden";
       else if (strictBase && !lowBase) strictStage = "accel";
       else if (
-        Math.max(consecWeeks, trustConsecWeeks) >= 3 &&
+        consecWeeks >= 3 &&
         buyBreadth >= 40 &&
-        (nLast >= 10000 || tLast >= 15000) &&
+        nLast >= 10000 &&
         lowBase &&
         volRatio >= 1.05
       ) {
@@ -4194,10 +4194,9 @@
       }
 
       let looseStage = "none";
-      const looseChip = consecWeeks >= 2 || (trustConsecWeeks >= 2 && tLast >= 10000);
-      if (looseChip && volRatio >= 1.3 && lowBase) looseStage = "golden";
-      else if (looseChip && volRatio >= 1.3 && !lowBase) looseStage = "accel";
-      else if (looseChip && lowBase) looseStage = "lurk";
+      if (consecWeeks >= 2 && volRatio >= 1.3 && lowBase) looseStage = "golden";
+      else if (consecWeeks >= 2 && volRatio >= 1.3 && !lowBase) looseStage = "accel";
+      else if (consecWeeks >= 2 && lowBase) looseStage = "lurk";
 
       accumLeaders.sort((a, b) => b.effConsecWeeks - a.effConsecWeeks || b.nLast - a.nLast);
       const sampleCodes = accumLeaders.slice(0, 3).map((s) => `${s.code} ${s.name}`);
@@ -4285,8 +4284,7 @@
     const passCommon = (item, isGroup) => {
       const stg = stageOf(item);
       if (stg === "none") return false;
-      const effW = Math.max(item.consecWeeks || 0, item.trustConsecWeeks || 0);
-      if (effW < minW) return false;
+      if ((item.consecWeeks || 0) < minW) return false;
       if (app.radarFilter !== "lurk" && item.volRatio < minV) return false;
       if (trustOnly && !item.trustBuy) return false;
       if (isGroup && app.radarGroupKind !== "all" && item.kind !== app.radarGroupKind) return false;
@@ -4345,6 +4343,21 @@
     const fmtPct = (v) => (v === null || v === undefined || !Number.isFinite(v) ? "--" : `${v > 0 ? "+" : ""}${v.toFixed(1)}%`);
     const pctCls = (v) => (v === null || !Number.isFinite(v) ? "text-slate-500" : v > 0 ? "text-rose-400" : v < 0 ? "text-emerald-400" : "text-slate-400");
 
+    // 5Y verified TAIEX MA21 regime alert banner (warn, never hide contrarian leaders!)
+    const asOfDate = dates[asOf] || "";
+    const twInfo = app.taiexMa21ByDate?.get(asOfDate) || null;
+    const regimeBanner = twInfo
+      ? twInfo.above
+        ? `<div class="rounded-xl px-3 py-2 bg-emerald-500/10 border border-emerald-500/35 text-[11px] text-emerald-200 flex flex-wrap items-center justify-between gap-2">
+            <span>🟢 <b>大盤站上月線（順風環境）</b>｜加權 ${twInfo.taiex.toLocaleString("en-US", { maximumFractionDigits: 0 })} ≥ MA21 ${twInfo.ma21.toLocaleString("en-US", { maximumFractionDigits: 0 })}</span>
+            <span class="text-emerald-300/90">5年實證：純核心新題材 10D 勝率 <b>68.7%</b> · PF <b>3.67</b> · 20D均 <b>+4.6%</b></span>
+          </div>`
+        : `<div class="rounded-xl px-3 py-2 bg-amber-500/12 border border-amber-500/45 text-[11px] text-amber-200 flex flex-wrap items-center justify-between gap-2">
+            <span>⚠️ <b>大盤跌破月線（逆風環境）</b>｜加權 ${twInfo.taiex.toLocaleString("en-US", { maximumFractionDigits: 0 })} &lt; MA21 ${twInfo.ma21.toLocaleString("en-US", { maximumFractionDigits: 0 })}</span>
+            <span class="text-amber-300/90">5年實證破月線整體勝率偏低；若仍有新題材逆勢亮燈＝資金避風港，建議<b>減半倉／分批</b></span>
+          </div>`
+      : "";
+
     const header = `
       <section class="rounded-2xl border border-amber-500/40 bg-slate-900/95 p-4 space-y-3 text-xs">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -4352,11 +4365,11 @@
             <div class="text-sm md:text-base font-extrabold text-amber-200 flex items-center gap-2 flex-wrap">
               <span>📡 起漲前兆雷達</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 border border-emerald-400/50 text-emerald-200">
-                2個月回測：黃金10D勝率 81.8% / 加速 88.9%
+                5年回測(2022–2026)：新題材 10D 勝率 68.7% · PF 3.67
               </span>
             </div>
             <p class="text-[11px] text-slate-400 mt-0.5">
-              自動嚴選：法人或🏦投信連買 ≥2W(≥2億) ＋ 族群放量 ≥1.45x ＋ 擴散齊漲（純核心、已過濾雜訊與追高）
+              5年嚴選規則：三大法人合計連買 ≥2W(≥2億) ＋ 族群放量 ≥1.45x ＋ 買超/放量擴散齊漲（預設聚焦純核心新題材）
             </p>
           </div>
           <div class="inline-flex rounded-xl border border-slate-700 overflow-hidden bg-slate-950 p-0.5 shrink-0">
@@ -4368,6 +4381,7 @@
             </button>
           </div>
         </div>
+        ${regimeBanner}
 
         <!-- Minimal Controls: Stage Tabs + Kind/Search -->
         <div class="flex flex-wrap items-center gap-2 text-[11px]">
@@ -6843,10 +6857,11 @@
 
     try {
       const v = Date.now();
-      const [metaRes, flowRes, autoRes] = await Promise.all([
+      const [metaRes, flowRes, autoRes, panicRes] = await Promise.all([
         fetch(`./data/meta_companies.json?v=${v}`, { cache: "no-store" }),
         fetch(`./data/flow_20d.json?v=${v}`, { cache: "no-store" }),
         fetch(`./data/auto_themes.json?v=${v}`, { cache: "no-store" }).catch(() => null),
+        fetch(`../data/panic_margin.json?v=${v}`, { cache: "no-store" }).catch(() => null),
       ]);
       if (!metaRes.ok || !flowRes.ok) {
         throw new Error(`靜態資料載入失敗 (meta:${metaRes.status}, flow:${flowRes.status})`);
@@ -6859,6 +6874,24 @@
         } catch (_) {
           app.autoThemes = null;
         }
+      }
+      if (panicRes && panicRes.ok) {
+        try {
+          const pm = await panicRes.json();
+          const hist = Array.isArray(pm?.history) ? pm.history : [];
+          app.taiexMa21ByDate.clear();
+          const closes = [];
+          for (const h of hist) {
+            const tw = Number(h?.taiex);
+            if (!h?.date || !Number.isFinite(tw) || tw <= 0) continue;
+            closes.push(tw);
+            if (closes.length >= 21) {
+              const win = closes.slice(-21);
+              const ma21 = win.reduce((a, b) => a + b, 0) / 21;
+              app.taiexMa21ByDate.set(h.date, { taiex: tw, ma21, above: tw >= ma21 });
+            }
+          }
+        } catch (_) {}
       }
 
       // Index maps

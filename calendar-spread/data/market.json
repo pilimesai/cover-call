@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T15:31:47+08:00",
+ "generated_at": "2026-12-29T21:16:26+08:00",
  "errors": [],
  "tx": {
   "date": "20261228",
@@ -453,6 +453,15 @@
    "cash_dividend": null,
    "is_constituent": false,
    "impact_points": 0.0
+  },
+  {
+   "date": "2027-01-18",
+   "code": "6931",
+   "name": "青松健康",
+   "type": "息",
+   "cash_dividend": 0.12,
+   "is_constituent": true,
+   "impact_points": 0.002
   },
   {
    "date": "2027-01-19",

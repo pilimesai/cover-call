@@ -5341,13 +5341,77 @@ window.addEventListener('DOMContentLoaded', () => {
             opt_score: scoreNearTarget(x, liveTargetStrike, targetOtmPct, isHighIv, dteCal, callWallStrike),
             dist_from_target: liveTargetStrike ? Math.abs(x.strike - liveTargetStrike) : 0,
         }));
-        // 報價異常檢查：越價外的 Call 不可能比更近價的貴（夜盤冷門檔常見亂掛單），異常檔不列入建議
+        // 報價異常檢查：以「最大權重非遞增骨幹」過濾夜盤空盤釣魚單（如 0.5~1 點）誤殺後方正常報價，
+        // 同時保留對近價有流動性檔位、近價賣一或明顯違背報價曲線之真錯價/亂掛高買單攔截
         {
             const byK = enriched.slice().sort((a, b) => a.strike - b.strike);
-            let minNearer = Infinity;
-            for (const x of byK) {
-                x.anomaly = Number(x.bid1 || 0) > minNearer * 1.3 + 3;
-                if (!x.anomaly) minNearer = Math.min(minNearer, Number(x.bid1 || 0));
+            const n = byK.length;
+            if (n > 0) {
+                const bids = byK.map(x => Number(x.bid1 || 0));
+                // 權重：有流動性檔位(10) > 夜盤有效買盤 ≥3點(2) > 極低釣魚單 <3點(1)；同權重採保守低價優先
+                const weights = byK.map((x, i) => (!x.illiquid ? 10 : (bids[i] >= 3 ? 2 : 1)));
+                const dpW = new Array(n).fill(0);
+                const dpSum = new Array(n).fill(0);
+                const prev = new Array(n).fill(-1);
+
+                let bestIdx = 0;
+                for (let i = 0; i < n; i++) {
+                    dpW[i] = weights[i];
+                    dpSum[i] = bids[i];
+                    for (let j = 0; j < i; j++) {
+                        if (bids[i] <= bids[j]) {
+                            const candW = dpW[j] + weights[i];
+                            const candSum = dpSum[j] + bids[i];
+                            if (candW > dpW[i] || (candW === dpW[i] && candSum < dpSum[i])) {
+                                dpW[i] = candW;
+                                dpSum[i] = candSum;
+                                prev[i] = j;
+                            }
+                        }
+                    }
+                    if (dpW[i] > dpW[bestIdx] || (dpW[i] === dpW[bestIdx] && dpSum[i] < dpSum[bestIdx])) {
+                        bestIdx = i;
+                    }
+                }
+
+                const backboneSet = new Set();
+                for (let cur = bestIdx; cur !== -1; cur = prev[cur]) {
+                    backboneSet.add(cur);
+                }
+
+                let minLiqAnchor = null;
+                let minAskAnchor = null;
+                let minBackboneAnchor = null;
+
+                for (let i = 0; i < n; i++) {
+                    const x = byK[i];
+                    const bid = bids[i];
+                    const ask = Number(x.ask1 || 0);
+                    let reason = '';
+
+                    if (minLiqAnchor && bid > minLiqAnchor.bid * 1.3 + 3) {
+                        reason = `買價 ${bid} 明顯高於近價有流動性檔位 ${minLiqAnchor.strike}C (${minLiqAnchor.bid})`;
+                    } else if (minAskAnchor && bid > minAskAnchor.ask + 1) {
+                        reason = `買價 ${bid} 高於近價賣一 ${minAskAnchor.strike}C (Ask ${minAskAnchor.ask})`;
+                    } else if (minBackboneAnchor && bid > minBackboneAnchor.bid * 1.3 + 3) {
+                        reason = `買價 ${bid} 明顯高於近價報價曲線 ${minBackboneAnchor.strike}C (${minBackboneAnchor.bid})`;
+                    }
+
+                    x.anomaly = Boolean(reason);
+                    x.anomalyReason = reason;
+
+                    if (!x.anomaly) {
+                        if (!x.illiquid && (!minLiqAnchor || bid < minLiqAnchor.bid)) {
+                            minLiqAnchor = { strike: x.strike, bid };
+                        }
+                        if (ask > 0 && (!minAskAnchor || ask < minAskAnchor.ask)) {
+                            minAskAnchor = { strike: x.strike, ask };
+                        }
+                        if (backboneSet.has(i) && (!minBackboneAnchor || bid < minBackboneAnchor.bid)) {
+                            minBackboneAnchor = { strike: x.strike, bid };
+                        }
+                    }
+                }
             }
         }
 
@@ -5523,7 +5587,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 + (isBase ? ' <span style="background:rgba(56,189,248,0.22);color:#bae6fd;padding:1px 5px;border-radius:4px;font-size:0.68rem;">⚡即時基準</span>' : '')
                 + (isWall ? ' <span style="background:rgba(245,158,11,0.24);color:#fde68a;padding:1px 5px;border-radius:4px;font-size:0.68rem;">🧱Call牆</span>' : '')
                 + (isBelowFloor ? ' <span style="background:rgba(148,163,184,0.22);color:#cbd5e1;padding:1px 5px;border-radius:4px;font-size:0.68rem;">⛔低於下限</span>' : '')
-                + (x.anomaly ? ' <span style="background:rgba(244,63,94,0.22);color:#fda4af;padding:1px 5px;border-radius:4px;font-size:0.68rem;">❓報價異常</span>' : '')
+                + (x.anomaly ? ` <span style="background:rgba(244,63,94,0.22);color:#fda4af;padding:1px 5px;border-radius:4px;font-size:0.68rem;cursor:help;" title="${x.anomalyReason || '價外買價明顯高於近價合理報價'}">❓報價異常</span>` : '')
                 + (x.illiquid ? ' <span style="background:rgba(244,63,94,0.22);color:#fda4af;padding:1px 5px;border-radius:4px;font-size:0.68rem;">⚠️滑價</span>' : '');
             return `<tr style="background:${rowBg}; ${rowOpacity} border-top:1px solid rgba(148,163,184,0.14);">
                 <td style="padding:5px 6px; font-family:monospace; font-weight:700; color:#f8fafc; white-space:nowrap;">${x.strike} C${tags}</td>

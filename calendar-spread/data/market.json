@@ -1,20 +1,45 @@
 {
- "generated_at": "2026-12-30T21:16:18+08:00",
+ "generated_at": "2026-12-31T08:50:57+08:00",
  "errors": [],
+ "taiex": {
+  "date": "2026-12-30",
+  "close": 39075.91,
+  "base_date": "2026-12-22",
+  "base_close": 38667.49,
+  "change_5d_pct": 1.06,
+  "recent_5d_changes": [
+   {
+    "date": "2026-12-23",
+    "change_5d_pct": 1.1
+   },
+   {
+    "date": "2026-12-24",
+    "change_5d_pct": -0.59
+   },
+   {
+    "date": "2026-12-28",
+    "change_5d_pct": -1.48
+   },
+   {
+    "date": "2026-12-29",
+    "change_5d_pct": -1.89
+   },
+   {
+    "date": "2026-12-30",
+    "change_5d_pct": 1.06
+   }
+  ]
+ },
  "tx": {
-  "date": "20261229",
+  "date": "20261230",
   "near_month": "202701",
   "far_month": "202702",
-  "near_price": 39079.0,
-  "far_price": 39200.0,
-  "spread": 121.0,
-  "ma10_spread": 142.4,
+  "near_price": 39190.0,
+  "far_price": 39344.0,
+  "spread": 154.0,
+  "ma10_spread": 147.6,
   "ma10_days": 10,
   "recent_spreads": [
-   {
-    "date": "2026-12-15",
-    "spread": 102.0
-   },
    {
     "date": "2026-12-16",
     "spread": 133.0
@@ -50,6 +75,10 @@
    {
     "date": "2026-12-29",
     "spread": 121.0
+   },
+   {
+    "date": "2026-12-30",
+    "spread": 154.0
    }
   ]
  },
@@ -102,6 +131,10 @@
    {
     "date": "2026-12-29",
     "spread": 121.0
+   },
+   {
+    "date": "2026-12-30",
+    "spread": 154.0
    }
   ],
   "202702-202703": [
@@ -116,29 +149,29 @@
    {
     "date": "2026-12-29",
     "spread": 118.0
+   },
+   {
+    "date": "2026-12-30",
+    "spread": 113.0
    }
   ]
  },
  "foreign": {
-  "date": "20261229",
-  "oi_net": -101994,
-  "net_short": 101994
+  "date": "20261230",
+  "oi_net": -104552,
+  "net_short": 104552
  },
  "trust": {
-  "date": "20261229",
-  "oi_net": 101311,
-  "net_long": 101311,
-  "prev_20d_date": "2026-11-30",
-  "prev_20d_net_long": 106160,
-  "change_20d": -4849,
-  "change_20d_pct": -4.57,
+  "date": "20261230",
+  "oi_net": 100671,
+  "net_long": 100671,
+  "prev_20d_date": "2026-12-01",
+  "prev_20d_net_long": 106311,
+  "change_20d": -5640,
+  "change_20d_pct": -5.31,
   "trend_days": 20
  },
  "trust_history": [
-  {
-   "date": "2026-11-10",
-   "net_long": 98519
-  },
   {
    "date": "2026-11-11",
    "net_long": 101870
@@ -274,6 +307,10 @@
   {
    "date": "2026-12-29",
    "net_long": 101311
+  },
+  {
+   "date": "2026-12-30",
+   "net_long": 100671
   }
  ],
  "rate": {
@@ -282,40 +319,11 @@
   "taibor_1m": 1.73,
   "annual_rate_pct": 1.73
  },
- "taiex": {
-  "date": "2026-12-30",
-  "close": 39075.91,
-  "base_date": "2026-12-22",
-  "base_close": 38667.49,
-  "change_5d_pct": 1.06,
-  "recent_5d_changes": [
-   {
-    "date": "2026-12-23",
-    "change_5d_pct": 1.1
-   },
-   {
-    "date": "2026-12-24",
-    "change_5d_pct": -0.59
-   },
-   {
-    "date": "2026-12-28",
-    "change_5d_pct": -1.48
-   },
-   {
-    "date": "2026-12-29",
-    "change_5d_pct": -1.89
-   },
-   {
-    "date": "2026-12-30",
-    "change_5d_pct": 1.06
-   }
-  ]
- },
  "exdiv_meta": {
   "taiex_close": 39075.91,
-  "total_market_cap_t": 127.305,
-  "divisor_b": 3.2579,
-  "constituent_count": 1093
+  "total_market_cap_t": 128.222,
+  "divisor_b": 3.2814,
+  "constituent_count": 1085
  },
  "exdiv": [
   {
@@ -334,7 +342,7 @@
    "type": "息",
    "cash_dividend": 5.0,
    "is_constituent": true,
-   "impact_points": 0.124
+   "impact_points": 0.123
   },
   {
    "date": "2026-12-30",
@@ -397,7 +405,7 @@
    "type": "息",
    "cash_dividend": 24.5,
    "is_constituent": true,
-   "impact_points": 12.069
+   "impact_points": 11.983
   },
   {
    "date": "2027-01-05",

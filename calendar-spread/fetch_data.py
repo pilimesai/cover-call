@@ -34,6 +34,7 @@ TAIFEX_FUT = "https://openapi.taifex.com.tw/v1/DailyMarketReportFut"
 TAIFEX_INST = "https://openapi.taifex.com.tw/v1/MarketDataOfMajorInstitutionalTradersDetailsOfFuturesContractsBytheDate"
 TAIFEX_INST_CSV = "https://www.taifex.com.tw/cht/3/futContractsDateDown"
 TAIFEX_FUT_CSV = "https://www.taifex.com.tw/cht/3/futDataDown"
+FINMIND_API = "https://api.finmindtrade.com/api/v4/data"
 TAIBOR_DAILY_INDEX = "https://www.ba.org.tw/taiborDaily/index"
 TAIBOR_DOWNLOAD_BASE = "https://www.ba.org.tw/taiborDaily/DownloadAll?id="
 TWSE_EXDIV = "https://www.twse.com.tw/rwd/zh/exRight/TWT48U?response=json"
@@ -284,6 +285,116 @@ def fetch_trust_trend(latest_date_str: str | None = None, latest_net_long: int |
     }
 
 
+def fetch_finmind_tx(days: int = 25) -> dict:
+    """從 FinMind 抓取近 N 日台指期一般盤結算價（無 Cloudflare、當日 15:30 即更新），補齊當日近遠月價差與 MA10。"""
+    start_d = (datetime.now(TPE).date() - timedelta(days=days)).isoformat()
+    url = f"{FINMIND_API}?" + urllib.parse.urlencode(
+        {"dataset": "TaiwanFuturesDaily", "data_id": "TX", "start_date": start_d}
+    )
+    payload = get_json(url)
+    rows = payload.get("data", []) if isinstance(payload, dict) else []
+
+    by_date: dict[str, dict[str, float]] = {}
+    for r in rows:
+        if r.get("trading_session") != "position":
+            continue
+        cm = str(r.get("contract_date") or "").strip()
+        if not re.fullmatch(r"\d{6}", cm):
+            continue
+        dt = str(r.get("date") or "").strip()
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", dt):
+            continue
+        p_settle = to_num(r.get("settlement_price"))
+        p_close = to_num(r.get("close"))
+        p = p_settle if (p_settle is not None and p_settle > 0) else p_close
+        if p is not None and p > 0:
+            by_date.setdefault(dt, {})[cm] = p
+
+    if not by_date:
+        raise RuntimeError("FinMind 台指期日行情無有效資料")
+
+    pair_history: dict[str, list[dict]] = {}
+    latest_tx = None
+    for dt in sorted(by_date):
+        cms = sorted(by_date[dt])
+        if len(cms) < 2:
+            continue
+        near_m, far_m = cms[0], cms[1]
+        near_p, far_p = by_date[dt][near_m], by_date[dt][far_m]
+        sp = round(far_p - near_p, 2)
+        pair_spreads = {f"{near_m}-{far_m}": sp}
+        pair_history.setdefault(f"{near_m}-{far_m}", []).append({"date": dt, "spread": sp})
+        if len(cms) >= 3:
+            nf_m = cms[2]
+            nf_p = by_date[dt][nf_m]
+            sp2 = round(nf_p - far_p, 2)
+            pair_spreads[f"{far_m}-{nf_m}"] = sp2
+            pair_history.setdefault(f"{far_m}-{nf_m}", []).append({"date": dt, "spread": sp2})
+        latest_tx = {
+            "date": dt.replace("-", ""),
+            "near_month": near_m,
+            "far_month": far_m,
+            "near_price": near_p,
+            "far_price": far_p,
+            "spread": sp,
+            "_pair_spreads": pair_spreads,
+        }
+
+    if latest_tx is None:
+        raise RuntimeError("FinMind 台指期日行情找不到兩個以上月份合約")
+
+    return {"latest_tx": latest_tx, "pair_history": pair_history}
+
+
+def fetch_finmind_institutional(days: int = 50) -> dict:
+    """從 FinMind 抓取近 N 日三大法人台指期未平倉（無 Cloudflare、當日 15:30 即更新）。"""
+    start_d = (datetime.now(TPE).date() - timedelta(days=days)).isoformat()
+    url = f"{FINMIND_API}?" + urllib.parse.urlencode(
+        {"dataset": "TaiwanFuturesInstitutionalInvestors", "data_id": "TX", "start_date": start_d}
+    )
+    payload = get_json(url)
+    rows = payload.get("data", []) if isinstance(payload, dict) else []
+
+    trust_by_date: dict[str, int] = {}
+    foreign_by_date: dict[str, int] = {}
+    for r in rows:
+        dt = str(r.get("date") or "").strip()
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", dt):
+            continue
+        lo = to_num(r.get("long_open_interest_balance_volume"))
+        so = to_num(r.get("short_open_interest_balance_volume"))
+        if lo is None or so is None:
+            continue
+        net = int(round(lo - so))
+        ident = str(r.get("institutional_investors") or "").strip()
+        if ident == "投信":
+            trust_by_date[dt] = net
+        elif ident in ("外資", "外資及陸資"):
+            foreign_by_date[dt] = net
+
+    if not trust_by_date or not foreign_by_date:
+        raise RuntimeError("FinMind 三大法人台指期未平倉無完整資料")
+
+    series = [{"date": d, "net_long": max(0, trust_by_date[d])} for d in sorted(trust_by_date)]
+    latest_t_dt = sorted(trust_by_date)[-1]
+    latest_t_net = trust_by_date[latest_t_dt]
+    latest_f_dt = sorted(foreign_by_date)[-1]
+    latest_f_net = foreign_by_date[latest_f_dt]
+    return {
+        "_series": series[-35:],
+        "_latest_trust": {
+            "date": latest_t_dt.replace("-", ""),
+            "oi_net": latest_t_net,
+            "net_long": max(0, latest_t_net),
+        },
+        "_latest_foreign": {
+            "date": latest_f_dt.replace("-", ""),
+            "oi_net": latest_f_net,
+            "net_short": max(0, -latest_f_net),
+        },
+    }
+
+
 def parse_taibor_zip(raw_bytes: bytes) -> dict:
     """從銀行公會 TAIBOR ZIP 檔內解析最新一筆 1 個月期定盤利率。"""
     with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
@@ -506,6 +617,15 @@ def main() -> int:
 
     result: dict = {"generated_at": datetime.now(TPE).isoformat(timespec="seconds"), "errors": []}
 
+    # Fetch TWSE latest trading day first so we can detect when TAIFEX OpenAPI lags by 1 day (T+1 batch update)
+    try:
+        result["taiex"] = fetch_taiex_5d()
+    except Exception as exc:
+        result["errors"].append(f"taiex: {exc}")
+        if "taiex" in old:
+            result["taiex"] = old["taiex"]
+    expected_iso = ymd_to_iso((result.get("taiex") or {}).get("date"))
+
     try:
         tx_data = fetch_tx()
     except Exception as exc:
@@ -516,48 +636,71 @@ def main() -> int:
             tx_data = None
             result["errors"].append(f"tx: {exc}")
 
+    # Seed rolling per-pair history from existing market.json
+    pair_hist: dict[str, list[dict]] = {}
+    for p_key, p_rows in (old.get("tx_pair_history") or {}).items():
+        if isinstance(p_rows, list):
+            pair_hist[p_key] = list(p_rows)
+    old_tx = old.get("tx") or {}
+    if old_tx.get("near_month") and old_tx.get("far_month") and old_tx.get("recent_spreads"):
+        old_pair = f"{old_tx['near_month']}-{old_tx['far_month']}"
+        if old_pair not in pair_hist:
+            pair_hist[old_pair] = list(old_tx["recent_spreads"])
+
+    pair_spreads = (tx_data.pop("_pair_spreads", None) or {}) if tx_data is not None else {}
+    tx_iso = ymd_to_iso(tx_data.get("date")) if tx_data is not None else None
+    active_pair = f"{tx_data['near_month']}-{tx_data['far_month']}" if tx_data is not None else ""
+
+    if tx_data is not None and tx_iso:
+        for p_key, sp_val in pair_spreads.items():
+            pair_hist[p_key] = _upsert_series(pair_hist.get(p_key, []), tx_iso, "spread", sp_val, max_len=15)
+        if active_pair not in pair_spreads and tx_data.get("spread") is not None:
+            pair_hist[active_pair] = _upsert_series(
+                pair_hist.get(active_pair, []), tx_iso, "spread", tx_data["spread"], max_len=15
+            )
+
+    active_series = pair_hist.get(active_pair, []) if active_pair else []
+    tx_is_stale = bool(expected_iso and (not tx_iso or tx_iso < expected_iso))
+
+    # If TAIFEX OpenAPI failed, lags behind latest trading day, or MA10 history < 10d, supplement via FinMind (T+0, no Cloudflare)
+    if tx_data is None or tx_is_stale or len(active_series) < 10:
+        try:
+            fm_tx_info = fetch_finmind_tx()
+            fm_latest = fm_tx_info["latest_tx"]
+            fm_pair_spreads = fm_latest.pop("_pair_spreads", None) or {}
+            for p_key, p_rows in (fm_tx_info.get("pair_history") or {}).items():
+                for item in p_rows:
+                    pair_hist[p_key] = _upsert_series(pair_hist.get(p_key, []), item["date"], "spread", item["spread"], max_len=15)
+            if tx_data is None or str(fm_latest.get("date") or "") > str(tx_data.get("date") or ""):
+                tx_data = fm_latest
+                pair_spreads = fm_pair_spreads
+                active_pair = f"{tx_data['near_month']}-{tx_data['far_month']}"
+                tx_iso = ymd_to_iso(tx_data.get("date"))
+                result["errors"] = [e for e in result["errors"] if not e.startswith("tx:")]
+            active_series = pair_hist.get(active_pair, []) if active_pair else []
+            tx_is_stale = bool(expected_iso and (not tx_iso or tx_iso < expected_iso))
+        except Exception as exc:
+            print(f"[calendar-spread] FinMind TX supplement skipped ({exc}).")
+
     if tx_data is not None:
-        pair_spreads = tx_data.pop("_pair_spreads", None) or {}
-        active_pair = f"{tx_data['near_month']}-{tx_data['far_month']}"
-        tx_iso = ymd_to_iso(tx_data.get("date"))
-
-        # Seed rolling per-pair history from existing market.json (works across rollovers via OpenAPI!)
-        pair_hist: dict[str, list[dict]] = {}
-        for p_key, p_rows in (old.get("tx_pair_history") or {}).items():
-            if isinstance(p_rows, list):
-                pair_hist[p_key] = list(p_rows)
-        old_tx = old.get("tx") or {}
-        if old_tx.get("near_month") and old_tx.get("far_month") and old_tx.get("recent_spreads"):
-            old_pair = f"{old_tx['near_month']}-{old_tx['far_month']}"
-            if old_pair not in pair_hist:
-                pair_hist[old_pair] = list(old_tx["recent_spreads"])
-
-        # Append today's OpenAPI spreads for both active near-far pair and next rollover pair
-        if tx_iso:
-            for p_key, sp_val in pair_spreads.items():
-                pair_hist[p_key] = _upsert_series(pair_hist.get(p_key, []), tx_iso, "spread", sp_val, max_len=15)
-            if active_pair not in pair_spreads and tx_data.get("spread") is not None:
-                pair_hist[active_pair] = _upsert_series(
-                    pair_hist.get(active_pair, []), tx_iso, "spread", tx_data["spread"], max_len=15
-                )
-
-        # Keep only currently tracked pairs so market.json stays compact
-        keep_pairs = set(pair_spreads.keys()) | {active_pair}
-        pair_hist = {k: v[-15:] for k, v in pair_hist.items() if k in keep_pairs and v}
-
-        active_series = pair_hist.get(active_pair, [])
-        # Only touch legacy www.taifex.com.tw CSV if OpenAPI rolling history has < 10 days (e.g. first rollover)
-        if len(active_series) < 10:
+        # Optional legacy www.taifex.com.tw CSV fallback only if still stale or MA10 history < 10d
+        if tx_is_stale or len(active_series) < 10:
             try:
                 ma_info = fetch_recent_spreads(tx_data["near_month"], tx_data["far_month"])
                 latest_csv = ma_info.pop("latest_csv", None)
                 if latest_csv and latest_csv["date"] > str(tx_data.get("date") or ""):
                     tx_data.update(latest_csv)
+                    tx_iso = ymd_to_iso(tx_data.get("date"))
                 for item in ma_info.get("recent_spreads") or []:
                     active_series = _upsert_series(active_series, item["date"], "spread", item["spread"], max_len=15)
                 pair_hist[active_pair] = active_series
             except Exception as exc:
-                print(f"[calendar-spread] Optional CSV MA10 backfill skipped ({exc}); using OpenAPI rolling history ({len(active_series)}d).")
+                print(f"[calendar-spread] Optional CSV MA10 backfill skipped ({exc}); using rolling history ({len(active_series)}d).")
+
+        # Keep only currently tracked pairs so market.json stays compact
+        keep_pairs = set(pair_spreads.keys()) | {active_pair}
+        pair_hist = {k: v[-15:] for k, v in pair_hist.items() if k in keep_pairs and v}
+        active_series = pair_hist.get(active_pair, [])
 
         recent_10 = active_series[-10:]
         if recent_10:
@@ -577,7 +720,14 @@ def main() -> int:
             result["tx_pair_history"] = old["tx_pair_history"]
 
     try:
-        foreign_data, trust_data = fetch_institutional()
+        foreign_data = None
+        trust_data = None
+        inst_err = None
+        try:
+            foreign_data, trust_data = fetch_institutional()
+        except Exception as exc:
+            inst_err = exc
+
         old_trust = old.get("trust") or {}
         trust_hist = list(old.get("trust_history") or [])
         if not trust_hist:
@@ -587,12 +737,40 @@ def main() -> int:
             if old_t_iso and old_trust.get("net_long") is not None:
                 trust_hist = _upsert_series(trust_hist, old_t_iso, "net_long", int(old_trust["net_long"]), max_len=35)
 
-        cur_t_iso = ymd_to_iso(trust_data.get("date"))
-        if cur_t_iso and trust_data.get("net_long") is not None:
+        cur_t_iso = ymd_to_iso(trust_data.get("date")) if trust_data else None
+        cur_f_iso = ymd_to_iso(foreign_data.get("date")) if foreign_data else None
+        if trust_data and cur_t_iso and trust_data.get("net_long") is not None:
             trust_hist = _upsert_series(trust_hist, cur_t_iso, "net_long", int(trust_data["net_long"]), max_len=35)
 
-        # Only touch legacy www.taifex.com.tw CSV if rolling trust_history has < 21 days
-        if len(trust_hist) < 21:
+        inst_is_stale = bool(
+            expected_iso and (not cur_t_iso or cur_t_iso < expected_iso or not cur_f_iso or cur_f_iso < expected_iso)
+        )
+
+        # If TAIFEX OpenAPI failed, lags behind latest trading day, or trust history < 21d, supplement via FinMind (T+0)
+        if foreign_data is None or trust_data is None or inst_is_stale or len(trust_hist) < 21:
+            try:
+                fm_inst = fetch_finmind_institutional()
+                for item in fm_inst.get("_series") or []:
+                    trust_hist = _upsert_series(trust_hist, item["date"], "net_long", int(item["net_long"]), max_len=35)
+                fm_f = fm_inst.get("_latest_foreign")
+                fm_t = fm_inst.get("_latest_trust")
+                if fm_f and (foreign_data is None or fm_f["date"] > str(foreign_data.get("date") or "")):
+                    foreign_data = fm_f
+                if fm_t and (trust_data is None or fm_t["date"] > str(trust_data.get("date") or "")):
+                    trust_data = fm_t if trust_data is None else {**trust_data, **fm_t}
+                cur_t_iso = ymd_to_iso(trust_data.get("date")) if trust_data else None
+                cur_f_iso = ymd_to_iso(foreign_data.get("date")) if foreign_data else None
+                inst_is_stale = bool(
+                    expected_iso and (not cur_t_iso or cur_t_iso < expected_iso or not cur_f_iso or cur_f_iso < expected_iso)
+                )
+            except Exception as exc:
+                print(f"[calendar-spread] FinMind institutional supplement skipped ({exc}).")
+
+        if foreign_data is None or trust_data is None:
+            raise inst_err or RuntimeError("無法取得三大法人台指期未平倉資料")
+
+        # Optional legacy www.taifex.com.tw CSV fallback only if still stale or trust_history < 21d
+        if inst_is_stale or len(trust_hist) < 21:
             try:
                 trust_trend = fetch_trust_trend(trust_data.get("date"), trust_data.get("net_long"))
                 latest_f = trust_trend.pop("_latest_foreign", None)
@@ -605,7 +783,7 @@ def main() -> int:
                 if latest_t and latest_t["date"] > str(trust_data.get("date") or ""):
                     trust_data.update(latest_t)
             except Exception as exc:
-                print(f"[calendar-spread] Optional CSV trust trend backfill skipped ({exc}); using OpenAPI rolling history ({len(trust_hist)}d).")
+                print(f"[calendar-spread] Optional CSV trust trend backfill skipped ({exc}); using rolling history ({len(trust_hist)}d).")
 
         if len(trust_hist) >= 2:
             prev_idx = max(0, len(trust_hist) - 21)
@@ -647,13 +825,6 @@ def main() -> int:
         result["errors"].append(f"rate: {exc}")
         if "rate" in old:
             result["rate"] = old["rate"]
-
-    try:
-        result["taiex"] = fetch_taiex_5d()
-    except Exception as exc:
-        result["errors"].append(f"taiex: {exc}")
-        if "taiex" in old:
-            result["taiex"] = old["taiex"]
 
     try:
         shares_map, divisor, exdiv_meta = fetch_taiex_divisor(result.get("taiex", {}).get("close"))

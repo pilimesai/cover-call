@@ -1,21 +1,21 @@
 {
-  "updated_at": "2026-12-31T08:55:38+08:00",
-  "last_scan_date": "2026-12-31",
-  "articles_scanned": 552,
+  "updated_at": "2027-01-01T00:38:12+08:00",
+  "last_scan_date": "2027-01-01",
+  "articles_scanned": 553,
   "sources_used": [
     "913 理財估測站",
     "AASTOCKS.com",
     "BigGo 財經",
     "CMoney",
     "CMoney投資網誌",
-    "COMPOTECH Asia",
+    "CTWANT",
     "DIGITIMES",
     "EBC Financial Group",
     "ETtoday財經雲",
     "FTNN 新聞網",
-    "HK MoneyClub",
     "Investing.com 香港 - 股市報價& 財經新聞",
     "JUKSY 街星",
+    "LIFE 生活網",
     "LINE TODAY",
     "Macau Business",
     "MoneyDJ理財網",
@@ -37,21 +37,18 @@
     "三立新聞",
     "中時新聞網",
     "今周刊",
-    "信吉衛視+",
     "優分析 UAnalyze",
     "口袋證券",
+    "台視全球資訊網",
     "品傳媒",
     "品觀點",
     "商傳媒 - SUN MEDIA",
-    "壹蘋新聞網",
     "太報 TaiSounds",
     "富聯網",
     "富途牛牛",
     "工商時報",
     "數位時代",
     "旺得富理財網",
-    "東森電視",
-    "樂屋網",
     "民報",
     "民視財經網",
     "永豐金證券",
@@ -63,12 +60,777 @@
     "蕃新聞",
     "觀傳媒",
     "鉅亨網",
+    "鉅亨號",
     "鏈新聞 ABMedia",
     "鏡週刊Mirror Media",
     "風傳媒",
     "香港經濟日報HKET"
   ],
   "themes": [
+    {
+      "id": "auto-silicon-wafer",
+      "name": "矽晶圓 · 再生晶圓",
+      "category": "AI 基礎建設",
+      "tagline": "先進製程 2 奈米測試片用量大增：再生晶圓、鑽石碟與 12 吋矽晶圓",
+      "description": "2 奈米與背面供電導入推升晶圓廠測試片與再生晶圓消耗量，加上 12 吋矽晶圓庫存去化與研磨耗材升級。",
+      "autoDiscovered": true,
+      "discoveryMode": "radar",
+      "discoveredAt": "2026-12-23",
+      "lastSeenAt": "2027-01-01",
+      "hitCount": 6,
+      "source": {
+        "title": "《價值型投資 最新產業研究報告》環球晶 (6488-TW) 十二吋矽晶圓漲幅最大 新長約一月起生效",
+        "url": "https://news.cnyes.com/news/id/6710221",
+        "sourceName": "鉅亨網"
+      },
+      "articles": [
+        {
+          "title": "《價值型投資 最新產業研究報告》環球晶 (6488-TW) 十二吋矽晶圓漲幅最大 新長約一月起生效",
+          "url": "https://news.cnyes.com/news/id/6710221",
+          "sourceName": "鉅亨網",
+          "date": "2026-12-31"
+        },
+        {
+          "title": "2027 矽晶圓概念股有哪些？矽晶圓是什麼？睽違3年再現漲價訊號，合晶、環球晶等產業個股一次看｜股市話題 - 永豐金證券",
+          "url": "https://news.google.com/rss/articles/CBMi9wRBVV95cUxQWkRqb19kbWNPZFp0a2tDX2gxMUp0XzNVWmIyT2VTNU5tUU13MUxScHZxNFFuOGdUcFkzb0k3blNsdkxZNkJBN2VJV0ZRRjJiQ3d5cnMtMDFKX2hjbHZWOEFVYVdkeVhJYm9WaEtBUHUzYTVHQmxLQXdBdVRGNWJrV3BqbmVDVjFoeWJJMXpiU052YUV0b0VrVURIT2hCYmo3OEcwV3h3SWRqNTR6Zlo1UWRESzFuamVqcmpodUxCQ0RSM2tiUDl1b3R2V2o4VmZpWTdlUU9oYS10T2RXQ1ZHVkItX3phTHYtT0FMYVpTeFMySkxveEIyUF9XNS1YVzZQaDJPS1VBcVFMdzdTNXJYZkRUdGJxNjNZWEo4ejVkQmQtYWNLZjRGWG1BV3M0a0FsUXZ4TFZ3TU5iNE1oeXlmNkdUZjJsSUtxRk9iN1VoUUw1RnVSZmo5bVpIWHVpZWZmZHVxZjNjWHIwOEtCRmFfSzh4Zy13cVFpU3g2QVg2NjEzOHlCb1djS2V2YXlHSVZDSVlQcE43ZkNiZndQdGZPRlZfY0g1ZE5YODhkVjFtZGMzZlRqaV9aaWJ6NEZ2TllCNy0tR2pYRnEzVDQ3LXZJNUhwaGRlQ3g5bEY4eW9lYXBrb192VFFTNjc5ZThkUm5HbnNHdnZ0VjIwdTh3R2xub1c1ODVUZmZRX1FzUndqNUMyTnJsMnh1aUFWN3lhWGhobmlDRWZaYjBJUldWZVh3QkZiX2QzUFhrWDBnQXZZUkRfWVNiT1d5UjdLM01aX1M4UU5DZ3h5b09GeGtoeFBTY3BIaHppX2RMeDY4RmtqbGE4WE0tN2NB?oc=5",
+          "sourceName": "永豐金證券",
+          "date": "2026-12-30"
+        },
+        {
+          "title": "台化變身矽晶圓概念股！攻 AI 供電、散熱商機 股價站上月線 - 經濟日報",
+          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5vR182ZE53a0tXS09MNnBLQ0hFNEFZeVZiRVJRak9rempqSW9iV2NwdWNNMC11aTVTcDdoWUtUdGMyYU5YRk5UMkJlR0V3N1l0QzRxQWZBemNtd9IBX0FVX3lxTFA2YzFLNEdCa2V2SVVydUtsSkd0NUc1V1FtS3ZlNkZ6RWhRVllfLVE3Y3ZueGsyRFRoandEVVBDZ1dQSmdGbDZ5VUJqUk9FQ2ZQYWszcGdxVzBUWEZPV1Nv?oc=5",
+          "sourceName": "經濟日報",
+          "date": "2026-12-29"
+        },
+        {
+          "title": "劍指4萬點最後衝刺！台股狂飆收復3萬8原因曝光「矽晶圓4檔、載板三雄全亮燈」專家點出1關鍵決定封關走勢 - 旺得富理財網",
+          "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5lajRoYXhuNmZ5allMUmJqZE9oQWc1OFpyOEpEdkhrTHo1U0tBNzE2WDduZkQ4eWZWNVphU0tnOTgtNU93MGF2OEpYSVVxbFJDZFAwMEJrX2RHNnIwTWFmNHVRZ1NjWmdyVnc?oc=5",
+          "sourceName": "旺得富理財網",
+          "date": "2026-12-29"
+        },
+        {
+          "title": "【即時新聞】台化搭AI與電動車散熱商機，研發碳化矽晶圓激勵股價飆逾6% - CMoney投資網誌",
+          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPZEN4NXJ6N05reHhTTzM1Q1hURFBWR05DeWJSQ3B5R24ySlRDQ3dZdDNiaXliR2ZnR0pPSXRNcktkajgxQzZXSFg1S2JEc2ZLWXJvZ3pJUHdwTE9yRmZ6Y25iUWNKZnd5eFBRYktjSHhZVDlocXIzY1dabFZrQld5N1lJam5hRFNXRDFPWERaVXo?oc=5",
+          "sourceName": "CMoney投資網誌",
+          "date": "2026-12-29"
+        }
+      ],
+      "members": [
+        {
+          "code": "1560",
+          "stage": "鑽石碟/再生晶圓",
+          "role": "2奈米高階鑽石碟與再生晶圓"
+        },
+        {
+          "code": "8028",
+          "stage": "再生晶圓",
+          "role": "台灣最大再生晶圓與晶圓薄化廠"
+        },
+        {
+          "code": "6488",
+          "stage": "矽晶圓",
+          "role": "全球前三大半導體矽晶圓廠",
+          "mentionedInNews": true
+        },
+        {
+          "code": "3532",
+          "stage": "矽晶圓",
+          "role": "12 吋半導體矽晶圓"
+        },
+        {
+          "code": "6182",
+          "stage": "矽晶圓",
+          "role": "重摻雜與車用矽晶圓",
+          "mentionedInNews": true
+        },
+        {
+          "code": "1326",
+          "stage": "🔄 轉型切入",
+          "role": "台化布局碳化矽晶圓有成 明年陸續通過認證、非紅供應鏈為最大優勢",
+          "autoAdded": true,
+          "autoKind": "pivot",
+          "addedAt": "2026-12-23",
+          "lastCitedAt": "2027-01-01",
+          "sourceTitle": "台化變身矽晶圓概念股！攻 AI 供電、散熱商機 股價站上月線 - 經濟日報",
+          "sourceUrl": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5vR182ZE53a0tXS09MNnBLQ0hFNEFZeVZiRVJRak9rempqSW9iV2NwdWNNMC11aTVTcDdoWUtUdGMyYU5YRk5UMkJlR0V3N1l0QzRxQWZBemNtd9IBX0FVX3lxTFA2YzFLNEdCa2V2SVVydUtsSkd0NUc1V1FtS3ZlNkZ6RWhRVllfLVE3Y3ZueGsyRFRoandEVVBDZ1dQSmdGbDZ5VUJqUk9FQ2ZQYWszcGdxVzBUWEZPV1Nv?oc=5",
+          "sourceName": "經濟日報",
+          "mentionedInNews": true
+        },
+        {
+          "code": "3016",
+          "stage": "📰 新聞點名",
+          "role": "〈焦點股〉矽晶圓價格看漲+跌深反彈 嘉晶漲停、漢磊衝上半根漲停板",
+          "autoAdded": true,
+          "autoKind": "citation",
+          "addedAt": "2026-12-30",
+          "lastCitedAt": "2026-12-30",
+          "sourceTitle": "〈焦點股〉矽晶圓價格看漲+跌深反彈 嘉晶漲停、漢磊衝上半根漲停板",
+          "sourceUrl": "https://news.cnyes.com/news/id/6707673",
+          "sourceName": "鉅亨網",
+          "mentionedInNews": true
+        },
+        {
+          "code": "3707",
+          "stage": "📰 新聞點名",
+          "role": "〈焦點股〉矽晶圓價格看漲+跌深反彈 嘉晶漲停、漢磊衝上半根漲停板",
+          "autoAdded": true,
+          "autoKind": "citation",
+          "addedAt": "2026-12-30",
+          "lastCitedAt": "2026-12-30",
+          "sourceTitle": "〈焦點股〉矽晶圓價格看漲+跌深反彈 嘉晶漲停、漢磊衝上半根漲停板",
+          "sourceUrl": "https://news.cnyes.com/news/id/6707673",
+          "sourceName": "鉅亨網",
+          "mentionedInNews": true
+        }
+      ]
+    },
+    {
+      "id": "auto-ai-passive",
+      "name": "AI 被動元件 · MLCC",
+      "category": "AI 基礎建設",
+      "tagline": "高階 AI 伺服器用量倍增與漲價循環：高容 MLCC、鉭電容、電感",
+      "description": "AI 伺服器高電流密度推動高耐壓、高容值 MLCC、鉭質電容與一體成型電感用量倍增，帶動台系被動元件龍頭與上游材料稼動率與報價回升。",
+      "autoDiscovered": true,
+      "discoveryMode": "radar",
+      "discoveredAt": "2026-12-20",
+      "lastSeenAt": "2027-01-01",
+      "hitCount": 4,
+      "source": {
+        "title": "〈2026封關〉AI需求帶旺被動元件族群 禾伸堂漲逾2倍 國巨、華新科同步走揚",
+        "url": "https://news.cnyes.com/news/id/6710423",
+        "sourceName": "鉅亨網"
+      },
+      "articles": [
+        {
+          "title": "〈2026封關〉AI需求帶旺被動元件族群 禾伸堂漲逾2倍 國巨、華新科同步走揚",
+          "url": "https://news.cnyes.com/news/id/6710423",
+          "sourceName": "鉅亨網",
+          "date": "2026-12-31"
+        },
+        {
+          "title": "集邦：明年首季MLCC合約價漲幅分歧 消費規現貨價已現警訊",
+          "url": "https://news.cnyes.com/news/id/6709100",
+          "sourceName": "鉅亨網",
+          "date": "2026-12-30"
+        },
+        {
+          "title": "被動元件3雄跌深能撿嗎？法人1原因喊買進 - 鏡週刊Mirror Media",
+          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5wb3VBdjhTQWMtZF8zYUYwYVFtV1IzczlpUFE3dXBJYlpHQzdxcUgyOFBuNnkxRi1IUjc3NkoxZTc4QXJMamNqaFloUmZPbGpsTER5bC1WY0VVNkdO?oc=5",
+          "sourceName": "鏡週刊Mirror Media",
+          "date": "2026-12-30"
+        },
+        {
+          "title": "記憶體、被動元件、機器人輪番點火！他問股民「今年抓到哪個題材」 網苦笑：成功抓住高點 - FTNN 新聞網",
+          "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9oSDlma0JsQm9rOEYyN25uRElneE95SEJyTGI0RTVoSVNXY0hJQlhIT0paOEVsOUhyQnNvNGxKS3FaSXduZVdYSVAyaw?oc=5",
+          "sourceName": "FTNN 新聞網",
+          "date": "2026-12-25"
+        }
+      ],
+      "members": [
+        {
+          "code": "2327",
+          "stage": "龍頭全品項",
+          "role": "全球前三大 MLCC、鉭電容與電阻龍頭",
+          "mentionedInNews": true
+        },
+        {
+          "code": "2492",
+          "stage": "MLCC/電阻",
+          "role": "高壓 MLCC 與晶片電阻",
+          "mentionedInNews": true
+        },
+        {
+          "code": "3026",
+          "stage": "MLCC",
+          "role": "高容／車用與利基型 MLCC",
+          "mentionedInNews": true
+        },
+        {
+          "code": "2478",
+          "stage": "電阻",
+          "role": "晶片電阻與保護元件"
+        },
+        {
+          "code": "6173",
+          "stage": "上游粉體",
+          "role": "介電陶瓷粉與電感"
+        },
+        {
+          "code": "6284",
+          "stage": "電感",
+          "role": "高頻電感與網通元件"
+        },
+        {
+          "code": "2375",
+          "stage": "鋁電容",
+          "role": "鋁質電解電容與固態電容"
+        }
+      ]
+    },
+    {
+      "id": "auto-ccl-glassfiber",
+      "name": "高階 CCL · Low-DK 玻纖布",
+      "category": "AI 基礎建設",
+      "tagline": "800G/1.6T 交換器與 AI 載板缺料焦點：M8/M9 材料、低介電玻纖布與 HVLP 銅箔",
+      "description": "AI 伺服器與高速交換器板層數大幅增加，推升 M8/M9 高頻銅箔基板（CCL）與上游低介電（Low-DK / 石英）玻纖布、HVLP 銅箔供不應求。",
+      "autoDiscovered": true,
+      "discoveryMode": "radar",
+      "discoveredAt": "2026-12-20",
+      "lastSeenAt": "2027-01-01",
+      "hitCount": 4,
+      "source": {
+        "title": "〈2026封關〉高階CCL需求提升 聯茂與騰輝-KY雙雙飆進漲幅前10名",
+        "url": "https://news.cnyes.com/news/id/6710486",
+        "sourceName": "鉅亨網"
+      },
+      "articles": [
+        {
+          "title": "〈2026封關〉高階CCL需求提升 聯茂與騰輝-KY雙雙飆進漲幅前10名",
+          "url": "https://news.cnyes.com/news/id/6710486",
+          "sourceName": "鉅亨網",
+          "date": "2026-12-31"
+        },
+        {
+          "title": "2027 CCL 概念股有哪些？ CCL 銅箔基板是什麼？漲價潮能否延續？聯茂、台燿與台光電等供應鏈一次看｜產業地圖 - 永豐金證券",
+          "url": "https://news.google.com/rss/articles/CBMi6gRBVV95cUxQUlNxRlRFcEJKUjB3elZBRG1tT2haYVhLaU4wWkRHWkgxUm1oZ09fVTJ4bGNJdmJzSmhyWmtBOFFlOV8yZzJhZFhOMzhSWjRYWHB2ekZCMXU1NVM4ajVlbE5yeGZSVVhfLUVkVzhSZ3JVb0hVb2ZtSmtjdlZ0WURSNTFqV3BKOC1LYXZTanhSeUdZWDFtMDhTZWtNYUkteVpZRmphdVFrUlVWNkpiSG9xY0lpVlBoc09zMllwakU4aW5rQnh3VlVlZk9wNlN2UUItM0N4RFNSOWJxVFpaZDQ5RVJqVkxCNG5sSUF4VlZLeGNDeFdmWllHdWtXckNrcDhCdU1MbjRfTXVpMFNOUllrOEZQblJ0ODctNExrSE5oZmgyclQ0UGFCdUR5Sk5HUzFFNnRnYjBEYXdKd1lnSTlFbmFHN2pIY2NTbmxvQzIwSm5kbDU5M3hRR0Nablk1WG5DXzBmUXc0UGhEalNBd2xyZUczLVpOLXRFendWWVVSSXNiQjBuc0t6ZjFnYVNRZ05CNnVrc2VvTzNtVWV4N0lmaUp1TGlPT1BmdDd0VWxfWHpHT2RsM08ySU1UNHV2SzItV2VoWVdZZnBtNEctSW96RXF3Q2hMUERYMkY1LXJ5SFZKaXk4WkNoYnJfeEhkNmloSkN4TzBVYVNFb0d4cXdBamp1R0hMeG5faUwtUnk5NXVhSmJHSHIxcUl1UGh5eG1zenpGZHhzUDE0ZjNtNFRvNUxvY0hlSmlrWmd3YnhGaXdCWXZ3NkdLVXgzUmt1TGItMGMyZTFUYmF5MHdhMkxNYXRGM29RaVplR1E?oc=5",
+          "sourceName": "永豐金證券",
+          "date": "2026-12-30"
+        },
+        {
+          "title": "2027 年PCB概念股有哪些？PCB是什麼？ABF載板、CCL、HDI與PCB產業上中下游一次看！｜豐雲學堂2026 年 12 月 - 永豐金證券",
+          "url": "https://news.google.com/rss/articles/CBMiqgNBVV95cUxNZFBvR1J5SUd3alg1Q0pGWHZQeGw5cTl4dkc1dnk2Qy1leVUycXgweDZiTGprbVZPUGJFbkUtZzNBRzJHTnlpdE5LQ1V2UTZTel8wNzRQU21mU3NORldyTUJOSkJPcHpoRGRUd3dIYjZaZlZXdFpPeVBUY0lOWHl5dWt6WnF5dWZ6MFdxb3NNWW8xRGk1ejN2NG9jRkprY3VGbWY0YXlURUZIdXRwQWpKWFF2Z2VaN3V5MGNDR0I0a3BxNVlFTjlqYWVmVnYtSk1HSW80V0taQU5reUs1THl3Z1V6bjBzS2pPVVp5bC1yQVdEalNfUTVEc09ZYm95ZmlRX2dRY011Y21nd04wdVhtTUtCWlhMOEdGbGVVdnowbEl6ODFIdlRXQnZwZ2NoYkZSQmFodUNzY191c3NTV3c4OFd5eFpERnZLWGJ6Wk9iXzJZZnRSUXRRZ3JMYWV4aVphUGNZQVkyWWhmMHc5ZEJqZGJzclROdDRLNFF1ZlFHdDl0Sm1JOGRRWXJCVjBEdFN6SDZ3WTl6VEQ2dk5WMTE0TmE0eTVscmpUcnc?oc=5",
+          "sourceName": "永豐金證券",
+          "date": "2026-12-29"
+        },
+        {
+          "title": "【12:45 即時新聞】台光電(2383)勁揚逾8% 高階CCL題材獲關注 - CMoney投資網誌",
+          "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOMDBnblBVMVNQMjd6blgxbzlzOU5yOURabFlSRXdKV2ZCaHlzMmluNGg2UUp2QTB1di1fOGh5S08wbmZSUWoyU3N2VGFDQk9CWWlaYVR0NVNKdFFEcmFGRWl0M2NrZFZUNTR1S29nZ0w0eDFuTmN5dWtwRVRZUXFlTHJNX3N3WEFnRFluTzVB?oc=5",
+          "sourceName": "CMoney投資網誌",
+          "date": "2026-12-29"
+        }
+      ],
+      "members": [
+        {
+          "code": "2383",
+          "stage": "高階 CCL",
+          "role": "全球 AI 伺服器高階銅箔基板龍頭",
+          "mentionedInNews": true
+        },
+        {
+          "code": "6274",
+          "stage": "高階 CCL",
+          "role": "高速交換器與 AI 銅箔基板",
+          "mentionedInNews": true
+        },
+        {
+          "code": "6213",
+          "stage": "高階 CCL",
+          "role": "高速材料與 AI 伺服器 CCL",
+          "mentionedInNews": true
+        },
+        {
+          "code": "6672",
+          "stage": "特殊 CCL",
+          "role": "AI 電源高階特殊材料與軍工航太 CCL"
+        },
+        {
+          "code": "1815",
+          "stage": "玻纖紗布",
+          "role": "Low-DK 低介電電子級玻纖紗布"
+        },
+        {
+          "code": "1802",
+          "stage": "玻纖布",
+          "role": "電子級低介電玻纖布"
+        },
+        {
+          "code": "5340",
+          "stage": "玻纖布",
+          "role": "日東紡合作低介電玻纖布"
+        },
+        {
+          "code": "5475",
+          "stage": "玻纖布",
+          "role": "電子級玻纖布"
+        },
+        {
+          "code": "8358",
+          "stage": "高階銅箔",
+          "role": "RG／HVLP 高速電解銅箔"
+        }
+      ]
+    },
+    {
+      "id": "auto-hvdc-800v",
+      "name": "HVDC 800V · AI 電源",
+      "category": "AI 基礎建設",
+      "tagline": "AI 機櫃邁向兆瓦級：800V 高壓直流架構、功率半導體與高階電源",
+      "description": "次世代 AI 資料中心功耗突破單櫃 600kW～1MW，電源架構正轉向 800V HVDC（高壓直流）與獨立電源櫃，受惠台系電源大廠與高壓功率元件。",
+      "autoDiscovered": true,
+      "discoveryMode": "radar",
+      "discoveredAt": "2027-01-01",
+      "lastSeenAt": "2027-01-01",
+      "hitCount": 3,
+      "source": {
+        "title": "AI電源商機5年估成長93倍！800V高壓直流成新趨勢 光寶科等6檔台股受矚",
+        "url": "https://money.udn.com/money/story/5607/9973766",
+        "sourceName": "經濟日報"
+      },
+      "articles": [
+        {
+          "title": "AI電源商機5年估成長93倍！800V高壓直流成新趨勢 光寶科等6檔台股受矚",
+          "url": "https://money.udn.com/money/story/5607/9973766",
+          "sourceName": "經濟日報",
+          "date": "2027-01-01"
+        },
+        {
+          "title": "〈2026封關〉BBU升溫電池股卻全倒 AES-KY年跌47.7% 新普跌20.8%",
+          "url": "https://news.cnyes.com/news/id/6710400",
+          "sourceName": "鉅亨網",
+          "date": "2026-12-31"
+        },
+        {
+          "title": "〈2026封關〉高階CCL需求提升 聯茂與騰輝-KY雙雙飆進漲幅前10名",
+          "url": "https://news.cnyes.com/news/id/6710486",
+          "sourceName": "鉅亨網",
+          "date": "2026-12-31"
+        }
+      ],
+      "members": [
+        {
+          "code": "2308",
+          "stage": "系統電源",
+          "role": "800V HVDC 電源櫃與液冷整合龍頭"
+        },
+        {
+          "code": "2301",
+          "stage": "系統電源",
+          "role": "高瓦數 AI 電源供應器與 Power Shelf",
+          "mentionedInNews": true
+        },
+        {
+          "code": "6412",
+          "stage": "電源",
+          "role": "高瓦數伺服器電源"
+        },
+        {
+          "code": "6282",
+          "stage": "電源",
+          "role": "資料中心電源與能源管理"
+        },
+        {
+          "code": "2457",
+          "stage": "電源",
+          "role": "高瓦數電源與充電設備"
+        },
+        {
+          "code": "6409",
+          "stage": "電源/UPS",
+          "role": "高功率 On-line UPS 與 800V HVDC 電源機架開發"
+        },
+        {
+          "code": "6138",
+          "stage": "電源IC",
+          "role": "伺服器散熱風扇驅動與電源管理 IC"
+        }
+      ]
+    },
+    {
+      "id": "auto-cxl-interconnect",
+      "name": "高速傳輸 · PCIe / CXL",
+      "category": "AI 基礎建設",
+      "tagline": "AI 伺服器內部頻寬解瓶頸：Retimer、高頻連接器與銅纜線束",
+      "description": "隨 GPU 互連進入 PCIe Gen6、800G/1.6T 與 CXL 記憶體池化時代，高速訊號重定時晶片（Retimer）、高頻連接器與銅纜（AEC/DAC）需求快速成長。",
+      "autoDiscovered": true,
+      "discoveryMode": "radar",
+      "discoveredAt": "2026-12-20",
+      "lastSeenAt": "2027-01-01",
+      "hitCount": 2,
+      "source": {
+        "title": "【12/29 產業即時新聞】電子上游-PCB-材料設備族群大漲 8.81%：AI 高速傳輸題材發酵，指標股強勢亮燈 - CMoney投資網誌",
+        "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNS0dTcE05OFpNM180Sy15R2xMSVE2OWZxdVFNR3VPeUs3Z2U1MkFCOFZNbURpX3pHcmRQNXdiTTBPWlNZMlB1bVJnUzVtelNQRV9jLThvVmJOeXNxRUNGMEFPXzBZOUZ0YlJLZ3lLSHVyMFN0c2pxWWVHQ0dEcUk2M0l1UHgzWGh3cDhjMk5R?oc=5",
+        "sourceName": "CMoney投資網誌"
+      },
+      "articles": [
+        {
+          "title": "【12/29 產業即時新聞】電子上游-PCB-材料設備族群大漲 8.81%：AI 高速傳輸題材發酵，指標股強勢亮燈 - CMoney投資網誌",
+          "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNS0dTcE05OFpNM180Sy15R2xMSVE2OWZxdVFNR3VPeUs3Z2U1MkFCOFZNbURpX3pHcmRQNXdiTTBPWlNZMlB1bVJnUzVtelNQRV9jLThvVmJOeXNxRUNGMEFPXzBZOUZ0YlJLZ3lLSHVyMFN0c2pxWWVHQ0dEcUk2M0l1UHgzWGh3cDhjMk5R?oc=5",
+          "sourceName": "CMoney投資網誌",
+          "date": "2026-12-29"
+        },
+        {
+          "title": "AI高速傳輸題材點火！網通強強滾 「這檔」漲停鎖死 - 三立新聞",
+          "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1PMW9zVW1nNGR6czZ4ZFRFVGZRVEp4bnB3NS11ZGhRb0hETjRtbl9PSHJ4N0NTbmhKUmdpNUhfcWlCSXdrZlZicExEZw?oc=5",
+          "sourceName": "三立新聞",
+          "date": "2026-12-28"
+        }
+      ],
+      "members": [
+        {
+          "code": "5269",
+          "stage": "高速介面IC",
+          "role": "PCIe／USB4 高速傳輸控制晶片"
+        },
+        {
+          "code": "4966",
+          "stage": "高速晶片",
+          "role": "PCIe Retimer 與高速訊號晶片"
+        },
+        {
+          "code": "3665",
+          "stage": "高速線束",
+          "role": "AI 伺服器高速銅纜與 AEC 線束"
+        },
+        {
+          "code": "3533",
+          "stage": "高速連接器",
+          "role": "伺服器 CPU Socket 與高速連接器"
+        },
+        {
+          "code": "6279",
+          "stage": "高速連接器",
+          "role": "高速與車用連接器"
+        },
+        {
+          "code": "3003",
+          "stage": "高速線束",
+          "role": "高頻傳輸線與連接器"
+        }
+      ]
+    },
+    {
+      "id": "auto-third-gen-semi",
+      "name": "第三代半導體 · SiC/GaN",
+      "category": "能源與車用",
+      "tagline": "高壓高頻功率元件核心：碳化矽與氮化鎵晶圓、磊晶與代工",
+      "description": "碳化矽（SiC）與氮化鎵（GaN）切入電動車逆變器、AI 800V 電源與快充市場，台廠覆蓋長晶基板、磊晶片、代工與功率模組。",
+      "autoDiscovered": true,
+      "discoveryMode": "radar",
+      "discoveredAt": "2026-12-23",
+      "lastSeenAt": "2027-01-01",
+      "hitCount": 2,
+      "source": {
+        "title": "【即時新聞】台化搭AI與電動車散熱商機，研發碳化矽晶圓激勵股價飆逾6% - CMoney投資網誌",
+        "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPZEN4NXJ6N05reHhTTzM1Q1hURFBWR05DeWJSQ3B5R24ySlRDQ3dZdDNiaXliR2ZnR0pPSXRNcktkajgxQzZXSFg1S2JEc2ZLWXJvZ3pJUHdwTE9yRmZ6Y25iUWNKZnd5eFBRYktjSHhZVDlocXIzY1dabFZrQld5N1lJam5hRFNXRDFPWERaVXo?oc=5",
+        "sourceName": "CMoney投資網誌"
+      },
+      "articles": [
+        {
+          "title": "【即時新聞】台化搭AI與電動車散熱商機，研發碳化矽晶圓激勵股價飆逾6% - CMoney投資網誌",
+          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPZEN4NXJ6N05reHhTTzM1Q1hURFBWR05DeWJSQ3B5R24ySlRDQ3dZdDNiaXliR2ZnR0pPSXRNcktkajgxQzZXSFg1S2JEc2ZLWXJvZ3pJUHdwTE9yRmZ6Y25iUWNKZnd5eFBRYktjSHhZVDlocXIzY1dabFZrQld5N1lJam5hRFNXRDFPWERaVXo?oc=5",
+          "sourceName": "CMoney投資網誌",
+          "date": "2026-12-29"
+        },
+        {
+          "title": "【12/28 產業即時新聞】第三代半導體族群逆勢揚升，矽晶圓雙雄帶頭衝鋒、車用與AI長線題材加溫 - CMoney投資網誌",
+          "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPTlJzdEN2bEIwNjkzRWxSOWVHRVN4Ti1qcDlXTXJRRW8xd2ZCNUtfX2N2d3pFUzZiWEJJZUk4MjNsVkxzTkw1ZFkxMmlFVXJoV2pfLWdGbU5qZ0VVM1hHVDdpT1UzVEVCTzM5eU9uWDlkSVI4WnBfVHQyY2JUV0NWWnFVOERDdDlEWXNSQ2Fn?oc=5",
+          "sourceName": "CMoney投資網誌",
+          "date": "2026-12-28"
+        }
+      ],
+      "members": [
+        {
+          "code": "3707",
+          "stage": "晶圓代工",
+          "role": "SiC／GaN 功率半導體晶圓代工"
+        },
+        {
+          "code": "3016",
+          "stage": "磊晶片",
+          "role": "SiC 與矽磊晶片"
+        },
+        {
+          "code": "6488",
+          "stage": "基板",
+          "role": "SiC 晶圓基板與矽晶圓"
+        },
+        {
+          "code": "8255",
+          "stage": "功率元件",
+          "role": "車用與高壓功率二極體／SiC 模組"
+        },
+        {
+          "code": "3105",
+          "stage": "GaN代工",
+          "role": "化合物半導體與 GaN 代工"
+        },
+        {
+          "code": "2342",
+          "stage": "功率代工",
+          "role": "功率元件晶圓代工"
+        },
+        {
+          "code": "1326",
+          "stage": "🔄 轉型切入",
+          "role": "台化布局碳化矽晶圓有成 明年陸續通過認證、非紅供應鏈為最大優勢",
+          "autoAdded": true,
+          "autoKind": "pivot",
+          "addedAt": "2026-12-23",
+          "lastCitedAt": "2027-01-01",
+          "sourceTitle": "【即時新聞】台化搭AI與電動車散熱商機，研發碳化矽晶圓激勵股價飆逾6% - CMoney投資網誌",
+          "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPZEN4NXJ6N05reHhTTzM1Q1hURFBWR05DeWJSQ3B5R24ySlRDQ3dZdDNiaXliR2ZnR0pPSXRNcktkajgxQzZXSFg1S2JEc2ZLWXJvZ3pJUHdwTE9yRmZ6Y25iUWNKZnd5eFBRYktjSHhZVDlocXIzY1dabFZrQld5N1lJam5hRFNXRDFPWERaVXo?oc=5",
+          "sourceName": "CMoney投資網誌",
+          "mentionedInNews": true
+        }
+      ]
+    },
+    {
+      "id": "auto-biotech-cdmo",
+      "name": "生技新藥 · CDMO/減肥藥",
+      "category": "生活服務",
+      "tagline": "國際藥廠委外代工與重磅新藥授權：CDMO、GLP-1 與新藥研發",
+      "description": "受惠美國生物安全法案轉單、減肥藥（GLP-1）熱潮與重磅新藥取證放量，台灣生技聚焦具國際產能的 CDMO 廠與高價值新藥公司。",
+      "autoDiscovered": true,
+      "discoveryMode": "radar",
+      "discoveredAt": "2026-12-23",
+      "lastSeenAt": "2027-01-01",
+      "hitCount": 1,
+      "source": {
+        "title": "【12/29 產業即時新聞】GLP-1減肥藥族群拉回修正，權值成分股承壓、市場聚焦個別題材表現 - CMoney投資網誌",
+        "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOQ2p2THZpdFA0RDJ2VlJvNkNoTnI2ZzlPVHRRcTBwZXlNM3BkWWs2RkNzYVFGRzRRNkdkZEJUeGxNT2I2Z2Jhem9LQzlCQ29mWmdfY2JFc2ZVWkVIWHJUVFAyX1dUZ18tSGZHNWJYM1VoLTJpQlE2aHhPa2NadHphVFphTmJyN3NzVVdRVDln?oc=5",
+        "sourceName": "CMoney投資網誌"
+      },
+      "articles": [
+        {
+          "title": "【12/29 產業即時新聞】GLP-1減肥藥族群拉回修正，權值成分股承壓、市場聚焦個別題材表現 - CMoney投資網誌",
+          "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOQ2p2THZpdFA0RDJ2VlJvNkNoTnI2ZzlPVHRRcTBwZXlNM3BkWWs2RkNzYVFGRzRRNkdkZEJUeGxNT2I2Z2Jhem9LQzlCQ29mWmdfY2JFc2ZVWkVIWHJUVFAyX1dUZ18tSGZHNWJYM1VoLTJpQlE2aHhPa2NadHphVFphTmJyN3NzVVdRVDln?oc=5",
+          "sourceName": "CMoney投資網誌",
+          "date": "2026-12-29"
+        }
+      ],
+      "members": [
+        {
+          "code": "6472",
+          "stage": "CDMO",
+          "role": "台灣最大國際級藥品 CDMO 代工廠"
+        },
+        {
+          "code": "6446",
+          "stage": "新藥",
+          "role": "罕見血液疾病新藥全球放量"
+        },
+        {
+          "code": "6919",
+          "stage": "減脂新藥",
+          "role": "局部減脂新藥臨床開發"
+        },
+        {
+          "code": "1795",
+          "stage": "學名藥/新藥",
+          "role": "癌症學名藥與國際授權產品"
+        },
+        {
+          "code": "4746",
+          "stage": "原料藥/CDMO",
+          "role": "高活性原料藥與 ADC 連接子 CDMO"
+        },
+        {
+          "code": "4726",
+          "stage": "CDMO",
+          "role": "生物藥委外代工"
+        },
+        {
+          "code": "6541",
+          "stage": "📰 新聞點名",
+          "role": "【12/24 產業即時新聞】CDMO族群漲勢分化，泰福-KY強攻漲停帶動保瑞走揚，生技代",
+          "autoAdded": true,
+          "autoKind": "citation",
+          "addedAt": "2026-12-28",
+          "lastCitedAt": "2026-12-31",
+          "sourceTitle": "【12/24 產業即時新聞】CDMO族群漲勢分化，泰福-KY強攻漲停帶動保瑞走揚，生技代工題材熱度回溫 - CMoney投資網誌",
+          "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQeUtfcHNkT2pldXczTDN5OThKWnkxRFBQeWNSeHRLd3BKN2gzdWM0S2JYSHA1RVdoT2ZvaEFrd1Z0Mk5yNmNCbi1ZRzJDVWNaVkVzd1FZWjhNSkJ0Zldadkx4emJtUzl1djFBWHFlcFl0cW1QX0xsLUFqemJuU21MVHBDYm5VenpSM3FqOE93?oc=5",
+          "sourceName": "CMoney投資網誌",
+          "mentionedInNews": true
+        }
+      ]
+    },
+    {
+      "id": "auto-semi-chem",
+      "name": "特用化學 · 半導體材料",
+      "category": "AI 基礎建設",
+      "tagline": "2奈米與先進封裝在地化受惠：光阻材料、特氣與電子級化學品",
+      "description": "先進製程微縮與 CoWoS 擴產推升清洗液、光阻劑、特殊氣體與表面改質劑用量，晶圓代工在地採購政策讓台系特化廠商迎來結構性替代商機。",
+      "autoDiscovered": true,
+      "discoveryMode": "radar",
+      "discoveredAt": "2026-12-20",
+      "lastSeenAt": "2027-01-01",
+      "hitCount": 1,
+      "source": {
+        "title": "2027 特用化學是什麼？2026特化股有哪些？台特化、新應材等半導體特用化學概念股一次看｜產業熱話 - 永豐金證券",
+        "url": "https://news.google.com/rss/articles/CBMiygRBVV95cUxNVjNoVFNQUU90RVo2OGVWOFE4eEtINTZhTnFFQmlJamZScklWUC1wRlh1WWlLcTBiZFQzcEtwTTZySEdQVkNyTVQxbkZvSjFRQWJLeGVtU19xU3hiblRzeG9VQmFBTkt4U0x6VFVCcnplS3BEdTItX2V4UGgzcUFFOXpuS00zYW85SDhNWTJiS3hJa19DeWZuYjl2QjVyTTRIR2x3dm9ZZHlXODJjOXFnVHA3QWJPZzdjQU14ZkZ5aEJrR2I2MzExSzg0b0dnWGtjVkI3UVhXb2tmUlo4OTM0Q09LUWxhQ0wxTEdKMVVuWnAtQmZzdUZzN0NYUDJRX25UdVNfdVJScGNSQWNNQUJDSk4wUEtCOVJJVmpXOHFBdmVxcUlPbWt1Z3ZwMXl1ZXpEbHdHcHVHZEdaZEhiWElabmpRamd6M0szWGtqVUpJcVRRQzY1QjJwZ1VuZzl2RVEwdWlTT0ZIXzkyR2JBT3p6TF9yendFX0JyNHJYckE3Rk5BX3p1WUJBOEJRZnRvTC0xQUJEQ2dLN2MzQVBub2FBZWJqUmR5X1RLbXRtMGJXNGNZbmRwelhPOXNDbkotaXdlV2pYUFVaSTdfWUJzQzRNak5JQWhGaHZaZFBWb3c1NmQ4b0syZ29rUFpXSVBBcHNVNUNEVjJ1UXV6ZHN4UmZaMXFNREJPLWtlMmJSUzEyTlpyY2I1Y3FWaFZURVcwQzFZTGRvYnVFMGQ5eXhWSG5BaTRDSjVheFV5RTBkMU1jRVljSURXc2s3R2xR?oc=5",
+        "sourceName": "永豐金證券"
+      },
+      "articles": [
+        {
+          "title": "2027 特用化學是什麼？2026特化股有哪些？台特化、新應材等半導體特用化學概念股一次看｜產業熱話 - 永豐金證券",
+          "url": "https://news.google.com/rss/articles/CBMiygRBVV95cUxNVjNoVFNQUU90RVo2OGVWOFE4eEtINTZhTnFFQmlJamZScklWUC1wRlh1WWlLcTBiZFQzcEtwTTZySEdQVkNyTVQxbkZvSjFRQWJLeGVtU19xU3hiblRzeG9VQmFBTkt4U0x6VFVCcnplS3BEdTItX2V4UGgzcUFFOXpuS00zYW85SDhNWTJiS3hJa19DeWZuYjl2QjVyTTRIR2x3dm9ZZHlXODJjOXFnVHA3QWJPZzdjQU14ZkZ5aEJrR2I2MzExSzg0b0dnWGtjVkI3UVhXb2tmUlo4OTM0Q09LUWxhQ0wxTEdKMVVuWnAtQmZzdUZzN0NYUDJRX25UdVNfdVJScGNSQWNNQUJDSk4wUEtCOVJJVmpXOHFBdmVxcUlPbWt1Z3ZwMXl1ZXpEbHdHcHVHZEdaZEhiWElabmpRamd6M0szWGtqVUpJcVRRQzY1QjJwZ1VuZzl2RVEwdWlTT0ZIXzkyR2JBT3p6TF9yendFX0JyNHJYckE3Rk5BX3p1WUJBOEJRZnRvTC0xQUJEQ2dLN2MzQVBub2FBZWJqUmR5X1RLbXRtMGJXNGNZbmRwelhPOXNDbkotaXdlV2pYUFVaSTdfWUJzQzRNak5JQWhGaHZaZFBWb3c1NmQ4b0syZ29rUFpXSVBBcHNVNUNEVjJ1UXV6ZHN4UmZaMXFNREJPLWtlMmJSUzEyTlpyY2I1Y3FWaFZURVcwQzFZTGRvYnVFMGQ5eXhWSG5BaTRDSjVheFV5RTBkMU1jRVljSURXc2s3R2xR?oc=5",
+          "sourceName": "永豐金證券",
+          "date": "2026-12-29"
+        }
+      ],
+      "members": [
+        {
+          "code": "4749",
+          "stage": "光阻材料",
+          "role": "先進製程表面改質劑與光阻材料",
+          "mentionedInNews": true
+        },
+        {
+          "code": "4772",
+          "stage": "特殊氣體",
+          "role": "半導體先進製程特殊氣體",
+          "mentionedInNews": true
+        },
+        {
+          "code": "1773",
+          "stage": "電子溶劑",
+          "role": "半導體級高純度溶劑"
+        },
+        {
+          "code": "4755",
+          "stage": "顯影液",
+          "role": "TMAH 顯影液回收與精密化學品"
+        },
+        {
+          "code": "5234",
+          "stage": "先進材料",
+          "role": "半導體封裝與顯示器特化材料"
+        },
+        {
+          "code": "1727",
+          "stage": "電子化學",
+          "role": "電子級硫酸與特用化學"
+        },
+        {
+          "code": "4770",
+          "stage": "光阻單體",
+          "role": "半導體光阻液上游材料"
+        },
+        {
+          "code": "4768",
+          "stage": "特殊氣體",
+          "role": "半導體特殊氣體與先進製程剝離液"
+        },
+        {
+          "code": "1717",
+          "stage": "封裝材料",
+          "role": "先進封裝液態材料與乾膜光阻"
+        },
+        {
+          "code": "4722",
+          "stage": "高速樹脂",
+          "role": "5G／AI 高頻銅箔基板特用樹脂"
+        },
+        {
+          "code": "5434",
+          "stage": "材料代理",
+          "role": "矽晶圓與先進光阻材料整合供應"
+        },
+        {
+          "code": "5483",
+          "stage": "🐣 母以子貴",
+          "role": "為半導體特氣廠台特化(4772)大股東（持股 ~29~30%）"
+        },
+        {
+          "code": "3131",
+          "stage": "🐣 母以子貴",
+          "role": "100% 持有先進封裝濕製程特用化學子公司添鴻科技"
+        },
+        {
+          "code": "1326",
+          "stage": "🔄 轉型切入",
+          "role": "台化布局化合物半導體材料 搶進碳化矽晶圓量產",
+          "autoAdded": true,
+          "autoKind": "pivot",
+          "addedAt": "2026-12-23",
+          "lastCitedAt": "2026-12-23",
+          "sourceTitle": "台化布局化合物半導體材料 搶進碳化矽晶圓量產 - ETtoday財經雲",
+          "sourceUrl": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5fcVRObU8wVnNlTHdUb3ctZHkwRTlrUWdoUERrSGtLRlpkY01kdGJjMm0zWEkwaU9GZzJ0R0dkNElFTGVVQTh2dEUxbzRCOV9qR0HSAVBBVV95cUxOV3pPSTg2dHE4YnpKLUIzYXdwaTlFX2JMamRIYmtDTExOeXRYbTdfWXVIZ2wtUzA0TWxfSlRQVkR2X2RVVi1fNmJJNzF0cFBWSg?oc=5",
+          "sourceName": "ETtoday財經雲",
+          "mentionedInNews": true
+        },
+        {
+          "code": "4764",
+          "stage": "📰 新聞點名",
+          "role": "雙鍵（4764）深度解析：AI 伺服器與高頻通訊材料驅動，特用化學品龍頭迎向高階電子材料",
+          "autoAdded": true,
+          "autoKind": "citation",
+          "addedAt": "2026-12-20",
+          "lastCitedAt": "2026-12-23",
+          "sourceTitle": "雙鍵（4764）深度解析：AI 伺服器與高頻通訊材料驅動，特用化學品龍頭迎向高階電子材料爆發期 - 913 理財估測站",
+          "sourceUrl": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTFBEc3JWM0Q3dHhUYWswWUVUblhwemFYQ3kxWWhaWUVaeFNGT08yekszY0RXUEl3Z1dSMWNKRjhHNjEzRTg?oc=5",
+          "sourceName": "913 理財估測站",
+          "mentionedInNews": true
+        }
+      ]
+    },
+    {
+      "id": "auto-glass-substrate",
+      "name": "玻璃基板 · TGV",
+      "category": "AI 基礎建設",
+      "tagline": "AI 先進封裝次世代載板材料：玻璃芯板與 TGV 穿孔設備",
+      "description": "隨 AI 晶片封裝尺寸放大，玻璃基板具備低翹曲、高平坦度與細線寬優勢，台廠切入玻璃載板、薄化加工、TGV 雷射穿孔與檢測設備。",
+      "autoDiscovered": true,
+      "discoveryMode": "radar",
+      "discoveredAt": "2026-12-20",
+      "lastSeenAt": "2027-01-01",
+      "hitCount": 1,
+      "source": {
+        "title": "玻璃基板族群同步走強，法人買盤能讓題材延續嗎？-葉博金融研究院 - CMoney投資網誌",
+        "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOSE5uTWZDZ1NfUXVReUh5aFNkYmVnc1EtS3MtaE5BcWRKRXlBaG53OG9xMmRhcmN2S2hjTTV6UFVFbUo2ME9DVVpaNXphd2xqR1FfUFpUWG1zNWJLd2hzczVoZ2xqY0ltSWV0ZHlFWnZ2dl9aT0JPdDRMbkFkalZrMg?oc=5",
+        "sourceName": "CMoney投資網誌"
+      },
+      "articles": [
+        {
+          "title": "玻璃基板族群同步走強，法人買盤能讓題材延續嗎？-葉博金融研究院 - CMoney投資網誌",
+          "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOSE5uTWZDZ1NfUXVReUh5aFNkYmVnc1EtS3MtaE5BcWRKRXlBaG53OG9xMmRhcmN2S2hjTTV6UFVFbUo2ME9DVVpaNXphd2xqR1FfUFpUWG1zNWJLd2hzczVoZ2xqY0ltSWV0ZHlFWnZ2dl9aT0JPdDRMbkFkalZrMg?oc=5",
+          "sourceName": "CMoney投資網誌",
+          "date": "2026-12-29"
+        }
+      ],
+      "members": [
+        {
+          "code": "3037",
+          "stage": "載板",
+          "role": "先進載板與玻璃芯板布局"
+        },
+        {
+          "code": "6405",
+          "stage": "玻璃薄化",
+          "role": "光電玻璃薄化與加工"
+        },
+        {
+          "code": "3149",
+          "stage": "玻璃加工",
+          "role": "玻璃成型與封裝用玻璃"
+        },
+        {
+          "code": "8027",
+          "stage": "雷射設備",
+          "role": "TGV 雷射改質與鑽孔設備"
+        },
+        {
+          "code": "6664",
+          "stage": "製程設備",
+          "role": "乾燥與熱製程設備"
+        },
+        {
+          "code": "3583",
+          "stage": "濕製程",
+          "role": "先進封裝濕製程設備"
+        },
+        {
+          "code": "3455",
+          "stage": "檢測",
+          "role": "半導體先進封裝 AOI 檢測"
+        },
+        {
+          "code": "3563",
+          "stage": "檢測",
+          "role": "晶圓與基板光學檢測"
+        }
+      ]
+    },
     {
       "id": "auto-ai-software",
       "name": "AI 軟體 · Agentic AI",
@@ -205,687 +967,6 @@
           "sourceUrl": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9KYTZjV2JkYmY1NkdDTnowTlVpN3VXSE1CVEE0VW1wYTRtYTFkUWxNaDdMX1JOU2pCdF9GNTgxeHV6cktQdDFGWFZHczFIdUtFaFHSAVBBVV95cUxNTVlIXzZac2RlVC1nWXl3SHZzc0VvNHRoOHFRQUlaQmxzT290a3o1QURGVk55OXd0WUJBMGh1M2NXTHROWUp5SE1ESkQwazJ5Xw?oc=5",
           "sourceName": "ETtoday財經雲",
           "mentionedInNews": true
-        }
-      ]
-    },
-    {
-      "id": "auto-silicon-wafer",
-      "name": "矽晶圓 · 再生晶圓",
-      "category": "AI 基礎建設",
-      "tagline": "先進製程 2 奈米測試片用量大增：再生晶圓、鑽石碟與 12 吋矽晶圓",
-      "description": "2 奈米與背面供電導入推升晶圓廠測試片與再生晶圓消耗量，加上 12 吋矽晶圓庫存去化與研磨耗材升級。",
-      "autoDiscovered": true,
-      "discoveryMode": "radar",
-      "discoveredAt": "2026-12-23",
-      "lastSeenAt": "2026-12-31",
-      "hitCount": 4,
-      "source": {
-        "title": "2027 矽晶圓概念股有哪些？矽晶圓是什麼？睽違3年再現漲價訊號，合晶、環球晶等產業個股一次看｜股市話題 - 永豐金證券",
-        "url": "https://news.google.com/rss/articles/CBMi9wRBVV95cUxQWkRqb19kbWNPZFp0a2tDX2gxMUp0XzNVWmIyT2VTNU5tUU13MUxScHZxNFFuOGdUcFkzb0k3blNsdkxZNkJBN2VJV0ZRRjJiQ3d5cnMtMDFKX2hjbHZWOEFVYVdkeVhJYm9WaEtBUHUzYTVHQmxLQXdBdVRGNWJrV3BqbmVDVjFoeWJJMXpiU052YUV0b0VrVURIT2hCYmo3OEcwV3h3SWRqNTR6Zlo1UWRESzFuamVqcmpodUxCQ0RSM2tiUDl1b3R2V2o4VmZpWTdlUU9oYS10T2RXQ1ZHVkItX3phTHYtT0FMYVpTeFMySkxveEIyUF9XNS1YVzZQaDJPS1VBcVFMdzdTNXJYZkRUdGJxNjNZWEo4ejVkQmQtYWNLZjRGWG1BV3M0a0FsUXZ4TFZ3TU5iNE1oeXlmNkdUZjJsSUtxRk9iN1VoUUw1RnVSZmo5bVpIWHVpZWZmZHVxZjNjWHIwOEtCRmFfSzh4Zy13cVFpU3g2QVg2NjEzOHlCb1djS2V2YXlHSVZDSVlQcE43ZkNiZndQdGZPRlZfY0g1ZE5YODhkVjFtZGMzZlRqaV9aaWJ6NEZ2TllCNy0tR2pYRnEzVDQ3LXZJNUhwaGRlQ3g5bEY4eW9lYXBrb192VFFTNjc5ZThkUm5HbnNHdnZ0VjIwdTh3R2xub1c1ODVUZmZRX1FzUndqNUMyTnJsMnh1aUFWN3lhWGhobmlDRWZaYjBJUldWZVh3QkZiX2QzUFhrWDBnQXZZUkRfWVNiT1d5UjdLM01aX1M4UU5DZ3h5b09GeGtoeFBTY3BIaHppX2RMeDY4RmtqbGE4WE0tN2NB?oc=5",
-        "sourceName": "永豐金證券"
-      },
-      "articles": [
-        {
-          "title": "2027 矽晶圓概念股有哪些？矽晶圓是什麼？睽違3年再現漲價訊號，合晶、環球晶等產業個股一次看｜股市話題 - 永豐金證券",
-          "url": "https://news.google.com/rss/articles/CBMi9wRBVV95cUxQWkRqb19kbWNPZFp0a2tDX2gxMUp0XzNVWmIyT2VTNU5tUU13MUxScHZxNFFuOGdUcFkzb0k3blNsdkxZNkJBN2VJV0ZRRjJiQ3d5cnMtMDFKX2hjbHZWOEFVYVdkeVhJYm9WaEtBUHUzYTVHQmxLQXdBdVRGNWJrV3BqbmVDVjFoeWJJMXpiU052YUV0b0VrVURIT2hCYmo3OEcwV3h3SWRqNTR6Zlo1UWRESzFuamVqcmpodUxCQ0RSM2tiUDl1b3R2V2o4VmZpWTdlUU9oYS10T2RXQ1ZHVkItX3phTHYtT0FMYVpTeFMySkxveEIyUF9XNS1YVzZQaDJPS1VBcVFMdzdTNXJYZkRUdGJxNjNZWEo4ejVkQmQtYWNLZjRGWG1BV3M0a0FsUXZ4TFZ3TU5iNE1oeXlmNkdUZjJsSUtxRk9iN1VoUUw1RnVSZmo5bVpIWHVpZWZmZHVxZjNjWHIwOEtCRmFfSzh4Zy13cVFpU3g2QVg2NjEzOHlCb1djS2V2YXlHSVZDSVlQcE43ZkNiZndQdGZPRlZfY0g1ZE5YODhkVjFtZGMzZlRqaV9aaWJ6NEZ2TllCNy0tR2pYRnEzVDQ3LXZJNUhwaGRlQ3g5bEY4eW9lYXBrb192VFFTNjc5ZThkUm5HbnNHdnZ0VjIwdTh3R2xub1c1ODVUZmZRX1FzUndqNUMyTnJsMnh1aUFWN3lhWGhobmlDRWZaYjBJUldWZVh3QkZiX2QzUFhrWDBnQXZZUkRfWVNiT1d5UjdLM01aX1M4UU5DZ3h5b09GeGtoeFBTY3BIaHppX2RMeDY4RmtqbGE4WE0tN2NB?oc=5",
-          "sourceName": "永豐金證券",
-          "date": "2026-12-30"
-        },
-        {
-          "title": "台化變身矽晶圓概念股！攻 AI 供電、散熱商機 股價站上月線 - 經濟日報",
-          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5vR182ZE53a0tXS09MNnBLQ0hFNEFZeVZiRVJRak9rempqSW9iV2NwdWNNMC11aTVTcDdoWUtUdGMyYU5YRk5UMkJlR0V3N1l0QzRxQWZBemNtd9IBX0FVX3lxTFA2YzFLNEdCa2V2SVVydUtsSkd0NUc1V1FtS3ZlNkZ6RWhRVllfLVE3Y3ZueGsyRFRoandEVVBDZ1dQSmdGbDZ5VUJqUk9FQ2ZQYWszcGdxVzBUWEZPV1Nv?oc=5",
-          "sourceName": "經濟日報",
-          "date": "2026-12-29"
-        },
-        {
-          "title": "劍指4萬點最後衝刺！台股狂飆收復3萬8原因曝光「矽晶圓4檔、載板三雄全亮燈」專家點出1關鍵決定封關走勢 - 旺得富理財網",
-          "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5lajRoYXhuNmZ5allMUmJqZE9oQWc1OFpyOEpEdkhrTHo1U0tBNzE2WDduZkQ4eWZWNVphU0tnOTgtNU93MGF2OEpYSVVxbFJDZFAwMEJrX2RHNnIwTWFmNHVRZ1NjWmdyVnc?oc=5",
-          "sourceName": "旺得富理財網",
-          "date": "2026-12-29"
-        },
-        {
-          "title": "【即時新聞】台化搭AI與電動車散熱商機，研發碳化矽晶圓激勵股價飆逾6% - CMoney投資網誌",
-          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPZEN4NXJ6N05reHhTTzM1Q1hURFBWR05DeWJSQ3B5R24ySlRDQ3dZdDNiaXliR2ZnR0pPSXRNcktkajgxQzZXSFg1S2JEc2ZLWXJvZ3pJUHdwTE9yRmZ6Y25iUWNKZnd5eFBRYktjSHhZVDlocXIzY1dabFZrQld5N1lJam5hRFNXRDFPWERaVXo?oc=5",
-          "sourceName": "CMoney投資網誌",
-          "date": "2026-12-29"
-        }
-      ],
-      "members": [
-        {
-          "code": "1560",
-          "stage": "鑽石碟/再生晶圓",
-          "role": "2奈米高階鑽石碟與再生晶圓"
-        },
-        {
-          "code": "8028",
-          "stage": "再生晶圓",
-          "role": "台灣最大再生晶圓與晶圓薄化廠"
-        },
-        {
-          "code": "6488",
-          "stage": "矽晶圓",
-          "role": "全球前三大半導體矽晶圓廠",
-          "mentionedInNews": true
-        },
-        {
-          "code": "3532",
-          "stage": "矽晶圓",
-          "role": "12 吋半導體矽晶圓"
-        },
-        {
-          "code": "6182",
-          "stage": "矽晶圓",
-          "role": "重摻雜與車用矽晶圓",
-          "mentionedInNews": true
-        },
-        {
-          "code": "1326",
-          "stage": "🔄 轉型切入",
-          "role": "台化布局碳化矽晶圓有成 明年陸續通過認證、非紅供應鏈為最大優勢",
-          "autoAdded": true,
-          "autoKind": "pivot",
-          "addedAt": "2026-12-23",
-          "lastCitedAt": "2026-12-31",
-          "sourceTitle": "台化變身矽晶圓概念股！攻 AI 供電、散熱商機 股價站上月線 - 經濟日報",
-          "sourceUrl": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5vR182ZE53a0tXS09MNnBLQ0hFNEFZeVZiRVJRak9rempqSW9iV2NwdWNNMC11aTVTcDdoWUtUdGMyYU5YRk5UMkJlR0V3N1l0QzRxQWZBemNtd9IBX0FVX3lxTFA2YzFLNEdCa2V2SVVydUtsSkd0NUc1V1FtS3ZlNkZ6RWhRVllfLVE3Y3ZueGsyRFRoandEVVBDZ1dQSmdGbDZ5VUJqUk9FQ2ZQYWszcGdxVzBUWEZPV1Nv?oc=5",
-          "sourceName": "經濟日報",
-          "mentionedInNews": true
-        },
-        {
-          "code": "3016",
-          "stage": "📰 新聞點名",
-          "role": "〈焦點股〉矽晶圓價格看漲+跌深反彈 嘉晶漲停、漢磊衝上半根漲停板",
-          "autoAdded": true,
-          "autoKind": "citation",
-          "addedAt": "2026-12-30",
-          "lastCitedAt": "2026-12-30",
-          "sourceTitle": "〈焦點股〉矽晶圓價格看漲+跌深反彈 嘉晶漲停、漢磊衝上半根漲停板",
-          "sourceUrl": "https://news.cnyes.com/news/id/6707673",
-          "sourceName": "鉅亨網",
-          "mentionedInNews": true
-        },
-        {
-          "code": "3707",
-          "stage": "📰 新聞點名",
-          "role": "〈焦點股〉矽晶圓價格看漲+跌深反彈 嘉晶漲停、漢磊衝上半根漲停板",
-          "autoAdded": true,
-          "autoKind": "citation",
-          "addedAt": "2026-12-30",
-          "lastCitedAt": "2026-12-30",
-          "sourceTitle": "〈焦點股〉矽晶圓價格看漲+跌深反彈 嘉晶漲停、漢磊衝上半根漲停板",
-          "sourceUrl": "https://news.cnyes.com/news/id/6707673",
-          "sourceName": "鉅亨網",
-          "mentionedInNews": true
-        }
-      ]
-    },
-    {
-      "id": "auto-ai-passive",
-      "name": "AI 被動元件 · MLCC",
-      "category": "AI 基礎建設",
-      "tagline": "高階 AI 伺服器用量倍增與漲價循環：高容 MLCC、鉭電容、電感",
-      "description": "AI 伺服器高電流密度推動高耐壓、高容值 MLCC、鉭質電容與一體成型電感用量倍增，帶動台系被動元件龍頭與上游材料稼動率與報價回升。",
-      "autoDiscovered": true,
-      "discoveryMode": "radar",
-      "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-31",
-      "hitCount": 4,
-      "source": {
-        "title": "集邦：明年首季MLCC合約價漲幅分歧 消費規現貨價已現警訊",
-        "url": "https://news.cnyes.com/news/id/6709100",
-        "sourceName": "鉅亨網"
-      },
-      "articles": [
-        {
-          "title": "集邦：明年首季MLCC合約價漲幅分歧 消費規現貨價已現警訊",
-          "url": "https://news.cnyes.com/news/id/6709100",
-          "sourceName": "鉅亨網",
-          "date": "2026-12-30"
-        },
-        {
-          "title": "集邦預測下季消費性應用冷 MLCC 警訊浮現",
-          "url": "https://money.udn.com/money/story/5607/9971670",
-          "sourceName": "經濟日報",
-          "date": "2026-12-30"
-        },
-        {
-          "title": "被動元件3雄跌深能撿嗎？法人1原因喊買進 - 鏡週刊Mirror Media",
-          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5wb3VBdjhTQWMtZF8zYUYwYVFtV1IzczlpUFE3dXBJYlpHQzdxcUgyOFBuNnkxRi1IUjc3NkoxZTc4QXJMamNqaFloUmZPbGpsTER5bC1WY0VVNkdO?oc=5",
-          "sourceName": "鏡週刊Mirror Media",
-          "date": "2026-12-30"
-        },
-        {
-          "title": "記憶體、被動元件、機器人輪番點火！他問股民「今年抓到哪個題材」 網苦笑：成功抓住高點 - FTNN 新聞網",
-          "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9oSDlma0JsQm9rOEYyN25uRElneE95SEJyTGI0RTVoSVNXY0hJQlhIT0paOEVsOUhyQnNvNGxKS3FaSXduZVdYSVAyaw?oc=5",
-          "sourceName": "FTNN 新聞網",
-          "date": "2026-12-25"
-        }
-      ],
-      "members": [
-        {
-          "code": "2327",
-          "stage": "龍頭全品項",
-          "role": "全球前三大 MLCC、鉭電容與電阻龍頭"
-        },
-        {
-          "code": "2492",
-          "stage": "MLCC/電阻",
-          "role": "高壓 MLCC 與晶片電阻"
-        },
-        {
-          "code": "3026",
-          "stage": "MLCC",
-          "role": "高容／車用與利基型 MLCC"
-        },
-        {
-          "code": "2478",
-          "stage": "電阻",
-          "role": "晶片電阻與保護元件"
-        },
-        {
-          "code": "6173",
-          "stage": "上游粉體",
-          "role": "介電陶瓷粉與電感"
-        },
-        {
-          "code": "6284",
-          "stage": "電感",
-          "role": "高頻電感與網通元件"
-        },
-        {
-          "code": "2375",
-          "stage": "鋁電容",
-          "role": "鋁質電解電容與固態電容"
-        }
-      ]
-    },
-    {
-      "id": "auto-biotech-cdmo",
-      "name": "生技新藥 · CDMO/減肥藥",
-      "category": "生活服務",
-      "tagline": "國際藥廠委外代工與重磅新藥授權：CDMO、GLP-1 與新藥研發",
-      "description": "受惠美國生物安全法案轉單、減肥藥（GLP-1）熱潮與重磅新藥取證放量，台灣生技聚焦具國際產能的 CDMO 廠與高價值新藥公司。",
-      "autoDiscovered": true,
-      "discoveryMode": "radar",
-      "discoveredAt": "2026-12-23",
-      "lastSeenAt": "2026-12-31",
-      "hitCount": 3,
-      "source": {
-        "title": "創櫃板年底壓軸秀！威力先進、信得數位、錫盛、原來是洋蔥31日報到",
-        "url": "https://news.cnyes.com/news/id/6708818",
-        "sourceName": "鉅亨網"
-      },
-      "articles": [
-        {
-          "title": "創櫃板年底壓軸秀！威力先進、信得數位、錫盛、原來是洋蔥31日報到",
-          "url": "https://news.cnyes.com/news/id/6708818",
-          "sourceName": "鉅亨網",
-          "date": "2026-12-30"
-        },
-        {
-          "title": "【12/29 產業即時新聞】GLP-1減肥藥族群拉回修正，權值成分股承壓、市場聚焦個別題材表現 - CMoney投資網誌",
-          "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOQ2p2THZpdFA0RDJ2VlJvNkNoTnI2ZzlPVHRRcTBwZXlNM3BkWWs2RkNzYVFGRzRRNkdkZEJUeGxNT2I2Z2Jhem9LQzlCQ29mWmdfY2JFc2ZVWkVIWHJUVFAyX1dUZ18tSGZHNWJYM1VoLTJpQlE2aHhPa2NadHphVFphTmJyN3NzVVdRVDln?oc=5",
-          "sourceName": "CMoney投資網誌",
-          "date": "2026-12-29"
-        },
-        {
-          "title": "【12/24 產業即時新聞】CDMO族群漲勢分化，泰福-KY強攻漲停帶動保瑞走揚，生技代工題材熱度回溫 - CMoney投資網誌",
-          "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQeUtfcHNkT2pldXczTDN5OThKWnkxRFBQeWNSeHRLd3BKN2gzdWM0S2JYSHA1RVdoT2ZvaEFrd1Z0Mk5yNmNCbi1ZRzJDVWNaVkVzd1FZWjhNSkJ0Zldadkx4emJtUzl1djFBWHFlcFl0cW1QX0xsLUFqemJuU21MVHBDYm5VenpSM3FqOE93?oc=5",
-          "sourceName": "CMoney投資網誌",
-          "date": "2026-12-24"
-        }
-      ],
-      "members": [
-        {
-          "code": "6472",
-          "stage": "CDMO",
-          "role": "台灣最大國際級藥品 CDMO 代工廠",
-          "mentionedInNews": true
-        },
-        {
-          "code": "6446",
-          "stage": "新藥",
-          "role": "罕見血液疾病新藥全球放量"
-        },
-        {
-          "code": "6919",
-          "stage": "減脂新藥",
-          "role": "局部減脂新藥臨床開發"
-        },
-        {
-          "code": "1795",
-          "stage": "學名藥/新藥",
-          "role": "癌症學名藥與國際授權產品"
-        },
-        {
-          "code": "4746",
-          "stage": "原料藥/CDMO",
-          "role": "高活性原料藥與 ADC 連接子 CDMO"
-        },
-        {
-          "code": "4726",
-          "stage": "CDMO",
-          "role": "生物藥委外代工"
-        },
-        {
-          "code": "6541",
-          "stage": "📰 新聞點名",
-          "role": "【12/24 產業即時新聞】CDMO族群漲勢分化，泰福-KY強攻漲停帶動保瑞走揚，生技代",
-          "autoAdded": true,
-          "autoKind": "citation",
-          "addedAt": "2026-12-28",
-          "lastCitedAt": "2026-12-31",
-          "sourceTitle": "【12/24 產業即時新聞】CDMO族群漲勢分化，泰福-KY強攻漲停帶動保瑞走揚，生技代工題材熱度回溫 - CMoney投資網誌",
-          "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQeUtfcHNkT2pldXczTDN5OThKWnkxRFBQeWNSeHRLd3BKN2gzdWM0S2JYSHA1RVdoT2ZvaEFrd1Z0Mk5yNmNCbi1ZRzJDVWNaVkVzd1FZWjhNSkJ0Zldadkx4emJtUzl1djFBWHFlcFl0cW1QX0xsLUFqemJuU21MVHBDYm5VenpSM3FqOE93?oc=5",
-          "sourceName": "CMoney投資網誌",
-          "mentionedInNews": true
-        }
-      ]
-    },
-    {
-      "id": "auto-ccl-glassfiber",
-      "name": "高階 CCL · Low-DK 玻纖布",
-      "category": "AI 基礎建設",
-      "tagline": "800G/1.6T 交換器與 AI 載板缺料焦點：M8/M9 材料、低介電玻纖布與 HVLP 銅箔",
-      "description": "AI 伺服器與高速交換器板層數大幅增加，推升 M8/M9 高頻銅箔基板（CCL）與上游低介電（Low-DK / 石英）玻纖布、HVLP 銅箔供不應求。",
-      "autoDiscovered": true,
-      "discoveryMode": "radar",
-      "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-31",
-      "hitCount": 3,
-      "source": {
-        "title": "2027 CCL 概念股有哪些？ CCL 銅箔基板是什麼？漲價潮能否延續？聯茂、台燿與台光電等供應鏈一次看｜產業地圖 - 永豐金證券",
-        "url": "https://news.google.com/rss/articles/CBMi6gRBVV95cUxQUlNxRlRFcEJKUjB3elZBRG1tT2haYVhLaU4wWkRHWkgxUm1oZ09fVTJ4bGNJdmJzSmhyWmtBOFFlOV8yZzJhZFhOMzhSWjRYWHB2ekZCMXU1NVM4ajVlbE5yeGZSVVhfLUVkVzhSZ3JVb0hVb2ZtSmtjdlZ0WURSNTFqV3BKOC1LYXZTanhSeUdZWDFtMDhTZWtNYUkteVpZRmphdVFrUlVWNkpiSG9xY0lpVlBoc09zMllwakU4aW5rQnh3VlVlZk9wNlN2UUItM0N4RFNSOWJxVFpaZDQ5RVJqVkxCNG5sSUF4VlZLeGNDeFdmWllHdWtXckNrcDhCdU1MbjRfTXVpMFNOUllrOEZQblJ0ODctNExrSE5oZmgyclQ0UGFCdUR5Sk5HUzFFNnRnYjBEYXdKd1lnSTlFbmFHN2pIY2NTbmxvQzIwSm5kbDU5M3hRR0Nablk1WG5DXzBmUXc0UGhEalNBd2xyZUczLVpOLXRFendWWVVSSXNiQjBuc0t6ZjFnYVNRZ05CNnVrc2VvTzNtVWV4N0lmaUp1TGlPT1BmdDd0VWxfWHpHT2RsM08ySU1UNHV2SzItV2VoWVdZZnBtNEctSW96RXF3Q2hMUERYMkY1LXJ5SFZKaXk4WkNoYnJfeEhkNmloSkN4TzBVYVNFb0d4cXdBamp1R0hMeG5faUwtUnk5NXVhSmJHSHIxcUl1UGh5eG1zenpGZHhzUDE0ZjNtNFRvNUxvY0hlSmlrWmd3YnhGaXdCWXZ3NkdLVXgzUmt1TGItMGMyZTFUYmF5MHdhMkxNYXRGM29RaVplR1E?oc=5",
-        "sourceName": "永豐金證券"
-      },
-      "articles": [
-        {
-          "title": "2027 CCL 概念股有哪些？ CCL 銅箔基板是什麼？漲價潮能否延續？聯茂、台燿與台光電等供應鏈一次看｜產業地圖 - 永豐金證券",
-          "url": "https://news.google.com/rss/articles/CBMi6gRBVV95cUxQUlNxRlRFcEJKUjB3elZBRG1tT2haYVhLaU4wWkRHWkgxUm1oZ09fVTJ4bGNJdmJzSmhyWmtBOFFlOV8yZzJhZFhOMzhSWjRYWHB2ekZCMXU1NVM4ajVlbE5yeGZSVVhfLUVkVzhSZ3JVb0hVb2ZtSmtjdlZ0WURSNTFqV3BKOC1LYXZTanhSeUdZWDFtMDhTZWtNYUkteVpZRmphdVFrUlVWNkpiSG9xY0lpVlBoc09zMllwakU4aW5rQnh3VlVlZk9wNlN2UUItM0N4RFNSOWJxVFpaZDQ5RVJqVkxCNG5sSUF4VlZLeGNDeFdmWllHdWtXckNrcDhCdU1MbjRfTXVpMFNOUllrOEZQblJ0ODctNExrSE5oZmgyclQ0UGFCdUR5Sk5HUzFFNnRnYjBEYXdKd1lnSTlFbmFHN2pIY2NTbmxvQzIwSm5kbDU5M3hRR0Nablk1WG5DXzBmUXc0UGhEalNBd2xyZUczLVpOLXRFendWWVVSSXNiQjBuc0t6ZjFnYVNRZ05CNnVrc2VvTzNtVWV4N0lmaUp1TGlPT1BmdDd0VWxfWHpHT2RsM08ySU1UNHV2SzItV2VoWVdZZnBtNEctSW96RXF3Q2hMUERYMkY1LXJ5SFZKaXk4WkNoYnJfeEhkNmloSkN4TzBVYVNFb0d4cXdBamp1R0hMeG5faUwtUnk5NXVhSmJHSHIxcUl1UGh5eG1zenpGZHhzUDE0ZjNtNFRvNUxvY0hlSmlrWmd3YnhGaXdCWXZ3NkdLVXgzUmt1TGItMGMyZTFUYmF5MHdhMkxNYXRGM29RaVplR1E?oc=5",
-          "sourceName": "永豐金證券",
-          "date": "2026-12-30"
-        },
-        {
-          "title": "2027 年PCB概念股有哪些？PCB是什麼？ABF載板、CCL、HDI與PCB產業上中下游一次看！｜豐雲學堂2026 年 12 月 - 永豐金證券",
-          "url": "https://news.google.com/rss/articles/CBMiqgNBVV95cUxNZFBvR1J5SUd3alg1Q0pGWHZQeGw5cTl4dkc1dnk2Qy1leVUycXgweDZiTGprbVZPUGJFbkUtZzNBRzJHTnlpdE5LQ1V2UTZTel8wNzRQU21mU3NORldyTUJOSkJPcHpoRGRUd3dIYjZaZlZXdFpPeVBUY0lOWHl5dWt6WnF5dWZ6MFdxb3NNWW8xRGk1ejN2NG9jRkprY3VGbWY0YXlURUZIdXRwQWpKWFF2Z2VaN3V5MGNDR0I0a3BxNVlFTjlqYWVmVnYtSk1HSW80V0taQU5reUs1THl3Z1V6bjBzS2pPVVp5bC1yQVdEalNfUTVEc09ZYm95ZmlRX2dRY011Y21nd04wdVhtTUtCWlhMOEdGbGVVdnowbEl6ODFIdlRXQnZwZ2NoYkZSQmFodUNzY191c3NTV3c4OFd5eFpERnZLWGJ6Wk9iXzJZZnRSUXRRZ3JMYWV4aVphUGNZQVkyWWhmMHc5ZEJqZGJzclROdDRLNFF1ZlFHdDl0Sm1JOGRRWXJCVjBEdFN6SDZ3WTl6VEQ2dk5WMTE0TmE0eTVscmpUcnc?oc=5",
-          "sourceName": "永豐金證券",
-          "date": "2026-12-29"
-        },
-        {
-          "title": "【12:45 即時新聞】台光電(2383)勁揚逾8% 高階CCL題材獲關注 - CMoney投資網誌",
-          "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOMDBnblBVMVNQMjd6blgxbzlzOU5yOURabFlSRXdKV2ZCaHlzMmluNGg2UUp2QTB1di1fOGh5S08wbmZSUWoyU3N2VGFDQk9CWWlaYVR0NVNKdFFEcmFGRWl0M2NrZFZUNTR1S29nZ0w0eDFuTmN5dWtwRVRZUXFlTHJNX3N3WEFnRFluTzVB?oc=5",
-          "sourceName": "CMoney投資網誌",
-          "date": "2026-12-29"
-        }
-      ],
-      "members": [
-        {
-          "code": "2383",
-          "stage": "高階 CCL",
-          "role": "全球 AI 伺服器高階銅箔基板龍頭",
-          "mentionedInNews": true
-        },
-        {
-          "code": "6274",
-          "stage": "高階 CCL",
-          "role": "高速交換器與 AI 銅箔基板",
-          "mentionedInNews": true
-        },
-        {
-          "code": "6213",
-          "stage": "高階 CCL",
-          "role": "高速材料與 AI 伺服器 CCL",
-          "mentionedInNews": true
-        },
-        {
-          "code": "6672",
-          "stage": "特殊 CCL",
-          "role": "AI 電源高階特殊材料與軍工航太 CCL"
-        },
-        {
-          "code": "1815",
-          "stage": "玻纖紗布",
-          "role": "Low-DK 低介電電子級玻纖紗布"
-        },
-        {
-          "code": "1802",
-          "stage": "玻纖布",
-          "role": "電子級低介電玻纖布"
-        },
-        {
-          "code": "5340",
-          "stage": "玻纖布",
-          "role": "日東紡合作低介電玻纖布"
-        },
-        {
-          "code": "5475",
-          "stage": "玻纖布",
-          "role": "電子級玻纖布"
-        },
-        {
-          "code": "8358",
-          "stage": "高階銅箔",
-          "role": "RG／HVLP 高速電解銅箔"
-        }
-      ]
-    },
-    {
-      "id": "auto-cxl-interconnect",
-      "name": "高速傳輸 · PCIe / CXL",
-      "category": "AI 基礎建設",
-      "tagline": "AI 伺服器內部頻寬解瓶頸：Retimer、高頻連接器與銅纜線束",
-      "description": "隨 GPU 互連進入 PCIe Gen6、800G/1.6T 與 CXL 記憶體池化時代，高速訊號重定時晶片（Retimer）、高頻連接器與銅纜（AEC/DAC）需求快速成長。",
-      "autoDiscovered": true,
-      "discoveryMode": "radar",
-      "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-31",
-      "hitCount": 2,
-      "source": {
-        "title": "【12/29 產業即時新聞】電子上游-PCB-材料設備族群大漲 8.81%：AI 高速傳輸題材發酵，指標股強勢亮燈 - CMoney投資網誌",
-        "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNS0dTcE05OFpNM180Sy15R2xMSVE2OWZxdVFNR3VPeUs3Z2U1MkFCOFZNbURpX3pHcmRQNXdiTTBPWlNZMlB1bVJnUzVtelNQRV9jLThvVmJOeXNxRUNGMEFPXzBZOUZ0YlJLZ3lLSHVyMFN0c2pxWWVHQ0dEcUk2M0l1UHgzWGh3cDhjMk5R?oc=5",
-        "sourceName": "CMoney投資網誌"
-      },
-      "articles": [
-        {
-          "title": "【12/29 產業即時新聞】電子上游-PCB-材料設備族群大漲 8.81%：AI 高速傳輸題材發酵，指標股強勢亮燈 - CMoney投資網誌",
-          "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNS0dTcE05OFpNM180Sy15R2xMSVE2OWZxdVFNR3VPeUs3Z2U1MkFCOFZNbURpX3pHcmRQNXdiTTBPWlNZMlB1bVJnUzVtelNQRV9jLThvVmJOeXNxRUNGMEFPXzBZOUZ0YlJLZ3lLSHVyMFN0c2pxWWVHQ0dEcUk2M0l1UHgzWGh3cDhjMk5R?oc=5",
-          "sourceName": "CMoney投資網誌",
-          "date": "2026-12-29"
-        },
-        {
-          "title": "AI高速傳輸題材點火！網通強強滾 「這檔」漲停鎖死 - 三立新聞",
-          "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1PMW9zVW1nNGR6czZ4ZFRFVGZRVEp4bnB3NS11ZGhRb0hETjRtbl9PSHJ4N0NTbmhKUmdpNUhfcWlCSXdrZlZicExEZw?oc=5",
-          "sourceName": "三立新聞",
-          "date": "2026-12-28"
-        }
-      ],
-      "members": [
-        {
-          "code": "5269",
-          "stage": "高速介面IC",
-          "role": "PCIe／USB4 高速傳輸控制晶片"
-        },
-        {
-          "code": "4966",
-          "stage": "高速晶片",
-          "role": "PCIe Retimer 與高速訊號晶片"
-        },
-        {
-          "code": "3665",
-          "stage": "高速線束",
-          "role": "AI 伺服器高速銅纜與 AEC 線束"
-        },
-        {
-          "code": "3533",
-          "stage": "高速連接器",
-          "role": "伺服器 CPU Socket 與高速連接器"
-        },
-        {
-          "code": "6279",
-          "stage": "高速連接器",
-          "role": "高速與車用連接器"
-        },
-        {
-          "code": "3003",
-          "stage": "高速線束",
-          "role": "高頻傳輸線與連接器"
-        }
-      ]
-    },
-    {
-      "id": "auto-third-gen-semi",
-      "name": "第三代半導體 · SiC/GaN",
-      "category": "能源與車用",
-      "tagline": "高壓高頻功率元件核心：碳化矽與氮化鎵晶圓、磊晶與代工",
-      "description": "碳化矽（SiC）與氮化鎵（GaN）切入電動車逆變器、AI 800V 電源與快充市場，台廠覆蓋長晶基板、磊晶片、代工與功率模組。",
-      "autoDiscovered": true,
-      "discoveryMode": "radar",
-      "discoveredAt": "2026-12-23",
-      "lastSeenAt": "2026-12-31",
-      "hitCount": 1,
-      "source": {
-        "title": "【即時新聞】台化搭AI與電動車散熱商機，研發碳化矽晶圓激勵股價飆逾6% - CMoney投資網誌",
-        "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPZEN4NXJ6N05reHhTTzM1Q1hURFBWR05DeWJSQ3B5R24ySlRDQ3dZdDNiaXliR2ZnR0pPSXRNcktkajgxQzZXSFg1S2JEc2ZLWXJvZ3pJUHdwTE9yRmZ6Y25iUWNKZnd5eFBRYktjSHhZVDlocXIzY1dabFZrQld5N1lJam5hRFNXRDFPWERaVXo?oc=5",
-        "sourceName": "CMoney投資網誌"
-      },
-      "articles": [
-        {
-          "title": "【即時新聞】台化搭AI與電動車散熱商機，研發碳化矽晶圓激勵股價飆逾6% - CMoney投資網誌",
-          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPZEN4NXJ6N05reHhTTzM1Q1hURFBWR05DeWJSQ3B5R24ySlRDQ3dZdDNiaXliR2ZnR0pPSXRNcktkajgxQzZXSFg1S2JEc2ZLWXJvZ3pJUHdwTE9yRmZ6Y25iUWNKZnd5eFBRYktjSHhZVDlocXIzY1dabFZrQld5N1lJam5hRFNXRDFPWERaVXo?oc=5",
-          "sourceName": "CMoney投資網誌",
-          "date": "2026-12-29"
-        }
-      ],
-      "members": [
-        {
-          "code": "3707",
-          "stage": "晶圓代工",
-          "role": "SiC／GaN 功率半導體晶圓代工"
-        },
-        {
-          "code": "3016",
-          "stage": "磊晶片",
-          "role": "SiC 與矽磊晶片"
-        },
-        {
-          "code": "6488",
-          "stage": "基板",
-          "role": "SiC 晶圓基板與矽晶圓"
-        },
-        {
-          "code": "8255",
-          "stage": "功率元件",
-          "role": "車用與高壓功率二極體／SiC 模組"
-        },
-        {
-          "code": "3105",
-          "stage": "GaN代工",
-          "role": "化合物半導體與 GaN 代工"
-        },
-        {
-          "code": "2342",
-          "stage": "功率代工",
-          "role": "功率元件晶圓代工"
-        },
-        {
-          "code": "1326",
-          "stage": "🔄 轉型切入",
-          "role": "台化布局碳化矽晶圓有成 明年陸續通過認證、非紅供應鏈為最大優勢",
-          "autoAdded": true,
-          "autoKind": "pivot",
-          "addedAt": "2026-12-23",
-          "lastCitedAt": "2026-12-31",
-          "sourceTitle": "【即時新聞】台化搭AI與電動車散熱商機，研發碳化矽晶圓激勵股價飆逾6% - CMoney投資網誌",
-          "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPZEN4NXJ6N05reHhTTzM1Q1hURFBWR05DeWJSQ3B5R24ySlRDQ3dZdDNiaXliR2ZnR0pPSXRNcktkajgxQzZXSFg1S2JEc2ZLWXJvZ3pJUHdwTE9yRmZ6Y25iUWNKZnd5eFBRYktjSHhZVDlocXIzY1dabFZrQld5N1lJam5hRFNXRDFPWERaVXo?oc=5",
-          "sourceName": "CMoney投資網誌",
-          "mentionedInNews": true
-        }
-      ]
-    },
-    {
-      "id": "auto-semi-chem",
-      "name": "特用化學 · 半導體材料",
-      "category": "AI 基礎建設",
-      "tagline": "2奈米與先進封裝在地化受惠：光阻材料、特氣與電子級化學品",
-      "description": "先進製程微縮與 CoWoS 擴產推升清洗液、光阻劑、特殊氣體與表面改質劑用量，晶圓代工在地採購政策讓台系特化廠商迎來結構性替代商機。",
-      "autoDiscovered": true,
-      "discoveryMode": "radar",
-      "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-31",
-      "hitCount": 1,
-      "source": {
-        "title": "2027 特用化學是什麼？2026特化股有哪些？台特化、新應材等半導體特用化學概念股一次看｜產業熱話 - 永豐金證券",
-        "url": "https://news.google.com/rss/articles/CBMiygRBVV95cUxNVjNoVFNQUU90RVo2OGVWOFE4eEtINTZhTnFFQmlJamZScklWUC1wRlh1WWlLcTBiZFQzcEtwTTZySEdQVkNyTVQxbkZvSjFRQWJLeGVtU19xU3hiblRzeG9VQmFBTkt4U0x6VFVCcnplS3BEdTItX2V4UGgzcUFFOXpuS00zYW85SDhNWTJiS3hJa19DeWZuYjl2QjVyTTRIR2x3dm9ZZHlXODJjOXFnVHA3QWJPZzdjQU14ZkZ5aEJrR2I2MzExSzg0b0dnWGtjVkI3UVhXb2tmUlo4OTM0Q09LUWxhQ0wxTEdKMVVuWnAtQmZzdUZzN0NYUDJRX25UdVNfdVJScGNSQWNNQUJDSk4wUEtCOVJJVmpXOHFBdmVxcUlPbWt1Z3ZwMXl1ZXpEbHdHcHVHZEdaZEhiWElabmpRamd6M0szWGtqVUpJcVRRQzY1QjJwZ1VuZzl2RVEwdWlTT0ZIXzkyR2JBT3p6TF9yendFX0JyNHJYckE3Rk5BX3p1WUJBOEJRZnRvTC0xQUJEQ2dLN2MzQVBub2FBZWJqUmR5X1RLbXRtMGJXNGNZbmRwelhPOXNDbkotaXdlV2pYUFVaSTdfWUJzQzRNak5JQWhGaHZaZFBWb3c1NmQ4b0syZ29rUFpXSVBBcHNVNUNEVjJ1UXV6ZHN4UmZaMXFNREJPLWtlMmJSUzEyTlpyY2I1Y3FWaFZURVcwQzFZTGRvYnVFMGQ5eXhWSG5BaTRDSjVheFV5RTBkMU1jRVljSURXc2s3R2xR?oc=5",
-        "sourceName": "永豐金證券"
-      },
-      "articles": [
-        {
-          "title": "2027 特用化學是什麼？2026特化股有哪些？台特化、新應材等半導體特用化學概念股一次看｜產業熱話 - 永豐金證券",
-          "url": "https://news.google.com/rss/articles/CBMiygRBVV95cUxNVjNoVFNQUU90RVo2OGVWOFE4eEtINTZhTnFFQmlJamZScklWUC1wRlh1WWlLcTBiZFQzcEtwTTZySEdQVkNyTVQxbkZvSjFRQWJLeGVtU19xU3hiblRzeG9VQmFBTkt4U0x6VFVCcnplS3BEdTItX2V4UGgzcUFFOXpuS00zYW85SDhNWTJiS3hJa19DeWZuYjl2QjVyTTRIR2x3dm9ZZHlXODJjOXFnVHA3QWJPZzdjQU14ZkZ5aEJrR2I2MzExSzg0b0dnWGtjVkI3UVhXb2tmUlo4OTM0Q09LUWxhQ0wxTEdKMVVuWnAtQmZzdUZzN0NYUDJRX25UdVNfdVJScGNSQWNNQUJDSk4wUEtCOVJJVmpXOHFBdmVxcUlPbWt1Z3ZwMXl1ZXpEbHdHcHVHZEdaZEhiWElabmpRamd6M0szWGtqVUpJcVRRQzY1QjJwZ1VuZzl2RVEwdWlTT0ZIXzkyR2JBT3p6TF9yendFX0JyNHJYckE3Rk5BX3p1WUJBOEJRZnRvTC0xQUJEQ2dLN2MzQVBub2FBZWJqUmR5X1RLbXRtMGJXNGNZbmRwelhPOXNDbkotaXdlV2pYUFVaSTdfWUJzQzRNak5JQWhGaHZaZFBWb3c1NmQ4b0syZ29rUFpXSVBBcHNVNUNEVjJ1UXV6ZHN4UmZaMXFNREJPLWtlMmJSUzEyTlpyY2I1Y3FWaFZURVcwQzFZTGRvYnVFMGQ5eXhWSG5BaTRDSjVheFV5RTBkMU1jRVljSURXc2s3R2xR?oc=5",
-          "sourceName": "永豐金證券",
-          "date": "2026-12-29"
-        }
-      ],
-      "members": [
-        {
-          "code": "4749",
-          "stage": "光阻材料",
-          "role": "先進製程表面改質劑與光阻材料",
-          "mentionedInNews": true
-        },
-        {
-          "code": "4772",
-          "stage": "特殊氣體",
-          "role": "半導體先進製程特殊氣體",
-          "mentionedInNews": true
-        },
-        {
-          "code": "1773",
-          "stage": "電子溶劑",
-          "role": "半導體級高純度溶劑"
-        },
-        {
-          "code": "4755",
-          "stage": "顯影液",
-          "role": "TMAH 顯影液回收與精密化學品"
-        },
-        {
-          "code": "5234",
-          "stage": "先進材料",
-          "role": "半導體封裝與顯示器特化材料"
-        },
-        {
-          "code": "1727",
-          "stage": "電子化學",
-          "role": "電子級硫酸與特用化學"
-        },
-        {
-          "code": "4770",
-          "stage": "光阻單體",
-          "role": "半導體光阻液上游材料"
-        },
-        {
-          "code": "4768",
-          "stage": "特殊氣體",
-          "role": "半導體特殊氣體與先進製程剝離液"
-        },
-        {
-          "code": "1717",
-          "stage": "封裝材料",
-          "role": "先進封裝液態材料與乾膜光阻"
-        },
-        {
-          "code": "4722",
-          "stage": "高速樹脂",
-          "role": "5G／AI 高頻銅箔基板特用樹脂"
-        },
-        {
-          "code": "5434",
-          "stage": "材料代理",
-          "role": "矽晶圓與先進光阻材料整合供應"
-        },
-        {
-          "code": "5483",
-          "stage": "🐣 母以子貴",
-          "role": "為半導體特氣廠台特化(4772)大股東（持股 ~29~30%）"
-        },
-        {
-          "code": "3131",
-          "stage": "🐣 母以子貴",
-          "role": "100% 持有先進封裝濕製程特用化學子公司添鴻科技"
-        },
-        {
-          "code": "1326",
-          "stage": "🔄 轉型切入",
-          "role": "台化布局化合物半導體材料 搶進碳化矽晶圓量產",
-          "autoAdded": true,
-          "autoKind": "pivot",
-          "addedAt": "2026-12-23",
-          "lastCitedAt": "2026-12-23",
-          "sourceTitle": "台化布局化合物半導體材料 搶進碳化矽晶圓量產 - ETtoday財經雲",
-          "sourceUrl": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5fcVRObU8wVnNlTHdUb3ctZHkwRTlrUWdoUERrSGtLRlpkY01kdGJjMm0zWEkwaU9GZzJ0R0dkNElFTGVVQTh2dEUxbzRCOV9qR0HSAVBBVV95cUxOV3pPSTg2dHE4YnpKLUIzYXdwaTlFX2JMamRIYmtDTExOeXRYbTdfWXVIZ2wtUzA0TWxfSlRQVkR2X2RVVi1fNmJJNzF0cFBWSg?oc=5",
-          "sourceName": "ETtoday財經雲",
-          "mentionedInNews": true
-        },
-        {
-          "code": "4764",
-          "stage": "📰 新聞點名",
-          "role": "雙鍵（4764）深度解析：AI 伺服器與高頻通訊材料驅動，特用化學品龍頭迎向高階電子材料",
-          "autoAdded": true,
-          "autoKind": "citation",
-          "addedAt": "2026-12-20",
-          "lastCitedAt": "2026-12-23",
-          "sourceTitle": "雙鍵（4764）深度解析：AI 伺服器與高頻通訊材料驅動，特用化學品龍頭迎向高階電子材料爆發期 - 913 理財估測站",
-          "sourceUrl": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTFBEc3JWM0Q3dHhUYWswWUVUblhwemFYQ3kxWWhaWUVaeFNGT08yekszY0RXUEl3Z1dSMWNKRjhHNjEzRTg?oc=5",
-          "sourceName": "913 理財估測站",
-          "mentionedInNews": true
-        }
-      ]
-    },
-    {
-      "id": "auto-glass-substrate",
-      "name": "玻璃基板 · TGV",
-      "category": "AI 基礎建設",
-      "tagline": "AI 先進封裝次世代載板材料：玻璃芯板與 TGV 穿孔設備",
-      "description": "隨 AI 晶片封裝尺寸放大，玻璃基板具備低翹曲、高平坦度與細線寬優勢，台廠切入玻璃載板、薄化加工、TGV 雷射穿孔與檢測設備。",
-      "autoDiscovered": true,
-      "discoveryMode": "radar",
-      "discoveredAt": "2026-12-20",
-      "lastSeenAt": "2026-12-31",
-      "hitCount": 1,
-      "source": {
-        "title": "2027 TGV 玻璃穿孔完整拆解：Intel 玻璃基板登場後，看懂硬門檻、2027 量產倒數與台灣供應鏈投資地圖｜產業熱話 - 永豐金證券",
-        "url": "https://news.google.com/rss/articles/CBMi5ARBVV95cUxOOUsySml1eGNKU0NYWXdDN2xRSWNLa1U5RS00NTRlMWZ5X2JwN0FLMGFlZWJiUGFkc3hVbktlTmxzYWZRWXZ5ZjRWZXBOUUZWTE5pbTdTMEU3YUxOZ2lGS2Yya011UU1fTzlqdW9CXzFYdzVhdk9sSzI5bER0WWRvbkpnc01kRlB6OExaakJHbU9KMzNuY2NiV0ZxUllfR2VuSnhCWDlSMV9Qd0hoU0RtdU5QR2ZpLWQydktaSWJMcElVSXBlQnFMelZQUnBhTHMxT1J6TGNPLXI3SVN6WVIzblJYSDk0TWhvelp1YTRsNGJUNGUyMmk2bnRoSEhZakY4X2ZJNUpWekdkdk9KUmRJbUVHOXBoQWZWZzR1RmRoRDYzZ1VhblhmVng0cU1lNFZBUzk1c05UWXlHejF1bWZhbWN2clRvRktWUG1NbC15dkdDNlhqbGVER2NiOXY4Yjg0anpJR1hmc2NmOEdLSVJ6ZnBZbU1hZS1hTHA3bFROcTJGRi13X3YwQllDMy1OUjZ3YXJadmplQTVMV2ZmdjdYU04yVzM0NW5mSHYxZV9CUDQwLW5PcDBlU19zYVNpajBZX2JqNVphN3ZfcUg2c1JwelJTM1V1dDZjZmdJSEg1el84SjJSX01HVG5xbVdHTERWYnlfN095MEM4aEVZeDU3UExpOUhXR2NxSjRGY2pyOVdqdWNZend1dFM3bXUtdlo1c1hUakZGeDFSdzl2MVU3UHd0cEZFTllJWF8wc2M2c3V0SEgyY3V3R3lkOTV3U1VoR1lGclBna195VlBDTXBhOE5XaUU?oc=5",
-        "sourceName": "永豐金證券"
-      },
-      "articles": [
-        {
-          "title": "2027 TGV 玻璃穿孔完整拆解：Intel 玻璃基板登場後，看懂硬門檻、2027 量產倒數與台灣供應鏈投資地圖｜產業熱話 - 永豐金證券",
-          "url": "https://news.google.com/rss/articles/CBMi5ARBVV95cUxOOUsySml1eGNKU0NYWXdDN2xRSWNLa1U5RS00NTRlMWZ5X2JwN0FLMGFlZWJiUGFkc3hVbktlTmxzYWZRWXZ5ZjRWZXBOUUZWTE5pbTdTMEU3YUxOZ2lGS2Yya011UU1fTzlqdW9CXzFYdzVhdk9sSzI5bER0WWRvbkpnc01kRlB6OExaakJHbU9KMzNuY2NiV0ZxUllfR2VuSnhCWDlSMV9Qd0hoU0RtdU5QR2ZpLWQydktaSWJMcElVSXBlQnFMelZQUnBhTHMxT1J6TGNPLXI3SVN6WVIzblJYSDk0TWhvelp1YTRsNGJUNGUyMmk2bnRoSEhZakY4X2ZJNUpWekdkdk9KUmRJbUVHOXBoQWZWZzR1RmRoRDYzZ1VhblhmVng0cU1lNFZBUzk1c05UWXlHejF1bWZhbWN2clRvRktWUG1NbC15dkdDNlhqbGVER2NiOXY4Yjg0anpJR1hmc2NmOEdLSVJ6ZnBZbU1hZS1hTHA3bFROcTJGRi13X3YwQllDMy1OUjZ3YXJadmplQTVMV2ZmdjdYU04yVzM0NW5mSHYxZV9CUDQwLW5PcDBlU19zYVNpajBZX2JqNVphN3ZfcUg2c1JwelJTM1V1dDZjZmdJSEg1el84SjJSX01HVG5xbVdHTERWYnlfN095MEM4aEVZeDU3UExpOUhXR2NxSjRGY2pyOVdqdWNZend1dFM3bXUtdlo1c1hUakZGeDFSdzl2MVU3UHd0cEZFTllJWF8wc2M2c3V0SEgyY3V3R3lkOTV3U1VoR1lGclBna195VlBDTXBhOE5XaUU?oc=5",
-          "sourceName": "永豐金證券",
-          "date": "2026-12-30"
-        }
-      ],
-      "members": [
-        {
-          "code": "3037",
-          "stage": "載板",
-          "role": "先進載板與玻璃芯板布局"
-        },
-        {
-          "code": "6405",
-          "stage": "玻璃薄化",
-          "role": "光電玻璃薄化與加工"
-        },
-        {
-          "code": "3149",
-          "stage": "玻璃加工",
-          "role": "玻璃成型與封裝用玻璃"
-        },
-        {
-          "code": "8027",
-          "stage": "雷射設備",
-          "role": "TGV 雷射改質與鑽孔設備"
-        },
-        {
-          "code": "6664",
-          "stage": "製程設備",
-          "role": "乾燥與熱製程設備"
-        },
-        {
-          "code": "3583",
-          "stage": "濕製程",
-          "role": "先進封裝濕製程設備"
-        },
-        {
-          "code": "3455",
-          "stage": "檢測",
-          "role": "半導體先進封裝 AOI 檢測"
-        },
-        {
-          "code": "3563",
-          "stage": "檢測",
-          "role": "晶圓與基板光學檢測"
         }
       ]
     },
@@ -1586,10 +1667,23 @@
         "autoAdded": true,
         "autoKind": "subsidiary",
         "addedAt": "2026-12-30",
-        "lastCitedAt": "2026-12-31",
-        "sourceTitle": "南茂斥資2.2億元參與捷創科技私募 取得7.7%股權搶攻記憶體與光通訊測試商機",
-        "sourceUrl": "https://news.cnyes.com/news/id/6708057",
-        "sourceName": "鉅亨網",
+        "lastCitedAt": "2027-01-01",
+        "sourceTitle": "南茂迎記憶體、光通訊測試需求 2.2億元入股捷創強化設備技術 - DIGITIMES",
+        "sourceUrl": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9Sd2E1TUJ5WGhtYW9pcUJnUkIzdFV5SVRFVHhyX0lpTElCd1lnUzdWdVU2ZWhHX18yaW9TMkhhTVQyQ1dwUlNWV25zemp5bDBfUTM3UlVrMmN0U3l4dnVHY2plWnVEem5SVGVZ?oc=5",
+        "sourceName": "DIGITIMES",
+        "mentionedInNews": true
+      },
+      {
+        "code": "2454",
+        "stage": "🐣 轉投資／母以子貴",
+        "role": "聯發科小金雞達發迎轉機！營收連兩月年增逾5成 光通訊、寬頻雙引擎助攻",
+        "autoAdded": true,
+        "autoKind": "subsidiary",
+        "addedAt": "2026-12-24",
+        "lastCitedAt": "2027-01-01",
+        "sourceTitle": "光通訊營收明年拚暴增200％！這「聯發科小金雞」連2月營收狂飆逾5成 全年EPS估上看23.39元 - Yahoo股市",
+        "sourceUrl": "https://news.google.com/rss/articles/CBMi1gNBVV95cUxNVDhUX19lWXRxSFhTVUp1X0tFMWliWlZzaVo3ZnBWMUJEUENsVmtFdWQyWFBONTBFT2d6aUVYaktnc2t3V0VkY0xTX3ZQWE5iZDFSd0V4SHp6ZE0yclhyZFdjWUhIdGpEdDZnTU1ZdEdmSnZQZFFuSkNyc1hmbWs1NTB1QmphU2IyMXNzZjBqVDdMdU5BMGp6eFlRcHc2UVVBRTBfdDdNcVVNc3pNcU5jWEkydVhfQ0FPdDJ0UC11NFFlbW9UVUd2WVU3Z2ZkbnpnczFPVTE4OXZoNGJCS19NNml2Y0I3cXRob3ZjUUJMMTFCWU15VXZDeDFuWUItMWNnQjlOdmhVNUx0azhzRGV0clVBNVJucm5BNlNnTG41bXh3dTI0ZUNJZ1FNbmJJZWVoWlVnUTU3LUFEMk1lb1RBOGlOMng3Q0VWMjdsMjNqRGJOVDFjQUJWUUNibmlkT3p6alFkNk5tTllkTG9hemc3aDRnQW1xMnVxQTl5QllvaE90OG1KQkQzc1hFcnVwUG5aVlRnbGVIdU5qUE4wX3lGZ1h2TUZNc1BhdjliQVNtNm8xTndhVnMtWXVBNmR0ZjUwUS1teXRQMW1rTG1OWXFFQzhPUnFRZw?oc=5",
+        "sourceName": "Yahoo股市",
         "mentionedInNews": true
       },
       {
@@ -1603,19 +1697,6 @@
         "sourceTitle": "南茂斥資2.2億元參與捷創科技私募 取得7.7%股權搶攻記憶體與光通訊測試商機",
         "sourceUrl": "https://news.cnyes.com/news/id/6708057",
         "sourceName": "鉅亨網",
-        "mentionedInNews": true
-      },
-      {
-        "code": "2454",
-        "stage": "🐣 轉投資／母以子貴",
-        "role": "聯發科小金雞達發迎轉機！營收連兩月年增逾5成 光通訊、寬頻雙引擎助攻",
-        "autoAdded": true,
-        "autoKind": "subsidiary",
-        "addedAt": "2026-12-24",
-        "lastCitedAt": "2026-12-31",
-        "sourceTitle": "光通訊營收明年拚暴增200％！這「聯發科小金雞」連2月營收狂飆逾5成 全年EPS估上看23.39元 - FTNN 新聞網",
-        "sourceUrl": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE92SXBxaFZIWXl1NUxMeXdpdF9VT19XUEpWeHRWNlI0UzRZeHp6c0ZIVnE5Wm5QU0pwYmllbTFLZmFrWmNiSmo4eUZ4TQ?oc=5",
-        "sourceName": "FTNN 新聞網",
         "mentionedInNews": true
       },
       {
@@ -1660,6 +1741,19 @@
     ],
     "silicon-photonics": [
       {
+        "code": "3105",
+        "stage": "🔄 轉型切入",
+        "role": "穩懋（3105）做什麼？入選矽光子國家隊、股價漲停站上均線，光通訊、低軌衛星雙軌布局重點",
+        "autoAdded": true,
+        "autoKind": "pivot",
+        "addedAt": "2027-01-01",
+        "lastCitedAt": "2027-01-01",
+        "sourceTitle": "穩懋（3105）做什麼？入選矽光子國家隊、股價漲停站上均線，光通訊、低軌衛星雙軌布局重點整理｜豐雲學堂2026 年 12 月 - 永豐金證券",
+        "sourceUrl": "https://news.google.com/rss/articles/CBMiuwRBVV95cUxQMXg2SE82RHNKckI1UzJVaXRPQWE2NnU3VnM5SmRuSmNWc2N2T2FBNUY4bmNqb21pQ3hBVlZ3YUUtVVIyVHdaV2tMWERnN29WWmkwa0J5YmtPSjFyeU1ja1huemtVZm5WSzJoSG1QZFVKZi1rY0RBQ3c3aHlSVXZocGVBTDNyb09vM2ZmcGhTNENKelBxSXljRGNhcjc3ZzFHRWY3azIzR0RJQnNKclhxUjRWLUotQktnRzFIZi1HZ0tZMndQTk9kZU9WUm45VVZ2T1RLdDlnRGhVZ2czSHVFOGhsZm5NNnNESmdDOHdPQUwtdnd1ZEJvMmlMX2c1MEhhSjBMTG9YTlltdWVTLTJpcVU5ZDBfd1BfTkxiM2FjalRoV2lDUFJEbEEyM280STdZeHZralh4YXdVS0dKd1F0X01ROE9qVGFKQzRhbFdFRkRZRUJaR1g5R053TGxQVXJUeVRqdzZxc1dpd0VLYnhMdFhtWDBpNHRFT2JIN19YWmRPSk1Ga256V1gxdlFLa1NKU1RUT21MZHd3Yko3LWVBRVNjMDVQTFhpSVhBNDVQbTdyWVlBLW5lYlY3cXRhaUM1UktJREJLY3RRTjZ1S1JKR0E2bm9TVkVOalN1WlQ1UTZSeGo0ZktLSzZOVTlFNWc1OGVfZ05tMm5naFp6SEkxNlFzZXVGc1NmRWM0Y3dQVy1abi1fWjBqNjZnQ2lQQ1c0ZEcxclVwMDJDQmd0UjE1SjlyU2IwOGhyaGdN?oc=5",
+        "sourceName": "永豐金證券",
+        "mentionedInNews": true
+      },
+      {
         "code": "6706",
         "stage": "🔄 轉型切入",
         "role": "惠特攻CPO設備已打入逾10家客戶 明年營收拚倍增",
@@ -1679,7 +1773,7 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-31",
-        "lastCitedAt": "2026-12-31",
+        "lastCitedAt": "2027-01-01",
         "sourceTitle": "南茂獲合庫等8家銀行240億元聯貸 搶攻AI記憶體與矽光子商機",
         "sourceUrl": "https://news.cnyes.com/news/id/6709034",
         "sourceName": "鉅亨網",
@@ -1720,7 +1814,7 @@
         "autoAdded": true,
         "autoKind": "pivot",
         "addedAt": "2026-12-29",
-        "lastCitedAt": "2026-12-30",
+        "lastCitedAt": "2027-01-01",
         "sourceTitle": "【即時新聞】協易機切入AI伺服器與低軌衛星鏈，首度私募5.35億元拚轉型！ - CMoney投資網誌",
         "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNWTEtdlA3UUc4OEFydGNUNHVtZV9YUFdidEVvN1VLbDV2UzRTd1l5RHZfYWN6b0l2VG5FMmFUVHRnTEdmYzREZkRhcEN4Qk1ycUNwMlhxOE9RZ1B6aFpxWUF3d2ZqR0Y3YW9JaTgySk9FcHpwbzQxOU5fZ1JseTVBWTY0Z2hXLVlJejhoQ09YdEs?oc=5",
         "sourceName": "CMoney投資網誌",
@@ -1841,7 +1935,7 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-28",
-        "lastCitedAt": "2026-12-31",
+        "lastCitedAt": "2027-01-01",
         "sourceTitle": "AI液冷概念股智伸科今年獲利估增逾6成，分析師看好明年EPS上看13.7元！ - JUKSY 街星",
         "sourceUrl": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE1NTTJGZmVqNVc2OXJXckJIeUp1S1BVOVZZWW96Y1JmZWswenZwMUEyVGgtWTF5V1lYdlNfQ3pDazBOcEFVV1o4UkFrQVY?oc=5",
         "sourceName": "JUKSY 街星",
@@ -1912,7 +2006,7 @@
         "autoAdded": true,
         "autoKind": "pivot",
         "addedAt": "2026-12-29",
-        "lastCitedAt": "2026-12-30",
+        "lastCitedAt": "2027-01-01",
         "sourceTitle": "【即時新聞】協易機切入AI伺服器與低軌衛星鏈，首度私募5.35億元拚轉型！ - CMoney投資網誌",
         "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNWTEtdlA3UUc4OEFydGNUNHVtZV9YUFdidEVvN1VLbDV2UzRTd1l5RHZfYWN6b0l2VG5FMmFUVHRnTEdmYzREZkRhcEN4Qk1ycUNwMlhxOE9RZ1B6aFpxWUF3d2ZqR0Y3YW9JaTgySk9FcHpwbzQxOU5fZ1JseTVBWTY0Z2hXLVlJejhoQ09YdEs?oc=5",
         "sourceName": "CMoney投資網誌",
@@ -2020,7 +2114,7 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-20",
-        "lastCitedAt": "2026-12-31",
+        "lastCitedAt": "2027-01-01",
         "sourceTitle": "切美系大廠供應鏈！「機器人股」一度漲停炸量7.5萬張登量價王 和大、彬台、穎漢、羅昇都亮燈 - FTNN 新聞網",
         "sourceUrl": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE91M2FQaktfRi1uOGEyYUJmWEl2c2IxZ0h5XzI2alNxdFkzNWJNWC1vZGVGeGVxNWZrOEhST1VtbTNmYWZ6WS1zci1zYw?oc=5",
         "sourceName": "FTNN 新聞網",
@@ -2087,7 +2181,7 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-31",
-        "lastCitedAt": "2026-12-31",
+        "lastCitedAt": "2027-01-01",
         "sourceTitle": "台林(5353)受惠邊緣 AI 與半導體設備挹注動能-朱家泓X林穎 - CMoney投資網誌",
         "sourceUrl": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNZGFDa1c0VVFkQkFFejdfcXNINHY4aWZyYktCZU9fWE5IRk1ZTjVsd2xCMzZ2VFB2ZTdPejUwQmw0RlgyZWRTdFl3bVZCMFVfV1RCc2VOSlJJN0l5Z1dhZzg3V0JIazAtcnlnY2xNckEwbjN1dTlVSlAxWW50QVFEeVVITmloaXJDMXc?oc=5",
         "sourceName": "CMoney投資網誌",
@@ -2128,7 +2222,7 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-30",
-        "lastCitedAt": "2026-12-31",
+        "lastCitedAt": "2027-01-01",
         "sourceTitle": "【即時新聞】台化搭AI與電動車散熱商機，研發碳化矽晶圓激勵股價飆逾6% - CMoney投資網誌",
         "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPZEN4NXJ6N05reHhTTzM1Q1hURFBWR05DeWJSQ3B5R24ySlRDQ3dZdDNiaXliR2ZnR0pPSXRNcktkajgxQzZXSFg1S2JEc2ZLWXJvZ3pJUHdwTE9yRmZ6Y25iUWNKZnd5eFBRYktjSHhZVDlocXIzY1dabFZrQld5N1lJam5hRFNXRDFPWERaVXo?oc=5",
         "sourceName": "CMoney投資網誌",
@@ -2236,10 +2330,10 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-22",
-        "lastCitedAt": "2026-12-28",
-        "sourceTitle": "台股大漲逾千點僅2檔千金股漲停！力旺秀資安實力、外資喊4,100元 - 經濟日報",
-        "sourceUrl": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE80T1FvYjJFazJuckJpZjdPbTN0MGNGa0hHRG9TZGRxNS03SHJPcUpRWWZISXNWN2FxWkprempaT3plN3FITThmbFFYQzRlSGRvUUQxVzgwRng4Z9IBX0FVX3lxTFB2ZEJ4aXBpVkZhQ09KZTlGNnlleTBQRkxsa3hmc2xIUF90Z2kxZS1NV2IzUV9nampmRUdpam1kVjdDMDZ4VGoycWxSbjBsMThVRXBjVUxiTkY3UklZT1Yw?oc=5",
-        "sourceName": "經濟日報",
+        "lastCitedAt": "2027-01-01",
+        "sourceTitle": "2027~2030台股資安產業深度分析",
+        "sourceUrl": "https://news.cnyes.com/news/id/6710201",
+        "sourceName": "鉅亨網",
         "mentionedInNews": true
       },
       {
@@ -2249,10 +2343,23 @@
         "autoAdded": true,
         "autoKind": "citation",
         "addedAt": "2026-12-22",
-        "lastCitedAt": "2026-12-25",
-        "sourceTitle": "台股漲640點！台積電勁揚45元 資安股「3檔」攻漲停 - Yahoo股市",
-        "sourceUrl": "https://news.google.com/rss/articles/CBMitAJBVV95cUxPNVkxNWNqRE5YcWU5T1RMWWxDMTdMMVZsU0lJMXRJYmhUSGNmNU5uUnU0VWFHaC1kR3d1bTVHNW5JeEh0NkJmNjNNb1dtX0JlTjcyMnZzeXJ1OXBBSUszUm1yV1pWOEpJTmgwRFZuUDlZNjlpUmREcW9FSHlVRXk3NHY0emZ6cU1jSG4xSzVHRWFrVnRibzVvSFBNS3RDU3FZNVItTzNKY1duWDYtdzQtSS0xLUEyMXJRZTgtRVl0R2pLRXotdUl2dzg4eXJ0eHRuejBmQVExS0M4V2tobHVqb3FNa0ZYZ1YtekpTSy1uXy1RUGMwMW9HVWF1cms2WVlsczk2cFc5dk56T0U5SGItSUR4V0dFUXA0ZldrSmZneHp4X2tBWnF2N0wxbWgxRGxqV1Vvcg?oc=5",
+        "lastCitedAt": "2027-01-01",
+        "sourceTitle": "台股封關日不給力！加權指數一度跌逾500點「台積電守住5、10日均線」 資安概念股高掛5盞紅燈 - Yahoo股市",
+        "sourceUrl": "https://news.google.com/rss/articles/CBMiiANBVV95cUxNcmoxVzN1REZyRlY0dDh3eVdTUlA4dW1vNFhjY1lqUFlpODNWdDVQTW5MbVpyX1k5M1dBT0ZIdE83SnlvZXdYbk82Sk8tZHhvWE9WWEpYMVhpTzVrb1p3TU4xUlRqdi1hWXpERjNaWlM5VG9WUVJ0bURxWG5kckx6UC1rejJsUmt1ZGxrMnVweTlqU1VUYllhakl0RlUtdFQyN2p1dVVuVThhY2VHUnIyQVRHTEdQVEFpeHFXc0RhUVMyMldXSUJFVG1fSU5lVWNUMnVhSTlsT1NWUVdPSHZTQ1dNaURoVmlxa2pnLWI3QTc5Mks1WWdTTGg0TjgwX2hCaGNyNEl0X3FxTnhmYXpqRVVWMERUV3FiaWNoSlc2dUFiZnJIZmlSWjhJSk95QW9nWVR3TDM4eHB5RTZHQXRfcDd6WFJBV1lYWHRXNXNwbG0zVWJhS1BmelpFOVN3dml5bloyWDFXSnBRUTZzVURpanBwTzF0Nkt5NzdmUHByZXpSa05aWDVvSA?oc=5",
         "sourceName": "Yahoo股市",
+        "mentionedInNews": true
+      },
+      {
+        "code": "3491",
+        "stage": "📰 新聞點名",
+        "role": "QKD 有望躍資安新寵兒 華通、昇達科是經濟部唯二點名廠商 後市俏",
+        "autoAdded": true,
+        "autoKind": "citation",
+        "addedAt": "2026-12-21",
+        "lastCitedAt": "2027-01-01",
+        "sourceTitle": "〈2026封關〉網通廠AI、低軌、資安三大引擎齊發 智邦漲停封關年漲58.2% 啟碁飆190.9%",
+        "sourceUrl": "https://news.cnyes.com/news/id/6710399",
+        "sourceName": "鉅亨網",
         "mentionedInNews": true
       },
       {
@@ -2280,23 +2387,22 @@
         "sourceUrl": "https://money.udn.com/money/story/5612/9952192",
         "sourceName": "經濟日報",
         "mentionedInNews": true
-      },
-      {
-        "code": "3491",
-        "stage": "📰 新聞點名",
-        "role": "QKD 有望躍資安新寵兒 華通、昇達科是經濟部唯二點名廠商 後市俏",
-        "autoAdded": true,
-        "autoKind": "citation",
-        "addedAt": "2026-12-21",
-        "lastCitedAt": "2026-12-21",
-        "sourceTitle": "QKD 有望躍資安新寵兒 華通、昇達科是經濟部唯二點名廠商 後市俏",
-        "sourceUrl": "https://money.udn.com/money/story/5612/9952192",
-        "sourceName": "經濟日報",
-        "mentionedInNews": true
       }
     ]
   },
   "recent_member_updates": [
+    {
+      "date": "2027-01-01",
+      "themeId": "silicon-photonics",
+      "themeName": "矽光子 · CPO",
+      "code": "3105",
+      "companyName": "穩懋",
+      "kind": "pivot",
+      "stage": "🔄 轉型切入",
+      "sourceTitle": "穩懋（3105）做什麼？入選矽光子國家隊、股價漲停站上均線，光通訊、低軌衛星雙軌布局重點整理｜豐雲學堂2026 年 12 月 - 永豐金證券",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiuwRBVV95cUxQMXg2SE82RHNKckI1UzJVaXRPQWE2NnU3VnM5SmRuSmNWc2N2T2FBNUY4bmNqb21pQ3hBVlZ3YUUtVVIyVHdaV2tMWERnN29WWmkwa0J5YmtPSjFyeU1ja1huemtVZm5WSzJoSG1QZFVKZi1rY0RBQ3c3aHlSVXZocGVBTDNyb09vM2ZmcGhTNENKelBxSXljRGNhcjc3ZzFHRWY3azIzR0RJQnNKclhxUjRWLUotQktnRzFIZi1HZ0tZMndQTk9kZU9WUm45VVZ2T1RLdDlnRGhVZ2czSHVFOGhsZm5NNnNESmdDOHdPQUwtdnd1ZEJvMmlMX2c1MEhhSjBMTG9YTlltdWVTLTJpcVU5ZDBfd1BfTkxiM2FjalRoV2lDUFJEbEEyM280STdZeHZralh4YXdVS0dKd1F0X01ROE9qVGFKQzRhbFdFRkRZRUJaR1g5R053TGxQVXJUeVRqdzZxc1dpd0VLYnhMdFhtWDBpNHRFT2JIN19YWmRPSk1Ga256V1gxdlFLa1NKU1RUT21MZHd3Yko3LWVBRVNjMDVQTFhpSVhBNDVQbTdyWVlBLW5lYlY3cXRhaUM1UktJREJLY3RRTjZ1S1JKR0E2bm9TVkVOalN1WlQ1UTZSeGo0ZktLSzZOVTlFNWc1OGVfZ05tMm5naFp6SEkxNlFzZXVGc1NmRWM0Y3dQVy1abi1fWjBqNjZnQ2lQQ1c0ZEcxclVwMDJDQmd0UjE1SjlyU2IwOGhyaGdN?oc=5",
+      "sourceName": "永豐金證券"
+    },
     {
       "date": "2026-12-31",
       "themeId": "silicon-photonics",
@@ -2584,65 +2690,53 @@
       "sourceTitle": "聯發科小金雞達發迎轉機！營收連兩月年增逾5成 光通訊、寬頻雙引擎助攻",
       "sourceUrl": "https://money.udn.com/money/story/5607/9960604",
       "sourceName": "經濟日報"
-    },
-    {
-      "date": "2026-12-24",
-      "themeId": "drone",
-      "themeName": "無人機 · 軍工",
-      "code": "1473",
-      "companyName": "台南",
-      "kind": "pivot",
-      "stage": "🔄 轉型切入",
-      "sourceTitle": "新營糖廠轉型無人機基地 台南布局智慧機器人產業 - 自由時報",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBWT0NXdlhpYmdSNVB4Rk9BNFRwSmhhODUzQ2xiMHBhTUh3aEczdV9yRXFpR2NYb05TSk9JTjhycGkwSDdxcUpHanlDaUIyV1FWamRQUkwtQ3o?oc=5",
-      "sourceName": "自由時報"
     }
   ],
   "hot_builtin": [
     {
       "id": "cybersecurity",
       "name": "資安",
-      "hits": 47,
-      "latestTitle": "AI攻擊帶動資安股成台股寵兒 台灣大、誠雲科技接連端方案搶市！",
-      "latestUrl": "https://tw.news.yahoo.com/ai%E6%94%BB%E6%93%8A%E5%B8%B6%E5%8B%95%E8%B3%87%E5%AE%89%E8%82%A1%E6%88%90%E5%8F%B0%E8%82%A1%E5%AF%B5%E5%85%92-%E5%8F%B0%E7%81%A3%E5%A4%A7-%E8%AA%A0%E9%9B%B2%E7%A7%91%E6%8A%80%E6%8E%A5%E9%80%A3%E7%AB%AF%E6%96%B9%E6%A1%88%E6%90%B6%E5%B8%82-003000002.html",
-      "latestDate": "2026-12-31"
+      "hits": 52,
+      "latestTitle": "AI資安掀防火牆換機潮！它拿下美系大廠9億元長約 2027年迎三利多",
+      "latestUrl": "https://money.udn.com/money/story/5607/9973768",
+      "latestDate": "2027-01-01"
     },
     {
       "id": "robot",
       "name": "機器人 · 實體 AI",
-      "hits": 41,
-      "latestTitle": "達明憑工業資安三層面布局實體AI 強化市場營運競爭力",
-      "latestUrl": "https://news.cnyes.com/news/id/6709277",
-      "latestDate": "2026-12-30"
-    },
-    {
-      "id": "silicon-photonics",
-      "name": "矽光子 · CPO",
-      "hits": 15,
-      "latestTitle": "矽光子國家隊成軍：20 檔站台概念股名單、CPO 量產時程，誰有望先受惠？｜股市話題｜豐雲學堂2026 年 12 月 - 永豐金證券",
-      "latestUrl": "https://news.google.com/rss/articles/CBMi9ANBVV95cUxQRDBFZTJkZXBNcUU0ZmhEV3JCd3cwcC0tV05YLVYzS05oNTBnNl9Xam5BSTVsbUxJdDFYWm5DX2s2MDdMR1F4YnhJZ1kwX0NYM0xqQ2FBU2hMSG5KVWNnMTlWemNMLXJMZG5KUFRpcTlMYjlZWmNSbjl5dy1waG9aWUtBMGN6T0R0aWtWaFZucldSZTlDTGRZclAxTFdMZXBkcTVfcDJiYjdxNGdPQk56Z1pKSElaSTkzdWo1UG1hQzFaODJzc2xuUVZnd2tZcTIwNVE5VVFtR1JoZGVtNmozMlJJV2o1SF9PU3ppcDIwMWJuc0ZHNzd0SlNOQ1BBTHVkQl9UQWFLNDBPOGtmRjNNX3k2ZjlWMEJBZGQ5UkN5c3VNN0YtVDluVlNFYklIdnNaeDBoTWQ1X0NCZlZkMUxjeU5GRGZQTGNNNXJ0dmYxLXdUd3lGanF0OC0wWVFvbU1xNmRWX2hSWXpEeTJKdVcwUXoyckJuOElJVGlYenVxUkJ6VW9xeWJEck1telFhOElYSV9ObkRhcWRLNnMzRXlwcEgzeU5VZVMwc1RJVWNDbUZBQWhwOEtYSkdHd2RqcXBlRWI3Q1c1U0RTdUVNcFkwSU9BSzZhNTBkUzhPemJwbk9iM0ZvcWJ1Z0tOQ29CckhpRE5saA?oc=5",
+      "hits": 43,
+      "latestTitle": "亞太迎七大科技變革 鴻海結盟川崎搶攻 AI 機器人",
+      "latestUrl": "https://tw.stock.yahoo.com/news/%E4%BA%9E%E5%A4%AA%E8%BF%8E%E4%B8%83%E5%A4%A7%E7%A7%91%E6%8A%80%E8%AE%8A%E9%9D%A9-%E9%B4%BB%E6%B5%B7%E7%B5%90%E7%9B%9F%E5%B7%9D%E5%B4%8E%E6%90%B6%E6%94%BB-ai-%E6%A9%9F%E5%99%A8%E4%BA%BA-123152128.html",
       "latestDate": "2026-12-31"
     },
     {
       "id": "optical-communication",
       "name": "光通訊",
-      "hits": 13,
-      "latestTitle": "【國票金控晨訊】台股封關拚4萬點 留意光通訊族群",
-      "latestUrl": "https://tw.stock.yahoo.com/news/%E5%9C%8B%E7%A5%A8%E9%87%91%E6%8E%A7%E6%99%A8%E8%A8%8A-%E5%8F%B0%E8%82%A1%E5%B0%81%E9%97%9C%E6%8B%9A4%E8%90%AC%E9%BB%9E-%E7%95%99%E6%84%8F%E5%85%89%E9%80%9A%E8%A8%8A%E6%97%8F%E7%BE%A4-003757327.html",
-      "latestDate": "2026-12-31"
+      "hits": 12,
+      "latestTitle": "AI光通訊商機升溫！這檔拿下美客戶4年長約 兩年產出拚增至6倍以上",
+      "latestUrl": "https://money.udn.com/money/story/5607/9973769",
+      "latestDate": "2027-01-01"
     },
     {
       "id": "quantum",
       "name": "量子 · 後量子密碼",
       "hits": 11,
-      "latestTitle": "友勁PQC交換器估明年問世 400G光交換器少量出貨拚2027年大幅成長",
-      "latestUrl": "https://news.cnyes.com/news/id/6709189",
+      "latestTitle": "AI 資安議題當紅 台灣精密鋼廠也說要做量子點雷射 有什麼實力與機會？",
+      "latestUrl": "https://money.udn.com/money/story/5612/9973745",
+      "latestDate": "2026-12-31"
+    },
+    {
+      "id": "silicon-photonics",
+      "name": "矽光子 · CPO",
+      "hits": 10,
+      "latestTitle": "南茂獲合庫等8家銀行240億元聯貸 搶攻AI記憶體與矽光子商機",
+      "latestUrl": "https://news.cnyes.com/news/id/6709034",
       "latestDate": "2026-12-30"
     },
     {
       "id": "leo-satellite",
       "name": "低軌衛星",
-      "hits": 9,
+      "hits": 10,
       "latestTitle": "佳邦明年營收估雙位數成長 AI及低軌衛星比重翻倍",
       "latestUrl": "https://news.cnyes.com/news/id/6709094",
       "latestDate": "2026-12-30"
@@ -2651,36 +2745,57 @@
       "id": "drone",
       "name": "無人機 · 軍工",
       "hits": 8,
-      "latestTitle": "以色列正式設立「機器人」軍種 兩年內無人機100萬架",
-      "latestUrl": "https://news.cnyes.com/news/id/6708612",
-      "latestDate": "2026-12-30"
-    },
-    {
-      "id": "memory-hbm",
-      "name": "記憶體 · HBM",
-      "hits": 7,
-      "latestTitle": "蘋果也吞了！傳同意三星行動DRAM漲價30% 明年Q1記憶體市況兩極化",
-      "latestUrl": "https://news.cnyes.com/news/id/6709749",
-      "latestDate": "2026-12-31"
-    },
-    {
-      "id": "asic-ip",
-      "name": "ASIC · 矽智財 IP",
-      "hits": 6,
-      "latestTitle": "ASIC 勢力崛起 Google 緊追輝達 世芯、創意後市有看頭",
-      "latestUrl": "https://money.udn.com/money/story/5612/9971926",
+      "latestTitle": "經部新增無人機零組件專屬貨號 提升進出口管理精準度",
+      "latestUrl": "https://money.udn.com/money/story/5612/9973728",
       "latestDate": "2026-12-31"
     },
     {
       "id": "ai-server",
       "name": "AI 伺服器",
+      "hits": 7,
+      "latestTitle": "AI伺服器需求旺！大綜訂單看到2027年底 已洽談2028年需求",
+      "latestUrl": "https://money.udn.com/money/story/5607/9971366",
+      "latestDate": "2027-01-01"
+    },
+    {
+      "id": "memory-hbm",
+      "name": "記憶體 · HBM",
+      "hits": 6,
+      "latestTitle": "SemiAnalysis：DRAM價格即使腰斬 毛利率仍破 80% 記憶體超級周期料至2027年",
+      "latestUrl": "https://news.cnyes.com/news/id/6710223",
+      "latestDate": "2026-12-31"
+    },
+    {
+      "id": "advanced-packaging",
+      "name": "先進封裝 · CoWoS",
       "hits": 4,
-      "latestTitle": "AI伺服器還能旺多久？DIGITIMES：明年成長放緩，鴻海、廣達接單仍看俏",
-      "latestUrl": "https://tw.news.yahoo.com/ai%E4%BC%BA%E6%9C%8D%E5%99%A8%E9%82%84%E8%83%BD%E6%97%BA%E5%A4%9A%E4%B9%85-digitimes-%E6%98%8E%E5%B9%B4%E6%88%90%E9%95%B7%E6%94%BE%E7%B7%A9-%E9%B4%BB%E6%B5%B7-%E5%BB%A3%E9%81%94%E6%8E%A5%E5%96%AE%E4%BB%8D%E7%9C%8B%E4%BF%8F-225000382.html",
+      "latestTitle": "〈2026封關〉日月光投控年漲逾1倍 先進封裝營收明年拚再翻倍 京元電跌逾3成",
+      "latestUrl": "https://news.cnyes.com/news/id/6710386",
       "latestDate": "2026-12-31"
     }
   ],
   "scan_history": [
+    {
+      "date": "2027-01-01",
+      "ranAt": "2027-01-01T00:38:12+08:00",
+      "articles": 553,
+      "added": [
+        "HVDC 800V · AI 電源"
+      ],
+      "updated": [
+        "玻璃基板 · TGV",
+        "AI 被動元件 · MLCC",
+        "高階 CCL · Low-DK 玻纖布",
+        "特用化學 · 半導體材料",
+        "第三代半導體 · SiC/GaN",
+        "生技新藥 · CDMO/減肥藥",
+        "矽晶圓 · 再生晶圓",
+        "高速傳輸 · PCIe / CXL"
+      ],
+      "membersAdded": [
+        "3105 穩懋→矽光子 · CPO"
+      ]
+    },
     {
       "date": "2026-12-31",
       "ranAt": "2026-12-31T08:55:38+08:00",

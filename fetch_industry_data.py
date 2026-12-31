@@ -964,6 +964,123 @@ def fetch_flow_day(date_iso, roster_codes):
     return day_stocks
 
 
+THEME_GLOBAL_BENCHMARKS = {
+    "optical-communication": {"us": ["LITE", "COHR", "ANET"], "jp": ["5803.T", "5802.T"], "us_lbl": "LITE/COHR/ANET", "jp_lbl": "藤倉/住友電"},
+    "silicon-photonics":     {"us": ["COHR", "LITE", "AVGO", "NVDA"], "jp": ["5803.T", "5801.T"], "us_lbl": "COHR/LITE/AVGO", "jp_lbl": "藤倉/古河電"},
+    "ai-server":             {"us": ["NVDA", "SMCI", "VRT", "SMH"], "jp": ["6857.T", "8035.T"], "us_lbl": "NVDA/VRT/SMH", "jp_lbl": "愛德萬/東電"},
+    "advanced-packaging":    {"us": ["TSM", "AMAT", "LRCX", "SMH"], "jp": ["6146.T", "6857.T", "8035.T"], "us_lbl": "TSM/AMAT/LRCX", "jp_lbl": "Disco/愛德萬/東電"},
+    "liquid-cooling":        {"us": ["VRT", "NVDA", "ETN"], "jp": ["6501.T", "6503.T"], "us_lbl": "VRT/ETN/NVDA", "jp_lbl": "日立/三菱電機"},
+    "asic-ip":               {"us": ["AVGO", "MRVL", "SNPS", "CDNS"], "jp": ["6723.T", "6920.T"], "us_lbl": "AVGO/MRVL/SNPS", "jp_lbl": "瑞薩/Lasertec"},
+    "memory-hbm":            {"us": ["MU", "WDC", "SMH"], "jp": ["8035.T", "6857.T"], "us_lbl": "MU/WDC/SMH", "jp_lbl": "東電/愛德萬"},
+    "leo-satellite":         {"us": ["UFO", "IRDM", "RKLB"], "jp": ["7011.T", "6701.T"], "us_lbl": "UFO/IRDM/RKLB", "jp_lbl": "三菱重工/NEC"},
+    "drone":                 {"us": ["ITA", "AVAV", "KTOS"], "jp": ["7011.T", "7012.T", "7013.T"], "us_lbl": "ITA/AVAV/KTOS", "jp_lbl": "三菱/川崎/IHI"},
+    "robot":                 {"us": ["BOTZ", "ROBO", "ISRG", "ROK"], "jp": ["6954.T", "6506.T", "6861.T"], "us_lbl": "BOTZ/ISRG/ROK", "jp_lbl": "Fanuc/安川/基恩斯"},
+    "edge-ai":               {"us": ["QCOM", "NXPI", "NVDA", "SMH"], "jp": ["6723.T", "6981.T"], "us_lbl": "QCOM/NXPI/SMH", "jp_lbl": "瑞薩/村田"},
+    "ipc":                   {"us": ["ROK", "BOTZ", "XLI"], "jp": ["6861.T", "6645.T", "6954.T"], "us_lbl": "ROK/BOTZ/XLI", "jp_lbl": "基恩斯/歐姆龍/Fanuc"},
+    "power-grid":            {"us": ["GRID", "ETN", "PWR"], "jp": ["6501.T", "6504.T"], "us_lbl": "GRID/ETN/PWR", "jp_lbl": "日立/富士電機"},
+    "ev-auto":               {"us": ["DRIV", "TSLA", "ON"], "jp": ["6902.T", "6594.T"], "us_lbl": "DRIV/TSLA/ON", "jp_lbl": "電裝/日本電產"},
+    "quantum":               {"us": ["QTUM", "IBM", "IONQ"], "jp": ["6702.T", "6701.T"], "us_lbl": "QTUM/IBM/IONQ", "jp_lbl": "富士通/NEC"},
+    "cybersecurity":         {"us": ["CIBR", "CRWD", "PANW", "HACK"], "jp": ["4704.T"], "us_lbl": "CIBR/CRWD/PANW", "jp_lbl": "趨勢科技(4704)"},
+}
+
+
+def fetch_global_benchmarks(dates, fallback_old=None):
+    """抓 16 個純核心題材對應之美／日龍頭近 3 個月收盤，對齊台股 20 日零未來函數（美股 T-1、日股 T）。"""
+    if not dates:
+        return fallback_old
+    try:
+        import bisect
+        import yfinance as yf
+    except Exception as e:
+        print(f"    WARN yfinance unavailable for global_bench: {e}", flush=True)
+        return fallback_old
+
+    syms = sorted({"SPY", "^N225"} | {s for cfg in THEME_GLOBAL_BENCHMARKS.values() for s in (cfg["us"] + cfg["jp"])})
+    try:
+        raw = yf.download(syms, period="3mo", auto_adjust=True, progress=False, threads=True)
+        close_df = raw["Close"] if hasattr(raw.columns, "levels") else raw
+        if close_df is None or close_df.empty:
+            return fallback_old
+        close_df = close_df.copy()
+        close_df.index = close_df.index.strftime("%Y-%m-%d")
+    except Exception as e:
+        print(f"    WARN global_bench download failed: {e}", flush=True)
+        return fallback_old
+
+    feat = {}
+    for s in syms:
+        if s not in close_df.columns:
+            continue
+        ser = close_df[s].dropna()
+        if len(ser) < 22:
+            continue
+        ds = list(ser.index)
+        vals = [float(x) for x in ser.values]
+        ma21 = [None] * len(vals)
+        r20 = [None] * len(vals)
+        for i in range(20, len(vals)):
+            ma21[i] = sum(vals[i - 20 : i + 1]) / 21.0
+            if vals[i - 20] > 0:
+                r20[i] = (vals[i] - vals[i - 20]) / vals[i - 20] * 100.0
+        feat[s] = (ds, vals, ma21, r20)
+
+    def _lookup(sym, tw_date, strict_before):
+        ft = feat.get(sym)
+        if not ft:
+            return None
+        ds, vals, ma21, r20 = ft
+        idx = (bisect.bisect_left(ds, tw_date) - 1) if strict_before else (bisect.bisect_right(ds, tw_date) - 1)
+        if idx < 20 or ma21[idx] is None or r20[idx] is None:
+            return None
+        return (vals[idx] >= ma21[idx], r20[idx])
+
+    def _basket(sym_list, tw_date, strict_before):
+        res = [_lookup(s, tw_date, strict_before) for s in sym_list]
+        res = [x for x in res if x is not None]
+        if not res:
+            return None
+        ok = (sum(1 for x in res if x[0]) / len(res)) >= 0.5
+        avg_r20 = round(sum(x[1] for x in res) / len(res), 1)
+        return (ok, avg_r20)
+
+    by_theme = {}
+    meta_out = {tid: {"us": cfg["us_lbl"], "jp": cfg["jp_lbl"]} for tid, cfg in THEME_GLOBAL_BENCHMARKS.items()}
+    for tid, cfg in THEME_GLOBAL_BENCHMARKS.items():
+        series = []
+        for d_iso in dates:
+            u = _basket(cfg["us"], d_iso, strict_before=True)
+            j = _basket(cfg["jp"], d_iso, strict_before=False)
+            spy = _lookup("SPY", d_iso, strict_before=True)
+            n225 = _lookup("^N225", d_iso, strict_before=False)
+            if u is None or j is None:
+                series.append(None)
+                continue
+            u_ok, u_r20 = u
+            j_ok, j_r20 = j
+            u_rs = bool(spy is not None and u_r20 > spy[1])
+            j_rs = bool(n225 is not None and j_r20 > n225[1])
+            if u_ok and j_ok and u_rs and j_rs:
+                tier = "dual_alpha"
+            elif u_ok and j_ok:
+                tier = "dual"
+            elif j_ok:
+                tier = "jp"
+            elif u_ok:
+                tier = "us"
+            else:
+                tier = "weak"
+            # Compact tuple: [tier, u_ok(0/1), u_r20, j_ok(0/1), j_r20, u_rs(0/1), j_rs(0/1)]
+            series.append([tier, 1 if u_ok else 0, u_r20, 1 if j_ok else 0, j_r20, 1 if u_rs else 0, 1 if j_rs else 0])
+        by_theme[tid] = series
+
+    print(f"    Global benchmarks ready: {len(by_theme)} themes × {len(dates)} days ({len(feat)}/{len(syms)} tickers)", flush=True)
+    return {
+        "updated_at": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M:%S"),
+        "meta": meta_out,
+        "by_theme": by_theme,
+    }
+
+
 def update_flow_20d(companies, target_days=20):
     print(f"3/3 Updating {target_days}-day post-market institutional flow...", flush=True)
     roster_codes = set(companies.keys())
@@ -971,11 +1088,13 @@ def update_flow_20d(companies, target_days=20):
     # Load existing daily store if present (incremental update!)
     by_date = {}  # date -> {code: (netW, fW, tW, dW, tvW, cl100, ch100)}
     non_trading = set()
+    old_global_bench = None
     if FLOW_OUT.exists():
         try:
             old = json.loads(FLOW_OUT.read_text("utf-8"))
             old_dates = old.get("dates") or []
             non_trading = set(old.get("non_trading") or [])
+            old_global_bench = old.get("global_bench")
             old_stocks = old.get("stocks") or {}
             # Reconstruct per-date map from old compact format
             for i, d in enumerate(old_dates):
@@ -1084,6 +1203,8 @@ def update_flow_20d(companies, target_days=20):
                 "cl": last_cl,
             }
 
+    global_bench = fetch_global_benchmarks(dates, fallback_old=old_global_bench)
+
     flow_obj = {
         "updated_at": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M:%S"),
         "unit": "wan_ntd",  # 1 = NT$10,000 (萬元)
@@ -1092,6 +1213,7 @@ def update_flow_20d(companies, target_days=20):
         "market": market_daily,
         "industries": ind_daily,
         "stocks": stocks_out,
+        "global_bench": global_bench,
     }
     print(f"    Flow ready: {len(dates)} days ({dates[0]}..{dates[-1]}), {len(stocks_out)} active stocks (new={fetched})", flush=True)
     return flow_obj

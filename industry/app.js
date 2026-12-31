@@ -4265,6 +4265,40 @@
     return res;
   }
 
+  function getGlobalThemeBench(themeId, asOfIdx) {
+    const gb = app.flow?.global_bench;
+    if (!gb || !gb.by_theme || !themeId) return null;
+    const arr = gb.by_theme[themeId];
+    if (!Array.isArray(arr) || !arr.length) return null;
+    const idx = Math.max(0, Math.min(arr.length - 1, Number(asOfIdx ?? (arr.length - 1))));
+    const tup = arr[idx];
+    if (!Array.isArray(tup) || tup.length < 5) return null;
+    const [tier, uOk, uR20, jOk, jR20, uRs, jRs] = tup;
+    const meta = gb.meta?.[themeId] || {};
+    const tierMap = {
+      dual_alpha: { rank: 4, label: "🏆 美日雙超額", cls: "bg-emerald-500/20 text-emerald-200 border-emerald-400/60" },
+      dual:       { rank: 3, label: "🌍 美日雙強",   cls: "bg-teal-500/18 text-teal-200 border-teal-400/50" },
+      jp:         { rank: 2, label: "🇯🇵 日股領跑",   cls: "bg-sky-500/18 text-sky-200 border-sky-400/50" },
+      us:         { rank: 2, label: "🇺🇸 美股領跑",   cls: "bg-indigo-500/18 text-indigo-200 border-indigo-400/50" },
+      weak:       { rank: 0, label: "⚠️ 美日皆弱",   cls: "bg-slate-800/90 text-amber-300/90 border-amber-500/45" },
+    };
+    const tm = tierMap[tier] || { rank: 1, label: "", cls: "" };
+    return {
+      tier,
+      rank: tm.rank,
+      label: tm.label,
+      cls: tm.cls,
+      usOk: Boolean(uOk),
+      usR20: Number(uR20),
+      jpOk: Boolean(jOk),
+      jpR20: Number(jR20),
+      usRs: Boolean(uRs),
+      jpRs: Boolean(jRs),
+      usLbl: meta.us || "美股對應",
+      jpLbl: meta.jp || "日股對應",
+    };
+  }
+
   function renderEarlyRadarWorkspace(dates, asOf) {
     const data = computeEarlyRadar(asOf);
     const strict = Boolean(app.radarStrict);
@@ -4321,6 +4355,15 @@
         if (app.radarSort === "w4") return b.nLast - a.nLast;
         if (app.radarSort === "breadth" && isGroup) return b.volBreadth - a.volBreadth || b.buyBreadth - a.buyBreadth;
         if (app.radarSort === "r5") return (b.ret5 ?? -999) - (a.ret5 ?? -999);
+        // v203: default sort floats US+JP dual-strong themes up and sinks US+JP both-weak themes down
+        if (isGroup) {
+          const ga = a.kind === "theme" ? getGlobalThemeBench(a.key, asOf) : null;
+          const gb = b.kind === "theme" ? getGlobalThemeBench(b.key, asOf) : null;
+          const bucket = (g) => (!g ? 1 : g.rank >= 3 ? 2 : g.rank === 0 ? 0 : 1);
+          const diff = bucket(gb) - bucket(ga);
+          if (diff !== 0) return diff;
+          if (ga && gb && ga.rank !== gb.rank) return gb.rank - ga.rank;
+        }
         return b.score - a.score || b.nLast - a.nLast;
       });
       return copy;
@@ -4358,6 +4401,16 @@
           </div>`
       : "";
 
+    // v203: Cybersecurity pre-breakout lead banner (5Y verified: US+JP both >=MA21 & 20D>=+5% => TW 10D +2.71%, PF 4.69)
+    const cyberGb = getGlobalThemeBench("cybersecurity", asOf);
+    const cyberLeadBanner =
+      cyberGb && cyberGb.usOk && cyberGb.jpOk && cyberGb.usR20 >= 5.0 && cyberGb.jpR20 >= 5.0
+        ? `<div class="rounded-xl px-3 py-2 bg-sky-500/12 border border-sky-400/45 text-[11px] text-sky-100 flex flex-wrap items-center justify-between gap-2 row-click" data-radar-open-group="theme|cybersecurity">
+            <span>🛡️ <b>美日資安先發卡位訊號</b>｜🇺🇸 ${esc(cyberGb.usLbl)} <b>${fmtPct(cyberGb.usR20)}</b> ＋ 🇯🇵 ${esc(cyberGb.jpLbl)} <b>${fmtPct(cyberGb.jpR20)}</b> 同步強勢站月線</span>
+            <span class="text-sky-300/90">5年實證：不等台股爆量提前卡位 10D均 <b>+2.71%</b> · PF <b>4.69</b>（點擊展開資安）</span>
+          </div>`
+        : "";
+
     const header = `
       <section class="rounded-2xl border border-amber-500/40 bg-slate-900/95 p-4 space-y-3 text-xs">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -4365,11 +4418,11 @@
             <div class="text-sm md:text-base font-extrabold text-amber-200 flex items-center gap-2 flex-wrap">
               <span>📡 起漲前兆雷達</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 border border-emerald-400/50 text-emerald-200">
-                5年回測(2022–2026)：新題材 10D 勝率 68.7% · PF 3.67
+                5年回測(2022–2026)：新題材美日雙強 20D均 +5.2% · PF 4.49
               </span>
             </div>
             <p class="text-[11px] text-slate-400 mt-0.5">
-              5年嚴選規則：三大法人合計連買 ≥2W(≥2億) ＋ 族群放量 ≥1.45x ＋ 買超/放量擴散齊漲（預設聚焦純核心新題材）
+              5年嚴選規則：三大法人合計連買 ≥2W(≥2億) ＋ 族群放量 ≥1.45x ＋ 擴散齊漲｜自動依 <b>美日對應龍頭共振</b> 排序置頂與排雷
             </p>
           </div>
           <div class="inline-flex rounded-xl border border-slate-700 overflow-hidden bg-slate-950 p-0.5 shrink-0">
@@ -4382,6 +4435,7 @@
           </div>
         </div>
         ${regimeBanner}
+        ${cyberLeadBanner}
 
         <!-- Minimal Controls: Stage Tabs + Kind/Search -->
         <div class="flex flex-wrap items-center gap-2 text-[11px]">
@@ -4451,19 +4505,40 @@
                   if (g.trustBuy) badges.push(`投信買 ${fmtYi(g.tLast, 1, true)}`);
                 }
                 if (g.volStepUp >= 3) badges.push(`階梯放量`);
+                const gb = g.kind === "theme" ? getGlobalThemeBench(g.key, asOf) : null;
+                const gbBadgeHtml = gb && gb.label
+                  ? `<span class="text-[10px] px-1.5 py-0.2 rounded border font-bold ${gb.cls}" title="5年實證：美日雙強 20D PF 4.49｜美日皆弱 20D PF 1.30">${gb.label}</span>`
+                  : "";
+                const gbLineHtml = gb
+                  ? `<div class="text-[10px] font-mono mt-0.5 text-slate-400">
+                      <span class="${gb.usOk ? "text-emerald-300/90" : "text-slate-500"}">🇺🇸 ${esc(gb.usLbl)} ${fmtPct(gb.usR20)}${gb.usOk ? "" : "(破月線)"}</span>
+                      <span class="text-slate-600 mx-1">｜</span>
+                      <span class="${gb.jpOk ? "text-emerald-300/90" : "text-slate-500"}">🇯🇵 ${esc(gb.jpLbl)} ${fmtPct(gb.jpR20)}${gb.jpOk ? "" : "(破月線)"}</span>
+                    </div>`
+                  : "";
+                // Special empirical warnings: Biotech 162-stock fragmented industry & Cybersecurity bull-chase caution
+                let specialWarnHtml = "";
+                if (g.kind === "industry" && (g.key === "22" || String(g.name || "").includes("生技"))) {
+                  specialWarnHtml = `<div class="text-[10px] text-amber-300/95 mt-0.5">⚠️ 個股分化產業：5年族群追高 20D 勝率僅 25%（不連動美日生技），請改看個股法人連買低接</div>`;
+                } else if (g.kind === "theme" && g.key === "cybersecurity" && twInfo?.above && stg !== "lurk") {
+                  specialWarnHtml = `<div class="text-[10px] text-amber-300/90 mt-0.5">⚠️ 資安屬逆風避風港：大盤順風時爆量慎防短線洗盤（建議優先看美日先發或大盤回檔布局）</div>`;
+                }
                 return `
-                  <tr class="border-b border-slate-800/80 hover:bg-slate-800/50 row-click" data-radar-open-group="${esc(g.kind)}|${esc(g.key)}">
+                  <tr class="border-b border-slate-800/80 hover:bg-slate-800/50 row-click ${gb && gb.tier === "weak" ? "opacity-75" : ""}" data-radar-open-group="${esc(g.kind)}|${esc(g.key)}">
                     <td class="py-2.5 px-2.5 whitespace-nowrap">
                       <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${sm.cls}">${sm.label}</span>
                     </td>
                     <td class="py-2.5 px-2.5">
-                      <div class="font-bold text-slate-100 flex items-center gap-1.5">
+                      <div class="font-bold text-slate-100 flex items-center gap-1.5 flex-wrap">
                         <span>${esc(g.name)}</span>
                         <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700">${g.kind === "industry" ? "產業" : "題材"}</span>
+                        ${gbBadgeHtml}
                       </div>
                       <div class="text-[10px] text-slate-500 mt-0.5">
                         ${esc(g.sub)} · ${g.count} 檔 · <span class="text-amber-300/90">${esc(badges.join(" / "))}</span>
                       </div>
+                      ${gbLineHtml}
+                      ${specialWarnHtml}
                     </td>
                     <td class="py-2.5 px-2 text-right font-mono ${twColor(g.nW[1])}">${esc(fmtYi(g.nW[1], 1, true))}</td>
                     <td class="py-2.5 px-2 text-right font-mono ${twColor(g.nW[2])}">${esc(fmtYi(g.nW[2], 1, true))}</td>

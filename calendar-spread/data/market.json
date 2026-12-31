@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-31T15:31:26+08:00",
+ "generated_at": "2026-12-31T21:15:47+08:00",
  "errors": [],
  "taiex": {
   "date": "2026-12-31",
@@ -475,6 +475,15 @@
    "impact_points": 0.0
   },
   {
+   "date": "2027-01-15",
+   "code": "00401A",
+   "name": "主動摩根台灣鑫收",
+   "type": "息",
+   "cash_dividend": null,
+   "is_constituent": false,
+   "impact_points": 0.0
+  },
+  {
    "date": "2027-01-18",
    "code": "6931",
    "name": "青松健康",
@@ -485,11 +494,38 @@
   },
   {
    "date": "2027-01-19",
+   "code": "00927",
+   "name": "群益半導體收益",
+   "type": "息",
+   "cash_dividend": null,
+   "is_constituent": false,
+   "impact_points": 0.0
+  },
+  {
+   "date": "2027-01-19",
+   "code": "00944",
+   "name": "野村趨勢動能高息",
+   "type": "息",
+   "cash_dividend": null,
+   "is_constituent": false,
+   "impact_points": 0.0
+  },
+  {
+   "date": "2027-01-19",
    "code": "2025",
    "name": "千興",
    "type": "權",
    "cash_dividend": 0.0,
    "is_constituent": true,
+   "impact_points": 0.0
+  },
+  {
+   "date": "2027-01-22",
+   "code": "0056",
+   "name": "元大高股息",
+   "type": "息",
+   "cash_dividend": null,
+   "is_constituent": false,
    "impact_points": 0.0
   }
  ]

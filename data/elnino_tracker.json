@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02 00:51:23 +08:00",
+  "updated_at": "2027-01-02 13:52:09 +08:00",
   "version": "zero-noise-v105",
   "leading_1708": {
     "target": "1708.TW",
@@ -1905,7 +1905,7 @@
         "ret_1w": -0.03,
         "ret_1m": 0.59,
         "ret_3m": 3.7,
-        "ret_ytd": 8.62,
+        "ret_ytd": 8.6,
         "ma60": 32.77,
         "bias_ma60": 0.91,
         "above_ma60": true,
